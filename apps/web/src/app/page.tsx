@@ -124,176 +124,198 @@ export default function Home() {
       </section>
 
       {/* Challenges Section */}
-      <section className="py-32 bg-black/95 relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-eco-green/10 via-transparent to-transparent"></div>
+      <section className="py-32 bg-black/95 relative overflow-hidden">
+        {/* Fondo dinámico con múltiples gradientes */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-eco-green/10 via-transparent to-transparent animate-pulse"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent animate-gradient-x"></div>
+
         <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl font-bold mb-4 text-white">
+          <div className="text-center mb-20 opacity-0 animate-[fadeIn_1s_ease-out_forwards]">
+            <h2 className="text-5xl font-bold mb-6 text-white bg-clip-text text-transparent bg-gradient-to-r from-white via-emerald-300 to-white animate-gradient-x">
               Challenges in Sustainability Data and ESG Integration
             </h2>
-            <p className="text-xl text-white/90 max-w-3xl mx-auto">
+            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
               Understanding and overcoming the key challenges in sustainable
               finance
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-            <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-300 hover:scale-105 hover:-translate-y-2">
-              <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6">
-                <svg
-                  className="w-6 h-6 text-eco-green"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
+            {/* Card 1 */}
+            <div className="opacity-0 animate-slide-up">
+              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
+                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                  <svg
+                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
+                  Data Availability & Quality
+                </h3>
+                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
+                  Many companies, especially small and medium-sized enterprises
+                  (SMEs), lack sufficient or consistent sustainability data.
+                  Limited or non-standardized disclosure practices across
+                  regions and industries make comparisons difficult.
+                </p>
               </div>
-              <h3 className="text-xl font-semibold mb-4 text-white">
-                Data Availability & Quality
-              </h3>
-              <p className="text-white/90">
-                Many companies, especially small and medium-sized enterprises
-                (SMEs), lack sufficient or consistent sustainability data.
-                Limited or non-standardized disclosure practices across regions
-                and industries make comparisons difficult.
-              </p>
             </div>
 
-            <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-300 hover:scale-105 hover:-translate-y-2">
-              <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6">
-                <svg
-                  className="w-6 h-6 text-eco-green"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
+            {/* Card 2 */}
+            <div className="opacity-0 animate-slide-up-delay-1">
+              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
+                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                  <svg
+                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
+                  Standardized Metrics
+                </h3>
+                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
+                  Data is often reported using different methodologies.
+                  Inconsistent definitions of key sustainability metrics create
+                  challenges in comparing and evaluating performance across
+                  organizations.
+                </p>
               </div>
-              <h3 className="text-xl font-semibold mb-4 text-white">
-                Standardized Metrics
-              </h3>
-              <p className="text-white/90">
-                Data is often reported using different methodologies (e.g.,
-                carbon footprint calculation, water usage). Inconsistent
-                definitions of key sustainability metrics (e.g., "net-zero,"
-                "renewable energy").
-              </p>
             </div>
 
-            <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-300 hover:scale-105 hover:-translate-y-2">
-              <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6">
-                <svg
-                  className="w-6 h-6 text-eco-green"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
+            {/* Card 3 */}
+            <div className="opacity-0 animate-slide-up-delay-2">
+              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
+                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                  <svg
+                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
+                  Reliability & Verification
+                </h3>
+                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
+                  Companies may engage in greenwashing by overstating their
+                  sustainability credentials. Difficulty in verifying the
+                  authenticity of self-reported ESG data.
+                </p>
               </div>
-              <h3 className="text-xl font-semibold mb-4 text-white">
-                Reliability & Verification
-              </h3>
-              <p className="text-white/90">
-                Companies may engage in greenwashing by overstating their
-                sustainability credentials. Difficulty in verifying the
-                authenticity of self-reported ESG data.
-              </p>
             </div>
 
-            <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-300 hover:scale-105 hover:-translate-y-2">
-              <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6">
-                <svg
-                  className="w-6 h-6 text-eco-green"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                  />
-                </svg>
+            {/* Card 4 */}
+            <div className="opacity-0 animate-slide-up-delay-3">
+              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
+                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                  <svg
+                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
+                  Complex Supply Chains
+                </h3>
+                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
+                  Companies may not have visibility into the ESG performance of
+                  their suppliers, making it hard for funds to assess total
+                  impact.
+                </p>
               </div>
-              <h3 className="text-xl font-semibold mb-4 text-white">
-                Complex Supply Chains
-              </h3>
-              <p className="text-white/90">
-                Companies may not have visibility into the ESG performance of
-                their suppliers, making it hard for funds to assess total
-                impact.
-              </p>
             </div>
 
-            <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-300 hover:scale-105 hover:-translate-y-2">
-              <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6">
-                <svg
-                  className="w-6 h-6 text-eco-green"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                  />
-                </svg>
+            {/* Card 5 */}
+            <div className="opacity-0 animate-slide-up-delay-4">
+              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
+                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                  <svg
+                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
+                  Dynamic Regulatory Environment
+                </h3>
+                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
+                  Evolving requirements from SFDR and other sustainability
+                  frameworks (e.g., EU Taxonomy) make compliance a moving
+                  target.
+                </p>
               </div>
-              <h3 className="text-xl font-semibold mb-4 text-white">
-                Dynamic Regulatory Environment
-              </h3>
-              <p className="text-white/90">
-                Evolving requirements from SFDR and other sustainability
-                frameworks (e.g., EU Taxonomy) make compliance a moving target.
-              </p>
             </div>
 
-            <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-300 hover:scale-105 hover:-translate-y-2">
-              <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6">
-                <svg
-                  className="w-6 h-6 text-eco-green"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
+            {/* Card 6 */}
+            <div className="opacity-0 animate-slide-up-delay-5">
+              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
+                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                  <svg
+                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
+                  Integration into Financial Models
+                </h3>
+                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
+                  Funds struggle to integrate ESG data into their financial
+                  analysis and risk assessment in a meaningful way. Balancing
+                  financial performance with sustainability goals can be
+                  challenging.
+                </p>
               </div>
-              <h3 className="text-xl font-semibold mb-4 text-white">
-                Integration into Financial Models
-              </h3>
-              <p className="text-white/90">
-                Funds struggle to integrate ESG data into their financial
-                analysis and risk assessment in a meaningful way. Balancing
-                financial performance with sustainability goals can be
-                challenging.
-              </p>
             </div>
           </div>
         </div>

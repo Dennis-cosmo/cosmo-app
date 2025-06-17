@@ -249,7 +249,7 @@ export default async function IntegrationsPage() {
                   <div>
                     <Link
                       href={`/integrations/${integration.id}`}
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-black bg-eco-green hover:bg-lime-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
                     >
                       Configure
                     </Link>

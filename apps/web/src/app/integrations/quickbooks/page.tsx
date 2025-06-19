@@ -91,7 +91,7 @@ export default async function QuickBooksIntegrationPage({
                   Successful Connection
                 </h3>
                 <div className="mt-2 text-sm text-green-200">
-                  <p>
+                  <p className="text-white">
                     Your QuickBooks account has been successfully connected. You
                     can now start importing your data.
                   </p>
@@ -297,7 +297,7 @@ export default async function QuickBooksIntegrationPage({
                         <div className="mt-4">
                           <a
                             href="/api/integrations/quickbooks/auth"
-                            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+                            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green hover:bg-lime-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
                           >
                             Connect with QuickBooks
                           </a>

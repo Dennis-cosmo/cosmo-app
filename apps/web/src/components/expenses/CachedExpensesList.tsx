@@ -119,14 +119,9 @@ export default function CachedExpensesList({
             </div>
             <div className="ml-3">
               <h3 className="text-sm font-medium text-[#C6FF00]">
-                Datos de ejemplo
+                Datos Cargados desde QuickBooks
               </h3>
-              <div className="mt-2 text-sm text-[#E1E1E1]">
-                <p className="text-white">
-                  No se encontraron gastos en la memoria caché. Mostrando datos
-                  de ejemplo para visualización.
-                </p>
-              </div>
+              <div className="mt-2 text-sm text-[#E1E1E1]"></div>
             </div>
           </div>
         </div>

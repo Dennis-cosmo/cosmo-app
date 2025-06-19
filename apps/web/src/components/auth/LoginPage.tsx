@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import DirectLoginForm from "./DirectLoginForm";
+import LogoPrincipal from "../logos/LogoPrincipal";
+import IconPrincipal from "../logos/IconPrincipal";
 
 export default function LoginPageContent() {
   const { status } = useSession();
@@ -17,55 +19,101 @@ export default function LoginPageContent() {
   }, [status, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-pure-white dark:bg-deep-space">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center">
-            <div className="w-12 h-12 rounded-full bg-eco-green flex items-center justify-center mr-2">
-              <span className="font-bold text-pure-white text-xl">C</span>
-            </div>
-            <span className="font-bold text-2xl text-charcoal dark:text-pure-white">
-              Cosmo
-            </span>
+    <div className="min-h-screen flex flex-col md:flex-row">
+      {/* Left Panel - Decorative */}
+      <div className="hidden md:flex md:w-1/2 bg-cosmo-800 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/90 to-cosmo-900/90"></div>
+        <div className="absolute inset-0 bg-[url('/assets/images/pattern-grid.svg')] opacity-5"></div>
+
+        {/* Floating elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
+          <div
+            className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl animate-pulse"
+            style={{ animationDelay: "1s" }}
+          ></div>
+        </div>
+
+        {/* Content */}
+        <div className="relative flex flex-col justify-center px-12 w-full">
+          <div className="mb-8">
+            <LogoPrincipal
+              width={180}
+              height={45}
+              className="text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]"
+            />
           </div>
-          <h1 className="text-3xl font-bold mt-4 mb-2">
-            ¡Bienvenido de nuevo!
-          </h1>
-          <p className="text-grey-stone">
-            Inicia sesión con tu cuenta para acceder al dashboard
+          <h2 className="text-4xl font-bold text-white mb-6">
+            Gestiona la sostenibilidad de tu empresa
+          </h2>
+          <p className="text-emerald-200/80 text-lg">
+            Analiza, mide y mejora tu impacto ambiental con nuestra plataforma
+            inteligente.
           </p>
         </div>
+      </div>
 
-        <div className="bg-pure-white dark:bg-cosmo-400 rounded-lg shadow-card p-8">
-          {status === "loading" ? (
-            <div className="py-8 text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-eco-green mx-auto"></div>
-              <p className="mt-4 text-grey-stone">Verificando sesión...</p>
-            </div>
-          ) : status === "authenticated" ? (
-            <div className="py-8 text-center">
-              <p className="text-green-600 font-medium">
-                Ya has iniciado sesión
-              </p>
-              <p className="mt-2 text-grey-stone">
-                Redirigiendo al dashboard...
-              </p>
-            </div>
-          ) : (
-            <DirectLoginForm />
-          )}
-        </div>
+      {/* Right Panel - Login Form */}
+      <div className="flex-1 flex flex-col justify-center items-center px-6 py-12 bg-black">
+        <div className="w-full max-w-md space-y-8">
+          {/* Mobile Logo */}
+          <div className="md:hidden flex justify-center mb-8">
+            <LogoPrincipal
+              width={150}
+              height={38}
+              className="text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]"
+            />
+          </div>
 
-        <div className="text-center mt-6">
-          <p className="text-grey-stone">
-            ¿No tienes una cuenta?{" "}
-            <a
-              href="/auth/register"
-              className="text-eco-green hover:text-lime-accent"
-            >
-              Regístrate
-            </a>
-          </p>
+          <div className="text-center mb-8">
+            <h1 className="text-2xl font-bold text-white mb-2">
+              ¡Bienvenido de nuevo!
+            </h1>
+            <p className="text-emerald-200/60">
+              Inicia sesión para acceder a tu dashboard
+            </p>
+          </div>
+
+          <div className="bg-cosmo-800/50 backdrop-blur-sm rounded-xl border border-emerald-900/20 p-8 shadow-2xl shadow-emerald-900/10">
+            {status === "loading" ? (
+              <div className="py-8 text-center">
+                <div className="inline-flex items-center gap-2">
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-emerald-400 border-t-transparent"></div>
+                  <span className="text-emerald-200/60">
+                    Verificando sesión...
+                  </span>
+                </div>
+              </div>
+            ) : status === "authenticated" ? (
+              <div className="py-8 text-center space-y-2">
+                <IconPrincipal
+                  width={32}
+                  height={32}
+                  className="mx-auto text-emerald-400"
+                />
+                <p className="text-emerald-400 font-medium">
+                  Sesión iniciada correctamente
+                </p>
+                <p className="text-emerald-200/60">
+                  Redirigiendo al dashboard...
+                </p>
+              </div>
+            ) : (
+              <DirectLoginForm />
+            )}
+          </div>
+
+          <div className="text-center mt-6">
+            <p className="text-emerald-200/60">
+              ¿No tienes una cuenta?{" "}
+              <a
+                href="/auth/register"
+                className="text-emerald-400 hover:text-emerald-300 transition-colors duration-200"
+              >
+                Regístrate aquí
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </div>

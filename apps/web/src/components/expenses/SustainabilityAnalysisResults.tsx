@@ -454,17 +454,6 @@ export default function SustainabilityAnalysisResults({
         )}
       </div>
 
-      {/* Pie con información del modelo */}
-      <div className="px-6 py-4 bg-black/30 border-t border-[#3E9D0A]/20 text-xs text-[#E1E1E1]/60">
-        <p>Análisis generado por modelo: {result.model || "N/A"}</p>
-        <p>
-          Tokens utilizados: {result.usage?.totalTokens ?? "N/A"} (
-          {result.usage?.promptTokens ?? "N/A"} prompt,{" "}
-          {result.usage?.completionTokens ?? "N/A"}
-          respuesta)
-        </p>
-      </div>
-
       {!isInline && (
         <div className="px-6 py-4 bg-black/30 border-t border-[#3E9D0A]/20 flex justify-end">
           <button

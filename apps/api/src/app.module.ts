@@ -18,7 +18,6 @@ import { IntegrationsModule } from "./integrations/integrations.module";
 import { SyncModule } from "./sync/sync.module";
 import { TaxonomySector } from "./taxonomy/entities/taxonomy-sector.entity";
 import { TaxonomyActivity } from "./taxonomy/entities/taxonomy-activity.entity";
-import * as path from "path";
 
 @Module({
   imports: [
@@ -33,7 +32,12 @@ import * as path from "path";
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: "postgres",
-        url: configService.get<string>("DATABASE_URL"),
+        host: configService.get<string>("DATABASE_HOST") || "localhost",
+        port: parseInt(configService.get<string>("DATABASE_PORT") || "5432"),
+        username: configService.get<string>("DATABASE_USERNAME") || "postgres",
+        password:
+          configService.get<string>("DATABASE_PASSWORD") || "postgres123",
+        database: configService.get<string>("DATABASE_NAME") || "cosmo_dev",
         entities: [
           User,
           Expense,

@@ -16,8 +16,7 @@ import { CompanyLead } from "./leads/entities/company-lead.entity";
 import { ScheduleModule } from "@nestjs/schedule";
 import { IntegrationsModule } from "./integrations/integrations.module";
 import { SyncModule } from "./sync/sync.module";
-import { TaxonomySector } from "./taxonomy/entities/taxonomy-sector.entity";
-import { TaxonomyActivity } from "./taxonomy/entities/taxonomy-activity.entity";
+import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
 @Module({
   imports: [

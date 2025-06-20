@@ -30,6 +30,17 @@ export enum SustainabilityLevel {
   LEADER = "leader",
 }
 
+export enum RegistrationType {
+  COMPANY = "company",
+  BANK = "bank",
+  INVESTMENT = "investment",
+}
+
+export enum InvestmentType {
+  SUSTAINABLE = "Sostenible",
+  TRANSITION = "Transición",
+}
+
 // Interfaz para almacenar información de actividades económicas según la taxonomía de la UE
 export interface EconomicActivity {
   id: number; // ID de la actividad
@@ -61,6 +72,14 @@ export class User {
 
   @Column({ default: "active", type: "varchar" })
   status!: "active" | "inactive" | "suspended";
+
+  // Tipo de registro
+  @Column({
+    type: "enum",
+    enum: RegistrationType,
+    default: RegistrationType.COMPANY,
+  })
+  registrationType!: RegistrationType;
 
   // Información de la empresa
   @Column({ nullable: true, type: "varchar" })
@@ -120,6 +139,47 @@ export class User {
 
   @Column({ nullable: true, type: "text" })
   sustainabilityNotes?: string;
+
+  // CAMPOS COMUNES PARA TODOS LOS TIPOS DE REGISTRO
+  @Column({ nullable: true, type: "simple-array" })
+  operatingCountries?: string[];
+
+  // CAMPO COMÚN PARA BANCOS E INVERSIONES
+  @Column({ nullable: true, type: "varchar" })
+  representativeName?: string;
+
+  // CAMPOS ESPECÍFICOS PARA BANCOS (BANK)
+  @Column({ nullable: true, type: "varchar" })
+  bankName?: string;
+
+  @Column({ nullable: true, type: "varchar" })
+  representativePosition?: string;
+
+  @Column({ nullable: true, type: "simple-array" })
+  structuredProducts?: string[];
+
+  @Column({ nullable: true, type: "varchar" })
+  regulatoryLicense?: string;
+
+  // CAMPOS ESPECÍFICOS PARA INVERSIONES (INVESTMENT)
+  @Column({ nullable: true, type: "varchar" })
+  fundName?: string;
+
+  @Column({
+    nullable: true,
+    type: "enum",
+    enum: InvestmentType,
+  })
+  investmentType?: InvestmentType;
+
+  @Column({ nullable: true, type: "varchar" })
+  legalEntityRegistration?: string;
+
+  @Column({ nullable: true, type: "varchar" })
+  ultimateBeneficiaryOwner?: string;
+
+  @Column({ nullable: true, type: "varchar" })
+  esgCertificationPath?: string;
 
   // Configuración y verificación
   @Column({ default: false, type: "boolean" })

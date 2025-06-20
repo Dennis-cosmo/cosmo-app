@@ -3,8 +3,7 @@ import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { TaxonomyService } from "./taxonomy.service";
 import { Public } from "../auth/decorators/public.decorator";
 import { AdminOnly } from "../auth/decorators/admin-only.decorator";
-import { TaxonomySector } from "./entities/taxonomy-sector.entity";
-import { TaxonomyActivity } from "./entities/taxonomy-activity.entity";
+import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
 @ApiTags("taxonomia")
 @Controller("taxonomy")

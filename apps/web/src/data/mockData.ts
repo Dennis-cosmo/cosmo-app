@@ -44,7 +44,7 @@ export const mockExpenses = [
 ];
 
 export const mockDashboardData = {
-  companyName: "ACME GmbH",
+  organizationName: "ACME GmbH",
   period: "Q1 2025",
   sustainabilityScore: "RATIO: 2:4",
   taxonomyEligibleActivities: [

@@ -24,9 +24,9 @@ export class UserContextDto {
   @IsOptional()
   euTaxonomyActivities?: any[];
 
-  @ApiProperty({ description: "Nombre de la empresa" })
+  @ApiProperty({ description: "Nombre de la organización" })
   @IsOptional()
-  companyName?: string;
+  organizationName?: string;
 }
 
 /**

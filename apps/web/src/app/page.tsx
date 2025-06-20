@@ -18,7 +18,7 @@ export default function Home() {
     setLeadError("");
     const form = e.currentTarget;
     const data = {
-      companyName: form.companyName.value,
+      organizationName: form.organizationName.value,
       contactEmail: form.contactEmail.value,
       contactName: form.contactName.value,
       message: form.message.value,
@@ -55,7 +55,7 @@ export default function Home() {
               />
             </div>
             <h2 className="text-5xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.5s_forwards]">
-              <span className="text-white">Transforming</span>{" "}
+              <span className="text-white">Transforming</span>
               <span className="text-lime-accent bg-clip-text text-transparent bg-gradient-to-r from-lime-accent to-eco-green">
                 Finance
               </span>
@@ -362,7 +362,7 @@ export default function Home() {
                   <input
                     type="text"
                     required
-                    name="companyName"
+                    name="organizationName"
                     className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
                     placeholder="Ej: GreenTech Solutions"
                   />

@@ -44,14 +44,14 @@ export function ValidateRegistrationType(
 
           switch (obj.registrationType) {
             case RegistrationType.COMPANY:
-              return nameValid && countriesValid && !!obj.companyName;
+              return nameValid && countriesValid && !!obj.organizationName;
 
             case RegistrationType.BANK:
               return (
                 nameValid &&
                 countriesValid &&
+                !!obj.organizationName &&
                 !!obj.authorizedRepresentative &&
-                !!obj.bankDetails?.bankName &&
                 !!obj.bankDetails?.representativePosition
               );
 
@@ -59,8 +59,9 @@ export function ValidateRegistrationType(
               return (
                 nameValid &&
                 countriesValid &&
+                !!obj.organizationName &&
                 !!obj.authorizedRepresentative &&
-                !!obj.investmentDetails?.fundName
+                !!obj.investmentDetails?.investmentType
               );
 
             default:
@@ -81,23 +82,25 @@ export function ValidateRegistrationType(
 
           switch (obj.registrationType) {
             case RegistrationType.COMPANY:
-              return !obj.companyName
+              return !obj.organizationName
                 ? "El nombre de la empresa es requerido"
                 : "Falta información para registro de empresa";
 
             case RegistrationType.BANK:
+              if (!obj.organizationName)
+                return "El nombre del banco es requerido";
               if (!obj.authorizedRepresentative)
                 return "El representante autorizado es requerido";
-              if (!obj.bankDetails?.bankName)
-                return "El nombre del banco es requerido";
               if (!obj.bankDetails?.representativePosition)
                 return "El cargo del representante es requerido";
               return "Faltan detalles bancarios";
 
             case RegistrationType.INVESTMENT:
+              if (!obj.organizationName)
+                return "El nombre del fondo es requerido";
               if (!obj.authorizedRepresentative)
                 return "El representante autorizado es requerido";
-              if (!obj.investmentDetails?.fundName)
+              if (!obj.investmentDetails?.investmentType)
                 return "El nombre del fondo es requerido";
               return "Faltan detalles de inversión";
 
@@ -112,12 +115,6 @@ export function ValidateRegistrationType(
 
 // DTO para información de bancos (campos específicos únicamente)
 export class BankRegistrationDto {
-  @IsNotEmpty({
-    message: "El nombre del banco/entidad financiera es requerido",
-  })
-  @IsString({ message: "El nombre del banco debe ser texto" })
-  bankName!: string;
-
   @IsNotEmpty({ message: "El cargo del representante es requerido" })
   @IsString({ message: "El cargo debe ser texto" })
   representativePosition!: string;
@@ -135,10 +132,6 @@ export class BankRegistrationDto {
 
 // DTO para información de inversiones (campos específicos únicamente)
 export class InvestmentRegistrationDto {
-  @IsNotEmpty({ message: "El nombre del fondo/institución es requerido" })
-  @IsString({ message: "El nombre del fondo debe ser texto" })
-  fundName!: string;
-
   @IsNotEmpty({ message: "El tipo de inversión es requerido" })
   @IsEnum(InvestmentType, {
     message: 'El tipo debe ser "Sostenible" o "Transición"',
@@ -212,12 +205,17 @@ export class RegisterDto {
   @ValidateRegistrationType()
   registrationType!: RegistrationType;
 
-  // INFORMACIÓN ESPECÍFICA PARA EMPRESAS (COMPANY)
-  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
-  @IsNotEmpty({ message: "El nombre de la empresa es requerido" })
-  @IsString({ message: "El nombre de la empresa debe ser una cadena de texto" })
-  companyName?: string;
+  // CAMPO UNIFICADO PARA EL NOMBRE DE LA ORGANIZACIÓN
+  @IsNotEmpty({ message: "El nombre de la organización es requerido" })
+  @IsString({
+    message: "El nombre de la organización debe ser una cadena de texto",
+  })
+  @MinLength(2, {
+    message: "El nombre de la organización debe tener al menos 2 caracteres",
+  })
+  organizationName!: string;
 
+  // INFORMACIÓN ESPECÍFICA PARA EMPRESAS (COMPANY)
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
   @IsString({

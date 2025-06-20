@@ -9,7 +9,7 @@ interface CompanyProfileData {
   email: string;
   firstName: string;
   lastName: string;
-  companyName: string;
+  organizationName: string;
   companyLegalName: string;
   taxId: string;
   companySize: string;
@@ -188,7 +188,7 @@ export function CompanyProfile() {
     email: session?.user?.email || "",
     firstName: session?.user?.firstName || "",
     lastName: session?.user?.lastName || "",
-    companyName: session?.user?.companyName || "Empresa",
+    organizationName: session?.user?.organizationName || "Empresa",
     companyLegalName: "Pendiente",
     taxId: "Pendiente",
     companySize: "Pendiente",
@@ -209,7 +209,7 @@ export function CompanyProfile() {
     return (
       <div className="p-4 border border-amber-500/30 rounded-lg bg-amber-950/20">
         <h3 className="text-xl font-medium mb-4">
-          {profile?.companyName || "Su Empresa"}
+          {profile?.organizationName || "Su Empresa"}
         </h3>
         <div className="mt-4">
           <h4 className="text-amber-400 mb-2">
@@ -249,7 +249,7 @@ export function CompanyProfile() {
           <div>
             <p className="text-xs text-gray-500 dark:text-gray-400">Empresa</p>
             <p className="font-medium text-gray-900 dark:text-white">
-              {displayData.companyName}
+              {displayData.organizationName}
             </p>
           </div>
           <div>
@@ -283,7 +283,7 @@ export function CompanyProfile() {
           Objetivos de sostenibilidad
         </p>
         <div className="flex flex-wrap gap-2">
-          {displayData.sustainabilityGoals.map((goal) => (
+          {displayData.sustainabilityGoals?.map((goal) => (
             <span
               key={goal}
               className="bg-eco-green/10 text-eco-green text-xs py-1 px-2 rounded-full"

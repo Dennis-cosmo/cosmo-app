@@ -193,7 +193,7 @@ export default function SustainabilityAnalysisResults({
           </p>
           <p className="text-sm text-[#E1E1E1] mt-1">
             {result.sustainableExpenses.length +
-              result.nonSustainableExpenses.length}{" "}
+              result.nonSustainableExpenses.length}
             elementos
           </p>
         </div>

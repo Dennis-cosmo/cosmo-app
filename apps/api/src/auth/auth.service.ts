@@ -258,7 +258,7 @@ export class AuthService {
           lastName: user.lastName,
           isAdmin: user.isAdmin,
           onboardingCompleted: extendedUser.onboardingCompleted || false,
-          companyName: user.companyName,
+          organizationName: user.organizationName,
         },
       };
     } catch (error) {
@@ -320,6 +320,7 @@ export class AuthService {
         userWithAllFields.firstName = registerDto.firstName;
         userWithAllFields.lastName = registerDto.lastName;
         userWithAllFields.registrationType = registerDto.registrationType;
+        userWithAllFields.organizationName = registerDto.organizationName;
         userWithAllFields.isAdmin = false;
         userWithAllFields.status = "active";
         userWithAllFields.emailVerified = false;
@@ -420,9 +421,6 @@ export class AuthService {
     userWithAllFields: any,
     registerDto: RegisterDto
   ) {
-    // Campo obligatorio
-    userWithAllFields.companyName = registerDto.companyName || "";
-
     // Campos opcionales usando helper
     this.assignOptionalFields(userWithAllFields, registerDto, [
       "companyLegalName",
@@ -457,7 +455,7 @@ export class AuthService {
     }
 
     this.logger.debug(
-      `Empresa registrada: ${registerDto.companyName} en países [${registerDto.operatingCountries.join(", ")}]`
+      `Empresa registrada: ${registerDto.organizationName} en países [${registerDto.operatingCountries.join(", ")}]`
     );
   }
 
@@ -497,7 +495,6 @@ export class AuthService {
     const { bankDetails } = registerDto;
 
     // Campos obligatorios
-    userWithAllFields.bankName = bankDetails.bankName;
     userWithAllFields.representativePosition =
       bankDetails.representativePosition;
     userWithAllFields.structuredProducts = bankDetails.structuredProducts;
@@ -508,7 +505,7 @@ export class AuthService {
     ]);
 
     this.logger.debug(
-      `Banco registrado: ${bankDetails.bankName} con representante ${registerDto.authorizedRepresentative} en ${registerDto.operatingCountries.length} países`
+      `Banco registrado: ${registerDto.organizationName} con representante ${registerDto.authorizedRepresentative} en ${registerDto.operatingCountries.length} países`
     );
   }
 
@@ -526,7 +523,6 @@ export class AuthService {
     const { investmentDetails } = registerDto;
 
     // Campos obligatorios
-    userWithAllFields.fundName = investmentDetails.fundName;
     userWithAllFields.investmentType = investmentDetails.investmentType;
 
     // Campos opcionales (documentación KYC/AML)
@@ -537,7 +533,7 @@ export class AuthService {
     ]);
 
     this.logger.debug(
-      `Inversión registrada: ${investmentDetails.fundName} (${investmentDetails.investmentType}) con representante ${registerDto.authorizedRepresentative} en países [${registerDto.operatingCountries.join(", ")}]`
+      `Inversión registrada: ${registerDto.organizationName} (${investmentDetails.investmentType}) con representante ${registerDto.authorizedRepresentative} en países [${registerDto.operatingCountries.join(", ")}]`
     );
   }
 

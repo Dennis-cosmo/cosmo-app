@@ -19,7 +19,7 @@ import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
 
 // Datos estáticos para los gráficos (mantener como respaldo)
 const staticData = {
-  companyName: "ACME GmbH",
+  organizationName: "ACME GmbH",
   period: "Q1 2025",
   sustainabilityScore: "RATIO: 2:4",
 
@@ -144,7 +144,7 @@ export default function Dashboard() {
   const { data: session } = useSession();
   const { profile, loading, error } = useUserProfile();
   const [companyInfo, setCompanyInfo] = useState({
-    companyName: "Cargando...",
+    organizationName: "Cargando...",
     period: "Q1 2025",
     sustainabilityScore: "RATIO: 2:4",
   });
@@ -155,7 +155,7 @@ export default function Dashboard() {
     if (profile) {
       // Actualizar información de la empresa
       setCompanyInfo({
-        companyName: profile.companyName || "Tu Empresa",
+        organizationName: profile.organizationName || "Tu Empresa",
         period: "Q1 2025", // Esto podría venir del backend en el futuro
         sustainabilityScore: "RATIO: 2:4", // Esto podría calcularse en el backend
       });
@@ -199,7 +199,7 @@ export default function Dashboard() {
               <IconPrincipal width={32} height={32} className="ml-2" />
             </div>
             <span className="text-2xl font-semibold tracking-tight">
-              {companyInfo.companyName}
+              {companyInfo.organizationName}
             </span>
           </div>
           <div className="flex gap-3 mt-4 md:mt-0">

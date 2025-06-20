@@ -31,7 +31,7 @@ export default function RegisterPage() {
 
         <div className="text-center mt-6">
           <p className="text-gray-600">
-            ¿Ya tienes una cuenta?{" "}
+            ¿Ya tienes una cuenta?
             <a
               href="/auth/login"
               className="text-eco-green hover:text-lime-accent"

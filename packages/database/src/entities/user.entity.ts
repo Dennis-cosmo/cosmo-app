@@ -81,10 +81,10 @@ export class User {
   })
   registrationType!: RegistrationType;
 
-  // Información de la empresa
   @Column({ nullable: true, type: "varchar" })
-  companyName?: string;
+  organizationName?: string;
 
+  // Información adicional de la empresa (solo para tipo COMPANY)
   @Column({ nullable: true, type: "varchar" })
   companyLegalName?: string;
 
@@ -150,9 +150,6 @@ export class User {
 
   // CAMPOS ESPECÍFICOS PARA BANCOS (BANK)
   @Column({ nullable: true, type: "varchar" })
-  bankName?: string;
-
-  @Column({ nullable: true, type: "varchar" })
   representativePosition?: string;
 
   @Column({ nullable: true, type: "simple-array" })
@@ -162,9 +159,6 @@ export class User {
   regulatoryLicense?: string;
 
   // CAMPOS ESPECÍFICOS PARA INVERSIONES (INVESTMENT)
-  @Column({ nullable: true, type: "varchar" })
-  fundName?: string;
-
   @Column({
     nullable: true,
     type: "enum",

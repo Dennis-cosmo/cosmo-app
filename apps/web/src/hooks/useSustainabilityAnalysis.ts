@@ -49,7 +49,7 @@ export function useSustainabilityAnalysis() {
         euTaxonomySectorIds: profile?.euTaxonomySectorIds || [],
         euTaxonomySectorNames: profile?.euTaxonomySectorNames || [],
         euTaxonomyActivities: profile?.euTaxonomyActivities || [],
-        companyName: profile?.companyName || "",
+        organizationName: profile?.organizationName || "",
       };
       // 1. Solicitar el análisis y obtener jobId
       const response = await fetchApi("/ai/analyze-sustainability", {

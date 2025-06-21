@@ -379,19 +379,61 @@ const registrationTypeInfo = {
     title: "Registro de Empresa",
     description:
       "Para empresas que buscan clasificar y reportar sus actividades según la taxonomía de la UE",
-    icon: "🏢",
+    icon: (
+      <svg
+        className="w-8 h-8 text-emerald-400"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+        />
+      </svg>
+    ),
   },
   [RegistrationType.BANK]: {
     title: "Registro de Banco",
     description:
       "Para instituciones financieras que ofrecen productos estructurados sostenibles",
-    icon: "🏦",
+    icon: (
+      <svg
+        className="w-8 h-8 text-emerald-400"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M4 7l8-4 8 4M6 7v14M18 7v14"
+        />
+      </svg>
+    ),
   },
   [RegistrationType.INVESTMENT]: {
     title: "Registro de Inversión",
     description:
       "Para fondos de inversión y gestoras especializadas en inversión sostenible",
-    icon: "📈",
+    icon: (
+      <svg
+        className="w-8 h-8 text-emerald-400"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+        />
+      </svg>
+    ),
   },
 };
 
@@ -591,7 +633,11 @@ export default function RegisterForm() {
       case RegistrationType.COMPANY:
         return [
           { number: 1, title: "Tipo", description: "Tipo de registro" },
-          { number: 2, title: "Cuenta", description: "Información básica" },
+          {
+            number: 2,
+            title: "Cuenta",
+            description: "Información de la cuenta",
+          },
           {
             number: 3,
             title: "Empresa",
@@ -616,7 +662,11 @@ export default function RegisterForm() {
       case RegistrationType.BANK:
         return [
           { number: 1, title: "Tipo", description: "Tipo de registro" },
-          { number: 2, title: "Cuenta", description: "Información básica" },
+          {
+            number: 2,
+            title: "Cuenta",
+            description: "Información de la cuenta",
+          },
           {
             number: 3,
             title: "Banco",
@@ -636,7 +686,11 @@ export default function RegisterForm() {
       case RegistrationType.INVESTMENT:
         return [
           { number: 1, title: "Tipo", description: "Tipo de registro" },
-          { number: 2, title: "Cuenta", description: "Información básica" },
+          {
+            number: 2,
+            title: "Cuenta",
+            description: "Información de la cuenta",
+          },
           { number: 3, title: "Inversión", description: "Detalles del fondo" },
           {
             number: 4,
@@ -1218,44 +1272,52 @@ export default function RegisterForm() {
   const renderRegistrationTypeStep = () => (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Selecciona el tipo de registro
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Elige la opción que mejor describa tu organización
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {Object.entries(registrationTypeInfo).map(([key, info]) => (
           <div
             key={key}
-            className={`border-2 rounded-lg p-6 cursor-pointer transition-all hover:shadow-lg ${
+            className={`border-2 rounded-xl p-8 cursor-pointer transition-all duration-300 hover:shadow-2xl hover:scale-105 ${
               formData.registrationType === key
-                ? "border-green-500 bg-green-50"
-                : "border-gray-200 hover:border-gray-300"
+                ? "border-emerald-400 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 shadow-emerald-500/25 shadow-xl"
+                : "border-emerald-900/30 hover:border-emerald-500/50 bg-cosmo-800/40 backdrop-blur-sm"
             }`}
             onClick={() => {
               handleChangeRegistrationType(key as RegistrationType);
             }}
           >
             <div className="text-center">
-              <div className="text-4xl mb-3">{info.icon}</div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <div className="flex justify-center mb-4">
+                <div
+                  className={`p-4 rounded-xl ${formData.registrationType === key ? "bg-emerald-500/20" : "bg-emerald-900/20"}`}
+                >
+                  {info.icon}
+                </div>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-3">
                 {info.title}
               </h3>
-              <p className="text-sm text-gray-600">{info.description}</p>
+              <p className="text-sm text-white/70 leading-relaxed">
+                {info.description}
+              </p>
             </div>
-            <div className="mt-4 flex justify-center">
+            <div className="mt-6 flex justify-center">
               <div
-                className={`w-4 h-4 rounded-full border-2 ${
+                className={`w-5 h-5 rounded-full border-2 transition-all duration-200 ${
                   formData.registrationType === key
-                    ? "bg-green-500 border-green-500"
-                    : "border-gray-300"
+                    ? "bg-emerald-400 border-emerald-400 shadow-lg shadow-emerald-400/30"
+                    : "border-emerald-700/50"
                 }`}
               >
                 {formData.registrationType === key && (
-                  <div className="w-full h-full rounded-full bg-white scale-50"></div>
+                  <div className="w-full h-full rounded-full bg-white scale-50 transition-transform duration-200"></div>
                 )}
               </div>
             </div>
@@ -1264,24 +1326,26 @@ export default function RegisterForm() {
       </div>
 
       {errors.registrationType && (
-        <p className="text-red-500 text-sm mt-2">{errors.registrationType}</p>
+        <p className="text-red-400 text-sm mt-4 text-center">
+          {errors.registrationType}
+        </p>
       )}
     </div>
   );
 
   // Renderizar paso de información básica
   const renderBasicInfoStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Información de la cuenta
         </h2>
-        <p className="text-gray-600">Crea tu cuenta para comenzar</p>
+        <p className="text-white/70 text-lg">Crea tu cuenta para comenzar</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Nombre *
           </label>
           <input
@@ -1289,18 +1353,18 @@ export default function RegisterForm() {
             name="firstName"
             value={formData.firstName}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.firstName ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.firstName ? "border-red-500/50" : ""
             }`}
             placeholder="Tu nombre"
           />
           {errors.firstName && (
-            <p className="text-red-500 text-sm mt-1">{errors.firstName}</p>
+            <p className="text-red-400 text-sm mt-1">{errors.firstName}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Apellido *
           </label>
           <input
@@ -1308,19 +1372,19 @@ export default function RegisterForm() {
             name="lastName"
             value={formData.lastName}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.lastName ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.lastName ? "border-red-500/50" : ""
             }`}
             placeholder="Tu apellido"
           />
           {errors.lastName && (
-            <p className="text-red-500 text-sm mt-1">{errors.lastName}</p>
+            <p className="text-red-400 text-sm mt-1">{errors.lastName}</p>
           )}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Email *
         </label>
         <input
@@ -1328,19 +1392,19 @@ export default function RegisterForm() {
           name="email"
           value={formData.email}
           onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-            errors.email ? "border-red-500" : "border-gray-300"
+          className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+            errors.email ? "border-red-500/50" : ""
           }`}
           placeholder="tu@email.com"
         />
         {errors.email && (
-          <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+          <p className="text-red-400 text-sm mt-1">{errors.email}</p>
         )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Contraseña *
           </label>
           <input
@@ -1348,18 +1412,18 @@ export default function RegisterForm() {
             name="password"
             value={formData.password}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.password ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.password ? "border-red-500/50" : ""
             }`}
             placeholder="••••••••"
           />
           {errors.password && (
-            <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+            <p className="text-red-400 text-sm mt-1">{errors.password}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Confirmar contraseña *
           </label>
           <input
@@ -1367,13 +1431,13 @@ export default function RegisterForm() {
             name="confirmPassword"
             value={formData.confirmPassword}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.confirmPassword ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.confirmPassword ? "border-red-500/50" : ""
             }`}
             placeholder="••••••••"
           />
           {errors.confirmPassword && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-red-400 text-sm mt-1">
               {errors.confirmPassword}
             </p>
           )}
@@ -1381,10 +1445,10 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Países de operación *
         </label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto border border-gray-200 rounded-md p-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto bg-cosmo-800/30 border border-emerald-900/20 rounded-lg p-3">
           {operatingCountryOptions.map((country) => (
             <label key={country.value} className="flex items-center space-x-2">
               <input
@@ -1397,14 +1461,14 @@ export default function RegisterForm() {
                     e.target.checked
                   )
                 }
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-emerald-500 bg-transparent border border-emerald-700/40 rounded focus:ring-emerald-500/30 focus:ring-2"
               />
-              <span className="text-sm">{country.label}</span>
+              <span className="text-sm text-white/80">{country.label}</span>
             </label>
           ))}
         </div>
         {errors.operatingCountries && (
-          <p className="text-red-500 text-sm mt-1">
+          <p className="text-red-400 text-sm mt-1">
             {errors.operatingCountries}
           </p>
         )}
@@ -1414,17 +1478,19 @@ export default function RegisterForm() {
 
   // Renderizar paso de información específica de empresa
   const renderCompanyStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Información de la empresa
         </h2>
-        <p className="text-gray-600">Proporciona los detalles de tu empresa</p>
+        <p className="text-white/70 text-lg">
+          Proporciona los detalles de tu empresa
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             {formData.registrationType === RegistrationType.COMPANY
               ? "Nombre de la empresa *"
               : formData.registrationType === RegistrationType.BANK
@@ -1436,8 +1502,8 @@ export default function RegisterForm() {
             name="organizationName"
             value={formData.organizationName}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.organizationName ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.organizationName ? "border-red-500/50" : ""
             }`}
             placeholder={
               formData.registrationType === RegistrationType.COMPANY
@@ -1448,14 +1514,14 @@ export default function RegisterForm() {
             }
           />
           {errors.organizationName && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-red-400 text-sm mt-1">
               {errors.organizationName}
             </p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Nombre legal de la empresa
           </label>
           <input
@@ -1463,15 +1529,15 @@ export default function RegisterForm() {
             name="companyLegalName"
             value={formData.companyLegalName}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
             placeholder="Nombre legal/fiscal"
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             NIF/CIF
           </label>
           <input
@@ -1479,23 +1545,27 @@ export default function RegisterForm() {
             name="taxId"
             value={formData.taxId}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
             placeholder="A12345678"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Tamaño de la empresa
           </label>
           <select
             name="companySize"
             value={formData.companySize}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
           >
             {companySizeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option
+                key={option.value}
+                value={option.value}
+                className="bg-cosmo-800 text-white"
+              >
                 {option.label}
               </option>
             ))}
@@ -1503,19 +1573,23 @@ export default function RegisterForm() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Sector
           </label>
           <select
             name="industry"
             value={formData.industry}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
           >
             {industryOptions.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option
+                key={option.value}
+                value={option.value}
+                className="bg-cosmo-800 text-white"
+              >
                 {option.label}
               </option>
             ))}
@@ -1523,7 +1597,7 @@ export default function RegisterForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Sitio web
           </label>
           <input
@@ -1531,19 +1605,19 @@ export default function RegisterForm() {
             name="website"
             value={formData.website}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.website ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.website ? "border-red-500/50" : ""
             }`}
             placeholder="https://tuempresa.com"
           />
           {errors.website && (
-            <p className="text-red-500 text-sm mt-1">{errors.website}</p>
+            <p className="text-red-400 text-sm mt-1">{errors.website}</p>
           )}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Dirección
         </label>
         <textarea
@@ -1551,28 +1625,67 @@ export default function RegisterForm() {
           value={formData.address}
           onChange={handleChange}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder="Dirección completa de la empresa"
         />
+      </div>
+
+      {/* Países de operación */}
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          Países de operación *
+        </label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {operatingCountryOptions.map((country) => (
+            <label
+              key={country.value}
+              className="flex items-center space-x-2 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                name="operatingCountries"
+                value={country.value}
+                checked={formData.operatingCountries.includes(country.value)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  const value = e.target.value;
+                  setFormData((prev) => ({
+                    ...prev,
+                    operatingCountries: checked
+                      ? [...prev.operatingCountries, value]
+                      : prev.operatingCountries.filter((c) => c !== value),
+                  }));
+                }}
+                className="w-4 h-4 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2"
+              />
+              <span className="text-white/80 text-sm">{country.label}</span>
+            </label>
+          ))}
+        </div>
+        {errors.operatingCountries && (
+          <p className="text-red-400 text-sm mt-2">
+            {errors.operatingCountries}
+          </p>
+        )}
       </div>
     </div>
   );
 
   // Renderizar paso de información específica de banco
   const renderBankStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Información del banco
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Proporciona los detalles de tu institución financiera
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Nombre del banco *
           </label>
           <input
@@ -1580,20 +1693,20 @@ export default function RegisterForm() {
             name="organizationName"
             value={formData.organizationName}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.organizationName ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.organizationName ? "border-red-500/50" : ""
             }`}
             placeholder="Nombre del banco"
           />
           {errors.organizationName && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-red-400 text-sm mt-1">
               {errors.organizationName}
             </p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Representante autorizado *
           </label>
           <input
@@ -1601,24 +1714,22 @@ export default function RegisterForm() {
             name="authorizedRepresentative"
             value={formData.authorizedRepresentative}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.authorizedRepresentative
-                ? "border-red-500"
-                : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.authorizedRepresentative ? "border-red-500/50" : ""
             }`}
             placeholder="Nombre del representante autorizado"
           />
           {errors.authorizedRepresentative && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-red-400 text-sm mt-1">
               {errors.authorizedRepresentative}
             </p>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Cargo del representante *
           </label>
           <input
@@ -1631,57 +1742,96 @@ export default function RegisterForm() {
                 e.target.value
               )
             }
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
               errors["bankDetails.representativePosition"]
-                ? "border-red-500"
-                : "border-gray-300"
+                ? "border-red-500/50"
+                : ""
             }`}
             placeholder="Director, Gerente, etc."
           />
           {errors["bankDetails.representativePosition"] && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-red-400 text-sm mt-1">
               {errors["bankDetails.representativePosition"]}
             </p>
           )}
         </div>
+
+        <div>
+          <label className="block text-white/80 text-sm font-medium mb-2">
+            Licencia regulatoria
+          </label>
+          <input
+            type="text"
+            value={formData.bankDetails.regulatoryLicense}
+            onChange={(e) =>
+              handleNestedChange(
+                "bankDetails",
+                "regulatoryLicense",
+                e.target.value
+              )
+            }
+            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
+            placeholder="Número de licencia o autorización"
+          />
+        </div>
       </div>
 
+      {/* Países de operación */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Licencia regulatoria
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          Países de operación *
         </label>
-        <input
-          type="text"
-          value={formData.bankDetails.regulatoryLicense}
-          onChange={(e) =>
-            handleNestedChange(
-              "bankDetails",
-              "regulatoryLicense",
-              e.target.value
-            )
-          }
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-          placeholder="Número de licencia o autorización"
-        />
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {operatingCountryOptions.map((country) => (
+            <label
+              key={country.value}
+              className="flex items-center space-x-2 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                name="operatingCountries"
+                value={country.value}
+                checked={formData.operatingCountries.includes(country.value)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  const value = e.target.value;
+                  setFormData((prev) => ({
+                    ...prev,
+                    operatingCountries: checked
+                      ? [...prev.operatingCountries, value]
+                      : prev.operatingCountries.filter((c) => c !== value),
+                  }));
+                }}
+                className="w-4 h-4 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2"
+              />
+              <span className="text-white/80 text-sm">{country.label}</span>
+            </label>
+          ))}
+        </div>
+        {errors.operatingCountries && (
+          <p className="text-red-400 text-sm mt-2">
+            {errors.operatingCountries}
+          </p>
+        )}
       </div>
     </div>
   );
 
   // Renderizar paso de información específica de inversión
   const renderInvestmentStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Información de inversión
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Proporciona los detalles de tu fondo de inversión
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Nombre del fondo *
           </label>
           <input
@@ -1689,20 +1839,20 @@ export default function RegisterForm() {
             name="organizationName"
             value={formData.organizationName}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.organizationName ? "border-red-500" : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.organizationName ? "border-red-500/50" : ""
             }`}
             placeholder="Nombre del fondo de inversión"
           />
           {errors.organizationName && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-red-400 text-sm mt-1">
               {errors.organizationName}
             </p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Representante autorizado *
           </label>
           <input
@@ -1710,15 +1860,13 @@ export default function RegisterForm() {
             name="authorizedRepresentative"
             value={formData.authorizedRepresentative}
             onChange={handleChange}
-            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-              errors.authorizedRepresentative
-                ? "border-red-500"
-                : "border-gray-300"
+            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+              errors.authorizedRepresentative ? "border-red-500/50" : ""
             }`}
             placeholder="Nombre del representante autorizado"
           />
           {errors.authorizedRepresentative && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-red-400 text-sm mt-1">
               {errors.authorizedRepresentative}
             </p>
           )}
@@ -1726,7 +1874,7 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Tipo de inversión *
         </label>
         <select
@@ -1738,29 +1886,31 @@ export default function RegisterForm() {
               e.target.value
             )
           }
-          className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
+          className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm ${
             errors["investmentDetails.investmentType"]
-              ? "border-red-500"
-              : "border-gray-300"
+              ? "border-red-500/50"
+              : ""
           }`}
         >
-          <option value="">Seleccionar...</option>
+          <option value="" className="bg-cosmo-800 text-white">
+            Seleccionar...
+          </option>
           {Object.values(InvestmentType).map((type) => (
-            <option key={type} value={type}>
+            <option key={type} value={type} className="bg-cosmo-800 text-white">
               {type}
             </option>
           ))}
         </select>
         {errors["investmentDetails.investmentType"] && (
-          <p className="text-red-500 text-sm mt-1">
+          <p className="text-red-400 text-sm mt-1">
             {errors["investmentDetails.investmentType"]}
           </p>
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Registro de entidad legal
           </label>
           <input
@@ -1773,13 +1923,13 @@ export default function RegisterForm() {
                 e.target.value
               )
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
             placeholder="Número de registro legal"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-white/80 text-sm font-medium mb-2">
             Beneficiario final último
           </label>
           <input
@@ -1792,22 +1942,61 @@ export default function RegisterForm() {
                 e.target.value
               )
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
             placeholder="Nombre del beneficiario final"
           />
         </div>
+      </div>
+
+      {/* Países de operación */}
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          Países de operación *
+        </label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {operatingCountryOptions.map((country) => (
+            <label
+              key={country.value}
+              className="flex items-center space-x-2 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                name="operatingCountries"
+                value={country.value}
+                checked={formData.operatingCountries.includes(country.value)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  const value = e.target.value;
+                  setFormData((prev) => ({
+                    ...prev,
+                    operatingCountries: checked
+                      ? [...prev.operatingCountries, value]
+                      : prev.operatingCountries.filter((c) => c !== value),
+                  }));
+                }}
+                className="w-4 h-4 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2"
+              />
+              <span className="text-white/80 text-sm">{country.label}</span>
+            </label>
+          ))}
+        </div>
+        {errors.operatingCountries && (
+          <p className="text-red-400 text-sm mt-2">
+            {errors.operatingCountries}
+          </p>
+        )}
       </div>
     </div>
   );
 
   // Renderizar paso de taxonomía de la UE (solo para empresas)
   const renderTaxonomyStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Taxonomía de la UE
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Clasifica las actividades de tu empresa según la taxonomía de la UE
         </p>
       </div>
@@ -1822,11 +2011,11 @@ export default function RegisterForm() {
         />
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
+      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-6 backdrop-blur-sm">
         <div className="flex">
           <div className="flex-shrink-0">
             <svg
-              className="h-5 w-5 text-blue-400"
+              className="h-6 w-6 text-emerald-400"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -1837,11 +2026,11 @@ export default function RegisterForm() {
               />
             </svg>
           </div>
-          <div className="ml-3">
-            <h3 className="text-sm font-medium text-blue-800">
+          <div className="ml-4">
+            <h3 className="text-lg font-semibold text-white">
               Información sobre la taxonomía
             </h3>
-            <div className="mt-2 text-sm text-blue-700">
+            <div className="mt-2 text-white/80">
               <p>
                 Puedes seleccionar hasta 3 actividades que mejor describan las
                 operaciones principales de tu empresa. Esto nos ayudará a
@@ -1856,25 +2045,25 @@ export default function RegisterForm() {
 
   // Renderizar paso de productos estructurados (solo para bancos)
   const renderStructuredProductsStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Productos estructurados
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Selecciona los productos sostenibles que ofreces
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-4">
+        <label className="block text-white/80 text-sm font-medium mb-4">
           Productos estructurados sostenibles *
         </label>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {structuredProductsOptions.map((product) => (
             <label
               key={product.value}
-              className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+              className="flex items-center space-x-3 p-4 border border-emerald-900/20 rounded-lg hover:bg-emerald-500/10 cursor-pointer transition-all duration-200 bg-cosmo-800/30 backdrop-blur-sm"
             >
               <input
                 type="checkbox"
@@ -1892,21 +2081,23 @@ export default function RegisterForm() {
                     }
                   )
                 }
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2"
               />
-              <span className="text-sm font-medium">{product.label}</span>
+              <span className="text-white/80 text-sm font-medium">
+                {product.label}
+              </span>
             </label>
           ))}
         </div>
         {errors["bankDetails.structuredProducts"] && (
-          <p className="text-red-500 text-sm mt-2">
+          <p className="text-red-400 text-sm mt-2">
             {errors["bankDetails.structuredProducts"]}
           </p>
         )}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Licencia regulatoria adicional
         </label>
         <textarea
@@ -1919,7 +2110,7 @@ export default function RegisterForm() {
             )
           }
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder="Información adicional sobre licencias o certificaciones regulatorias"
         />
       </div>
@@ -1928,18 +2119,18 @@ export default function RegisterForm() {
 
   // Renderizar paso de documentación KYC (solo para inversiones)
   const renderKYCStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Documentación y certificaciones
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Información adicional para verificación KYC
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Registro de entidad legal
         </label>
         <input
@@ -1952,13 +2143,13 @@ export default function RegisterForm() {
               e.target.value
             )
           }
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder="Número de registro en el regulador correspondiente"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Beneficiario final último
         </label>
         <input
@@ -1971,13 +2162,13 @@ export default function RegisterForm() {
               e.target.value
             )
           }
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder="Nombre completo del beneficiario final"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Ruta de certificación ESG
         </label>
         <textarea
@@ -1990,16 +2181,16 @@ export default function RegisterForm() {
             )
           }
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder="Describe tu estrategia de certificación ESG y los estándares que sigues"
         />
       </div>
 
-      <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4">
+      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-6 backdrop-blur-sm">
         <div className="flex">
           <div className="flex-shrink-0">
             <svg
-              className="h-5 w-5 text-yellow-400"
+              className="h-6 w-6 text-amber-400"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -2010,11 +2201,11 @@ export default function RegisterForm() {
               />
             </svg>
           </div>
-          <div className="ml-3">
-            <h3 className="text-sm font-medium text-yellow-800">
+          <div className="ml-4">
+            <h3 className="text-lg font-semibold text-white">
               Verificación de documentos
             </h3>
-            <div className="mt-2 text-sm text-yellow-700">
+            <div className="mt-2 text-white/80">
               <p>
                 Es posible que necesitemos verificar algunos de estos documentos
                 durante el proceso de revisión de la cuenta.
@@ -2028,28 +2219,32 @@ export default function RegisterForm() {
 
   // Renderizar paso de sostenibilidad (solo para empresas)
   const renderSustainabilityStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Objetivos de sostenibilidad
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Cuéntanos sobre tus iniciativas de sostenibilidad
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Nivel de madurez en sostenibilidad
         </label>
         <select
           name="sustainabilityLevel"
           value={formData.sustainabilityLevel}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
         >
           {sustainabilityLevelOptions.map((option) => (
-            <option key={option.value} value={option.value}>
+            <option
+              key={option.value}
+              value={option.value}
+              className="bg-cosmo-800 text-white"
+            >
               {option.label}
             </option>
           ))}
@@ -2057,14 +2252,14 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-4">
+        <label className="block text-white/80 text-sm font-medium mb-4">
           Objetivos de sostenibilidad
         </label>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {sustainabilityGoalsOptions.map((goal) => (
             <label
               key={goal.value}
-              className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+              className="flex items-center space-x-3 p-4 border border-emerald-900/20 rounded-lg hover:bg-emerald-500/10 cursor-pointer transition-all duration-200 bg-cosmo-800/30 backdrop-blur-sm"
             >
               <input
                 type="checkbox"
@@ -2076,23 +2271,23 @@ export default function RegisterForm() {
                     e.target.checked
                   )
                 }
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2"
               />
-              <span className="text-sm">{goal.label}</span>
+              <span className="text-white/80 text-sm">{goal.label}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-4">
+        <label className="block text-white/80 text-sm font-medium mb-4">
           Certificaciones actuales
         </label>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {certificationsOptions.map((cert) => (
             <label
               key={cert.value}
-              className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
+              className="flex items-center space-x-3 p-4 border border-emerald-900/20 rounded-lg hover:bg-emerald-500/10 cursor-pointer transition-all duration-200 bg-cosmo-800/30 backdrop-blur-sm"
             >
               <input
                 type="checkbox"
@@ -2104,26 +2299,30 @@ export default function RegisterForm() {
                     e.target.checked
                   )
                 }
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2"
               />
-              <span className="text-sm">{cert.label}</span>
+              <span className="text-white/80 text-sm">{cert.label}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Presupuesto anual para sostenibilidad
         </label>
         <select
           name="sustainabilityBudgetRange"
           value={formData.sustainabilityBudgetRange}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
         >
           {budgetRangeOptions.map((option) => (
-            <option key={option.value} value={option.value}>
+            <option
+              key={option.value}
+              value={option.value}
+              className="bg-cosmo-800 text-white"
+            >
               {option.label}
             </option>
           ))}
@@ -2131,7 +2330,7 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-white/80 text-sm font-medium mb-2">
           Notas adicionales
         </label>
         <textarea
@@ -2139,7 +2338,7 @@ export default function RegisterForm() {
           value={formData.sustainabilityNotes}
           onChange={handleChange}
           rows={4}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder="Cuéntanos más sobre tus iniciativas de sostenibilidad, desafíos o planes futuros..."
         />
       </div>
@@ -2148,25 +2347,25 @@ export default function RegisterForm() {
 
   // Renderizar paso de verificación (términos y condiciones)
   const renderVerificationStep = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+        <h2 className="text-3xl font-bold text-white mb-3">
           Verificación y términos
         </h2>
-        <p className="text-gray-600">
+        <p className="text-white/70 text-lg">
           Acepta los términos para completar el registro
         </p>
       </div>
 
-      <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">
+      <div className="bg-cosmo-800/40 border border-emerald-900/20 rounded-xl p-8 backdrop-blur-sm">
+        <h3 className="text-xl font-semibold text-white mb-6">
           Resumen de tu registro
         </h3>
 
-        <div className="space-y-3 text-sm">
+        <div className="space-y-4 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-600">Tipo de registro:</span>
-            <span className="font-medium">
+            <span className="text-white/70">Tipo de registro:</span>
+            <span className="font-medium text-white">
               {formData.registrationType &&
                 registrationTypeInfo[
                   formData.registrationType as RegistrationType
@@ -2175,31 +2374,33 @@ export default function RegisterForm() {
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">Nombre:</span>
-            <span className="font-medium">
+            <span className="text-white/70">Nombre:</span>
+            <span className="font-medium text-white">
               {formData.firstName} {formData.lastName}
             </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">Email:</span>
-            <span className="font-medium">{formData.email}</span>
+            <span className="text-white/70">Email:</span>
+            <span className="font-medium text-white">{formData.email}</span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">
+            <span className="text-white/70">
               {formData.registrationType === RegistrationType.COMPANY
                 ? "Empresa:"
                 : formData.registrationType === RegistrationType.BANK
                   ? "Banco:"
                   : "Fondo:"}
             </span>
-            <span className="font-medium">{formData.organizationName}</span>
+            <span className="font-medium text-white">
+              {formData.organizationName}
+            </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-gray-600">Países:</span>
-            <span className="font-medium">
+            <span className="text-white/70">Países:</span>
+            <span className="font-medium text-white">
               {formData.operatingCountries
                 .map(
                   (country) =>
@@ -2211,23 +2412,23 @@ export default function RegisterForm() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        <label className="flex items-start space-x-3">
+      <div className="space-y-6">
+        <label className="flex items-start space-x-3 cursor-pointer">
           <input
             type="checkbox"
             name="acceptTerms"
             checked={formData.acceptTerms}
             onChange={handleChange}
-            className={`w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mt-1 ${
-              errors.acceptTerms ? "border-red-500" : ""
+            className={`w-5 h-5 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2 mt-1 ${
+              errors.acceptTerms ? "border-red-500/50" : ""
             }`}
           />
-          <span className="text-sm text-gray-700">
+          <span className="text-white/80">
             Acepto los
             <button
               type="button"
               onClick={() => setIsTermsModalOpen(true)}
-              className="text-green-600 hover:text-green-500 underline"
+              className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-400/50 hover:decoration-emerald-300 mx-1"
             >
               términos y condiciones
             </button>
@@ -2235,25 +2436,25 @@ export default function RegisterForm() {
           </span>
         </label>
         {errors.acceptTerms && (
-          <p className="text-red-500 text-sm ml-7">{errors.acceptTerms}</p>
+          <p className="text-red-400 text-sm ml-8">{errors.acceptTerms}</p>
         )}
 
-        <label className="flex items-start space-x-3">
+        <label className="flex items-start space-x-3 cursor-pointer">
           <input
             type="checkbox"
             name="acceptPrivacy"
             checked={formData.acceptPrivacy}
             onChange={handleChange}
-            className={`w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mt-1 ${
-              errors.acceptPrivacy ? "border-red-500" : ""
+            className={`w-5 h-5 text-emerald-500 bg-cosmo-800/30 border-emerald-900/20 rounded focus:ring-emerald-500/30 focus:ring-2 mt-1 ${
+              errors.acceptPrivacy ? "border-red-500/50" : ""
             }`}
           />
-          <span className="text-sm text-gray-700">
+          <span className="text-white/80">
             Acepto la
             <button
               type="button"
               onClick={() => setIsPrivacyModalOpen(true)}
-              className="text-green-600 hover:text-green-500 underline"
+              className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-400/50 hover:decoration-emerald-300 mx-1"
             >
               política de privacidad
             </button>
@@ -2261,15 +2462,15 @@ export default function RegisterForm() {
           </span>
         </label>
         {errors.acceptPrivacy && (
-          <p className="text-red-500 text-sm ml-7">{errors.acceptPrivacy}</p>
+          <p className="text-red-400 text-sm ml-8">{errors.acceptPrivacy}</p>
         )}
       </div>
 
-      <div className="bg-green-50 border border-green-200 rounded-md p-4">
+      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-6 backdrop-blur-sm">
         <div className="flex">
           <div className="flex-shrink-0">
             <svg
-              className="h-5 w-5 text-green-400"
+              className="h-6 w-6 text-emerald-400"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -2280,11 +2481,11 @@ export default function RegisterForm() {
               />
             </svg>
           </div>
-          <div className="ml-3">
-            <h3 className="text-sm font-medium text-green-800">
+          <div className="ml-4">
+            <h3 className="text-lg font-semibold text-white">
               ¡Casi terminamos!
             </h3>
-            <div className="mt-2 text-sm text-green-700">
+            <div className="mt-2 text-white/80">
               <p>
                 Una vez que completes el registro, recibirás un email de
                 confirmación y podrás acceder inmediatamente a tu panel de
@@ -2301,13 +2502,9 @@ export default function RegisterForm() {
   const renderCurrentStep = () => {
     switch (step) {
       case 1:
-        // Paso de selección de tipo
         return renderRegistrationTypeStep();
-
       case 2:
-        // Paso de información básica (común para todos)
         return renderBasicInfoStep();
-
       case 3:
         // Paso específico según tipo de registro
         if (formData.registrationType === RegistrationType.COMPANY) {
@@ -2352,40 +2549,24 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-4xl">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          {/* Header */}
-          <div className="sm:mx-auto sm:w-full sm:max-w-md mb-8">
-            <h1 className="text-center text-3xl font-extrabold text-gray-900">
-              Crear cuenta
-            </h1>
-            <p className="mt-2 text-center text-sm text-gray-600">
-              ¿Ya tienes una cuenta?
-              <Link
-                href="/login"
-                className="font-medium text-green-600 hover:text-green-500"
-              >
-                Inicia sesión
-              </Link>
-            </p>
-          </div>
-
+    <div className="min-h-screen flex flex-col justify-center py-16 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full">
+        <div className="px-6 shadow-2xl sm:rounded-2xl sm:px-12 backdrop-blur-sm">
           {/* Progress bar */}
           {formData.registrationType && (
-            <div className="mb-8">
+            <div className="mb-12 flex flex-col items-center gap-8">
               {/* Tipo de registro seleccionado */}
-              <div className="text-center mb-4">
-                <div className="inline-flex items-center px-4 py-2 bg-green-50 border border-green-200 rounded-lg">
-                  <span className="text-2xl mr-2">
+              <div className="text-center ">
+                <div className="inline-flex items-center px-6 py-4 bg-gradient-to-r from-emerald-500/10 to-emerald-600/10 border border-emerald-500/30 rounded-xl backdrop-blur-sm">
+                  <div className="flex items-center justify-center w-12 h-12 bg-emerald-500/20 rounded-lg mr-4">
                     {
                       registrationTypeInfo[
                         formData.registrationType as RegistrationType
                       ]?.icon
                     }
-                  </span>
+                  </div>
                   <div className="text-left">
-                    <p className="text-sm font-medium text-green-800">
+                    <p className="text-lg font-semibold text-white">
                       {formData.registrationType &&
                         registrationTypeInfo[
                           formData.registrationType as RegistrationType
@@ -2394,7 +2575,7 @@ export default function RegisterForm() {
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="text-xs text-green-600 hover:text-green-500 underline"
+                      className="text-sm text-emerald-400 hover:text-emerald-300 underline decoration-emerald-400/50 hover:decoration-emerald-300 transition-colors duration-200"
                     >
                       Cambiar tipo de registro
                     </button>
@@ -2406,37 +2587,35 @@ export default function RegisterForm() {
                 {steps.map((s, index) => (
                   <div key={s.number} className="flex items-center">
                     <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                      className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300 ${
                         step >= s.number
-                          ? "bg-green-600 text-white"
-                          : "bg-gray-200 text-gray-500"
+                          ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/30"
+                          : "bg-cosmo-800/50 text-white/40 border border-emerald-900/30"
                       }`}
                     >
                       {s.number}
                     </div>
                     {index < steps.length - 1 && (
                       <div
-                        className={`w-12 h-1 mx-2 ${
-                          step > s.number ? "bg-green-600" : "bg-gray-200"
+                        className={`w-16 h-1 mx-3 rounded-full transition-all duration-500 ${
+                          step > s.number ? "bg-emerald-500" : "bg-cosmo-800/50"
                         }`}
                       />
                     )}
                   </div>
                 ))}
               </div>
-              <div className="mt-4 text-center">
-                <h3 className="text-lg font-medium text-gray-900">
+              {/* <div className="text-center">
+                <h3 className="text-xl font-semibold text-white mb-2">
                   {steps[step - 1]?.title}
                 </h3>
-                <p className="text-sm text-gray-600">
-                  {steps[step - 1]?.description}
-                </p>
-              </div>
+                <p className="text-white/70">{steps[step - 1]?.description}</p>
+              </div> */}
             </div>
           )}
 
           {/* Form content */}
-          <div className="mb-8">{renderCurrentStep()}</div>
+          <div className="mb-12">{renderCurrentStep()}</div>
 
           {/* Debug: Botón de validación manual (solo en desarrollo) */}
           {process.env.NODE_ENV === "development" && (
@@ -2478,15 +2657,15 @@ export default function RegisterForm() {
           )}
 
           {/* Navigation buttons */}
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center">
             <button
               type="button"
               onClick={handlePrevious}
               disabled={step <= 1}
-              className={`px-4 py-2 border border-gray-300 rounded-md text-sm font-medium ${
+              className={`px-6 py-3 border rounded-xl text-sm font-medium transition-all duration-200 ${
                 step <= 1
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-gray-700 hover:bg-gray-50"
+                  ? "text-white/30 cursor-not-allowed bg-cosmo-800/20 border-emerald-900/20"
+                  : "text-white border-emerald-500/30 hover:bg-emerald-500/10 hover:border-emerald-400 backdrop-blur-sm"
               }`}
             >
               Anterior
@@ -2496,26 +2675,56 @@ export default function RegisterForm() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700"
+                className="w-auto bg-eco-green hover:bg-emerald-400 text-black font-medium py-2.5 px-6 rounded-lg transition-all duration-200 hover:scale-[1.02] relative overflow-hidden group"
               >
-                Siguiente
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 via-emerald-400/30 to-emerald-400/0 group-hover:translate-x-full transition-transform duration-1000"></div>
+                <span className="relative">Siguiente</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleSubmit}
                 disabled={isLoading}
-                className="px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700 disabled:opacity-50"
+                className="w-auto bg-eco-green hover:bg-emerald-400 text-black font-medium py-2.5 px-6 rounded-lg transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 relative overflow-hidden group"
               >
-                {isLoading ? "Registrando..." : "Crear cuenta"}
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 via-emerald-400/30 to-emerald-400/0 group-hover:translate-x-full transition-transform duration-1000"></div>
+                <span className="relative">
+                  {isLoading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <svg
+                        className="animate-spin h-5 w-5"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      Registrando...
+                    </div>
+                  ) : (
+                    "Crear cuenta"
+                  )}
+                </span>
               </button>
             )}
           </div>
 
           {/* General error */}
           {generalError && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
-              <p className="text-red-700 text-sm">{generalError}</p>
+            <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+              <p className="text-red-400 text-sm">{generalError}</p>
             </div>
           )}
 

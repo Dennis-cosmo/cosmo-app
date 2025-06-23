@@ -291,7 +291,7 @@ export default function SyncButton({
         !syncResult &&
         syncStatus?.timeUntilNextSync > 0 && (
           <div className="text-sm text-gray-600 dark:text-gray-400 text-right">
-            Próxima sincronización programada{" "}
+            Próxima sincronización programada
             {new Date(syncStatus.savedConfig.nextSyncTime).toLocaleString()}
           </div>
         )}

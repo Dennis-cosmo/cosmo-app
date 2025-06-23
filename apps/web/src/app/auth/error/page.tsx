@@ -59,7 +59,7 @@ export default function AuthErrorPage() {
         </div>
 
         <p className="text-grey-stone">
-          ¿Necesitas ayuda?{" "}
+          ¿Necesitas ayuda?
           <a href="#" className="text-eco-green hover:text-lime-accent">
             Contacta con soporte
           </a>

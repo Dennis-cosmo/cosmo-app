@@ -15,21 +15,24 @@ class MonorepoEnvLoader {
 
   /**
    * Carga variables con la siguiente prioridad:
-   * 1. Variables específicas del workspace (apps/web/.env.local)
-   * 2. Variables específicas del ambiente (apps/web/.env.production)
-   * 3. Variables globales del ambiente (.env.production)
-   * 4. Variables globales por defecto (.env)
+   * 1. Variables globales por defecto (.env)
+   * 2. Variables globales del ambiente (.env.production)
+   * 3. Variables específicas del workspace (apps/web/.env.local)
+   * 4. Variables específicas del ambiente (apps/web/.env.production)
    */
   loadEnvironment(workspacePath = process.cwd()) {
     const environments =
       this.env === "development" ? ["local", "development"] : [this.env];
 
+    // Encontrar la raíz del monorepo
+    const monorepoRoot = this.findMonorepoRoot(workspacePath);
+
     // 1. Cargar variables globales por defecto
-    this.loadEnvFile(path.join(workspacePath, ".env"));
+    this.loadEnvFile(path.join(monorepoRoot, ".env"));
 
     // 2. Cargar variables globales del ambiente
     for (const env of environments) {
-      this.loadEnvFile(path.join(workspacePath, `.env.${env}`));
+      this.loadEnvFile(path.join(monorepoRoot, `.env.${env}`));
     }
 
     // 3. Determinar si estamos en un workspace específico
@@ -53,14 +56,28 @@ class MonorepoEnvLoader {
     }
   }
 
-  findWorkspaceDir(currentPath) {
-    // Buscar si estamos en apps/web o apps/api
-    const appsPath = path.join(currentPath, "apps");
-    if (fs.existsSync(appsPath)) {
-      return null; // Estamos en la raíz
+  findMonorepoRoot(currentPath) {
+    let searchPath = currentPath;
+
+    // Buscar hacia arriba hasta encontrar la raíz del monorepo
+    while (searchPath !== path.dirname(searchPath)) {
+      // Verificar si existe package.json con workspaces o turbo.json
+      const packageJsonPath = path.join(searchPath, "package.json");
+      const turboJsonPath = path.join(searchPath, "turbo.json");
+
+      if (fs.existsSync(packageJsonPath) && fs.existsSync(turboJsonPath)) {
+        return searchPath; // Esta es la raíz del monorepo
+      }
+
+      searchPath = path.dirname(searchPath);
     }
 
-    // Verificar si estamos en un workspace específico
+    // Si no encontramos la raíz, usar el directorio actual
+    return currentPath;
+  }
+
+  findWorkspaceDir(currentPath) {
+    // Verificar si estamos en un workspace específico (apps/web, apps/api)
     const parentPath = path.dirname(currentPath);
     if (path.basename(parentPath) === "apps") {
       return currentPath; // Estamos en apps/web o apps/api

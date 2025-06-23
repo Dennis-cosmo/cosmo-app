@@ -1,8 +1,10 @@
 {
-    "recommendations": [
-        "dbaeumer.vscode-eslint",
-        "mhutchie.git-graph",
-        "wix.vscode-import-cost",
-        "esbenp.prettier-vscode"
-    ]
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "mhutchie.git-graph",
+    "wix.vscode-import-cost",
+    "esbenp.prettier-vscode",
+    "austenc.tailwind-docs",
+    "bradlc.vscode-tailwindcss"
+  ]
 }

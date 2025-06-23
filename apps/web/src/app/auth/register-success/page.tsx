@@ -51,7 +51,7 @@ export default function RegisterSuccessPage() {
         </div>
 
         <p className="text-grey-stone">
-          ¿Tienes problemas para iniciar sesión?{" "}
+          ¿Tienes problemas para iniciar sesión?
           <a href="#" className="text-eco-green hover:text-lime-accent">
             Contacta con soporte
           </a>

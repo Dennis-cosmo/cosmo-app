@@ -4,8 +4,7 @@ import { Repository } from "typeorm";
 import { ConfigService } from "@nestjs/config";
 import axios from "axios";
 
-import { TaxonomySector } from "./entities/taxonomy-sector.entity";
-import { TaxonomyActivity } from "./entities/taxonomy-activity.entity";
+import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
 @Injectable()
 export class TaxonomyService {
@@ -124,6 +123,14 @@ export class TaxonomyService {
     try {
       this.logger.log("Sincronizando actividades...");
 
+      // Primero, obtener todos los sectores existentes para validación
+      const existingSectors = await this.sectorRepository.find();
+      const existingSectorIds = new Set(existingSectors.map((s) => s.id));
+
+      this.logger.log(
+        `Sectores disponibles para validación: [${Array.from(existingSectorIds).join(", ")}]`
+      );
+
       // Obtener actividades de la API externa
       const response = await axios.get(`${this.baseUrl}/activities`, {
         timeout: 20000,
@@ -134,46 +141,67 @@ export class TaxonomyService {
       }
 
       // Procesar actividades
-      const activities = response.data.map((item) => {
-        // Extraer datos del sector
-        const sectorData = item.sector || {};
+      const activities = response.data
+        .map((item) => {
+          // Extraer datos del sector
+          const sectorData = item.sector || {};
+          const sectorId = sectorData.id;
 
-        // Extraer códigos NACE
-        let naceCodes: string[] = [];
-        if (item.naceCodes && Array.isArray(item.naceCodes)) {
-          naceCodes = item.naceCodes;
-        }
+          // Validar que el sector existe
+          if (!sectorId || !existingSectorIds.has(sectorId)) {
+            this.logger.warn(
+              `Actividad "${item.name}" (ID: ${item.id}) tiene sector inválido: ${sectorId}. Será omitida.`
+            );
+            return null; // Marcar para filtrar
+          }
 
-        // Limpiar texto de descripción
-        let description = item.description || "";
-        if (description) {
-          // Eliminar caracteres especiales y formato extraño
-          description = description
-            .replace(/\\n/g, " ")
-            .replace(/\\\(/g, "(")
-            .replace(/\\\)/g, ")")
-            .replace(/\\'/g, "'")
-            .replace(/\s+/g, " ")
-            .trim();
-        }
+          // Extraer códigos NACE
+          let naceCodes: string[] = [];
+          if (item.naceCodes && Array.isArray(item.naceCodes)) {
+            naceCodes = item.naceCodes;
+          }
 
-        return {
-          id: item.id,
-          name: item.name,
-          description: description,
-          sectorId: sectorData.id || 0,
-          naceCodes: naceCodes,
-        };
-      });
+          // Limpiar texto de descripción
+          let description = item.description || "";
+          if (description) {
+            // Eliminar caracteres especiales y formato extraño
+            description = description
+              .replace(/\\n/g, " ")
+              .replace(/\\\(/g, "(")
+              .replace(/\\\)/g, ")")
+              .replace(/\\'/g, "'")
+              .replace(/\s+/g, " ")
+              .trim();
+          }
 
-      // Guardar actividades en la base de datos
-      for (const activity of activities) {
-        await this.activityRepository.save(activity);
-      }
+          return {
+            id: item.id,
+            name: item.name,
+            description: description,
+            sectorId: sectorId,
+            naceCodes: naceCodes,
+          };
+        })
+        .filter((activity) => activity !== null); // Filtrar actividades inválidas
 
       this.logger.log(
-        `${activities.length} actividades sincronizadas correctamente`
+        `Procesadas ${activities.length} actividades válidas de ${response.data.length} totales`
       );
+
+      // Guardar actividades en la base de datos
+      let savedCount = 0;
+      for (const activity of activities) {
+        try {
+          await this.activityRepository.save(activity);
+          savedCount++;
+        } catch (error: any) {
+          this.logger.error(
+            `Error al guardar actividad ${activity.id} (${activity.name}): ${error.message}`
+          );
+        }
+      }
+
+      this.logger.log(`${savedCount} actividades sincronizadas correctamente`);
     } catch (error: any) {
       this.logger.error(`Error al sincronizar actividades: ${error.message}`);
       throw error;

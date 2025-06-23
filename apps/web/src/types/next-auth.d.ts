@@ -15,7 +15,7 @@ declare module "next-auth" {
       firstName: string;
       lastName: string;
       isAdmin: boolean;
-      companyName: string;
+      organizationName: string;
       onboardingCompleted: boolean;
     };
   }
@@ -30,7 +30,7 @@ declare module "next-auth" {
     firstName: string;
     lastName: string;
     isAdmin: boolean;
-    companyName: string;
+    organizationName: string;
     onboardingCompleted: boolean;
     accessToken: string;
   }
@@ -47,7 +47,7 @@ declare module "next-auth/jwt" {
     firstName: string;
     lastName: string;
     isAdmin: boolean;
-    companyName: string;
+    organizationName: string;
     onboardingCompleted: boolean;
     accessToken: string;
   }

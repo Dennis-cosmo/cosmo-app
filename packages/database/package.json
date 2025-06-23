@@ -6,9 +6,9 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -b .",
-    "dev": "tsup src/index.ts --format esm,cjs --watch --dts",
+    "dev": "tsc -b . --watch",
     "lint": "eslint \"src/**/*.ts\"",
-    "clean": "rm -rf dist",
+    "clean": "rm -rf dist && rm -rf node_modules",
     "migrate": "ts-node src/scripts/migrate.ts",
     "typeorm": "ts-node --project tsconfig.json ../../node_modules/typeorm/cli.js",
     "migration:create": "yarn typeorm migration:create",

@@ -58,7 +58,7 @@ export default function QuickBooksSyncStatus({
             <p>
               {syncCount
                 ? `Se han sincronizado ${syncCount} gastos desde QuickBooks.`
-                : "Datos sincronizados con QuickBooks."}{" "}
+                : "Datos sincronizados con QuickBooks."}
               Última sincronización: {lastSyncTime}
             </p>
           </div>

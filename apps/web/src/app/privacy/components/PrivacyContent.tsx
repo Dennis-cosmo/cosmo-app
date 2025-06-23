@@ -35,21 +35,21 @@ export function PrivacyContent() {
         </p>
         <ul className="list-disc pl-6 space-y-2">
           <li>
-            <strong className="text-white">Datos de Identificación:</strong>{" "}
+            <strong className="text-white">Datos de Identificación:</strong>
             Nombre, dirección de correo electrónico, cargo, nombre de la
             empresa, número de teléfono
           </li>
           <li>
             <strong className="text-white">
               Datos de Inicio de Sesión y Cuenta:
-            </strong>{" "}
+            </strong>
             Nombre de usuario, contraseña, historial de inicio de sesión,
             registros de acceso
           </li>
           <li>
             <strong className="text-white">
               Información Financiera y Empresarial:
-            </strong>{" "}
+            </strong>
             Perfiles de instituciones, intereses de inversión, métricas ESG,
             documentación cargada
           </li>

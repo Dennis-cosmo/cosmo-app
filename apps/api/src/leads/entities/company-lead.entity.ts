@@ -11,7 +11,7 @@ export class CompanyLead {
   id!: string;
 
   @Column()
-  companyName!: string;
+  organizationName!: string;
 
   @Column()
   contactEmail!: string;

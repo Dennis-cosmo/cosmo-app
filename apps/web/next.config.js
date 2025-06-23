@@ -11,6 +11,11 @@ const nextConfig = {
         ? "http://localhost:3000"
         : process.env.NEXTAUTH_URL),
     NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
+
+    QUICKBOOKS_CLIENT_ID: process.env.QUICKBOOKS_CLIENT_ID,
+    QUICKBOOKS_CLIENT_SECRET: process.env.QUICKBOOKS_CLIENT_SECRET,
+    QUICKBOOKS_REDIRECT_URI: process.env.QUICKBOOKS_REDIRECT_URI,
+    QUICKBOOKS_ENVIRONMENT: process.env.QUICKBOOKS_ENVIRONMENT,
   },
 
   // Transpilación de paquetes del monorepo

@@ -7,7 +7,10 @@ export interface UserProfile {
   email: string;
   firstName: string;
   lastName: string;
-  companyName: string;
+  registrationType: "company" | "bank" | "investment";
+  organizationName: string;
+
+  // Campos específicos para empresas
   industry?: string;
   companyLegalName?: string;
   taxId?: string;
@@ -20,11 +23,32 @@ export interface UserProfile {
   certifications?: string[];
   sustainabilityBudgetRange?: string;
   sustainabilityNotes?: string;
-  createdAt?: string;
+
+  // Campos comunes para todos los tipos
+  operatingCountries?: string[];
+
+  // Campo común para bancos e inversiones
+  representativeName?: string;
+
+  // Campos específicos para bancos
+  representativePosition?: string;
+  structuredProducts?: string[];
+  regulatoryLicense?: string;
+
+  // Campos específicos para inversiones
+  investmentType?: "Sostenible" | "Transición";
+  legalEntityRegistration?: string;
+  ultimateBeneficiaryOwner?: string;
+  esgCertificationPath?: string;
+
+  // Taxonomía EU (solo para empresas)
   euTaxonomySectorIds?: number[];
   euTaxonomySectorNames?: string[];
   euTaxonomyActivities?: any[];
   taxonomyActivities?: any[]; // Actividades procesadas para el dashboard
+
+  // Metadatos
+  createdAt?: string;
 }
 
 export function useUserProfile() {

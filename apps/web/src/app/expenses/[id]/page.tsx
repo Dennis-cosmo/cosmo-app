@@ -176,7 +176,7 @@ export default async function ExpenseDetailPage({ params }: ExpensePageProps) {
               </h3>
               <div className="mt-2 text-sm text-blue-700 dark:text-blue-200">
                 <p>
-                  Este gasto fue importado automáticamente desde{" "}
+                  Este gasto fue importado automáticamente desde
                   {expense.source}. Los datos originales no pueden ser
                   modificados, pero puedes clasificar el gasto y ajustar su
                   impacto ambiental.

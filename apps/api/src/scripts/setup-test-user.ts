@@ -36,7 +36,7 @@ const TEST_USER = {
   password: "Contraseña123!",
   firstName: "Usuario",
   lastName: "Prueba",
-  companyName: "Empresa de Prueba",
+  organizationName: "Empresa de Prueba",
 };
 
 async function setupTestUser() {
@@ -114,7 +114,7 @@ async function setupTestUser() {
       userWithFields.passwordHash = passwordHash;
       userWithFields.firstName = TEST_USER.firstName;
       userWithFields.lastName = TEST_USER.lastName;
-      userWithFields.companyName = TEST_USER.companyName;
+      userWithFields.organizationName = TEST_USER.organizationName;
       userWithFields.isAdmin = false;
       userWithFields.status = "active";
       userWithFields.emailVerified = true;

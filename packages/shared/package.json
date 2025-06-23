@@ -6,7 +6,7 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -b .",
-    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "dev": "tsc -b . --watch",
     "lint": "eslint \"src/**/*.ts\"",
     "clean": "rm -rf dist && rm -rf node_modules"
   },

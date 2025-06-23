@@ -10,7 +10,7 @@ export class CreateCompanyLeadDto {
   @IsNotEmpty()
   @IsString()
   @MaxLength(100)
-  companyName!: string;
+  organizationName!: string;
 
   @IsNotEmpty()
   @IsEmail()

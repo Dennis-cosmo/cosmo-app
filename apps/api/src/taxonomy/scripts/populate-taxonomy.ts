@@ -9,8 +9,7 @@
 import axios from "axios";
 import { createConnection, DataSource } from "typeorm";
 import * as dotenv from "dotenv";
-import { TaxonomySector } from "../entities/taxonomy-sector.entity";
-import { TaxonomyActivity } from "../entities/taxonomy-activity.entity";
+import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
 // Cargar variables de entorno
 dotenv.config();

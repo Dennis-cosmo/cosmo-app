@@ -105,7 +105,7 @@ export default function LoginPageContent() {
 
           <div className="text-center mt-6">
             <p className="text-emerald-200/60">
-              ¿No tienes una cuenta?{" "}
+              ¿No tienes una cuenta?
               <a
                 href="/auth/register"
                 className="text-emerald-400 hover:text-emerald-300 transition-colors duration-200"

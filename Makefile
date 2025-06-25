@@ -32,6 +32,70 @@ configure_env: ## Create missing .env files
 	fi
 	
 # ----------------------------------------
+# 🚀 Deployment (Hetzner)
+# ----------------------------------------
+
+deploy: deploy-hetzner ## Main deployment command
+
+deploy-hetzner: ## Deploy to Hetzner server
+	@echo "🚀 Deploying to Hetzner server..."
+	./scripts/deploy-simple.sh
+
+deploy-logs: ## Monitor deployment logs
+	@echo "📋 Monitoring deployment logs..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml logs -f"
+
+deploy-status: ## Check deployment status
+	@echo "📊 Checking deployment status..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml ps"
+
+deploy-restart: ## Restart all services
+	@echo "🔄 Restarting all services..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml restart"
+
+deploy-rebuild: ## Rebuild and redeploy everything
+	@echo "🔨 Rebuilding and redeploying..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml down && docker system prune -f && docker compose -f docker-compose.hetzner.yml up -d --build"
+
+# ----------------------------------------
+# 🔧 Maintenance
+# ----------------------------------------
+
+deploy-backup: ## Create manual backup
+	@echo "💾 Creating manual backup..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml exec -T postgres pg_dump -U cosmo_prod_user cosmo_production > backup_$(shell date +%Y%m%d_%H%M%S).sql"
+
+deploy-clean: ## Clean up server space
+	@echo "🧹 Cleaning up server space..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"docker system prune -f && docker volume prune -f"
+
+deploy-health: ## Check system health
+	@echo "🏥 Checking system health..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"df -h /mnt/hetzner-volume && docker compose -f /app/docker-compose.hetzner.yml ps"
+
+# ----------------------------------------
+# 🔗 Quick Access
+# ----------------------------------------
+
+ssh-hetzner: ## SSH to Hetzner server
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222
+
+deploy-web-restart: ## Restart only frontend
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml restart web"
+
+deploy-api-restart: ## Restart only API
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml restart api"
+
+# ----------------------------------------
 # 🐳 Docker
 # ----------------------------------------
 

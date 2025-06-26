@@ -193,3 +193,11 @@ postman-optimize: ## Optimize existing Postman collection structure
 
 api-test-health: ## Test API health endpoint
 	@./docs/scripts/generate-postman.sh test
+
+# ----------------------------------------
+# 🔐 Security & Secrets Generation
+# ----------------------------------------
+
+generate-secrets: ## Generate new production secrets
+	@echo "🔐 Generating new production secrets..."
+	@./scripts/generate-production-secrets.sh

@@ -37,7 +37,7 @@ jobs:
       - name: 📋 Create env file for deployment
         run: |
           echo "Creating production environment file..."
-          cat > env.hetzner.production << EOF
+          cat > .env.hetzner.production << EOF
           ${{ secrets.HETZNER_ENV_CONTENT }}
           EOF
 
@@ -52,7 +52,7 @@ jobs:
 
           # Copiar configuración de producción
           echo "⚙️ Copying production config..."
-          scp env.hetzner.production root@116.203.234.222:/app/.env
+          scp .env.hetzner.production root@116.203.234.222:/app/.env
 
           # Ejecutar deployment en servidor
           echo "🔧 Executing deployment on server..."

@@ -1219,38 +1219,10 @@ export default function RegisterForm() {
 
       console.log("✅ Registro exitoso:", result);
 
-      // Auto-login después del registro exitoso
-      const signInResult = await signIn("credentials", {
-        email: validatedData.email,
-        password: validatedData.password,
-        redirect: false,
-      });
-
-      if (signInResult?.ok) {
-        // Obtener la sesión para determinar el tipo de usuario
-        const response = await fetch("/api/auth/session");
-        const sessionData = await response.json();
-
-        if (sessionData?.user?.registrationType) {
-          const { registrationType } = sessionData.user;
-
-          // Redirigir según el tipo de usuario
-          if (
-            registrationType === "bank" ||
-            registrationType === "investment"
-          ) {
-            router.push("/auth/register-success");
-          } else {
-            router.push("/auth/register-success");
-          }
-        } else {
-          router.push("/auth/register-success");
-        }
-      } else {
-        router.push(
-          "/login?message=Registro exitoso. Por favor, inicia sesión."
-        );
-      }
+      // En lugar de hacer auto-login (que puede fallar), ir directamente a página de éxito
+      // El usuario puede hacer login desde ahí con el botón proporcionado
+      console.log("✅ Redirigiendo a página de registro exitoso");
+      router.push("/auth/register-success");
     } catch (error) {
       console.error("=== ERROR EN VALIDACIÓN/REGISTRO ===");
       console.error("Error completo:", error);

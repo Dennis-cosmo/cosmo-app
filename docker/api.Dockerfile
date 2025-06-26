@@ -28,9 +28,17 @@ COPY --from=builder /app/apps/api/dist ./apps/api/dist
 # Copiamos el package.json del workspace de API
 COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
 
+# Copiamos los packages también (shared, database, etc)
+COPY --from=builder /app/packages ./packages
+
 # Copiamos node_modules completo (instalado en builder)
 COPY --from=builder /app/node_modules ./node_modules
 
+# Copiamos package.json raíz para workspace resolution
+COPY --from=builder /app/package.json ./package.json
+
 EXPOSE 4000
 
-CMD ["yarn", "workspace", "@cosmo/api", "start:prod"]
+# Comando de arranque - usar node directo en el dist de la API
+WORKDIR /app/apps/api
+CMD ["node", "dist/main.js"]

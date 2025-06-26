@@ -7,9 +7,11 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./docker/nginx.hetzner.conf:/etc/nginx/nginx.conf
-      - ./docker/ssl:/etc/ssl/certs
-      - nginx-logs:/var/log/nginx
+      - ./nginx.hetzner.temp.conf:/etc/nginx/nginx.conf
+      # CAMBIO: Usar volúmenes externos para SSL y logs
+      - /mnt/hetzner-volume/ssl:/etc/ssl/certs
+      - /mnt/hetzner-volume/nginx/logs:/var/log/nginx
+      - /mnt/hetzner-volume/nginx/cache:/var/cache/nginx
     depends_on:
       - web
       - api
@@ -19,13 +21,27 @@ services:
     labels:
       - "gdpr.service=proxy"
       - "gdpr.data-location=EU"
+    # Healthcheck para Nginx
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--quiet",
+          "--tries=1",
+          "--spider",
+          "http://localhost/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   # Frontend - Next.js
   web:
     container_name: ${COMPOSE_PROJECT_NAME}-web
     build:
       context: /app
-      dockerfile: ./docker/web.hetzner.Dockerfile
+      dockerfile: ./docker/web.Dockerfile
       args:
         - NODE_ENV=production
         - GDPR_ENABLED=${GDPR_ENABLED}
@@ -73,7 +89,7 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}-api
     build:
       context: /app
-      dockerfile: ./docker/api.hetzner.Dockerfile
+      dockerfile: ./docker/api.Dockerfile
       args:
         - NODE_ENV=production
         - GDPR_ENABLED=${GDPR_ENABLED}
@@ -140,8 +156,9 @@ services:
       # GDPR Compliance settings
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
-      - ./docker/postgres-backup:/backup
+      # CAMBIO: Usar volumen externo para persistencia garantizada
+      - /mnt/hetzner-volume/postgres:/var/lib/postgresql/data
+      - /mnt/hetzner-volume/postgres-backup:/backup
       - ./docker/postgres-init:/docker-entrypoint-initdb.d
       - ./docker/postgres-gdpr-config:/etc/postgresql/conf.d
     restart: always
@@ -175,8 +192,9 @@ services:
     environment:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
     volumes:
-      - redis-data:/data
-      - redis-logs:/var/log/redis
+      # CAMBIO: Usar volumen externo para persistencia
+      - /mnt/hetzner-volume/redis:/data
+      - /mnt/hetzner-volume/redis-logs:/var/log/redis
     restart: always
     networks:
       - cosmo-network
@@ -202,8 +220,8 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS}
     volumes:
-      - postgres-data:/var/lib/postgresql/data:ro
-      - ./docker/postgres-backup:/backup
+      - /mnt/hetzner-volume/postgres:/var/lib/postgresql/data:ro
+      - /mnt/hetzner-volume/postgres-backup:/backup
       - ./scripts/backup.sh:/backup.sh
     command: >
       sh -c "
@@ -221,14 +239,7 @@ services:
       - "gdpr.data-location=EU"
 
 volumes:
-  postgres-data:
-    labels:
-      - "gdpr.data-type=persistent"
-      - "gdpr.location=EU"
-  redis-data:
-    labels:
-      - "gdpr.data-type=cache"
-      - "gdpr.location=EU"
+  # Volúmenes para logs - no persistentes
   nginx-logs:
   api-logs:
   web-logs:

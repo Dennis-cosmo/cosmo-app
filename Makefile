@@ -81,6 +81,46 @@ deploy-health: ## Check system health
 		"df -h /mnt/hetzner-volume && docker compose -f /app/docker-compose.hetzner.yml ps"
 
 # ----------------------------------------
+# 🔄 CI/CD Configuration
+# ----------------------------------------
+
+ci-test-ssh: ## Test SSH connection to Hetzner server
+	@echo "🔌 Testing SSH connection to Hetzner server..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 "echo '✅ SSH connection working!'"
+
+ci-test-env: ## Test environment file validity
+	@echo "🧪 Testing environment file validity..."
+	@bash -c 'source env.hetzner.production && echo "✅ Environment file is valid!"'
+
+ci-check-setup: ## Check if CI/CD prerequisites are ready
+	@echo "🔍 Checking CI/CD prerequisites..."
+	@echo ""
+	@if [ -f ~/.ssh/id_rsa_hetzner ]; then \
+		echo "✅ SSH key found: ~/.ssh/id_rsa_hetzner"; \
+	else \
+		echo "❌ SSH key not found: ~/.ssh/id_rsa_hetzner"; \
+	fi
+	@if [ -f env.hetzner.production ]; then \
+		echo "✅ Environment file found: env.hetzner.production"; \
+	else \
+		echo "❌ Environment file not found: env.hetzner.production"; \
+	fi
+	@if [ -f .github/workflows/hetzner-deploy.yml ]; then \
+		echo "✅ GitHub workflow found: .github/workflows/hetzner-deploy.yml"; \
+	else \
+		echo "❌ GitHub workflow not found: .github/workflows/hetzner-deploy.yml"; \
+	fi
+	@echo ""
+	@echo "📖 Next steps:"
+	@echo "   1. Copy SSH key to GitHub secrets"
+	@echo "   2. Copy env file to GitHub secrets"
+	@echo "   3. Push to main branch to trigger deployment"
+
+ci-node-version: ## Show Node.js version from package.json
+	@echo "📦 Node.js version from package.json engines:"
+	@./scripts/get-node-version.sh
+
+# ----------------------------------------
 # 🔗 Quick Access
 # ----------------------------------------
 

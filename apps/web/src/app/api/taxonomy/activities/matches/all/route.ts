@@ -42,7 +42,10 @@ export async function GET() {
 
     // Obtener actividades desde nuestra API
     // En Docker, usamos la variable API_INTERNAL_URL para contenedor api en entornos Docker
-    const apiUrl = process.env.API_INTERNAL_URL || "http://localhost:4000";
+    const apiUrl =
+      process.env.SERVER_API_URL ||
+      process.env.API_INTERNAL_URL ||
+      "http://api:4000";
     console.log("API URL para actividades:", apiUrl);
 
     try {

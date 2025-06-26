@@ -187,7 +187,7 @@ export default function SyncButton({
       <button
         type="button"
         disabled
-        className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-eco-green opacity-50 cursor-not-allowed"
+        className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green opacity-50 cursor-not-allowed"
       >
         Sincronizar ahora
       </button>
@@ -271,7 +271,7 @@ export default function SyncButton({
         <button
           type="button"
           onClick={() => startSync(true)} // Forzar sincronización
-          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
         >
           Sincronizar ahora
         </button>
@@ -291,7 +291,7 @@ export default function SyncButton({
         !syncResult &&
         syncStatus?.timeUntilNextSync > 0 && (
           <div className="text-sm text-gray-600 dark:text-gray-400 text-right">
-            Próxima sincronización programada{" "}
+            Próxima sincronización programada
             {new Date(syncStatus.savedConfig.nextSyncTime).toLocaleString()}
           </div>
         )}

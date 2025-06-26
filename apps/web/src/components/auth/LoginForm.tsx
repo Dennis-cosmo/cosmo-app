@@ -77,38 +77,28 @@ export default function LoginForm() {
     e.preventDefault();
     setGeneralError("");
 
-    // Validamos los datos
     if (!validate()) return;
 
     setIsLoading(true);
 
     try {
-      console.log("Intentando iniciar sesión con:", formData.email);
-
-      // Intentamos iniciar sesión
-      console.log("Enviando credenciales a NextAuth...");
       const result = await signIn("credentials", {
         redirect: false,
         email: formData.email,
         password: formData.password,
       });
 
-      console.log("Resultado de signIn:", result);
-
       if (result?.error) {
-        console.error("Error al iniciar sesión:", result.error);
         setGeneralError(result.error);
         setErrors((prev) => ({
           ...prev,
-          password: " ", // Un espacio para activar el estilo de error sin mostrar mensaje
+          password: " ",
         }));
       } else if (result?.ok) {
-        console.log("Inicio de sesión exitoso, redirigiendo a:", callbackUrl);
         router.push(callbackUrl);
         router.refresh();
       }
     } catch (error) {
-      console.error("Error inesperado al iniciar sesión:", error);
       setGeneralError(
         "Ha ocurrido un error inesperado. Por favor, inténtalo de nuevo más tarde."
       );
@@ -120,9 +110,11 @@ export default function LoginForm() {
   // Si ya está autenticado, mostrar un mensaje de redirección
   if (status === "authenticated") {
     return (
-      <div className="text-center py-8">
-        <p className="mb-2">Ya has iniciado sesión</p>
-        <p className="text-grey-stone">Redirigiendo al dashboard...</p>
+      <div className="text-center py-8 space-y-2 animate-fadeIn">
+        <div className="text-emerald-400 text-xl font-medium">
+          Ya has iniciado sesión
+        </div>
+        <p className="text-emerald-200/60">Redirigiendo al dashboard...</p>
       </div>
     );
   }
@@ -131,71 +123,90 @@ export default function LoginForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       {generalError && (
         <div
-          className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
+          className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg relative animate-fadeIn"
           role="alert"
         >
           <span className="block sm:inline">{generalError}</span>
         </div>
       )}
 
-      <div>
-        <label htmlFor="email" className="label">
+      <div className="space-y-2">
+        <label
+          htmlFor="email"
+          className="block text-emerald-200/80 text-sm font-medium"
+        >
           Email
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          className={`input w-full ${errors.email ? "border-red-500" : ""}`}
-          value={formData.email}
-          onChange={handleChange}
-          disabled={isLoading}
-        />
-        {errors.email && errors.email.trim() && (
-          <p className="text-red-500 text-sm mt-1">{errors.email}</p>
-        )}
+        <div className="relative">
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            className={`w-full bg-cosmo-800/30 border ${
+              errors.email ? "border-red-500/50" : "border-emerald-900/20"
+            } text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm`}
+            value={formData.email}
+            onChange={handleChange}
+            disabled={isLoading}
+          />
+          {errors.email && errors.email.trim() && (
+            <p className="mt-1 text-red-400 text-sm animate-fadeIn">
+              {errors.email}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div>
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label htmlFor="password" className="label">
+          <label
+            htmlFor="password"
+            className="block text-emerald-200/80 text-sm font-medium"
+          >
             Contraseña
           </label>
           <a
             href="/auth/recover-password"
-            className="text-sm text-eco-green hover:text-lime-accent"
+            className="text-sm text-emerald-400 hover:text-emerald-300 transition-colors duration-200"
           >
             ¿Olvidaste tu contraseña?
           </a>
         </div>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className={`input w-full ${errors.password ? "border-red-500" : ""}`}
-          value={formData.password}
-          onChange={handleChange}
-          disabled={isLoading}
-        />
-        {errors.password && errors.password.trim() && (
-          <p className="text-red-500 text-sm mt-1">{errors.password}</p>
-        )}
+        <div className="relative">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className={`w-full bg-cosmo-800/30 border ${
+              errors.password ? "border-red-500/50" : "border-emerald-900/20"
+            } text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm`}
+            value={formData.password}
+            onChange={handleChange}
+            disabled={isLoading}
+          />
+          {errors.password && errors.password.trim() && (
+            <p className="mt-1 text-red-400 text-sm animate-fadeIn">
+              {errors.password}
+            </p>
+          )}
+        </div>
       </div>
 
       <div>
         <button
           type="submit"
-          className="btn-primary w-full"
+          className="w-full bg-eco-green hover:bg-emerald-400 text-black font-medium py-2.5 px-4 rounded-lg transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 relative overflow-hidden group"
           disabled={isLoading}
         >
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 via-emerald-400/30 to-emerald-400/0 group-hover:translate-x-full transition-transform duration-1000"></div>
           {isLoading ? (
-            <div className="flex items-center justify-center">
+            <div className="flex items-center justify-center gap-2">
               <svg
-                className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                className="animate-spin h-5 w-5"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -222,8 +233,10 @@ export default function LoginForm() {
         </button>
       </div>
 
-      <div className="text-xs text-gray-500 mt-4">
-        <p>Credenciales de prueba:</p>
+      <div className="text-xs text-emerald-200/40 mt-4 space-y-1 animate-fadeIn">
+        <p className="font-medium text-emerald-200/60">
+          Credenciales de prueba:
+        </p>
         <p>Email: prueba@test.com</p>
         <p>Contraseña: Contraseña123!</p>
       </div>

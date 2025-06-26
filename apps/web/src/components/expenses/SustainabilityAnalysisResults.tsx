@@ -149,9 +149,9 @@ export default function SustainabilityAnalysisResults({
       </div>
 
       {/* Estadísticas resumidas */}
-      <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-[#3E9D0A]/10 p-4 rounded-lg border border-[#3E9D0A]/20">
-          <h3 className="text-sm font-medium text-[#C6FF00]">OpEx</h3>
+          <h3 className="text-sm font-medium text-[#C6FF00]">CapEx</h3>
           <p className="text-2xl font-bold text-[#3E9D0A] mt-1">
             {formatCurrency(result.sustainableTotal)}
           </p>
@@ -173,6 +173,16 @@ export default function SustainabilityAnalysisResults({
         </div>
 
         <div className="bg-[#3E9D0A]/10 p-4 rounded-lg border border-[#3E9D0A]/20">
+          <h3 className="text-sm font-medium text-[#C6FF00]">Turnover</h3>
+          <p className="text-2xl font-bold text-[#3E9D0A] mt-1">
+            {formatCurrency(50000)} {/* Datos mock */}
+          </p>
+          <p className="text-sm text-[#E1E1E1] mt-1">
+            Facturación anual estimada
+          </p>
+        </div>
+
+        <div className="bg-[#3E9D0A]/10 p-4 rounded-lg border border-[#3E9D0A]/20">
           <h3 className="text-sm font-medium text-[#C6FF00]">
             Total Analizado
           </h3>
@@ -183,7 +193,7 @@ export default function SustainabilityAnalysisResults({
           </p>
           <p className="text-sm text-[#E1E1E1] mt-1">
             {result.sustainableExpenses.length +
-              result.nonSustainableExpenses.length}{" "}
+              result.nonSustainableExpenses.length}
             elementos
           </p>
         </div>
@@ -442,17 +452,6 @@ export default function SustainabilityAnalysisResults({
             </ul>
           </div>
         )}
-      </div>
-
-      {/* Pie con información del modelo */}
-      <div className="px-6 py-4 bg-black/30 border-t border-[#3E9D0A]/20 text-xs text-[#E1E1E1]/60">
-        <p>Análisis generado por modelo: {result.model || "N/A"}</p>
-        <p>
-          Tokens utilizados: {result.usage?.totalTokens ?? "N/A"} (
-          {result.usage?.promptTokens ?? "N/A"} prompt,{" "}
-          {result.usage?.completionTokens ?? "N/A"}
-          respuesta)
-        </p>
       </div>
 
       {!isInline && (

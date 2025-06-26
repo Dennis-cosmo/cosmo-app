@@ -30,7 +30,7 @@ REGISTER_RESPONSE=$(curl -s -X POST "$API_URL/auth/register" \
     \"password\": \"$PASSWORD\",
     \"firstName\": \"$FIRST_NAME\",
     \"lastName\": \"$LAST_NAME\",
-    \"companyName\": \"$COMPANY_NAME\",
+    \"organizationName\": \"$COMPANY_NAME\",
     \"acceptTerms\": true
   }")
 

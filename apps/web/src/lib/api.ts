@@ -7,7 +7,9 @@ const API_CONFIG = {
   baseUrl:
     typeof window !== "undefined"
       ? "/api" // URL relativa para peticiones desde el navegador
-      : process.env.NEXT_PUBLIC_API_URL || "http://api:4000", // URL para peticiones desde el servidor (dentro del contenedor)
+      : process.env.SERVER_API_URL ||
+        process.env.API_INTERNAL_URL ||
+        "http://api:4000", // URL para peticiones desde el servidor (dentro del contenedor)
   defaultTimeout: 30000,
   retryCount: 1,
 };

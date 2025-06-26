@@ -1,172 +1,164 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../lib/auth";
 import Link from "next/link";
-import {
-  getSyncStatus,
-  getCachedExpenses,
-} from "../../lib/quickbooks/services/sync";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
+import { CSVExpense } from "../../lib/csv/types";
 import SustainabilityAnalysisButton from "../../components/expenses/SustainabilityAnalysisButton";
 import SustainabilityAnalysisClient from "../../components/expenses/SustainabilityAnalysisClient";
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
+import CSVUploadButton from "../../components/expenses/CSVUploadButton";
+import QuickBooksSyncStatus from "../../components/expenses/QuickBooksSyncStatus";
 
-// Componente temporal para mostrar el estado de sincronización
-function QuickBooksSyncStatus({ syncStatus }: { syncStatus: any }) {
-  return (
-    <div className="mb-8 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-      <div className="flex">
-        <div className="flex-shrink-0">
-          <svg
-            className="h-5 w-5 text-blue-400"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path
-              fillRule="evenodd"
-              d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-              clipRule="evenodd"
-            />
-          </svg>
-        </div>
-        <div className="ml-3">
-          <h3 className="text-sm font-medium text-blue-800 dark:text-blue-300">
-            Estado de QuickBooks
-          </h3>
-          <div className="mt-2 text-sm text-blue-700 dark:text-blue-200">
-            <p>
-              {syncStatus.isRunning
-                ? "Sincronización en curso..."
-                : syncStatus.lastSyncTime
-                  ? `Última sincronización: ${new Date(
-                      syncStatus.lastSyncTime
-                    ).toLocaleString()}`
-                  : "No hay sincronización reciente."}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+// Tipo unificado para gastos
+type UnifiedExpense = QuickBooksExpense | CSVExpense;
+
+export default function ExpensesPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [expenses, setExpenses] = useState<UnifiedExpense[]>([]);
+  const [dataSource, setDataSource] = useState<"quickbooks" | "csv" | null>(
+    null
   );
-}
+  const [syncStatus, setSyncStatus] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-export default async function ExpensesPage() {
-  const session = await getServerSession(authOptions);
+  // Verificar autenticación
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#3E9D0A]"></div>
+      </div>
+    );
+  }
 
   if (!session) {
     redirect("/auth/login");
   }
 
-  // Obtener el estado de sincronización
-  const syncStatus = await getSyncStatus();
-  const hasSyncedData =
-    syncStatus.lastSyncTime !== null && syncStatus.companyId !== null;
+  // Cargar datos desde sessionStorage al iniciar
+  useEffect(() => {
+    const loadStoredData = () => {
+      const storedExpenses = sessionStorage.getItem("currentExpenses");
+      const storedDataSource = sessionStorage.getItem("currentDataSource");
+      const storedSyncStatus = sessionStorage.getItem("quickBooksSyncStatus");
 
-  // Obtener gastos desde la caché en lugar de la base de datos
-  let expenses: QuickBooksExpense[] = [];
-  let isRealData = false;
+      if (storedExpenses && storedDataSource) {
+        try {
+          const parsedExpenses = JSON.parse(storedExpenses);
+          setExpenses(parsedExpenses);
+          setDataSource(storedDataSource as "quickbooks" | "csv");
+        } catch (error) {
+          console.error("Error al cargar datos del storage:", error);
+        }
+      }
 
-  try {
-    if (hasSyncedData && session.user?.id && syncStatus.companyId) {
-      // Obtener los gastos de la caché
-      expenses = await getCachedExpenses(session.user.id, syncStatus.companyId);
-      isRealData = expenses.length > 0;
-      console.log(`Cargados ${expenses.length} gastos desde la caché`);
+      if (storedSyncStatus) {
+        try {
+          const parsedSyncStatus = JSON.parse(storedSyncStatus);
+          setSyncStatus(parsedSyncStatus);
+        } catch (error) {
+          console.error("Error al cargar estado de sincronización:", error);
+        }
+      }
+    };
+
+    loadStoredData();
+  }, []);
+
+  // Función para cargar gastos de QuickBooks
+  const loadQuickBooksData = async () => {
+    setIsLoading(true);
+    try {
+      // Aquí deberías llamar a la función que obtiene los gastos de QuickBooks
+      // Por ahora, simulamos la carga
+      const response = await fetch("/api/expenses/quickbooks", {
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
+
+      if (response.ok) {
+        const qbData = await response.json();
+        handleQuickBooksDataLoaded(qbData);
+      } else {
+        console.error("Error al cargar datos de QuickBooks");
+      }
+    } catch (error) {
+      console.error("Error al cargar datos de QuickBooks:", error);
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    // Si no hay datos en caché, cargar ejemplos
-    if (!isRealData) {
-      // Datos de ejemplo para mostrar cuando no hay conexión
-      expenses = [
-        {
-          id: "example-1",
-          date: new Date().toISOString().split("T")[0],
-          description: "Material de oficina",
-          amount: 120.5,
-          currency: "EUR",
-          category: "Oficina",
-          vendor: "Papelería Central",
-          sourceId: "example-1",
-          sourceSystem: "quickbooks",
-        },
-        {
-          id: "example-2",
-          date: new Date().toISOString().split("T")[0],
-          description: "Suscripción software",
-          amount: 49.99,
-          currency: "EUR",
-          category: "Software",
-          vendor: "Adobe",
-          sourceId: "example-2",
-          sourceSystem: "quickbooks",
-        },
-        {
-          id: "example-3",
-          date: new Date().toISOString().split("T")[0],
-          description: "Equipo informático",
-          amount: 899.99,
-          currency: "EUR",
-          category: "Hardware",
-          vendor: "Apple Store",
-          sourceId: "example-3",
-          sourceSystem: "quickbooks",
-        },
-      ];
-      console.log("Usando datos de ejemplo para visualización");
-    }
-  } catch (error) {
-    console.error("Error al cargar gastos:", error);
-    // Datos de ejemplo en caso de error
-    expenses = [
-      {
-        id: "example-error-1",
-        date: new Date().toISOString().split("T")[0],
-        description: "Ejemplo (error al cargar datos reales)",
-        amount: 100,
-        currency: "EUR",
-        category: "Misc",
-        vendor: "Ejemplo",
-        sourceId: "example-error-1",
-        sourceSystem: "quickbooks",
-      },
-    ];
-  }
+  const handleCSVDataLoaded = (csvData: CSVExpense[]) => {
+    // Normalizar los datos CSV para que sean compatibles
+    const normalizedData = csvData.map((expense, index) => ({
+      ...expense,
+      id: expense.id || `csv-${index}`,
+      sourceSystem: "csv" as const,
+      sourceId: expense.id || `csv-${index}`,
+    }));
 
-  // Calcular estadísticas básicas para mostrar
+    setExpenses(normalizedData);
+    setDataSource("csv");
+
+    // Guardar en sessionStorage para persistencia
+    sessionStorage.setItem("currentExpenses", JSON.stringify(normalizedData));
+    sessionStorage.setItem("currentDataSource", "csv");
+  };
+
+  const handleQuickBooksDataLoaded = (qbData: QuickBooksExpense[]) => {
+    setExpenses(qbData);
+    setDataSource("quickbooks");
+
+    // Guardar en sessionStorage para persistencia
+    sessionStorage.setItem("currentExpenses", JSON.stringify(qbData));
+    sessionStorage.setItem("currentDataSource", "quickbooks");
+  };
+
+  const clearData = () => {
+    setExpenses([]);
+    setDataSource(null);
+    sessionStorage.removeItem("currentExpenses");
+    sessionStorage.removeItem("currentDataSource");
+  };
+
+  // Calcular estadísticas básicas
   const totalAmount = expenses.reduce(
     (sum, expense) => sum + expense.amount,
     0
   );
-
-  // Extraer categorías únicas usando filter y reduce para compatibilidad
-  const categoriesSet: { [key: string]: boolean } = {};
-  expenses.forEach((expense) => {
-    if (expense.category) {
-      categoriesSet[expense.category] = true;
-    }
-  });
-  const categoriesCount = Object.keys(categoriesSet).length;
+  const categoriesSet = new Set(
+    expenses.map((expense) => expense.category).filter(Boolean)
+  );
+  const categoriesCount = categoriesSet.size;
 
   // Estadísticas de gastos
   const expenseStats = [
     {
-      label: "Total mensual",
+      label: "Total",
       value: `${expenses[0]?.currency || "EUR"} ${totalAmount.toFixed(2)}`,
     },
     { label: "Categorías", value: categoriesCount.toString() },
     { label: "Elementos", value: expenses.length.toString() },
     {
-      label: "Última sincronización",
-      value: syncStatus.lastSyncTime
-        ? new Date(syncStatus.lastSyncTime).toLocaleDateString()
-        : "Nunca",
+      label: "Fuente",
+      value:
+        dataSource === "quickbooks"
+          ? "QuickBooks"
+          : dataSource === "csv"
+            ? "CSV"
+            : "Ninguna",
     },
   ];
 
   return (
-    <main className="py-6 px-4 sm:px-6 lg:px-8 bg-black dark:bg-deep-space min-h-screen">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-black text-white">
+      <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Encabezado de la página */}
         <div className="mb-8 sm:flex sm:items-center sm:justify-between">
           <div>
@@ -198,39 +190,166 @@ export default async function ExpensesPage() {
           </div>
         </div>
 
-        {/* Componente de estado de sincronización de QuickBooks */}
-        <QuickBooksSyncStatus syncStatus={syncStatus} />
-
-        {/* Mostrar estadísticas de gastos */}
-        <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {expenseStats.map((stat, index) => (
-            <div
-              key={index}
-              className="bg-gray-800 dark:bg-cosmo-800 overflow-hidden shadow-lg border border-gray-700 rounded-lg"
-            >
-              <div className="px-4 py-5 sm:p-6">
-                <dt className="text-sm font-medium text-gray-400 truncate">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1 text-xl font-semibold text-white">
-                  {stat.value}
-                </dd>
+        {/* Data Source Status */}
+        {dataSource && (
+          <div className="mb-6">
+            {dataSource === "csv" ? (
+              <div className="bg-[#3E9D0A]/10 border border-[#3E9D0A] rounded-lg p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <svg
+                      className="h-5 w-5 text-[#3E9D0A] mr-2"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    <span className="text-[#3E9D0A] font-medium">
+                      Mostrando datos cargados desde CSV ({expenses.length}{" "}
+                      gastos)
+                    </span>
+                  </div>
+                  <button
+                    onClick={clearData}
+                    className="text-red-400 hover:text-red-300 text-sm"
+                  >
+                    Limpiar
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ) : (
+              <QuickBooksSyncStatus syncStatus={syncStatus} />
+            )}
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="mb-8 flex flex-wrap gap-4">
+          <CSVUploadButton onDataLoaded={handleCSVDataLoaded} />
+
+          {dataSource === "quickbooks" && (
+            <button
+              onClick={loadQuickBooksData}
+              disabled={isLoading}
+              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
+            >
+              {isLoading ? (
+                <svg
+                  className="animate-spin -ml-1 mr-2 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              ) : (
+                <svg
+                  className="-ml-1 mr-2 h-4 w-4"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              )}
+              {isLoading ? "Cargando..." : "Recargar QuickBooks"}
+            </button>
+          )}
+
+          {dataSource && (
+            <button
+              onClick={clearData}
+              className="px-4 py-2 border border-red-500/20 text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
+            >
+              Limpiar Datos
+            </button>
+          )}
         </div>
 
-        {/* Contenedor para el análisis de sostenibilidad - Ahora visible por defecto */}
-        <div id="sustainability-analysis-container" className="mb-8">
+        {/* Estadísticas */}
+        {expenses.length > 0 && (
+          <div className="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+            {expenseStats.map((stat, index) => (
+              <div
+                key={index}
+                className="bg-[#1A1A1A] p-4 rounded-lg border border-[#3E9D0A]/20"
+              >
+                <h3 className="text-sm font-medium text-[#E1E1E1]/60">
+                  {stat.label}
+                </h3>
+                <p className="text-2xl font-bold text-[#3E9D0A] mt-1">
+                  {stat.value}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Sustainability Analysis Container */}
+        <div id="sustainability-analysis-container" className="hidden">
           <SustainabilityAnalysisClient />
         </div>
 
-        {/* Usar nuestro nuevo componente de listado de gastos cacheados */}
-        <CachedExpensesList
-          initialExpenses={expenses}
-          isRealData={isRealData}
-        />
-      </div>
-    </main>
+        {/* Expenses List */}
+        {expenses.length > 0 ? (
+          <CachedExpensesList
+            initialExpenses={expenses as QuickBooksExpense[]}
+            isRealData={dataSource === "quickbooks"}
+          />
+        ) : (
+          <div className="text-center py-12">
+            <div className="text-[#E1E1E1]/60 mb-4">
+              <svg
+                className="mx-auto h-12 w-12"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+            </div>
+            <h3 className="text-lg font-medium text-[#E1E1E1] mb-2">
+              No hay gastos cargados
+            </h3>
+            <p className="text-[#E1E1E1]/60 mb-6">
+              Sube un archivo CSV o sincroniza con QuickBooks para ver tus
+              gastos.
+            </p>
+            <div className="flex justify-center gap-4">
+              <CSVUploadButton onDataLoaded={handleCSVDataLoaded} />
+              <button
+                onClick={loadQuickBooksData}
+                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+              >
+                Cargar desde QuickBooks
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

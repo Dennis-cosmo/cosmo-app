@@ -11,6 +11,7 @@ import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 
 @Module({
   imports: [
+    ConfigModule,
     TypeOrmModule.forFeature([User]),
     PassportModule,
     JwtModule.registerAsync({
@@ -27,7 +28,17 @@ import { JwtAuthGuard } from "./guards/jwt-auth.guard";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, JwtAuthGuard],
+  providers: [
+    AuthService,
+    {
+      provide: JwtStrategy,
+      useFactory: (configService: ConfigService) => {
+        return new JwtStrategy(configService);
+      },
+      inject: [ConfigService],
+    },
+    JwtAuthGuard,
+  ],
   exports: [AuthService, JwtAuthGuard],
 })
 export class AuthModule {}

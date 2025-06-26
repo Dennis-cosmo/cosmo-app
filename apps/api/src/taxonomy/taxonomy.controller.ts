@@ -1,26 +1,9 @@
-import {
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Query,
-  UseGuards,
-  Post,
-  Logger,
-} from "@nestjs/common";
-import {
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
-import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { Controller, Get, Query, Post, Logger } from "@nestjs/common";
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { TaxonomyService } from "./taxonomy.service";
 import { Public } from "../auth/decorators/public.decorator";
 import { AdminOnly } from "../auth/decorators/admin-only.decorator";
-import { TaxonomySector } from "./entities/taxonomy-sector.entity";
-import { TaxonomyActivity } from "./entities/taxonomy-activity.entity";
+import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
 @ApiTags("taxonomia")
 @Controller("taxonomy")
@@ -90,7 +73,7 @@ export class TaxonomyController {
     try {
       await this.taxonomyService.syncTaxonomyData();
       return { message: "Datos de taxonomía sincronizados correctamente" };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(
         `Error en sincronización de taxonomía: ${error.message}`
       );

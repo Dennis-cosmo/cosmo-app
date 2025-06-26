@@ -17,6 +17,7 @@ import * as crypto from "crypto";
 import * as bcryptjs from "bcryptjs";
 import { ConfigService } from "@nestjs/config";
 import { createHash } from "crypto";
+import { RegistrationType } from "../common";
 
 // Definir tipo para los datos extendidos
 type ExtendedUser = any;
@@ -246,7 +247,7 @@ export class AuthService {
         this.configService.get<string>("JWT_EXPIRATION") || "7d";
       const accessToken = this.jwtService.sign(payload, { expiresIn });
 
-      // Devolver información mínima necesaria
+      // Devolver información mínima necesaria incluyendo registrationType
       const extendedUser = user as ExtendedUser;
       return {
         accessToken,
@@ -257,7 +258,8 @@ export class AuthService {
           lastName: user.lastName,
           isAdmin: user.isAdmin,
           onboardingCompleted: extendedUser.onboardingCompleted || false,
-          companyName: user.companyName,
+          organizationName: user.organizationName,
+          registrationType: user.registrationType,
         },
       };
     } catch (error) {
@@ -309,27 +311,17 @@ export class AuthService {
 
       // Crear y guardar el usuario
       try {
-        // Procesar arrays correctamente
-        const sustainabilityGoals = Array.isArray(
-          registerDto.sustainabilityGoals
-        )
-          ? registerDto.sustainabilityGoals
-          : [];
-
-        const certifications = Array.isArray(registerDto.certifications)
-          ? registerDto.certifications
-          : [];
-
         // Crear usuario
         const user = new User();
         const userWithAllFields = user as User & Record<string, any>;
 
-        // Propiedades básicas
+        // Propiedades básicas comunes a todos los tipos
         userWithAllFields.email = registerDto.email;
         userWithAllFields.passwordHash = passwordHash;
         userWithAllFields.firstName = registerDto.firstName;
         userWithAllFields.lastName = registerDto.lastName;
-        userWithAllFields.companyName = registerDto.companyName || "";
+        userWithAllFields.registrationType = registerDto.registrationType;
+        userWithAllFields.organizationName = registerDto.organizationName;
         userWithAllFields.isAdmin = false;
         userWithAllFields.status = "active";
         userWithAllFields.emailVerified = false;
@@ -337,94 +329,28 @@ export class AuthService {
         userWithAllFields.verificationTokenExpiry = verificationTokenExpiry;
         userWithAllFields.onboardingCompleted = false;
 
-        // Asignar campos adicionales si están presentes
-        if (registerDto.companyLegalName)
-          userWithAllFields.companyLegalName = registerDto.companyLegalName;
-        if (registerDto.taxId) userWithAllFields.taxId = registerDto.taxId;
-        if (registerDto.companySize)
-          userWithAllFields.companySize = registerDto.companySize;
-        if (registerDto.industry)
-          userWithAllFields.industry = registerDto.industry;
-        if (registerDto.website)
-          userWithAllFields.website = registerDto.website;
-        if (registerDto.country)
-          userWithAllFields.country = registerDto.country;
-        if (registerDto.address)
-          userWithAllFields.address = registerDto.address;
+        // Campos comunes centralizados (según la nueva estructura del DTO)
+        userWithAllFields.operatingCountries = registerDto.operatingCountries;
 
-        // Campos de la taxonomía EU
-        if (Array.isArray(registerDto.euTaxonomySectorIds)) {
-          userWithAllFields.euTaxonomySectorIds =
-            registerDto.euTaxonomySectorIds;
-        }
-
-        if (Array.isArray(registerDto.euTaxonomySectorNames)) {
-          userWithAllFields.euTaxonomySectorNames =
-            registerDto.euTaxonomySectorNames;
-        }
-
+        // Campo común para Bank e Investment
         if (
-          Array.isArray(registerDto.euTaxonomyActivities) &&
-          registerDto.euTaxonomyActivities.length > 0
+          registerDto.registrationType === RegistrationType.BANK ||
+          registerDto.registrationType === RegistrationType.INVESTMENT
         ) {
-          // Asegurarse de no exceder el límite de 3 actividades
-          const limitedActivities = registerDto.euTaxonomyActivities.slice(
-            0,
-            3
-          );
-
-          // Asegurarnos de que cada actividad tiene la información completa (incluyendo naceCodes)
-          const processedActivities = limitedActivities.map((activity) => ({
-            id: activity.id,
-            name: activity.name,
-            sectorId: activity.sectorId,
-            sectorName:
-              activity.sectorName ||
-              registerDto.euTaxonomySectorNames?.find(
-                (name, index) =>
-                  registerDto.euTaxonomySectorIds?.[index] === activity.sectorId
-              ) ||
-              "",
-            naceCodes: Array.isArray(activity.naceCodes)
-              ? activity.naceCodes
-              : [],
-          }));
-
-          userWithAllFields.euTaxonomyActivities = processedActivities;
-
-          this.logger.debug(
-            `Guardando ${processedActivities.length} actividades económicas para el usuario ${registerDto.email}`
-          );
+          userWithAllFields.representativeName =
+            registerDto.authorizedRepresentative;
         }
 
-        // Campos de sostenibilidad
-        if (registerDto.sustainabilityLevel) {
-          userWithAllFields.sustainabilityLevel =
-            registerDto.sustainabilityLevel;
-        }
-
-        // Asignar arrays procesados
-        userWithAllFields.sustainabilityGoals = sustainabilityGoals;
-        userWithAllFields.certifications = certifications;
-
-        if (registerDto.sustainabilityBudgetRange) {
-          userWithAllFields.sustainabilityBudgetRange =
-            registerDto.sustainabilityBudgetRange;
-        }
-
-        if (registerDto.sustainabilityNotes) {
-          userWithAllFields.sustainabilityNotes =
-            registerDto.sustainabilityNotes;
-        }
+        // Asignar datos específicos según el tipo de registro
+        await this.assignRegistrationTypeData(userWithAllFields, registerDto);
 
         // Guardar usuario
         const savedUser = await this.usersRepository.save(userWithAllFields);
 
-        // Loguear el hash guardado para depuración
+        // Loguear el registro exitoso
         this.logger.log(
-          `Usuario registrado con éxito. Email: ${savedUser.email}, ID: ${savedUser.id}`
+          `Usuario ${registerDto.registrationType} registrado con éxito. Email: ${savedUser.email}, ID: ${savedUser.id}`
         );
-        this.logger.log(`Hash de contraseña guardado: ${passwordHash}`);
 
         // Enviar email de verificación
         this.sendVerificationEmail(savedUser.email, verificationToken);
@@ -457,6 +383,179 @@ export class AuthService {
         `Error al crear el usuario: ${error instanceof Error ? error.message : "Error desconocido"}`
       );
     }
+  }
+
+  /**
+   * Método principal para asignar datos específicos según el tipo de registro
+   * Centraliza la lógica común y delega lo específico a métodos especializados
+   */
+  private async assignRegistrationTypeData(
+    userWithAllFields: any,
+    registerDto: RegisterDto
+  ) {
+    // Los campos comunes (operatingCountries, representativeName) ya se asignaron en el método principal
+
+    switch (registerDto.registrationType) {
+      case RegistrationType.COMPANY:
+        this.assignCompanySpecificData(userWithAllFields, registerDto);
+        break;
+
+      case RegistrationType.BANK:
+        this.assignBankSpecificData(userWithAllFields, registerDto);
+        break;
+
+      case RegistrationType.INVESTMENT:
+        this.assignInvestmentSpecificData(userWithAllFields, registerDto);
+        break;
+
+      default:
+        throw new BadRequestException(
+          `Tipo de registro no válido: ${registerDto.registrationType}`
+        );
+    }
+  }
+
+  /**
+   * Asignar datos específicos de empresa (solo campos únicos de Company)
+   */
+  private assignCompanySpecificData(
+    userWithAllFields: any,
+    registerDto: RegisterDto
+  ) {
+    // Campos opcionales usando helper
+    this.assignOptionalFields(userWithAllFields, registerDto, [
+      "companyLegalName",
+      "taxId",
+      "companySize",
+      "industry",
+      "website",
+      "address",
+      "sustainabilityLevel",
+      "sustainabilityBudgetRange",
+      "sustainabilityNotes",
+    ]);
+
+    // Arrays usando helper
+    this.assignArrayFields(userWithAllFields, registerDto, [
+      "euTaxonomySectorIds",
+      "euTaxonomySectorNames",
+      "sustainabilityGoals",
+      "certifications",
+    ]);
+
+    // Actividades económicas (requiere procesamiento especial)
+    if (
+      Array.isArray(registerDto.euTaxonomyActivities) &&
+      registerDto.euTaxonomyActivities.length > 0
+    ) {
+      userWithAllFields.euTaxonomyActivities = this.processEconomicActivities(
+        registerDto.euTaxonomyActivities.slice(0, 3),
+        registerDto.euTaxonomySectorNames,
+        registerDto.euTaxonomySectorIds
+      );
+    }
+
+    this.logger.debug(
+      `Empresa registrada: ${registerDto.organizationName} en países [${registerDto.operatingCountries.join(", ")}]`
+    );
+  }
+
+  /**
+   * Procesar actividades económicas con validación
+   */
+  private processEconomicActivities(
+    activities: any[],
+    sectorNames?: string[],
+    sectorIds?: number[]
+  ) {
+    return activities.map((activity) => ({
+      id: activity.id,
+      name: activity.name,
+      sectorId: activity.sectorId,
+      sectorName:
+        activity.sectorName ||
+        sectorNames?.find(
+          (name, index) => sectorIds?.[index] === activity.sectorId
+        ) ||
+        "",
+      naceCodes: Array.isArray(activity.naceCodes) ? activity.naceCodes : [],
+    }));
+  }
+
+  /**
+   * Asignar datos específicos de banco (solo campos únicos de Bank)
+   */
+  private assignBankSpecificData(
+    userWithAllFields: any,
+    registerDto: RegisterDto
+  ) {
+    if (!registerDto.bankDetails) {
+      throw new BadRequestException("Los detalles del banco son requeridos");
+    }
+
+    const { bankDetails } = registerDto;
+
+    // Campos obligatorios
+    userWithAllFields.representativePosition =
+      bankDetails.representativePosition;
+    userWithAllFields.structuredProducts = bankDetails.structuredProducts;
+
+    // Campos opcionales
+    this.assignOptionalFields(userWithAllFields, bankDetails, [
+      "regulatoryLicense",
+    ]);
+
+    this.logger.debug(
+      `Banco registrado: ${registerDto.organizationName} con representante ${registerDto.authorizedRepresentative} en ${registerDto.operatingCountries.length} países`
+    );
+  }
+
+  /**
+   * Asignar datos específicos de inversión (solo campos únicos de Investment)
+   */
+  private assignInvestmentSpecificData(
+    userWithAllFields: any,
+    registerDto: RegisterDto
+  ) {
+    if (!registerDto.investmentDetails) {
+      throw new BadRequestException("Los detalles de inversión son requeridos");
+    }
+
+    const { investmentDetails } = registerDto;
+
+    // Campos obligatorios
+    userWithAllFields.investmentType = investmentDetails.investmentType;
+
+    // Campos opcionales (documentación KYC/AML)
+    this.assignOptionalFields(userWithAllFields, investmentDetails, [
+      "legalEntityRegistration",
+      "ultimateBeneficiaryOwner",
+      "esgCertificationPath",
+    ]);
+
+    this.logger.debug(
+      `Inversión registrada: ${registerDto.organizationName} (${investmentDetails.investmentType}) con representante ${registerDto.authorizedRepresentative} en países [${registerDto.operatingCountries.join(", ")}]`
+    );
+  }
+
+  /**
+   * Helper para asignar campos opcionalmente (evita repetir if statements)
+   */
+  private assignOptionalFields(target: any, source: any, fields: string[]) {
+    fields.forEach((field) => {
+      if (source[field] !== undefined && source[field] !== null) {
+        target[field] = source[field];
+      }
+    });
+  }
+
+  /**
+   * Helper para asignar arrays con validación
+   */
+  private assignArrayFields(target: any, source: any, fields: string[]) {
+    fields.forEach((field) => {
+      target[field] = Array.isArray(source[field]) ? source[field] : [];
+    });
   }
 
   // Método para verificar el email del usuario
@@ -523,7 +622,7 @@ export class AuthService {
       // Añadir cada campo en onboardingData a la consulta
       Object.entries(onboardingData).forEach(([key, value]) => {
         query += `, "${key}" = $${paramIndex}`;
-        values.push(value === undefined ? null : String(value));
+        values.push(value === undefined || value === null ? "" : String(value));
         paramIndex++;
       });
 

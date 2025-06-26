@@ -64,9 +64,10 @@ export const authOptions: NextAuthOptions = {
               firstName: data.user.firstName,
               lastName: data.user.lastName,
               isAdmin: data.user.isAdmin,
-              companyName: data.user.companyName,
+              organizationName: data.user.organizationName,
               onboardingCompleted: data.user.onboardingCompleted,
               accessToken: data.accessToken,
+              registrationType: data.user.registrationType,
             };
           }
 
@@ -88,7 +89,7 @@ export const authOptions: NextAuthOptions = {
         token.firstName = user.firstName;
         token.lastName = user.lastName;
         token.isAdmin = user.isAdmin;
-        token.companyName = user.companyName;
+        token.organizationName = user.organizationName;
         token.onboardingCompleted = user.onboardingCompleted;
         token.accessToken = user.accessToken;
       }
@@ -102,7 +103,7 @@ export const authOptions: NextAuthOptions = {
         session.user.firstName = token.firstName as string;
         session.user.lastName = token.lastName as string;
         session.user.isAdmin = token.isAdmin as boolean;
-        session.user.companyName = token.companyName as string;
+        session.user.organizationName = token.organizationName as string;
         session.user.onboardingCompleted = token.onboardingCompleted as boolean;
         session.accessToken = token.accessToken as string;
       }

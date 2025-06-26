@@ -127,7 +127,7 @@ export default function TestAuthPage() {
             <ul className="list-disc pl-5">
               <li>API_URL: {process.env.API_URL || "No definido"}</li>
               <li>
-                NEXT_PUBLIC_API_URL:{" "}
+                NEXT_PUBLIC_API_URL:
                 {process.env.NEXT_PUBLIC_API_URL || "No definido"}
               </li>
               <li>NEXTAUTH_URL: {process.env.NEXTAUTH_URL || "No definido"}</li>

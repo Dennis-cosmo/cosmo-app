@@ -3,12 +3,11 @@ import { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import z from "zod";
 
-// En el servidor (para NextAuth) usamos la URL interna cuando está disponible
+// En el servidor (para NextAuth) usamos la URL interna para comunicación server-side
 const API_URL =
+  process.env.SERVER_API_URL ||
   process.env.API_INTERNAL_URL ||
-  (process.env.NODE_ENV === "development"
-    ? "http://localhost:4000" // Usar localhost para acceso desde navegador
-    : process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000");
+  "http://api:4000";
 
 console.log("URL de la API configurada para autenticación:", API_URL);
 console.log("NODE_ENV:", process.env.NODE_ENV);
@@ -107,9 +106,10 @@ const authOptions: AuthOptions = {
             firstName: data.user.firstName,
             lastName: data.user.lastName,
             isAdmin: data.user.isAdmin,
-            companyName: data.user.companyName,
+            organizationName: data.user.organizationName,
             onboardingCompleted: data.user.onboardingCompleted,
             accessToken: data.accessToken,
+            registrationType: data.user.registrationType,
           };
         } catch (error) {
           console.error("Error en la autenticación:", error);
@@ -131,9 +131,10 @@ const authOptions: AuthOptions = {
         token.firstName = user.firstName;
         token.lastName = user.lastName;
         token.isAdmin = user.isAdmin;
-        token.companyName = user.companyName;
+        token.organizationName = user.organizationName;
         token.onboardingCompleted = user.onboardingCompleted;
         token.accessToken = user.accessToken;
+        token.registrationType = user.registrationType;
       }
       return token;
     },
@@ -150,8 +151,9 @@ const authOptions: AuthOptions = {
             firstName: "",
             lastName: "",
             isAdmin: false,
-            companyName: "",
+            organizationName: "",
             onboardingCompleted: false,
+            registrationType: "company" as "company" | "bank" | "investment",
           };
         }
 
@@ -161,8 +163,12 @@ const authOptions: AuthOptions = {
         session.user.firstName = token.firstName as string;
         session.user.lastName = token.lastName as string;
         session.user.isAdmin = token.isAdmin as boolean;
-        session.user.companyName = token.companyName as string;
+        session.user.organizationName = token.organizationName as string;
         session.user.onboardingCompleted = token.onboardingCompleted as boolean;
+        session.user.registrationType = token.registrationType as
+          | "company"
+          | "bank"
+          | "investment";
         session.accessToken = token.accessToken as string;
       }
       return session;

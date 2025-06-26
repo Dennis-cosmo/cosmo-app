@@ -161,14 +161,14 @@ export default function SyncConfigForm({
       <div>
         <label
           htmlFor="syncFrequency"
-          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          className="block text-sm font-medium text-gray-200 dark:text-gray-300 mb-2"
         >
           Frecuencia de sincronización
         </label>
         <select
           id="syncFrequency"
           name="syncFrequency"
-          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-cosmo-700 dark:text-white focus:outline-none focus:ring-eco-green focus:border-eco-green sm:text-sm rounded-md"
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-black border dark:border-gray-600 dark:bg-cosmo-700 dark:text-white focus:outline-none focus:ring-eco-green focus:border-eco-green sm:text-sm rounded-md"
           value={formState.syncFrequency}
           onChange={(e) => handleInputChange("syncFrequency", e.target.value)}
         >
@@ -183,14 +183,14 @@ export default function SyncConfigForm({
       <div>
         <label
           htmlFor="importPeriod"
-          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          className="block text-sm font-medium text-gray-200 dark:text-gray-300 mb-2"
         >
           Período de datos a importar
         </label>
         <select
           id="importPeriod"
           name="importPeriod"
-          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-cosmo-700 dark:text-white focus:outline-none focus:ring-eco-green focus:border-eco-green sm:text-sm rounded-md"
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-black border-gray-300 dark:border-gray-600 dark:bg-cosmo-700 dark:text-white focus:outline-none focus:ring-eco-green focus:border-eco-green sm:text-sm rounded-md"
           value={formState.importPeriod}
           onChange={(e) => handleInputChange("importPeriod", e.target.value)}
         >
@@ -207,7 +207,7 @@ export default function SyncConfigForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green ${
+          className={`inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-black bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green ${
             isSubmitting ? "opacity-50 cursor-not-allowed" : ""
           }`}
         >

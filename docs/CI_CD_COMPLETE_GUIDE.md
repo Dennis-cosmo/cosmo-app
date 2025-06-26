@@ -69,7 +69,7 @@ make ci-node-version     # Show Node.js version
 
 ```
 HETZNER_SSH_KEY         → Complete private SSH key
-HETZNER_ENV_CONTENT     → Complete content of env.hetzner.production
+HETZNER_ENV_CONTENT     → Complete content of .env.hetzner.production
 ```
 
 ### **2. GitHub Environment (OPTIONAL)**
@@ -238,7 +238,7 @@ ssh-copy-id -i ~/.ssh/id_rsa_hetzner.pub root@116.203.234.222
 
 ```bash
 # Verify local file
-cat env.hetzner.production
+cat .env.hetzner.production
 
 # Re-copy to GitHub secrets
 make ci-show-env

@@ -90,7 +90,7 @@ ci-test-ssh: ## Test SSH connection to Hetzner server
 
 ci-test-env: ## Test environment file validity
 	@echo "🧪 Testing environment file validity..."
-	@bash -c 'source env.hetzner.production && echo "✅ Environment file is valid!"'
+	@bash -c 'source .env.hetzner.production && echo "✅ Environment file is valid!"'
 
 ci-check-setup: ## Check if CI/CD prerequisites are ready
 	@echo "🔍 Checking CI/CD prerequisites..."
@@ -100,10 +100,10 @@ ci-check-setup: ## Check if CI/CD prerequisites are ready
 	else \
 		echo "❌ SSH key not found: ~/.ssh/id_rsa_hetzner"; \
 	fi
-	@if [ -f env.hetzner.production ]; then \
-		echo "✅ Environment file found: env.hetzner.production"; \
+	@if [ -f .env.hetzner.production ]; then \
+		echo "✅ Environment file found: .env.hetzner.production"; \
 	else \
-		echo "❌ Environment file not found: env.hetzner.production"; \
+		echo "❌ Environment file not found: .env.hetzner.production"; \
 	fi
 	@if [ -f .github/workflows/hetzner-deploy.yml ]; then \
 		echo "✅ GitHub workflow found: .github/workflows/hetzner-deploy.yml"; \

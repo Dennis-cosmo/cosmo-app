@@ -17,6 +17,7 @@ declare module "next-auth" {
       isAdmin: boolean;
       organizationName: string;
       onboardingCompleted: boolean;
+      registrationType: "company" | "bank" | "investment";
     };
   }
 
@@ -33,6 +34,7 @@ declare module "next-auth" {
     organizationName: string;
     onboardingCompleted: boolean;
     accessToken: string;
+    registrationType: "company" | "bank" | "investment";
   }
 }
 
@@ -50,5 +52,6 @@ declare module "next-auth/jwt" {
     organizationName: string;
     onboardingCompleted: boolean;
     accessToken: string;
+    registrationType: "company" | "bank" | "investment";
   }
 }

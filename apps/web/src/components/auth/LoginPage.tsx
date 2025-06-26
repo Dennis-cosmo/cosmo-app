@@ -8,15 +8,22 @@ import LogoPrincipal from "../logos/LogoPrincipal";
 import IconPrincipal from "../logos/IconPrincipal";
 
 export default function LoginPageContent() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
 
-  // Si el usuario ya está autenticado, redirigir al dashboard
+  // Si el usuario ya está autenticado, redirigir según su tipo
   useEffect(() => {
-    if (status === "authenticated") {
-      router.push("/dashboard");
+    if (status === "authenticated" && session?.user) {
+      const { registrationType } = session.user;
+
+      // Redirigir según el tipo de usuario
+      if (registrationType === "bank" || registrationType === "investment") {
+        router.push("/investors");
+      } else {
+        router.push("/dashboard");
+      }
     }
-  }, [status, router]);
+  }, [status, session, router]);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">

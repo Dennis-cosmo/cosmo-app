@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 
 // Usamos directamente la URL de la API para evitar problemas con variables de entorno
-const API_URL = "http://localhost:4000";
+const API_URL =
+  process.env.SERVER_API_URL ||
+  process.env.API_INTERNAL_URL ||
+  "http://api:4000";
 
 export async function POST(request: Request) {
   try {

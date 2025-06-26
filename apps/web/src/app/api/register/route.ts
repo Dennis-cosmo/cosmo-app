@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  process.env.SERVER_API_URL ||
+  process.env.API_INTERNAL_URL ||
+  "http://api:4000";
 
 export async function POST(request: NextRequest) {
   try {

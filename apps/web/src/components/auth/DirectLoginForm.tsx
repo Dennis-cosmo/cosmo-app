@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 export default function DirectLoginForm() {
@@ -28,7 +28,27 @@ export default function DirectLoginForm() {
         return;
       }
 
-      router.push("/dashboard");
+      if (result?.ok) {
+        // Obtener la sesión actualizada para verificar el tipo de usuario
+        const session = await getSession();
+
+        if (session?.user?.registrationType) {
+          const { registrationType } = session.user;
+
+          // Redirigir según el tipo de usuario
+          if (
+            registrationType === "bank" ||
+            registrationType === "investment"
+          ) {
+            router.push("/investors");
+          } else {
+            router.push("/dashboard");
+          }
+        } else {
+          // Fallback al dashboard si no hay tipo especificado
+          router.push("/dashboard");
+        }
+      }
     } catch (err) {
       setError("Error al iniciar sesión. Por favor, intente de nuevo.");
     } finally {

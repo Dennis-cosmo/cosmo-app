@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
 
 export default function Home() {
@@ -10,6 +11,18 @@ export default function Home() {
   const [leadError, setLeadError] = useState<string>("");
   const [showToast, setShowToast] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Estados para animaciones
+  const [scrollY, setScrollY] = useState(0);
+  const [visibleSections, setVisibleSections] = useState<Set<string>>(
+    new Set()
+  );
+
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Handler para el envío del formulario
   const handleLeadSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -42,111 +55,120 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero Section con mini dashboard */}
+      {/* Hero Section */}
       <section className="bg-black text-white min-h-screen relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-eco-green/40 via-lime-accent/20 to-transparent animate-pulse"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-eco-green/30 via-lime-accent/10 to-transparent"></div>
+        <div className="absolute inset-0 bg-[url('/assets/images/pattern-grid.svg')] opacity-5"></div>
+
+        {/* Floating elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
+          <div
+            className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl animate-pulse"
+            style={{ animationDelay: "1s" }}
+          ></div>
+        </div>
+
         <div className="container mx-auto px-4 relative z-10 pt-32 pb-20">
-          <div className="max-w-4xl mx-auto text-center mb-16">
-            <div className="mb-6 opacity-0 animate-[fadeIn_1s_ease-out_forwards] transform transition-all duration-700 hover:scale-105 flex items-center justify-center">
+          <div className="max-w-5xl mx-auto text-center mb-16">
+            <div className="mb-8 opacity-0 animate-[fadeIn_1s_ease-out_forwards] transform transition-all duration-700 hover:scale-105 flex items-center justify-center">
               <LogoPrincipal
-                width={400}
-                height={90}
-                className="drop-shadow-[0_0_30px_rgba(197,255,0,0.6)]"
+                width={450}
+                height={100}
+                className="drop-shadow-[0_0_30px_rgba(52,211,153,0.5)]"
               />
             </div>
-            <h2 className="text-5xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.5s_forwards]">
-              <span className="text-white">Transforming</span>
-              <span className="text-lime-accent bg-clip-text text-transparent bg-gradient-to-r from-lime-accent to-eco-green">
-                Finance
+            <h1 className="text-6xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.3s_forwards]">
+              <span className="text-white">Empowering the Future of </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500 animate-gradient-x">
+                Sustainable Finance
               </span>
-            </h2>
-            <p className="text-xl mb-12 text-white/90 max-w-2xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_0.8s_forwards]">
-              Cosmo automatically categorizes expenses towards the taxonomy ,
-              calculates carbon footprints, and tracks sustainability
-              performance.
+            </h1>
+            <p className="text-2xl mb-12 text-emerald-200/90 max-w-4xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_0.6s_forwards] leading-relaxed">
+              We bridge sustainability and finance with the digital
+              infrastructure, data, and insights needed to accelerate capital
+              flows into impactful projects
             </p>
-            <div className="flex justify-center space-x-6 opacity-0 animate-[fadeIn_1s_ease-out_1.1s_forwards]">
-              <button className="bg-eco-green hover:bg-lime-accent text-cosmo-500 px-8 py-4 text-lg rounded-md transition-all hover:scale-105 font-medium">
-                Get Started
-              </button>
-              <button className="bg-transparent border border-white/30 hover:border-lime-accent text-white px-8 py-4 rounded-md transition-all hover:scale-105">
-                View Demo
+            <div className="flex flex-col sm:flex-row justify-center gap-6 opacity-0 animate-[fadeIn_1s_ease-out_0.9s_forwards]">
+              <Link
+                href="/auth/register"
+                className="group bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-lime-400 text-black px-10 py-4 text-lg rounded-xl transition-all hover:scale-105 font-semibold shadow-lg hover:shadow-emerald-500/25 relative overflow-hidden"
+              >
+                <span className="relative z-10">Get Started Free</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 via-white/20 to-emerald-400/0 group-hover:translate-x-full transition-transform duration-1000"></div>
+              </Link>
+              <button className="bg-transparent border-2 border-emerald-400/50 hover:border-emerald-400 text-emerald-400 hover:text-emerald-300 px-10 py-4 text-lg rounded-xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/20">
+                Watch Demo
               </button>
             </div>
           </div>
 
-          {/* Mini Dashboard */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_1.4s_forwards]">
-            <div className="bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:border-lime-accent/50 transition-all duration-300">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">
-                  Carbon Footprint
-                </h3>
-                <span className="text-eco-green text-sm">
-                  -12% vs last month
-                </span>
+          {/* Key Metrics Dashboard Preview */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_1.2s_forwards]">
+            {[
+              {
+                title: "ESG Reports Generated",
+                value: "75%",
+                subtitle: "Faster than traditional methods",
+                gradient: "from-emerald-500 to-lime-400",
+              },
+              {
+                title: "Green Capital Connected",
+                value: "$2.5B+",
+                subtitle: "In sustainable financing",
+                gradient: "from-lime-400 to-emerald-500",
+              },
+              {
+                title: "Companies Empowered",
+                value: "500+",
+                subtitle: "Across 15 countries",
+                gradient: "from-emerald-400 to-teal-400",
+              },
+            ].map((metric, index) => (
+              <div
+                key={index}
+                className={`bg-cosmo-800/40 backdrop-blur-sm border border-emerald-900/30 rounded-2xl p-8 hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/10 group animate-[slideUp_0.8s_ease-out_${1.4 + index * 0.2}s_forwards] opacity-0`}
+              >
+                <div className="text-center">
+                  <div
+                    className={`text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r ${metric.gradient} group-hover:animate-pulse`}
+                  >
+                    {metric.value}
+                  </div>
+                  <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-emerald-300 transition-colors">
+                    {metric.title}
+                  </h3>
+                  <p className="text-emerald-200/60 text-sm">
+                    {metric.subtitle}
+                  </p>
+                </div>
               </div>
-              <div className="text-3xl font-bold text-white mb-2">
-                2,450 tCO₂e
-              </div>
-              <div className="h-2 bg-cosmo-700 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-eco-green to-lime-accent w-3/4"></div>
-              </div>
-            </div>
-
-            <div className="bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:border-lime-accent/50 transition-all duration-300">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">
-                  Green Expenses
-                </h3>
-                <span className="text-eco-green text-sm">
-                  +8% vs last month
-                </span>
-              </div>
-              <div className="text-3xl font-bold text-white mb-2">68%</div>
-              <div className="h-2 bg-cosmo-700 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-eco-green to-lime-accent w-2/3"></div>
-              </div>
-            </div>
-
-            <div className="bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:border-lime-accent/50 transition-all duration-300">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">ESG Score</h3>
-                <span className="text-eco-green text-sm">+5 points</span>
-              </div>
-              <div className="text-3xl font-bold text-white mb-2">7.4</div>
-              <div className="h-2 bg-cosmo-700 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-eco-green to-lime-accent w-4/5"></div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Challenges Section */}
-      <section className="py-32 bg-black/95 relative overflow-hidden">
-        {/* Fondo dinámico con múltiples gradientes */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-eco-green/10 via-transparent to-transparent animate-pulse"></div>
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent animate-gradient-x"></div>
+      {/* Core Solutions Section */}
+      <section className="py-24 bg-gradient-to-b from-black to-cosmo-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-lime-500/5"></div>
 
         <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-20 opacity-0 animate-[fadeIn_1s_ease-out_forwards]">
-            <h2 className="text-5xl font-bold mb-6 text-white bg-clip-text text-transparent bg-gradient-to-r from-white via-emerald-300 to-white animate-gradient-x">
-              Challenges in Sustainability Data and ESG Integration
+          <div className="text-center mb-20">
+            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+              Our Solutions
             </h2>
             <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
-              Understanding and overcoming the key challenges in sustainable
-              finance
+              Comprehensive tools for every stage of your sustainability journey
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-            {/* Card 1 */}
-            <div className="opacity-0 animate-slide-up">
-              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
-                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-7xl mx-auto">
+            {/* ESG Reporting */}
+            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+              <div className="flex items-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-lime-400 rounded-2xl flex items-center justify-center mr-4 group-hover:rotate-6 transition-transform duration-300">
                   <svg
-                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    className="w-8 h-8 text-black"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -155,28 +177,177 @@ export default function Home() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth="2"
-                      d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                     />
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
-                  Data Availability & Quality
+                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                  ESG Reporting Made Effortless
                 </h3>
-                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
-                  Many companies, especially small and medium-sized enterprises
-                  (SMEs), lack sufficient or consistent sustainability data.
-                  Limited or non-standardized disclosure practices across
-                  regions and industries make comparisons difficult.
+              </div>
+              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+                Reduce reporting time by up to 75%. Cosmo leverages advanced AI
+                to integrate financial and sustainability data, classifying it
+                in accordance with leading international frameworks.
+              </p>
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                {[
+                  "SFDR Compliance",
+                  "IFRS S1 & S2",
+                  "ICMA Standards",
+                  "GHG Accounting",
+                ].map((feature) => (
+                  <div
+                    key={feature}
+                    className="flex items-center text-emerald-300"
+                  >
+                    <svg
+                      className="w-5 h-5 mr-2 text-lime-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                    <span className="text-sm font-medium">{feature}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4">
+                <p className="text-emerald-200 text-sm">
+                  <strong className="text-emerald-300">
+                    Automated Features:
+                  </strong>{" "}
+                  Taxonomy classification, emissions accounting, social impact
+                  analysis, and governance structure evaluation.
                 </p>
               </div>
             </div>
 
-            {/* Card 2 */}
-            <div className="opacity-0 animate-slide-up-delay-1">
-              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
-                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+            {/* Green Financing */}
+            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+              <div className="flex items-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-lime-400 to-emerald-500 rounded-2xl flex items-center justify-center mr-4 group-hover:rotate-6 transition-transform duration-300">
                   <svg
-                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    className="w-8 h-8 text-black"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                  Unlock Green Capital
+                </h3>
+              </div>
+              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+                Connect directly with verified green investors and access
+                preferential financing. Standardize sustainability disclosures
+                to meet investor requirements.
+              </p>
+              <div className="space-y-3 mb-6">
+                {[
+                  "Connect with green lenders & impact investors",
+                  "Showcase environmental performance data",
+                  "Green bond & sustainability-linked loan support",
+                  "Access to preferential lending terms",
+                ].map((benefit) => (
+                  <div
+                    key={benefit}
+                    className="flex items-start text-emerald-200"
+                  >
+                    <svg
+                      className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                      />
+                    </svg>
+                    <span className="text-sm">{benefit}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Portfolio Builder */}
+            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+              <div className="flex items-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-teal-400 to-emerald-500 rounded-2xl flex items-center justify-center mr-4 group-hover:rotate-6 transition-transform duration-300">
+                  <svg
+                    className="w-8 h-8 text-black"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                  Portfolio Builder for Investors
+                </h3>
+              </div>
+              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+                Design, monitor, and optimize sustainable investment portfolios.
+                Perfect for structuring green bonds and evaluating climate risk.
+              </p>
+              <div className="grid grid-cols-1 gap-3 mb-6">
+                {[
+                  "Curate impact-driven portfolios with ESG criteria",
+                  "Project-level due diligence for green assets",
+                  "Green bond mapping & compliance monitoring",
+                  "Real-time impact & risk dashboard",
+                ].map((feature) => (
+                  <div
+                    key={feature}
+                    className="flex items-center text-emerald-200 bg-emerald-500/5 rounded-lg p-3"
+                  >
+                    <svg
+                      className="w-4 h-4 mr-3 text-teal-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                    <span className="text-sm font-medium">{feature}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Risk Analysis */}
+            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+              <div className="flex items-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-red-500 rounded-2xl flex items-center justify-center mr-4 group-hover:rotate-6 transition-transform duration-300">
+                  <svg
+                    className="w-8 h-8 text-white"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -189,82 +360,365 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
-                  Standardized Metrics
+                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                  ESG Risk Analysis
                 </h3>
-                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
-                  Data is often reported using different methodologies.
-                  Inconsistent definitions of key sustainability metrics create
-                  challenges in comparing and evaluating performance across
-                  organizations.
-                </p>
+              </div>
+              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+                Turn ESG risks into strategic advantages with data-driven
+                assessments and tailored recommendations across your entire
+                value chain.
+              </p>
+              <div className="space-y-4">
+                {[
+                  {
+                    icon: "🌍",
+                    title: "GHG Emissions",
+                    desc: "Scopes 1, 2, and 3 quantification",
+                  },
+                  {
+                    icon: "👥",
+                    title: "Social Impact",
+                    desc: "Labor practices & community engagement",
+                  },
+                  {
+                    icon: "⚖️",
+                    title: "Governance",
+                    desc: "Board independence & compliance analysis",
+                  },
+                ].map((risk) => (
+                  <div
+                    key={risk.title}
+                    className="flex items-center bg-gradient-to-r from-emerald-500/10 to-transparent rounded-lg p-3"
+                  >
+                    <span className="text-2xl mr-4">{risk.icon}</span>
+                    <div>
+                      <h4 className="text-white font-semibold">{risk.title}</h4>
+                      <p className="text-emerald-200/70 text-sm">{risk.desc}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Card 3 */}
-            <div className="opacity-0 animate-slide-up-delay-2">
-              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
-                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                  <svg
-                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
-                  Reliability & Verification
-                </h3>
-                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
-                  Companies may engage in greenwashing by overstating their
-                  sustainability credentials. Difficulty in verifying the
-                  authenticity of self-reported ESG data.
-                </p>
-              </div>
+      {/* CAPEX/OPEX Tracking Section */}
+      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/5 via-transparent to-emerald-500/5"></div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-400">
+                Green Expense Tracking
+              </h2>
+              <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+                Monitor your sustainable CAPEX and OPEX with precision,
+                transparency, and regulatory alignment
+              </p>
             </div>
 
-            {/* Card 4 */}
-            <div className="opacity-0 animate-slide-up-delay-3">
-              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
-                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                  <svg
-                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    />
-                  </svg>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div className="space-y-8">
+                <div className="bg-gradient-to-r from-emerald-500/10 to-lime-500/10 rounded-2xl p-8 border border-emerald-500/20">
+                  <h3 className="text-2xl font-bold text-white mb-4">
+                    Complete Financial Transparency
+                  </h3>
+                  <div className="space-y-4">
+                    {[
+                      "Tag and classify sustainable expenses by environmental/social impact",
+                      "Link expenses directly to green portfolios and projects",
+                      "Real-time updates with Excel/API integration",
+                      "Automated compliance reporting for green bonds and taxonomies",
+                    ].map((feature, index) => (
+                      <div key={index} className="flex items-start">
+                        <div className="w-6 h-6 bg-gradient-to-r from-emerald-400 to-lime-400 rounded-full flex items-center justify-center mr-3 mt-1 flex-shrink-0">
+                          <svg
+                            className="w-3 h-3 text-black"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="3"
+                              d="M5 13l4 4L19 7"
+                            />
+                          </svg>
+                        </div>
+                        <p className="text-emerald-200/80">{feature}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
-                  Complex Supply Chains
-                </h3>
-                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
-                  Companies may not have visibility into the ESG performance of
-                  their suppliers, making it hard for funds to assess total
+
+                <div className="grid grid-cols-3 gap-4">
+                  {[
+                    {
+                      label: "Companies Tracking",
+                      value: "200+",
+                      color: "from-emerald-400 to-lime-400",
+                    },
+                    {
+                      label: "Green CAPEX Monitored",
+                      value: "$500M+",
+                      color: "from-lime-400 to-teal-400",
+                    },
+                    {
+                      label: "Compliance Rate",
+                      value: "99.8%",
+                      color: "from-teal-400 to-emerald-400",
+                    },
+                  ].map((stat, index) => (
+                    <div
+                      key={index}
+                      className="text-center bg-cosmo-800/40 rounded-xl p-4"
+                    >
+                      <div
+                        className={`text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${stat.color} mb-1`}
+                      >
+                        {stat.value}
+                      </div>
+                      <div className="text-emerald-200/60 text-sm">
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 rounded-3xl p-8 border border-emerald-500/20">
+                <div className="mb-6">
+                  <h4 className="text-xl font-bold text-white mb-4">
+                    Sample CAPEX/OPEX Dashboard
+                  </h4>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center bg-emerald-500/10 rounded-lg p-4">
+                    <div>
+                      <div className="text-white font-semibold">
+                        Green CAPEX
+                      </div>
+                      <div className="text-emerald-200/60 text-sm">
+                        Clean technology investments
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-emerald-400 font-bold text-lg">
+                        $2.4M
+                      </div>
+                      <div className="text-emerald-300 text-sm">+12% vs Q3</div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center bg-lime-500/10 rounded-lg p-4">
+                    <div>
+                      <div className="text-white font-semibold">
+                        Sustainable OPEX
+                      </div>
+                      <div className="text-emerald-200/60 text-sm">
+                        Operational green expenses
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lime-400 font-bold text-lg">
+                        $850K
+                      </div>
+                      <div className="text-lime-300 text-sm">+8% vs Q3</div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center bg-teal-500/10 rounded-lg p-4">
+                    <div>
+                      <div className="text-white font-semibold">
+                        Taxonomy Alignment
+                      </div>
+                      <div className="text-emerald-200/60 text-sm">
+                        EU & Colombia standards
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-teal-400 font-bold text-lg">87%</div>
+                      <div className="text-teal-300 text-sm">
+                        Fully compliant
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Who We Serve Section */}
+      <section className="py-24 bg-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-lime-500/5 animate-gradient-x"></div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-20">
+            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+              Who We Serve
+            </h2>
+            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+              Tailored solutions for every stakeholder in the sustainable
+              finance ecosystem
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
+            {[
+              {
+                title: "Companies",
+                icon: "🏢",
+                subtitle: "From SMEs to Corporations",
+                benefits: [
+                  "Demonstrate sustainability investments",
+                  "Access green financing opportunities",
+                  "Prepare for ESG reporting requirements",
+                  "Connect with impact investors",
+                ],
+                cta: "Start Tracking Your Impact",
+                gradient: "from-emerald-500 to-lime-400",
+              },
+              {
+                title: "Investors",
+                icon: "📈",
+                subtitle: "Impact & Climate Funds",
+                benefits: [
+                  "Build sustainable investment portfolios",
+                  "Monitor fund allocation in real-time",
+                  "Ensure taxonomy compliance",
+                  "Generate impact reports",
+                ],
+                cta: "Explore Portfolio Tools",
+                gradient: "from-lime-400 to-teal-400",
+              },
+              {
+                title: "Banks & Financial Institutions",
+                icon: "🏦",
+                subtitle: "Leading Sustainable Finance",
+                benefits: [
+                  "Structure green loans and bonds",
+                  "Monitor use-of-proceeds",
+                  "Meet regulatory requirements",
+                  "Develop new green products",
+                ],
+                cta: "Build Green Products",
+                gradient: "from-teal-400 to-emerald-500",
+              },
+            ].map((segment, index) => (
+              <div
+                key={index}
+                className="group bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8 hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/10"
+              >
+                <div className="text-center mb-6">
+                  <div className="text-6xl mb-4">{segment.icon}</div>
+                  <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors mb-2">
+                    {segment.title}
+                  </h3>
+                  <p className="text-emerald-200/60">{segment.subtitle}</p>
+                </div>
+
+                <div className="space-y-3 mb-8">
+                  {segment.benefits.map((benefit, idx) => (
+                    <div key={idx} className="flex items-start">
+                      <svg
+                        className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      <span className="text-emerald-200/80 text-sm">
+                        {benefit}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <Link
+                  href="/auth/register"
+                  className={`block w-full text-center bg-gradient-to-r ${segment.gradient} text-black font-semibold py-3 px-6 rounded-xl hover:shadow-lg hover:shadow-emerald-500/25 transition-all hover:scale-105 group-hover:animate-pulse`}
+                >
+                  {segment.cta}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* About Us Section */}
+      <section className="py-24 bg-gradient-to-b from-black to-cosmo-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-lime-500/5"></div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <div>
+                <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
+                  About Cosmo
+                </h2>
+                <p className="text-xl text-emerald-200/90 mb-8 leading-relaxed">
+                  We believe finance has the power to shape a better, more
+                  sustainable world. That's why we're building the tools and
+                  connections that enable investors, companies, and financial
+                  institutions to align capital with climate action and social
                   impact.
                 </p>
-              </div>
-            </div>
 
-            {/* Card 5 */}
-            <div className="opacity-0 animate-slide-up-delay-4">
-              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
-                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+                <div className="space-y-6 mb-8">
+                  <div className="flex items-start">
+                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-lime-400 rounded-xl flex items-center justify-center mr-4 flex-shrink-0">
+                      <span className="text-2xl">🚀</span>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-white mb-2">
+                        Our Mission
+                      </h3>
+                      <p className="text-emerald-200/80">
+                        Accelerate the global transition to a sustainable
+                        economy by equipping market actors with digital
+                        infrastructure, data, and insights.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start">
+                    <div className="w-12 h-12 bg-gradient-to-br from-lime-400 to-teal-400 rounded-xl flex items-center justify-center mr-4 flex-shrink-0">
+                      <span className="text-2xl">🌱</span>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-white mb-2">
+                        Our Vision
+                      </h3>
+                      <p className="text-emerald-200/80">
+                        A world where capital flows naturally toward
+                        sustainability — because it's measurable, trustworthy,
+                        and strategically aligned.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <Link
+                  href="/auth/register"
+                  className="inline-flex items-center bg-gradient-to-r from-emerald-500 to-lime-400 text-black font-semibold px-8 py-4 rounded-xl hover:shadow-lg hover:shadow-emerald-500/25 transition-all hover:scale-105"
+                >
+                  Join Our Mission
                   <svg
-                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
+                    className="w-5 h-5 ml-2"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -273,48 +727,46 @@ export default function Home() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth="2"
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                      d="M17 8l4 4m0 0l-4 4m4-4H3"
                     />
                   </svg>
-                </div>
-                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
-                  Dynamic Regulatory Environment
-                </h3>
-                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
-                  Evolving requirements from SFDR and other sustainability
-                  frameworks (e.g., EU Taxonomy) make compliance a moving
-                  target.
-                </p>
+                </Link>
               </div>
-            </div>
 
-            {/* Card 6 */}
-            <div className="opacity-0 animate-slide-up-delay-5">
-              <div className="group p-8 bg-cosmo-800/50 backdrop-blur-sm border border-white/10 rounded-xl hover:border-lime-accent/50 transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(197,255,0,0.1)]">
-                <div className="w-12 h-12 bg-eco-green/10 flex items-center justify-center rounded-lg mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                  <svg
-                    className="w-6 h-6 text-eco-green group-hover:animate-pulse"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+              <div className="grid grid-cols-2 gap-6">
+                {[
+                  {
+                    icon: "💡",
+                    title: "Purpose-driven Impact",
+                    desc: "Everything designed for meaningful environmental & social value",
+                  },
+                  {
+                    icon: "🔍",
+                    title: "Radical Transparency",
+                    desc: "Clarity and traceability in every data point and decision",
+                  },
+                  {
+                    icon: "🤝",
+                    title: "Collaboration by Conviction",
+                    desc: "Building networks across sectors and communities",
+                  },
+                  {
+                    icon: "📊",
+                    title: "Data-driven Action",
+                    desc: "Complex information into actionable intelligence",
+                  },
+                ].map((value, index) => (
+                  <div
+                    key={index}
+                    className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 rounded-2xl p-6 border border-emerald-900/30 hover:border-emerald-500/50 transition-all duration-300 hover:transform hover:scale-105"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-semibold mb-4 text-white group-hover:text-eco-green transition-colors duration-300">
-                  Integration into Financial Models
-                </h3>
-                <p className="text-emerald-200/60 group-hover:text-emerald-200/80 transition-colors duration-300">
-                  Funds struggle to integrate ESG data into their financial
-                  analysis and risk assessment in a meaningful way. Balancing
-                  financial performance with sustainability goals can be
-                  challenging.
-                </p>
+                    <div className="text-3xl mb-3">{value.icon}</div>
+                    <h4 className="text-lg font-bold text-white mb-2">
+                      {value.title}
+                    </h4>
+                    <p className="text-emerald-200/70 text-sm">{value.desc}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -322,105 +774,168 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-32 bg-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-eco-green/20 to-transparent"></div>
+      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 via-lime-500/5 to-emerald-500/10 animate-gradient-x"></div>
+
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-4xl font-bold mb-6 text-white">
-              Ready to Transform Your Sustainable Impact?
+            <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
+              Ready to Transform Your Sustainable Finance Journey?
             </h2>
-            <p className="text-xl text-white/90 mb-8">
-              Join the companies already leading the change with Cosmo
+            <p className="text-xl text-emerald-200/90 mb-12 leading-relaxed">
+              Join hundreds of companies, investors, and financial institutions
+              already building the future of sustainable finance with Cosmo.
             </p>
-            <div className="flex justify-center space-x-6">
-              <button className="bg-eco-green hover:bg-lime-accent text-cosmo-500 px-8 py-4 text-lg rounded-md transition-all hover:scale-105 font-medium">
-                Free Trial
-              </button>
-              <button className="bg-transparent border border-white/30 hover:border-lime-accent text-white px-8 py-4 rounded-md transition-all hover:scale-105">
-                Contact Sales
+
+            <div className="flex flex-col sm:flex-row justify-center gap-6 mb-16">
+              <Link
+                href="/auth/register"
+                className="group bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-black px-12 py-5 text-xl rounded-2xl transition-all hover:scale-105 font-bold shadow-lg hover:shadow-emerald-500/25 relative overflow-hidden"
+              >
+                <span className="relative z-10">Start Your Free Trial</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 via-white/20 to-emerald-400/0 group-hover:translate-x-full transition-transform duration-1000"></div>
+              </Link>
+              <button className="bg-transparent border-2 border-emerald-400/50 hover:border-emerald-400 text-emerald-400 hover:text-emerald-300 px-12 py-5 text-xl rounded-2xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/20">
+                Schedule a Demo
               </button>
             </div>
-          </div>
-          {/* Formulario de interés para empresas */}
-          <div className="max-w-2xl mx-auto mt-12 bg-cosmo-800/80 border border-eco-green/30 rounded-2xl shadow-lg p-8 backdrop-blur-sm">
-            <h3 className="text-2xl font-bold text-white mb-2 text-center">
-              ¿Listo para transformar el impacto sostenible de tu empresa?
-            </h3>
-            <p className="text-white/80 mb-6 text-center">
-              Solicita acceso anticipado y prueba Cosmo en tu organización.
-            </p>
-            <form
-              className="space-y-6"
-              ref={formRef}
-              onSubmit={handleLeadSubmit}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-white mb-1">
-                    Nombre de la empresa
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    name="organizationName"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
-                    placeholder="Ej: GreenTech Solutions"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-white mb-1">
-                    Email de contacto
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    name="contactEmail"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
-                    placeholder="nombre@empresa.com"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-white mb-1">
-                    Tu nombre
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    name="contactName"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
-                    placeholder="Nombre y apellido"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-white mb-1">
-                    Mensaje o interés (opcional)
-                  </label>
-                  <input
-                    type="text"
-                    name="message"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
-                    placeholder="¿Qué te gustaría lograr con Cosmo?"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-center">
-                <button
-                  type="submit"
-                  disabled={leadStatus === "loading"}
-                  className="bg-eco-green hover:bg-lime-accent text-cosmo-900 font-semibold px-8 py-3 rounded-md shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-eco-green focus:ring-offset-2"
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+              {[
+                { value: "No Setup Fees", desc: "Get started immediately" },
+                {
+                  value: "14-Day Free Trial",
+                  desc: "Full access to all features",
+                },
+                {
+                  value: "Expert Support",
+                  desc: "Onboarding & training included",
+                },
+              ].map((offer, index) => (
+                <div
+                  key={index}
+                  className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-6"
                 >
-                  Solicitar acceso
-                </button>
-              </div>
-            </form>
+                  <div className="text-2xl font-bold text-emerald-400 mb-2">
+                    {offer.value}
+                  </div>
+                  <div className="text-emerald-200/70">{offer.desc}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Contact Form */}
+      <section className="py-24 bg-black relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl font-bold mb-6 text-white">
+                Get in Touch
+              </h2>
+              <p className="text-xl text-emerald-200/80">
+                Have questions? We'd love to hear from you.
+              </p>
+            </div>
+
+            <div className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8">
+              <form
+                ref={formRef}
+                onSubmit={handleLeadSubmit}
+                className="space-y-6"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                      Organization Name *
+                    </label>
+                    <input
+                      type="text"
+                      name="organizationName"
+                      required
+                      className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                      placeholder="Your company name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                      Contact Name *
+                    </label>
+                    <input
+                      type="text"
+                      name="contactName"
+                      required
+                      className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                      placeholder="Your full name"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    name="contactEmail"
+                    required
+                    className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                    placeholder="your@email.com"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                    Message
+                  </label>
+                  <textarea
+                    name="message"
+                    rows={4}
+                    className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 resize-none"
+                    placeholder="Tell us about your sustainability goals..."
+                  />
+                </div>
+
+                {leadError && (
+                  <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg">
+                    {leadError}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={leadStatus === "loading"}
+                  className="w-full bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-black font-semibold py-4 px-6 rounded-xl transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+                >
+                  {leadStatus === "loading" ? "Sending..." : "Send Message"}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Toast Notification */}
       {showToast && (
-        <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 bg-eco-green text-cosmo-900 px-6 py-3 rounded-lg shadow-lg font-semibold animate-fadeIn">
-          ¡Datos enviados con éxito! Nos pondremos en contacto contigo pronto.
+        <div className="fixed bottom-8 right-8 bg-gradient-to-r from-emerald-500 to-lime-400 text-black px-6 py-4 rounded-xl shadow-lg animate-slide-up z-50">
+          <div className="flex items-center">
+            <svg
+              className="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+            Message sent successfully!
+          </div>
         </div>
       )}
     </>

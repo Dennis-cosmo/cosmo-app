@@ -247,7 +247,7 @@ export class AuthService {
         this.configService.get<string>("JWT_EXPIRATION") || "7d";
       const accessToken = this.jwtService.sign(payload, { expiresIn });
 
-      // Devolver información mínima necesaria
+      // Devolver información mínima necesaria incluyendo registrationType
       const extendedUser = user as ExtendedUser;
       return {
         accessToken,
@@ -259,6 +259,7 @@ export class AuthService {
           isAdmin: user.isAdmin,
           onboardingCompleted: extendedUser.onboardingCompleted || false,
           organizationName: user.organizationName,
+          registrationType: user.registrationType,
         },
       };
     } catch (error) {

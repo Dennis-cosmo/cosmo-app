@@ -1227,7 +1227,25 @@ export default function RegisterForm() {
       });
 
       if (signInResult?.ok) {
-        router.push("/dashboard");
+        // Obtener la sesión para determinar el tipo de usuario
+        const response = await fetch("/api/auth/session");
+        const sessionData = await response.json();
+
+        if (sessionData?.user?.registrationType) {
+          const { registrationType } = sessionData.user;
+
+          // Redirigir según el tipo de usuario
+          if (
+            registrationType === "bank" ||
+            registrationType === "investment"
+          ) {
+            router.push("/auth/register-success");
+          } else {
+            router.push("/auth/register-success");
+          }
+        } else {
+          router.push("/auth/register-success");
+        }
       } else {
         router.push(
           "/login?message=Registro exitoso. Por favor, inicia sesión."

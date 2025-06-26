@@ -67,6 +67,7 @@ export const authOptions: NextAuthOptions = {
               organizationName: data.user.organizationName,
               onboardingCompleted: data.user.onboardingCompleted,
               accessToken: data.accessToken,
+              registrationType: data.user.registrationType,
             };
           }
 

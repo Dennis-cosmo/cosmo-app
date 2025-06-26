@@ -30,5 +30,6 @@ COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3000
 
-# Comando de arranque
-CMD ["yarn", "workspace", "@cosmo/web", "start"]
+# Comando de arranque - usar next start directo en producción
+WORKDIR /app/apps/web
+CMD ["npx", "next", "start"]

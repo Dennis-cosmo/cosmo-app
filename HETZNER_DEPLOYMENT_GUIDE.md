@@ -52,34 +52,6 @@ Esta guía te ayudará a desplegar Cosmo en Hetzner Cloud con cumplimiento GDPR 
 
 2. **Esperar propagación DNS** (puede tomar hasta 24 horas)
 
-### Paso 3: Configurar Variables de Entorno
-
-1. **Copiar archivo de variables**
-
-   ```bash
-   cp env.hetzner.production env.hetzner.production.local
-   ```
-
-2. **Verificar/editar `env.hetzner.production`**
-
-   ```bash
-   DOMAIN=simplycosmo.com
-   POSTGRES_PASSWORD=tu_password_super_seguro
-   REDIS_PASSWORD=tu_redis_password_seguro
-   JWT_SECRET=resultado_del_comando_anterior
-   NEXTAUTH_SECRET=resultado_del_comando_anterior
-
-   # QuickBooks Production
-   QUICKBOOKS_CLIENT_ID=tu_client_id_production
-   QUICKBOOKS_CLIENT_SECRET=tu_client_secret_production
-   QUICKBOOKS_REDIRECT_URI=https://simplycosmo.com/api/integrations/quickbooks/callback
-   QUICKBOOKS_ENVIRONMENT=production
-
-   # AI APIs
-   DEEPSEEK_API_KEY=tu_deepseek_key_production
-   OPENAI_API_KEY=tu_openai_key_production
-   ```
-
 ### Paso 4: Ejecutar Deployment
 
 1. **Validar configuración**
@@ -207,7 +179,7 @@ docker-compose -f docker-compose.hetzner.yml exec postgres pg_isready
 
 ### Error: "QuickBooks integration not working"
 
-- Verificar que `QUICKBOOKS_ENVIRONMENT=production` en `env.hetzner.production`
+- Verificar que `QUICKBOOKS_ENVIRONMENT=production` en `.env.hetzner.production`
 - Verificar que la URL de callback sea `https://simplycosmo.com/api/integrations/quickbooks/callback`
 - Revisar logs: `npm run hetzner:logs`
 

@@ -5,21 +5,22 @@ export interface User {
   lastName?: string;
   isAdmin: boolean;
   status: UserStatus;
-  companyName?: string;
+  registrationType: "company" | "bank" | "investment";
+  organizationName?: string;
   companySize?: string;
   industry?: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
-export type UserStatus = 'active' | 'inactive' | 'suspended';
+export type UserStatus = "active" | "inactive" | "suspended";
 
 export interface UserCreateDTO {
   email: string;
   password: string;
   firstName?: string;
   lastName?: string;
-  companyName?: string;
+  organizationName?: string;
   companySize?: string;
   industry?: string;
 }
@@ -29,7 +30,7 @@ export interface UserUpdateDTO {
   lastName?: string;
   email?: string;
   password?: string;
-  companyName?: string;
+  organizationName?: string;
   companySize?: string;
   industry?: string;
 }
@@ -43,4 +44,4 @@ export interface UserLoginResponseDTO {
   accessToken: string;
   refreshToken: string;
   user: User;
-} 
+}

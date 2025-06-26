@@ -9,7 +9,7 @@ const TEST_USER = {
   password: "Contraseña123!",
   firstName: "Usuario",
   lastName: "Prueba",
-  companyName: "Empresa de Prueba",
+  organizationName: "Empresa de Prueba",
 };
 
 /**
@@ -56,7 +56,7 @@ async function createTestUser() {
             SET "passwordHash" = '${passwordHash}',
                 "firstName" = '${TEST_USER.firstName}',
                 "lastName" = '${TEST_USER.lastName}',
-                "companyName" = '${TEST_USER.companyName}',
+                "organizationName" = '${TEST_USER.organizationName}',
                 status = 'active'
             WHERE id = user_id;
             
@@ -65,10 +65,10 @@ async function createTestUser() {
             -- Crear nuevo usuario
             INSERT INTO users (
                 email, "passwordHash", "firstName", "lastName", 
-                "companyName", "isAdmin", status
+                "organizationName", "isAdmin", status
             ) VALUES (
                 '${TEST_USER.email}', '${passwordHash}', '${TEST_USER.firstName}', 
-                '${TEST_USER.lastName}', '${TEST_USER.companyName}', FALSE, 'active'
+                '${TEST_USER.lastName}', '${TEST_USER.organizationName}', FALSE, 'active'
             );
             
             RAISE NOTICE 'Nuevo usuario % creado correctamente', '${TEST_USER.email}';
@@ -76,7 +76,7 @@ async function createTestUser() {
     END $$;
     
     -- Mostrar resultado
-    SELECT id, email, "firstName", "lastName", "companyName", substring("passwordHash" for 10) || '...' AS "passwordHashPrefix"
+    SELECT id, email, "firstName", "lastName", "organizationName", substring("passwordHash" for 10) || '...' AS "passwordHashPrefix"
     FROM users WHERE email = '${TEST_USER.email}';
     `;
 

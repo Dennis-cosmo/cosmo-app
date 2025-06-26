@@ -1,55 +1,44 @@
-FROM node:18-alpine AS builder
+# Etapa de build
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Instalar dependencias de compilación para módulos nativos (argon2)
-RUN apk add --no-cache python3 make g++ git
+# Copiamos primero los archivos de config al root
+COPY package.json yarn.lock babel.config.js ./
 
-# Copiar archivos de configuración
-COPY package.json yarn.lock* ./
-COPY packages/shared/package.json ./packages/shared/
-COPY packages/database/package.json ./packages/database/
-COPY packages/connectors/package.json ./packages/connectors/
-COPY apps/api/package.json ./apps/api/
-
-# Instalar dependencias
-RUN yarn install --frozen-lockfile
-
-# Instalar dependencias específicas
-RUN yarn workspace @cosmo/api add argon2 bcryptjs dotenv
-
-# Copiar código fuente
+# Copiamos el resto del código fuente del monorepo (apps, packages, etc)
 COPY . .
 
-# Reinstalar específicamente openai con la versión correcta
-RUN cd /app/apps/api && npm uninstall openai && npm install openai@3.3.0 --save
+# Instalamos todas las dependencias con workspaces habilitados
+RUN yarn install --frozen-lockfile
 
-# Build for production
-ARG NODE_ENV=production
-ENV NODE_ENV=$NODE_ENV
+# Ejecutamos el build de la API desde el root
+RUN yarn workspace @cosmo/api run build
 
-RUN yarn workspace @cosmo/api build
+# Etapa de producción
+FROM node:22-alpine AS runner
 
-# Production stage
-FROM node:18-alpine AS runner
 WORKDIR /app
-
-# Instalar dependencias de runtime
-RUN apk add --no-cache dumb-init
 
 ENV NODE_ENV=production
 
-# Copy built application and dependencies
+# Copiamos el build de la API
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
+
+# Copiamos el package.json del workspace de API
 COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
+
+# Copiamos los packages también (shared, database, etc)
+COPY --from=builder /app/packages ./packages
+
+# Copiamos node_modules completo (instalado en builder)
 COPY --from=builder /app/node_modules ./node_modules
+
+# Copiamos package.json raíz para workspace resolution
 COPY --from=builder /app/package.json ./package.json
 
-# Expose port
 EXPOSE 4000
 
-# Use dumb-init to handle signals properly
-ENTRYPOINT ["dumb-init", "--"]
-
-# Start the application
-CMD ["yarn", "workspace", "@cosmo/api", "start:prod"] 
+# Comando de arranque - usar node directo en el dist de la API
+WORKDIR /app/apps/api
+CMD ["node", "dist/main.js"]

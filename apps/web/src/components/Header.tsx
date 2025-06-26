@@ -18,6 +18,10 @@ export default function Header() {
   const isLoading = status === "loading";
   const [scrolled, setScrolled] = useState(false);
   const [gradientPosition, setGradientPosition] = useState(0);
+  const isCompany = session?.user?.registrationType === "company";
+  const isBankOrInvestment =
+    session?.user?.registrationType === "bank" ||
+    session?.user?.registrationType === "investment";
 
   // Evitar hidratación mismatch
   useEffect(() => {
@@ -72,6 +76,24 @@ export default function Header() {
     };
   }, []);
 
+  // Función para obtener el texto de bienvenida según el tipo de usuario
+  const getWelcomeText = () => {
+    if (!session?.user) return "Usuario";
+
+    const { registrationType, firstName, organizationName } = session.user;
+    const name = firstName || "Usuario";
+
+    switch (registrationType) {
+      case "bank":
+        return `${name} (${organizationName})`;
+      case "investment":
+        return `${name} (${organizationName})`;
+      case "company":
+      default:
+        return name;
+    }
+  };
+
   return (
     <header
       className={`relative bg-gradient-to-r from-cosmo-900 via-cosmo-800 to-cosmo-900 text-pure-white border-b border-eco-green/20 sticky top-0 z-50 transition-all duration-300 ${
@@ -118,76 +140,87 @@ export default function Header() {
 
             {isAuthenticated && (
               <>
-                <Link
-                  href="/dashboard"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
-                    relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
-                    after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
-                    after:transition-transform after:duration-300 hover:after:scale-x-100
-                    hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
-                      isActive("/dashboard")
-                        ? "text-eco-green after:scale-x-100 bg-eco-green/5"
-                        : "text-white/90 hover:text-eco-green"
-                    }`}
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  href="/investors"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
-                    relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
-                    after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
-                    after:transition-transform after:duration-300 hover:after:scale-x-100
-                    hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
-                      isActive("/investors")
-                        ? "text-eco-green after:scale-x-100 bg-eco-green/5"
-                        : "text-white/90 hover:text-eco-green"
-                    }`}
-                >
-                  Investors
-                </Link>
-                <Link
-                  href="/expenses"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
-                    relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
-                    after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
-                    after:transition-transform after:duration-300 hover:after:scale-x-100
-                    hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
-                      isActive("/expenses")
-                        ? "text-eco-green after:scale-x-100 bg-eco-green/5"
-                        : "text-white/90 hover:text-eco-green"
-                    }`}
-                >
-                  Expenses
-                </Link>
-                <Link
-                  href="/reports"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
-                    relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
-                    after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
-                    after:transition-transform after:duration-300 hover:after:scale-x-100
-                    hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
-                      isActive("/reports")
-                        ? "text-eco-green after:scale-x-100 bg-eco-green/5"
-                        : "text-white/90 hover:text-eco-green"
-                    }`}
-                >
-                  Reports
-                </Link>
-                <Link
-                  href="/integrations"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
-                    relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
-                    after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
-                    after:transition-transform after:duration-300 hover:after:scale-x-100
-                    hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
-                      isActive("/integrations")
-                        ? "text-eco-green after:scale-x-100 bg-eco-green/5"
-                        : "text-white/90 hover:text-eco-green"
-                    }`}
-                >
-                  Integrations
-                </Link>
+                {/* Navegación específica para empresas */}
+                {isCompany && (
+                  <>
+                    <Link
+                      href="/dashboard"
+                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                        relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
+                        after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
+                        after:transition-transform after:duration-300 hover:after:scale-x-100
+                        hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
+                          isActive("/dashboard")
+                            ? "text-eco-green after:scale-x-100 bg-eco-green/5"
+                            : "text-white/90 hover:text-eco-green"
+                        }`}
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/expenses"
+                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                        relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
+                        after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
+                        after:transition-transform after:duration-300 hover:after:scale-x-100
+                        hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
+                          isActive("/expenses")
+                            ? "text-eco-green after:scale-x-100 bg-eco-green/5"
+                            : "text-white/90 hover:text-eco-green"
+                        }`}
+                    >
+                      Expenses
+                    </Link>
+                    <Link
+                      href="/reports"
+                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                        relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
+                        after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
+                        after:transition-transform after:duration-300 hover:after:scale-x-100
+                        hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
+                          isActive("/reports")
+                            ? "text-eco-green after:scale-x-100 bg-eco-green/5"
+                            : "text-white/90 hover:text-eco-green"
+                        }`}
+                    >
+                      Reports
+                    </Link>
+                    <Link
+                      href="/integrations"
+                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                        relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
+                        after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
+                        after:transition-transform after:duration-300 hover:after:scale-x-100
+                        hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
+                          isActive("/integrations")
+                            ? "text-eco-green after:scale-x-100 bg-eco-green/5"
+                            : "text-white/90 hover:text-eco-green"
+                        }`}
+                    >
+                      Integrations
+                    </Link>
+                  </>
+                )}
+
+                {/* Navegación específica para bancos e inversores */}
+                {isBankOrInvestment && (
+                  <Link
+                    href="/investors"
+                    className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                      relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
+                      after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
+                      after:transition-transform after:duration-300 hover:after:scale-x-100
+                      hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
+                        isActive("/investors")
+                          ? "text-eco-green after:scale-x-100 bg-eco-green/5"
+                          : "text-white/90 hover:text-eco-green"
+                      }`}
+                  >
+                    {session?.user?.registrationType === "bank"
+                      ? "Portfolio Bancario"
+                      : "Portfolio de Inversión"}
+                  </Link>
+                )}
               </>
             )}
           </nav>
@@ -203,7 +236,7 @@ export default function Header() {
             ) : isAuthenticated ? (
               <div className="flex items-center space-x-3">
                 <span className="text-sm text-white/90">
-                  Hello, {session?.user?.firstName || "User"}
+                  Hola, {getWelcomeText()}
                 </span>
                 <div className="relative profile-menu-container">
                   <button
@@ -214,16 +247,15 @@ export default function Header() {
                       className="w-8 h-8 rounded-full bg-cosmo-400 flex items-center justify-center overflow-hidden
                         transform transition-all duration-300 hover:scale-110 hover:bg-eco-green"
                     >
-                      {session?.user?.firstName && (
-                        <span className="text-xs font-medium">
-                          {session.user.firstName.charAt(0)}
-                          {session.user.lastName?.charAt(0)}
-                        </span>
-                      )}
+                      <span className="text-xs font-medium">
+                        {session?.user?.firstName?.charAt(0) || "U"}
+                      </span>
                     </div>
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className={`h-4 w-4 transition-transform duration-300 ${isProfileMenuOpen ? "rotate-180" : ""}`}
+                      className={`h-4 w-4 transition-transform duration-300 ${
+                        isProfileMenuOpen ? "rotate-180" : ""
+                      }`}
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -240,12 +272,14 @@ export default function Header() {
                         animate-fadeIn"
                     >
                       <Link
-                        href="/dashboard"
+                        href={isCompany ? "/dashboard" : "/investors"}
                         className={`block px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 ${
-                          isActive("/dashboard") ? "bg-cosmo-300" : ""
+                          isActive(isCompany ? "/dashboard" : "/investors")
+                            ? "bg-cosmo-300"
+                            : ""
                         }`}
                       >
-                        Profile
+                        {isCompany ? "Dashboard" : "Portfolio"}
                       </Link>
                       <Link
                         href="/settings"
@@ -253,13 +287,13 @@ export default function Header() {
                           isActive("/settings") ? "bg-cosmo-300" : ""
                         }`}
                       >
-                        Settings
+                        Configuración
                       </Link>
                       <button
                         onClick={() => signOut({ callbackUrl: "/" })}
-                        className="w-full text-left block px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6"
+                        className="block w-full text-left px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6"
                       >
-                        Logout
+                        Cerrar sesión
                       </button>
                     </div>
                   )}
@@ -333,69 +367,81 @@ export default function Header() {
 
             {isAuthenticated ? (
               <>
-                <Link
-                  href="/dashboard"
-                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    isActive("/dashboard")
-                      ? "text-eco-green"
-                      : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                  }`}
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  href="/investors"
-                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    isActive("/investors")
-                      ? "text-eco-green"
-                      : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                  }`}
-                >
-                  Investors
-                </Link>
-                <Link
-                  href="/expenses"
-                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    isActive("/expenses")
-                      ? "text-eco-green"
-                      : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                  }`}
-                >
-                  Expenses
-                </Link>
-                <Link
-                  href="/reports"
-                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    isActive("/reports")
-                      ? "text-eco-green"
-                      : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                  }`}
-                >
-                  Reports
-                </Link>
-                <Link
-                  href="/integrations"
-                  className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    isActive("/integrations")
-                      ? "text-eco-green"
-                      : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                  }`}
-                >
-                  Integrations
-                </Link>
-                <div className="pt-4 border-t border-white/10 mt-2">
-                  <div className="block px-3 py-2 text-white/90">
-                    <span>Hello, {session?.user?.firstName || "User"}</span>
-                  </div>
+                {/* Navegación móvil para empresas */}
+                {isCompany && (
+                  <>
+                    <Link
+                      href="/dashboard"
+                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                        isActive("/dashboard")
+                          ? "text-eco-green"
+                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                      }`}
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/expenses"
+                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                        isActive("/expenses")
+                          ? "text-eco-green"
+                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                      }`}
+                    >
+                      Expenses
+                    </Link>
+                    <Link
+                      href="/reports"
+                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                        isActive("/reports")
+                          ? "text-eco-green"
+                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                      }`}
+                    >
+                      Reports
+                    </Link>
+                    <Link
+                      href="/integrations"
+                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                        isActive("/integrations")
+                          ? "text-eco-green"
+                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                      }`}
+                    >
+                      Integrations
+                    </Link>
+                  </>
+                )}
+
+                {/* Navegación móvil para bancos e inversores */}
+                {isBankOrInvestment && (
                   <Link
-                    href="/dashboard"
+                    href="/investors"
                     className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                      isActive("/dashboard")
+                      isActive("/investors")
                         ? "text-eco-green"
                         : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                     }`}
                   >
-                    Profile
+                    {session?.user?.registrationType === "bank"
+                      ? "Portfolio Bancario"
+                      : "Portfolio de Inversión"}
+                  </Link>
+                )}
+
+                <div className="pt-4 border-t border-white/10 mt-2">
+                  <div className="block px-3 py-2 text-white/90">
+                    <span>Hola, {getWelcomeText()}</span>
+                  </div>
+                  <Link
+                    href={isCompany ? "/dashboard" : "/investors"}
+                    className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                      isActive(isCompany ? "/dashboard" : "/investors")
+                        ? "text-eco-green"
+                        : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                    }`}
+                  >
+                    {isCompany ? "Dashboard" : "Portfolio"}
                   </Link>
                   <Link
                     href="/settings"
@@ -405,13 +451,13 @@ export default function Header() {
                         : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                     }`}
                   >
-                    Settings
+                    Configuración
                   </Link>
                   <button
                     onClick={() => signOut({ callbackUrl: "/" })}
                     className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-eco-green hover:bg-cosmo-300 transition-all duration-200"
                   >
-                    Logout
+                    Cerrar sesión
                   </button>
                 </div>
               </>

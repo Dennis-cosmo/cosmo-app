@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import IconPrincipal from "@/components/logos/IconPrincipal";
-import LogoPrincipal from "@/components/logos/LogoPrincipal";
+import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
+import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
 
 export const metadata: Metadata = {
   title: "Error de autenticación | Cosmo",
@@ -59,7 +59,7 @@ export default function AuthErrorPage() {
         </div>
 
         <p className="text-grey-stone">
-          ¿Necesitas ayuda?{" "}
+          ¿Necesitas ayuda?
           <a href="#" className="text-eco-green hover:text-lime-accent">
             Contacta con soporte
           </a>

@@ -22,7 +22,7 @@ export interface QuickBooksIntegrationStatus {
   connected: boolean;
   lastSyncTime?: Date;
   companyId?: string;
-  companyName?: string;
+  organizationName?: string;
   error?: string;
 }
 

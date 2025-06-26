@@ -37,6 +37,10 @@ build/Release
 # Dependency directories
 node_modules/
 */node_modules/
+.turbo/
+.tsbuildinfo
+apps/*/dist/
+apps/*/.next/
 
 # Optional npm cache directory
 .npm

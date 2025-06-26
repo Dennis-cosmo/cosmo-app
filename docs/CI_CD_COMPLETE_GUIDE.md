@@ -1,20 +1,20 @@
-# 🚀 CI/CD Automatizado para Cosmo-web
+# 🚀 Automated CI/CD for Cosmo-web
 
-## 📋 Resumen del Sistema
+## 📋 System Overview
 
-**✅ SISTEMA CI/CD COMPLETO IMPLEMENTADO**
+**✅ COMPLETE CI/CD SYSTEM IMPLEMENTED**
 
-### **🎯 Funcionamiento:**
+### **🎯 How it works:**
 
-- **Trigger:** Push a branch `main` o ejecución manual
-- **Testing:** Lint, tests y build verification automáticos
-- **Deployment:** Despliegue automático a Hetzner
-- **Monitoring:** Health checks y notificaciones
-- **Node.js:** Versión extraída dinámicamente desde `package.json`
+- **Trigger:** Push to `main` branch or manual execution
+- **Testing:** Automated lint, tests and build verification
+- **Deployment:** Automatic deployment to Hetzner
+- **Monitoring:** Health checks and notifications
+- **Node.js:** Version dynamically extracted from `package.json`
 
 ---
 
-## ⚙️ Arquitectura del Workflow
+## ⚙️ Workflow Architecture
 
 ```mermaid
 graph TD
@@ -37,249 +37,249 @@ graph TD
 
 ---
 
-## 📁 Archivos del CI/CD
+## 📁 CI/CD Files
 
-### **Workflow Principal**
+### **Main Workflow**
 
-- `.github/workflows/hetzner-deploy.yml` ⭐ - Workflow completo de CI/CD
+- `.github/workflows/hetzner-deploy.yml` ⭐ - Complete CI/CD workflow
 
-### **Scripts de Soporte**
+### **Support Scripts**
 
-- `scripts/get-node-version.sh` ⭐ - Extracción de versión de Node.js
-- `scripts/deploy-simple.sh` 🔄 - Reutilizado por CI/CD
+- `scripts/get-node-version.sh` ⭐ - Node.js version extraction
+- `scripts/deploy-simple.sh` 🔄 - Reused by CI/CD
 
-### **Documentación**
+### **Documentation**
 
-- `CI_CD_SECRETS_SETUP.md` 📖 - Guía de configuración de secrets
-- `CI_CD_COMPLETE_GUIDE.md` 📖 - Este documento
+- `CI_CD_SECRETS_SETUP.md` 📖 - Secrets configuration guide
+- `CI_CD_COMPLETE_GUIDE.md` 📖 - This document
 
-### **Comandos en Makefile**
+### **Makefile Commands**
 
 ```bash
-make ci-check-setup      # Verificar prerequisitos
-make ci-test-ssh         # Probar conexión SSH
-make ci-node-version     # Mostrar versión de Node.js
+make ci-check-setup      # Verify prerequisites
+make ci-test-ssh         # Test SSH connection
+make ci-node-version     # Show Node.js version
 ```
 
 ---
 
-## 🔧 Configuración Requerida
+## 🔧 Required Configuration
 
-### **1. GitHub Secrets (REQUERIDO)**
-
-```
-HETZNER_SSH_KEY         → Clave SSH privada completa
-HETZNER_ENV_CONTENT     → Contenido completo de env.hetzner.production
-```
-
-### **2. GitHub Environment (OPCIONAL)**
+### **1. GitHub Secrets (REQUIRED)**
 
 ```
-Nombre: hetzner-production
+HETZNER_SSH_KEY         → Complete private SSH key
+HETZNER_ENV_CONTENT     → Complete content of env.hetzner.production
+```
+
+### **2. GitHub Environment (OPTIONAL)**
+
+```
+Name: hetzner-production
 URL: http://116.203.234.222
-Protecciones: Solo branch main
+Protections: Main branch only
 ```
 
 ---
 
-## 🚀 Cómo Usar el CI/CD
+## 🚀 How to Use CI/CD
 
-### **Deployment Automático**
+### **Automatic Deployment**
 
 ```bash
-# Cualquier push a main triggerea el deployment
+# Any push to main triggers deployment
 git add .
 git commit -m "feat: new feature"
 git push origin main
 
-# ⏳ GitHub Actions se ejecuta automáticamente
-# ✅ Deployment completo en ~5-10 minutos
+# ⏳ GitHub Actions runs automatically
+# ✅ Complete deployment in ~5-10 minutes
 ```
 
-### **Deployment Manual**
+### **Manual Deployment**
 
 ```
-1. Ir a GitHub → Actions
-2. Seleccionar "🚀 Deploy to Hetzner Production"
+1. Go to GitHub → Actions
+2. Select "🚀 Deploy to Hetzner Production"
 3. Click "Run workflow"
-4. Seleccionar branch "main"
+4. Select "main" branch
 5. Click "Run workflow"
 ```
 
-### **Monitoreo en Tiempo Real**
+### **Real-time Monitoring**
 
 ```
-GitHub → Actions → [Workflow en ejecución] → Ver logs live
+GitHub → Actions → [Running workflow] → View live logs
 ```
 
 ---
 
-## 🏗️ Jobs del Workflow
+## 🏗️ Workflow Jobs
 
 ### **🧪 Test Job**
 
-- ✅ Extrae versión de Node.js dinámicamente
-- ✅ Instala dependencias con cache
-- ✅ Ejecuta linting
-- ✅ Ejecuta tests
-- ✅ Valida builds de web y api
+- ✅ Dynamically extracts Node.js version
+- ✅ Installs dependencies with cache
+- ✅ Runs linting
+- ✅ Runs tests
+- ✅ Validates web and api builds
 
 ### **🚀 Deploy Job**
 
-- ✅ Configura SSH con secrets
-- ✅ Sincroniza código al servidor
-- ✅ Crea archivo de entorno
-- ✅ Ejecuta backup pre-deployment
-- ✅ Reconstruye containers
-- ✅ Verifica health del sitio
+- ✅ Configures SSH with secrets
+- ✅ Syncs code to server
+- ✅ Creates environment file
+- ✅ Executes pre-deployment backup
+- ✅ Rebuilds containers
+- ✅ Verifies site health
 
 ### **📢 Notification Jobs**
 
-- ✅ Notifica éxito con detalles
-- ✅ Notifica fallos con logs
-- 🔄 Preparado para Slack/Discord/Teams
+- ✅ Notifies success with details
+- ✅ Notifies failures with logs
+- 🔄 Ready for Slack/Discord/Teams
 
 ---
 
-## 🎛️ Versión Dinámica de Node.js
+## 🎛️ Dynamic Node.js Version
 
-### **Implementación Inteligente:**
+### **Smart Implementation:**
 
 ```bash
-# El workflow extrae automáticamente desde package.json:
+# Workflow automatically extracts from package.json:
 "engines": {
-  "node": ">=22.0.0"  →  Usa Node.js 22
+  "node": ">=22.0.0"  →  Uses Node.js 22
 }
 
-# Script robusto con fallbacks:
-./scripts/get-node-version.sh  →  Siempre devuelve versión válida
+# Robust script with fallbacks:
+./scripts/get-node-version.sh  →  Always returns valid version
 ```
 
-### **Ventajas:**
+### **Advantages:**
 
-- ✅ Sincronización automática con package.json
-- ✅ No hay versiones hardcodeadas
-- ✅ Fallback a versión estable (22)
-- ✅ Limpieza automática de símbolos (>=, ^, ~)
+- ✅ Automatic synchronization with package.json
+- ✅ No hardcoded versions
+- ✅ Fallback to stable version (22)
+- ✅ Automatic cleanup of symbols (>=, ^, ~)
 
 ---
 
-## 🔒 Seguridad Implementada
+## 🔒 Implemented Security
 
 ### **SSH Security**
 
-- ✅ Clave SSH dedicada para CI/CD
-- ✅ SSH key scan para known_hosts
-- ✅ Conexión encriptada end-to-end
+- ✅ Dedicated SSH key for CI/CD
+- ✅ SSH key scan for known_hosts
+- ✅ End-to-end encrypted connection
 
 ### **Secrets Management**
 
-- ✅ Variables sensibles en GitHub Secrets
-- ✅ No hay credenciales en el código
-- ✅ Separación por environments
+- ✅ Sensitive variables in GitHub Secrets
+- ✅ No credentials in code
+- ✅ Environment separation
 
 ### **Server Security**
 
-- ✅ Backup automático pre-deployment
-- ✅ Health checks post-deployment
-- ✅ Rollback manual disponible
+- ✅ Automatic pre-deployment backup
+- ✅ Post-deployment health checks
+- ✅ Manual rollback available
 
 ---
 
-## 📊 Métricas y Monitoreo
+## 📊 Metrics and Monitoring
 
-### **Tiempo de Deployment**
+### **Deployment Time**
 
-- 🧪 Tests: ~2-3 minutos
-- 🚀 Deployment: ~3-5 minutos
-- 🏥 Health Check: ~30 segundos
-- **⏱️ Total: ~5-10 minutos**
+- 🧪 Tests: ~2-3 minutes
+- 🚀 Deployment: ~3-5 minutes
+- 🏥 Health Check: ~30 seconds
+- **⏱️ Total: ~5-10 minutes**
 
 ### **Health Checks**
 
-- ✅ Verificación HTTP del sitio
-- ✅ Estado de containers Docker
-- ✅ Logs de errores automáticos
-- ✅ Notificaciones de fallo
+- ✅ HTTP site verification
+- ✅ Docker container status
+- ✅ Automatic error logs
+- ✅ Failure notifications
 
 ---
 
 ## 🆘 Troubleshooting
 
-### **Comandos de Diagnóstico**
+### **Diagnostic Commands**
 
 ```bash
-# Verificar prerequisitos locales
+# Verify local prerequisites
 make ci-check-setup
 
-# Probar conexión SSH
+# Test SSH connection
 make ci-test-ssh
 
-# Verificar versión de Node.js
+# Verify Node.js version
 make ci-node-version
 
-# Deployment manual (fallback)
+# Manual deployment (fallback)
 make deploy
 ```
 
-### **Errores Comunes**
+### **Common Errors**
 
 #### **SSH Permission Denied**
 
 ```bash
-# Verificar clave SSH
+# Verify SSH key
 cat ~/.ssh/id_rsa_hetzner
 
-# Verificar en servidor
+# Verify on server
 ssh-copy-id -i ~/.ssh/id_rsa_hetzner.pub root@116.203.234.222
 ```
 
 #### **Environment Variables Missing**
 
 ```bash
-# Verificar archivo local
+# Verify local file
 cat env.hetzner.production
 
-# Re-copiar a GitHub secrets
+# Re-copy to GitHub secrets
 make ci-show-env
 ```
 
 #### **Health Check Failed**
 
 ```bash
-# Verificar estado manual
+# Verify manual status
 make deploy-status
 
-# Ver logs
+# View logs
 make deploy-logs
 ```
 
 ---
 
-## 🔮 Extensiones Futuras
+## 🔮 Future Extensions
 
-### **Notificaciones Avanzadas**
+### **Advanced Notifications**
 
 ```yaml
-# Agregar a secrets de GitHub:
-SLACK_WEBHOOK_URL      → Notificaciones a Slack
-DISCORD_WEBHOOK_URL    → Notificaciones a Discord
-TEAMS_WEBHOOK_URL      → Notificaciones a Teams
+# Add to GitHub secrets:
+SLACK_WEBHOOK_URL      → Slack notifications
+DISCORD_WEBHOOK_URL    → Discord notifications
+TEAMS_WEBHOOK_URL      → Teams notifications
 ```
 
-### **Environments Múltiples**
+### **Multiple Environments**
 
 ```yaml
-# Crear workflows adicionales:
+# Create additional workflows:
 .github/workflows/staging-deploy.yml    → Staging environment
 .github/workflows/preview-deploy.yml    → Preview deployments
 ```
 
-### **Testing Avanzado**
+### **Advanced Testing**
 
 ```yaml
-# Agregar al workflow:
-- E2E testing con Playwright
+# Add to workflow:
+- E2E testing with Playwright
 - Visual regression testing
 - Performance testing
 - Security scanning
@@ -287,27 +287,27 @@ TEAMS_WEBHOOK_URL      → Notificaciones a Teams
 
 ---
 
-## ✅ Checklist de Configuración
+## ✅ Configuration Checklist
 
-### **Setup Inicial**
+### **Initial Setup**
 
-- [ ] Configurar `HETZNER_SSH_KEY` en GitHub Secrets
-- [ ] Configurar `HETZNER_ENV_CONTENT` en GitHub Secrets
-- [ ] Crear environment `hetzner-production` (opcional)
-- [ ] Verificar `make ci-check-setup`
+- [ ] Configure `HETZNER_SSH_KEY` in GitHub Secrets
+- [ ] Configure `HETZNER_ENV_CONTENT` in GitHub Secrets
+- [ ] Create `hetzner-production` environment (optional)
+- [ ] Verify `make ci-check-setup`
 
-### **Primera Ejecución**
+### **First Run**
 
-- [ ] Push a main o ejecutar manualmente
-- [ ] Verificar logs en GitHub Actions
-- [ ] Confirmar sitio funcionando: http://116.203.234.222
-- [ ] Verificar notificaciones
+- [ ] Push to main or run manually
+- [ ] Verify logs in GitHub Actions
+- [ ] Confirm site working: http://116.203.234.222
+- [ ] Verify notifications
 
-### **Uso Diario**
+### **Daily Usage**
 
-- [ ] Push cambios a main
-- [ ] Monitor workflow en GitHub Actions
-- [ ] Verificar deployment exitoso
-- [ ] Usar `make deploy-logs` si hay problemas
+- [ ] Push changes to main
+- [ ] Monitor workflow in GitHub Actions
+- [ ] Verify successful deployment
+- [ ] Use `make deploy-logs` if issues
 
-**🎉 CI/CD COMPLETO Y LISTO PARA USAR**
+**🎉 CI/CD COMPLETE AND READY TO USE**

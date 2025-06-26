@@ -51,8 +51,8 @@ check_prerequisites() {
     fi
     
     # Verificar que el archivo de configuración existe
-    if [ ! -f "env.hetzner.production" ]; then
-        error "env.hetzner.production file not found"
+    if [ ! -f ".env.hetzner.production" ]; then
+        error ".env.hetzner.production file not found"
         exit 1
     fi
     
@@ -116,7 +116,7 @@ deploy_application() {
     
     # Copiar configuración de producción
     log "⚙️ Copying production configuration..."
-    scp env.hetzner.production ${SERVER_USER}@${SERVER_IP}:${APP_PATH}/.env
+    scp .env.hetzner.production ${SERVER_USER}@${SERVER_IP}:${APP_PATH}/.env
     
     success "Files copied successfully"
 }

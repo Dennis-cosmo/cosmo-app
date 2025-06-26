@@ -35,8 +35,8 @@ print_error() {
 # Ya no se necesitan SERVER_IP y DOMAIN aquí, se manejan desde el .env
 # SSH_KEY_PATH se define más abajo con valor por defecto si no está en .env
 
-# Cargar variables de entorno desde env.hetzner.production
-ENV_FILE="env.hetzner.production"
+# Cargar variables de entorno desde .env.hetzner.production
+ENV_FILE=".env.hetzner.production"
 if [ -f "$ENV_FILE" ]; then
   print_status "Cargando variables de entorno desde $ENV_FILE..."
   
@@ -77,26 +77,26 @@ else
 fi
 
 # ---- Definición de Variables de Configuración y Valores por Defecto ----
-# Estas variables se intentarán poblar desde el archivo env.hetzner.production.
+# Estas variables se intentarán poblar desde el archivo .env.hetzner.production.
 # Si no se encuentran allí, algunas tomarán valores por defecto.
 
-# El script espera HETZNER_SERVER_IP en el archivo env.hetzner.production.
+# El script espera HETZNER_SERVER_IP en el archivo .env.hetzner.production.
 # No hay valor por defecto para HETZNER_SERVER_IP.
 
-# El script espera DOMAIN_NAME en env.hetzner.production.
+# El script espera DOMAIN_NAME en .env.hetzner.production.
 # Si no la encuentra, usará 'simplycosmo.com'.
 # La variable DOMAIN_NAME ya debería estar en el entorno si se exportó del archivo.
 FINAL_DOMAIN_NAME="${DOMAIN_NAME:-simplycosmo.com}"
 
-# El script espera ADMIN_EMAIL en env.hetzner.production.
+# El script espera ADMIN_EMAIL en .env.hetzner.production.
 # Si no la encuentra, usará 'info@simplycosmo.com'.
 FINAL_ADMIN_EMAIL="${ADMIN_EMAIL:-info@simplycosmo.com}"
 
-# El script espera SSH_KEY_PATH en env.hetzner.production.
+# El script espera SSH_KEY_PATH en .env.hetzner.production.
 # Si no la encuentra, usará '$HOME/.ssh/id_ed25519_hetzner'.
 FINAL_SSH_KEY_PATH="${SSH_KEY_PATH:-$HOME/.ssh/id_ed25519_hetzner}"
 
-# El script espera REMOTE_USER en env.hetzner.production.
+# El script espera REMOTE_USER en .env.hetzner.production.
 # Si no la encuentra, usará 'root'.
 FINAL_REMOTE_USER="${REMOTE_USER:-root}"
 

@@ -13,8 +13,8 @@ if [ ! -f "docker-compose.hetzner.yml" ]; then
 fi
 
 # Verificar que el archivo .env existe
-if [ ! -f "env.hetzner.production" ]; then
-    echo "Error: env.hetzner.production no encontrado"
+if [ ! -f ".env.hetzner.production" ]; then
+    echo "Error: .env.hetzner.production no encontrado"
     exit 1
 fi
 
@@ -26,7 +26,7 @@ rsync -avz --exclude 'node_modules' --exclude '.git' --exclude '.next' \
 
 # Copiar archivo de configuración
 echo "Copiando configuración de producción..."
-scp -i ~/.ssh/id_rsa_hetzner env.hetzner.production root@116.203.234.222:/app/.env
+scp -i ~/.ssh/id_rsa_hetzner .env.hetzner.production root@116.203.234.222:/app/.env
 
 # Ejecutar deployment en el servidor
 echo "Ejecutando deployment en servidor..."

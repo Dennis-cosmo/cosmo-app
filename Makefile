@@ -61,6 +61,11 @@ deploy-rebuild: ## Rebuild and redeploy everything
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
 		"cd /app && docker compose -f docker-compose.hetzner.yml down && docker system prune -f && docker compose -f docker-compose.hetzner.yml up -d --build"
 
+deploy-ssl: ## Run SSL setup script on Hetzner server
+	@echo "🔒 Running SSL setup on Hetzner server..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app/scripts && chmod +x setup-ssl.sh && ./setup-ssl.sh"
+
 # ----------------------------------------
 # 🔧 Maintenance
 # ----------------------------------------

@@ -7,7 +7,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx.hetzner.temp.conf:/etc/nginx/nginx.conf
+      - ./nginx.hetzner.ssl.conf:/etc/nginx/nginx.conf
       # CAMBIO: Usar volúmenes externos para SSL y logs
       - /mnt/hetzner-volume/ssl:/etc/ssl/certs
       - /mnt/hetzner-volume/nginx/logs:/var/log/nginx

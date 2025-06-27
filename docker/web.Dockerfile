@@ -11,6 +11,10 @@ COPY . .
 # Instalamos todas las dependencias de los workspaces
 RUN yarn install --frozen-lockfile
 
+# Construimos primero los packages dependientes
+RUN yarn workspace @cosmo/shared run build
+RUN yarn workspace @cosmo/ui run build
+
 # Build específico de la app web
 RUN yarn workspace @cosmo/web build
 

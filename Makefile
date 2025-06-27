@@ -81,10 +81,10 @@ deploy-clean: ## Clean up server space
 		"docker system prune -f && docker volume prune -f"
 
 deploy-clean-full: ## Limpieza profunda (sin volúmenes)
-    ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 "bash /app/scripts/full-cleanup.sh"
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 "bash /app/scripts/full-cleanup.sh"
 
 deploy-clean-full-volumes: ## Limpieza profunda (con volúmenes)
-    ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 "bash /app/scripts/full-cleanup.sh --with-volumes"
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 "bash /app/scripts/full-cleanup.sh --with-volumes"
 
 deploy-health: ## Check system health
 	@echo "🏥 Checking system health..."

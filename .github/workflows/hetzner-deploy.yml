@@ -74,7 +74,8 @@ jobs:
             # Limpiar imágenes antiguas
             echo "🧹 Cleaning up old images..."
             docker system prune -f
-            
+            docker rmi -f $(docker images -aq) || true
+
             # Cargar variables de entorno y exportarlas
             set -a  # Export all variables
             source .env

@@ -2,6 +2,9 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+# Install TypeScript globally for building packages
+RUN npm install -g typescript
+
 # Build-time arguments (needed for Next.js build)
 ARG NEXTAUTH_URL
 ARG NEXTAUTH_SECRET

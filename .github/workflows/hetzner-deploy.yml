@@ -75,15 +75,18 @@ jobs:
             echo "🧹 Cleaning up old images..."
             docker system prune -f
             
-            # Construir e iniciar servicios con variables de entorno
-            echo "🏗️ Building and starting services with environment variables..."
-            
-            # Cargar variables de entorno y construir
+            # Cargar variables de entorno y exportarlas
             set -a  # Export all variables
             source .env
             set +a  # Stop exporting
+
+            # Rebuild completo sin caché
+            echo "🔨 Building containers without cache..."
+            docker compose -f docker-compose.hetzner.yml build --no-cache
             
-            docker compose -f docker-compose.hetzner.yml up -d --build
+            # Iniciar servicios
+            echo "🚀 Starting services..."
+            docker compose -f docker-compose.hetzner.yml up -d
             
             # Esperar a que los servicios estén listos
             echo "⏳ Waiting for services to be ready..."

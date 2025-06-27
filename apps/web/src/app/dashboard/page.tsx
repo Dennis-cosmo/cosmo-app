@@ -14,8 +14,8 @@ import {
 } from "recharts";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
-import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
-import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
+import LogoPrincipal from "../../components/logos/LogoPrincipal";
+import IconPrincipal from "../../components/logos/IconPrincipal";
 
 // Datos estáticos para los gráficos (mantener como respaldo)
 const staticData = {

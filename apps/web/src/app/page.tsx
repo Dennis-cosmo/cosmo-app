@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
+import LogoPrincipal from "../components/logos/LogoPrincipal";
 
 export default function Home() {
   // Estado para feedback del formulario

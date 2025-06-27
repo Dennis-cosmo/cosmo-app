@@ -27,8 +27,8 @@ COPY package.json yarn.lock ./
 # Copiamos todo el código fuente del monorepo (para que detecte todos los workspaces)
 COPY . .
 
-# Instalamos todas las dependencias de los workspaces
-RUN yarn install --frozen-lockfile
+# Instalamos todas las dependencias de los workspaces (incluyendo devDependencies para el build)
+RUN yarn install --frozen-lockfile --production=false
 
 # Construimos primero los packages dependientes
 RUN yarn workspace @cosmo/shared run build

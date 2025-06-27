@@ -12,6 +12,10 @@ COPY . .
 # Instalamos todas las dependencias con workspaces habilitados
 RUN yarn install --frozen-lockfile
 
+# Construimos primero los packages dependientes
+RUN yarn workspace @cosmo/shared run build
+RUN yarn workspace @cosmo/database run build
+
 # Ejecutamos el build de la API desde el root
 RUN yarn workspace @cosmo/api run build
 

@@ -57,9 +57,9 @@ deploy-restart: ## Restart all services
 		"cd /app && docker compose -f docker-compose.hetzner.yml restart"
 
 deploy-rebuild: ## Rebuild and redeploy everything (no cache)
-    @echo "🔨 Rebuilding and redeploying (no cache)..."
-    ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-        "cd /app && docker compose -f docker-compose.hetzner.yml down && docker system prune -f && docker compose -f docker-compose.hetzner.yml build --no-cache && docker compose -f docker-compose.hetzner.yml up -d"
+	@echo "🔨 Rebuilding and redeploying (no cache)..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml down && docker system prune -f && docker compose -f docker-compose.hetzner.yml build --no-cache && docker compose -f docker-compose.hetzner.yml up -d"
 
 deploy-ssl: ## Run SSL setup script on Hetzner server
 	@echo "🔒 Running SSL setup on Hetzner server..."

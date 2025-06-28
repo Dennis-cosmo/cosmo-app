@@ -58,7 +58,7 @@ body {
 }
 
 @layer components {
-  /* Botones */
+  /* Botones - DEPRECADO: Usar componente <Button> en su lugar */
   .btn-primary {
     @apply bg-eco-green hover:bg-lime-accent text-cosmo-500 font-medium py-2 px-4 rounded transition-colors duration-200;
   }

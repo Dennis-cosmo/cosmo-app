@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import IconPrincipal from "../../../components/logos/IconPrincipal";
 import LogoPrincipal from "../../../components/logos/LogoPrincipal";
+import { Button } from "../../../components/ui/Button";
 
 export const metadata: Metadata = {
   title: "Registro exitoso | Cosmo",
@@ -45,9 +46,9 @@ export default function RegisterSuccessPage() {
             de entrada.
           </p>
 
-          <Link href="/auth/login" className="btn-primary w-full block py-3">
+          <Button asChild href="/auth/login" variant="primary" size="lg">
             Iniciar sesión
-          </Link>
+          </Button>
         </div>
 
         <p className="text-grey-stone">

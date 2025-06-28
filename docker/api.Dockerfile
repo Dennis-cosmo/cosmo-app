@@ -3,6 +3,9 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+# Install TypeScript globally for building packages
+RUN npm install -g typescript
+
 # Copiamos primero los archivos de config al root
 COPY package.json yarn.lock babel.config.js ./
 

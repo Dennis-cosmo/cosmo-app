@@ -2,14 +2,33 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+# Install TypeScript globally for building packages
+RUN npm install -g typescript
+
+# Build-time arguments (needed for Next.js build)
+ARG NEXTAUTH_URL
+ARG NEXTAUTH_SECRET
+ARG QUICKBOOKS_CLIENT_ID
+ARG QUICKBOOKS_CLIENT_SECRET
+ARG QUICKBOOKS_REDIRECT_URI
+ARG NODE_ENV=production
+
+# Set environment variables for build
+ENV NEXTAUTH_URL=$NEXTAUTH_URL
+ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
+ENV QUICKBOOKS_CLIENT_ID=$QUICKBOOKS_CLIENT_ID
+ENV QUICKBOOKS_CLIENT_SECRET=$QUICKBOOKS_CLIENT_SECRET
+ENV QUICKBOOKS_REDIRECT_URI=$QUICKBOOKS_REDIRECT_URI
+ENV NODE_ENV=$NODE_ENV
+
 # Copiamos el package.json raíz y el lockfile
 COPY package.json yarn.lock ./
 
 # Copiamos todo el código fuente del monorepo (para que detecte todos los workspaces)
 COPY . .
 
-# Instalamos todas las dependencias de los workspaces
-RUN yarn install --frozen-lockfile
+# Instalamos todas las dependencias de los workspaces (incluyendo devDependencies para el build)
+RUN yarn install --frozen-lockfile --production=false
 
 # Construimos primero los packages dependientes
 RUN yarn workspace @cosmo/shared run build

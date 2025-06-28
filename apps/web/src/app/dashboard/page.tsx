@@ -14,8 +14,9 @@ import {
 } from "recharts";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
-import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
-import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
+import LogoPrincipal from "../../components/logos/LogoPrincipal";
+import IconPrincipal from "../../components/logos/IconPrincipal";
+import { Button } from "../../components/ui/Button";
 
 // Datos estáticos para los gráficos (mantener como respaldo)
 const staticData = {
@@ -203,18 +204,18 @@ export default function Dashboard() {
             </span>
           </div>
           <div className="flex gap-3 mt-4 md:mt-0">
-            <button className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105">
+            <Button variant="secondary" size="sm">
               Connect
-            </button>
-            <button className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105">
+            </Button>
+            <Button variant="secondary" size="sm">
               Upload Document
-            </button>
-            <button className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105">
+            </Button>
+            <Button variant="secondary" size="sm">
               Scan Document
-            </button>
-            <button className="px-5 py-2 rounded-md bg-lime-accent hover:bg-eco-green text-cosmo-500 font-medium transition-all duration-200 shadow-sm hover:scale-105">
+            </Button>
+            <Button variant="primary" size="sm">
               Generate Report
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -450,7 +451,7 @@ export default function Dashboard() {
                                       className={`h-1.5 bg-${metric.bgColor} rounded-full overflow-hidden`}
                                     >
                                       <div
-                                        className={`h-full bg-${metric.color} rounded-full transition-all duration-1000 ease-out group-hover/item:opacity-100 opacity-80`}
+                                        className={`h-full bg-${metric.color} rounded-full transition-all duration-1000 ease-out group-hover:item:opacity-100 opacity-80`}
                                         style={{
                                           width: metric.value,
                                           boxShadow: `0 0 8px var(--${metric.color})`,
@@ -621,12 +622,12 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="flex gap-4 mt-2">
-                <button className="bg-eco-green text-cosmo-500 px-4 py-2 rounded-md font-medium hover:bg-lime-accent transition-colors">
+                <Button variant="primary" size="sm">
                   Calculate
-                </button>
-                <button className="bg-cosmo-700 text-white px-4 py-2 rounded-md font-medium hover:bg-eco-green transition-colors">
+                </Button>
+                <Button variant="secondary" size="sm">
                   Add Data
-                </button>
+                </Button>
               </div>
             </div>
             {/* Energía, Agua, Biodiversidad - Bar Chart */}
@@ -674,12 +675,12 @@ export default function Dashboard() {
                 </ResponsiveContainer>
               </div>
               <div className="flex flex-col gap-2 w-full mt-2">
-                <button className="bg-cosmo-700 text-white px-4 py-2 rounded-md font-medium hover:bg-eco-green transition-colors">
+                <Button variant="secondary" size="sm" className="w-full">
                   Connect to Provider
-                </button>
-                <button className="bg-cosmo-700 text-white px-4 py-2 rounded-md font-medium hover:bg-eco-green transition-colors">
+                </Button>
+                <Button variant="secondary" size="sm" className="w-full">
                   Upload Receipts
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -861,9 +862,9 @@ export default function Dashboard() {
 
       {/* Virtual Assistant */}
       <div className="fixed bottom-8 right-8 z-50 animate-fadeIn">
-        <button className="bg-eco-green text-cosmo-500 px-6 py-3 rounded-full shadow-lg font-semibold text-lg hover:bg-lime-accent transition-colors duration-200 hover:scale-105">
+        <Button variant="primary" size="lg" className="rounded-full shadow-lg">
           Virtual Assistant
-        </button>
+        </Button>
       </div>
     </div>
   );

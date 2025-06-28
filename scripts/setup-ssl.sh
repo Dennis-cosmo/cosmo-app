@@ -16,7 +16,7 @@ NC='\033[0m' # No Color
 # Configuration
 DOMAIN="${1:-simplycosmo.com}"
 EMAIL="${2:-info@simplycosmo.com}"
-SHARED_VOLUME="/mnt/volumes/shared"
+SHARED_VOLUME="/mnt/hetzner-volume"
 CERTS_DIR="$SHARED_VOLUME/ssl"
 NGINX_CONF_DIR="$SHARED_VOLUME/nginx"
 

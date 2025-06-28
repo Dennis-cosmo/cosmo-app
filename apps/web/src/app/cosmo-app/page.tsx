@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
+import { Button } from "../components/ui/Button";
 
 export default function Home() {
   // Estado para feedback del formulario
@@ -61,12 +62,12 @@ export default function Home() {
               performance.
             </p>
             <div className="flex justify-center space-x-6 opacity-0 animate-[fadeIn_1s_ease-out_1.1s_forwards]">
-              <button className="bg-eco-green hover:bg-lime-accent text-cosmo-500 px-8 py-4 text-lg rounded-md transition-all hover:scale-105 font-medium">
+              <Button variant="primary" size="lg">
                 Get Started
-              </button>
-              <button className="bg-transparent border border-white/30 hover:border-lime-accent text-white px-8 py-4 rounded-md transition-all hover:scale-105">
+              </Button>
+              <Button variant="secondary" size="lg">
                 View Demo
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -306,12 +307,12 @@ export default function Home() {
               Join the companies already leading the change with Cosmo
             </p>
             <div className="flex justify-center space-x-6">
-              <button className="bg-eco-green hover:bg-lime-accent text-cosmo-500 px-8 py-4 text-lg rounded-md transition-all hover:scale-105 font-medium">
+              <Button variant="primary" size="lg">
                 Free Trial
-              </button>
-              <button className="bg-transparent border border-white/30 hover:border-lime-accent text-white px-8 py-4 rounded-md transition-all hover:scale-105">
+              </Button>
+              <Button variant="secondary" size="lg">
                 Contact Sales
-              </button>
+              </Button>
             </div>
           </div>
           {/* Formulario de interés para empresas */}
@@ -379,13 +380,15 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex justify-center">
-                <button
+                <Button
                   type="submit"
-                  disabled={leadStatus === "loading"}
-                  className="bg-eco-green hover:bg-lime-accent text-cosmo-900 font-semibold px-8 py-3 rounded-md shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-eco-green focus:ring-offset-2"
+                  variant="primary"
+                  size="lg"
+                  loading={leadStatus === "loading"}
+                  loadingText="Enviando..."
                 >
                   Solicitar acceso
-                </button>
+                </Button>
               </div>
             </form>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
-import { Button } from "../components/ui/Button";
+import { Button } from "../../components/ui/Button";
 
 export default function Home() {
   // Estado para feedback del formulario

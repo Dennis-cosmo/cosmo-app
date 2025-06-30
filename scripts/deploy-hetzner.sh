@@ -414,11 +414,64 @@ ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/nu
   echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Variables de entorno disponibles:"
   env | grep -E 'NODE_ENV|DATABASE_URL|NEXT_PUBLIC_|PORT|GDPR_ENABLED|HETZNER_SERVER_IP|DOMAIN_NAME|ADMIN_EMAIL|POSTGRES_USER|POSTGRES_PASSWORD|POSTGRES_DB' || echo -e "${R_YELLOW}[WARN REMOTO]${R_NC} Variables no encontradas."
   
+  # Paso 5.1: Limpiar imágenes y contenedores anteriores para evitar conflictos
+  echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Limpiando contenedores e imágenes anteriores..."
+  
+  # Detener y eliminar contenedores anteriores
+  docker-compose -f docker-compose.hetzner.yml down --remove-orphans || true
+  
+  # Limpiar imágenes no utilizadas y cache de Docker
+  docker system prune -af --volumes || true
+  
+  # Limpiar imágenes específicas del proyecto para forzar rebuild completo
+  docker images | grep -E "${COMPOSE_PROJECT_NAME}|cosmo" | awk '{print $3}' | xargs -r docker rmi -f || true
+  
+  echo -e "${R_GREEN}[SUCCESS REMOTO]${R_NC} Limpieza completada."
+  
+  # Paso 5.2: Iniciar servicios de base de datos primero
+  echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Iniciando servicios de base de datos..."
+  docker-compose -f docker-compose.hetzner.yml up -d postgres redis
+  
+  # Esperar a que las bases de datos estén completamente listas
+  echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Esperando a que las bases de datos estén listas..."
+  for i in {1..30}; do
+    if docker-compose -f docker-compose.hetzner.yml exec -T postgres pg_isready -U $POSTGRES_USER; then
+      echo -e "${R_GREEN}[SUCCESS REMOTO]${R_NC} PostgreSQL está listo."
+      break
+    fi
+    echo -e "${R_YELLOW}[INFO REMOTO]${R_NC} Esperando PostgreSQL... ($i/30)"
+    sleep 2
+  done
+  
+  for i in {1..15}; do
+    if docker-compose -f docker-compose.hetzner.yml exec -T redis redis-cli -a $REDIS_PASSWORD ping | grep -q PONG; then
+      echo -e "${R_GREEN}[SUCCESS REMOTO]${R_NC} Redis está listo."
+      break
+    fi
+    echo -e "${R_YELLOW}[INFO REMOTO]${R_NC} Esperando Redis... ($i/15)"
+    sleep 2
+  done
+  
+  # Paso 5.3: Construir y desplegar aplicaciones
   echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Construyendo imágenes Docker (sin caché)..."
   docker-compose -f docker-compose.hetzner.yml build --no-cache api web
   
-  echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Levantando servicios Docker..."
+  echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Levantando servicios de aplicación..."
   docker-compose -f docker-compose.hetzner.yml up --force-recreate -d api web
+  
+  # Paso 5.4: Verificar que todos los servicios estén funcionando
+  echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Verificando estado de todos los servicios..."
+  sleep 10
+  
+  # Verificar conexión de la API a la base de datos
+  for i in {1..10}; do
+    if docker-compose -f docker-compose.hetzner.yml logs api | grep -q "Database connection established\|listening on port\|Application is running"; then
+      echo -e "${R_GREEN}[SUCCESS REMOTO]${R_NC} API conectada exitosamente."
+      break
+    fi
+    echo -e "${R_YELLOW}[INFO REMOTO]${R_NC} Verificando conexión de API... ($i/10)"
+    sleep 3
+  done
 
   # Esperar a que los contenedores estén listos
   echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Esperando a que los contenedores estén listos..."
@@ -528,19 +581,57 @@ fi
 disk_usage=$(df / | awk 'NR==2 {print $5}' | sed 's/%//')
 if [ $disk_usage -gt 80 ]; then
     echo "$(date): ⚠️ Espacio en disco: ${disk_usage}%" >> /var/log/cosmo-monitor.log
+    # Ejecutar limpieza automática si el disco está lleno
+    docker system prune -f > /dev/null 2>&1
+fi
+
+# Verificar memoria
+memory_usage=$(free | grep Mem | awk '{printf "%.0f", $3/$2 * 100.0}')
+if [ $memory_usage -gt 85 ]; then
+    echo "$(date): ⚠️ Uso de memoria: ${memory_usage}%" >> /var/log/cosmo-monitor.log
 fi
 
 # Limpiar logs antiguos (GDPR compliance)
-find /app/logs -name "*.log" -mtime +90 -delete
-docker system prune -f > /dev/null 2>&1
+find /app/logs -name "*.log" -mtime +90 -delete 2>/dev/null || true
+
+# Limpiar contenedores detenidos cada 6 horas
+current_hour=$(date +%H)
+if [ $((current_hour % 6)) -eq 0 ] && [ $(date +%M) -lt 10 ]; then
+    docker container prune -f > /dev/null 2>&1
+    docker image prune -f > /dev/null 2>&1
+fi
+
 MONITOR_EOF
 
         chmod +x /usr/local/bin/cosmo-monitor.sh
         
-        # Configurar cron para monitoreo
-        echo "*/5 * * * * /usr/local/bin/cosmo-monitor.sh" | crontab -
+        # Script de limpieza semanal
+        cat > /usr/local/bin/cosmo-weekly-cleanup.sh << 'CLEANUP_EOF'
+#!/bin/bash
+cd /app
+
+echo "$(date): Iniciando limpieza semanal" >> /var/log/cosmo-cleanup.log
+
+# Detener servicios de aplicación temporalmente
+docker-compose -f docker-compose.hetzner.yml stop web api nginx
+
+# Limpieza profunda
+docker system prune -af --volumes
+docker builder prune -af
+
+# Reiniciar servicios
+docker-compose -f docker-compose.hetzner.yml up -d
+
+echo "$(date): Limpieza semanal completada" >> /var/log/cosmo-cleanup.log
+CLEANUP_EOF
+
+        chmod +x /usr/local/bin/cosmo-weekly-cleanup.sh
         
-        echo "✅ Monitoreo configurado"
+        # Configurar cron para monitoreo y limpieza
+        echo "*/5 * * * * /usr/local/bin/cosmo-monitor.sh" | crontab -
+        echo "0 3 * * 0 /usr/local/bin/cosmo-weekly-cleanup.sh" | crontab -
+        
+        echo "✅ Monitoreo y limpieza automática configurados"
 EOF
     
     print_success "Monitoreo configurado"

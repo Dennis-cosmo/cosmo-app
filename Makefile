@@ -32,6 +32,22 @@ configure_env: ## Create missing .env files
 	fi
 	
 # ----------------------------------------
+# 🔧 Troubleshooting & Maintenance (Hetzner)
+# ----------------------------------------
+
+diagnose-hetzner: ## Run comprehensive diagnostic on Hetzner server
+	@echo "🔍 Running comprehensive diagnostic on Hetzner server..."
+	./scripts/diagnose-hetzner.sh
+
+fix-db-hetzner: ## Fix database connection issues on Hetzner
+	@echo "🔧 Fixing database connection on Hetzner server..."
+	./scripts/fix-db-connection-hetzner.sh
+
+cleanup-hetzner: ## Clean up Docker cache and images on Hetzner
+	@echo "🧹 Cleaning up Hetzner server..."
+	./scripts/cleanup-hetzner.sh
+
+# ----------------------------------------
 # 🚀 Deployment (Hetzner)
 # ----------------------------------------
 
@@ -56,10 +72,9 @@ deploy-restart: ## Restart all services
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
 		"cd /app && docker compose -f docker-compose.hetzner.yml restart"
 
-deploy-rebuild: ## Rebuild and redeploy everything (no cache)
-	@echo "🔨 Rebuilding and redeploying (no cache)..."
-	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-		"cd /app && docker compose -f docker-compose.hetzner.yml down && docker system prune -f && docker compose -f docker-compose.hetzner.yml build --no-cache && docker compose -f docker-compose.hetzner.yml up -d"
+deploy-rebuild: ## Rebuild and redeploy everything (uses cleanup script)
+	@echo "🔨 Rebuilding and redeploying with cleanup..."
+	./scripts/cleanup-hetzner.sh
 
 deploy-ssl: ## Run SSL setup script on Hetzner server
 	@echo "🔒 Running SSL setup on Hetzner server..."
@@ -126,10 +141,6 @@ ci-check-setup: ## Check if CI/CD prerequisites are ready
 	@echo "   1. Copy SSH key to GitHub secrets"
 	@echo "   2. Copy env file to GitHub secrets"
 	@echo "   3. Push to main branch to trigger deployment"
-
-ci-node-version: ## Show Node.js version from package.json
-	@echo "📦 Node.js version from package.json engines:"
-	@./scripts/get-node-version.sh
 
 # ----------------------------------------
 # 🔗 Quick Access
@@ -212,3 +223,38 @@ api-test-health: ## Test API health endpoint
 generate-secrets: ## Generate new production secrets
 	@echo "🔐 Generating new production secrets..."
 	@./scripts/generate-production-secrets.sh
+
+# ----------------------------------------
+# 🆘 Quick Troubleshooting Commands
+# ----------------------------------------
+
+quick-fix: ## Quick fix for common issues (runs diagnostic + DB fix)
+	@echo "🚑 Running quick fix sequence..."
+	@echo "Step 1: Diagnosing..."
+	@./scripts/diagnose-hetzner.sh || true
+	@echo "Step 2: Fixing DB connection..."
+	@./scripts/fix-db-connection-hetzner.sh
+	@echo "✅ Quick fix completed!"
+
+emergency-restart: ## Emergency restart of all services
+	@echo "🚨 Emergency restart - stopping and starting all services..."
+	@ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker-compose -f docker-compose.hetzner.yml down && sleep 5 && docker-compose -f docker-compose.hetzner.yml up -d"
+
+check-connection: ## Quick connection test
+	@echo "🔍 Testing application connectivity..."
+	@curl -f https://simplycosmo.com/health || echo "❌ Health check failed"
+	@curl -f https://simplycosmo.com/api/health || echo "❌ API health check failed"
+
+troubleshoot-help: ## Show troubleshooting workflow
+	@echo "🆘 TROUBLESHOOTING WORKFLOW:"
+	@echo "1. make diagnose-hetzner    # Comprehensive diagnostic"
+	@echo "2. make fix-db-hetzner      # Fix DB connection issues"
+	@echo "3. make cleanup-hetzner     # Clean Docker cache if needed"
+	@echo "4. make quick-fix           # Run steps 1+2 automatically"
+	@echo "5. make emergency-restart   # Nuclear option - restart everything"
+	@echo ""
+	@echo "🔍 MONITORING COMMANDS:"
+	@echo "• make deploy-logs          # Watch real-time logs"
+	@echo "• make deploy-status        # Check container status"
+	@echo "• make check-connection     # Test if app is responding"

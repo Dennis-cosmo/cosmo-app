@@ -2,46 +2,29 @@ import { config as dotenvConfig } from "dotenv";
 import { DataSource, DataSourceOptions } from "typeorm";
 import path from "path";
 
-// Load .env file from multiple possible locations
-const envPaths = [
-  path.resolve(__dirname, "../../.env"), // packages/database/.env
-  path.resolve(__dirname, "../../../../.env"), // root .env
-  path.resolve(__dirname, "../../../../.env.hetzner.production"), // production env
-];
-
-// Try to load from different locations
-for (const envPath of envPaths) {
+// Cargar variables de entorno solo en desarrollo
+// En producción las variables vienen del contenedor
+if (process.env.NODE_ENV !== 'production') {
   try {
-    dotenvConfig({ path: envPath });
-    console.log(`✅ Loaded config from: ${envPath}`);
-    break;
+    const rootEnvPath = path.resolve(__dirname, "../../../../.env");
+    dotenvConfig({ path: rootEnvPath });
+    console.log(`✅ Dev mode: Loaded config from root .env`);
   } catch (error) {
-    // Continue to next path
+    console.log(`⚠️ No .env file found at root, using environment variables`);
   }
 }
 
-// Priority order for environment variables (more specific first)
+// Variables de base de datos homologadas - una sola fuente de verdad
 const {
   DATABASE_URL,
   NODE_ENV,
-  // Standard database variables
-  DATABASE_HOST,
-  DATABASE_PORT,
-  DATABASE_USERNAME,
-  DATABASE_PASSWORD,
-  DATABASE_NAME,
-  // Postgres-specific variables
-  POSTGRES_HOST,
-  POSTGRES_PORT,
-  POSTGRES_USER,
-  POSTGRES_PASSWORD,
-  POSTGRES_DB,
-  // Legacy variables for backward compatibility
-  DB_HOST,
-  DB_PORT,
-  DB_USER,
-  DB_PASSWORD,
-  DB_NAME,
+  
+  // Variables principales (estas son las que usaremos)
+  DB_HOST = process.env.DATABASE_HOST || process.env.POSTGRES_HOST || "localhost",
+  DB_PORT = process.env.DATABASE_PORT || process.env.POSTGRES_PORT || "5432", 
+  DB_USER = process.env.DATABASE_USERNAME || process.env.POSTGRES_USER || "postgres",
+  DB_PASSWORD = process.env.DATABASE_PASSWORD || process.env.POSTGRES_PASSWORD || "postgres",
+  DB_NAME = process.env.DATABASE_NAME || process.env.POSTGRES_DB || "cosmo_dev",
 } = process.env;
 
 let connectionBaseOptions: Partial<DataSourceOptions>;
@@ -52,16 +35,12 @@ if (DATABASE_URL) {
     url: DATABASE_URL,
   };
 } else {
-  // Use the most specific variables available, with fallbacks
-  const host = DATABASE_HOST || POSTGRES_HOST || DB_HOST || "localhost";
-  const port = parseInt(
-    DATABASE_PORT || POSTGRES_PORT || DB_PORT || "5432",
-    10
-  );
-  const username = DATABASE_USERNAME || POSTGRES_USER || DB_USER || "postgres";
-  const password =
-    DATABASE_PASSWORD || POSTGRES_PASSWORD || DB_PASSWORD || "postgres";
-  const database = DATABASE_NAME || POSTGRES_DB || DB_NAME || "cosmo_dev";
+  // Usar variables homologadas
+  const host = DB_HOST;
+  const port = parseInt(DB_PORT, 10);
+  const username = DB_USER;
+  const password = DB_PASSWORD;
+  const database = DB_NAME;
 
   console.log(
     `🔗 Using individual connection params: ${username}@${host}:${port}/${database}`
@@ -90,6 +69,7 @@ const config = {
 console.log(
   `🗄️ TypeORM config loaded for environment: ${NODE_ENV || "development"}`
 );
+console.log(`🔗 Database config: ${DB_USER}@${DB_HOST}:${DB_PORT}/${DB_NAME}`);
 
 const AppDataSource = new DataSource(config as DataSourceOptions);
 export default AppDataSource;

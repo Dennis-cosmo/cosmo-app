@@ -235,19 +235,26 @@ ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/nu
   echo -e "${B}[REMOTO]${NC} EJECUTANDO MIGRACIONES"
   echo -e "${B}[REMOTO]${NC} ======================================"
   
-  # Configurar variables para TypeORM usando las del .env
-  export DATABASE_HOST=postgres
-  export DATABASE_PORT=5432
-  export DATABASE_USERNAME=${POSTGRES_USER:-postgres}
-  export DATABASE_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-  export DATABASE_NAME=${POSTGRES_DB:-cosmo_dev}
+  # Configurar variables homologadas para TypeORM
   export NODE_ENV=production
+  export DB_HOST=postgres
+  export DB_PORT=5432
+  export DB_USER=${POSTGRES_USER:-postgres}
+  export DB_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+  export DB_NAME=${POSTGRES_DB:-cosmo_dev}
+  
+  # También exportar con nombres alternativos para compatibilidad
+  export DATABASE_HOST=$DB_HOST
+  export DATABASE_PORT=$DB_PORT
+  export DATABASE_USERNAME=$DB_USER
+  export DATABASE_PASSWORD=$DB_PASSWORD
+  export DATABASE_NAME=$DB_NAME
   
   echo -e "${B}[REMOTO]${NC} Variables de DB configuradas:"
-  echo -e "${B}[REMOTO]${NC}   HOST: $DATABASE_HOST"
-  echo -e "${B}[REMOTO]${NC}   PORT: $DATABASE_PORT"
-  echo -e "${B}[REMOTO]${NC}   USER: $DATABASE_USERNAME"
-  echo -e "${B}[REMOTO]${NC}   DB: $DATABASE_NAME"
+  echo -e "${B}[REMOTO]${NC}   HOST: $DB_HOST"
+  echo -e "${B}[REMOTO]${NC}   PORT: $DB_PORT"
+  echo -e "${B}[REMOTO]${NC}   USER: $DB_USER"
+  echo -e "${B}[REMOTO]${NC}   DB: $DB_NAME"
   
   # Verificar si tenemos los directorios necesarios
   if [ -d "packages/database" ]; then

@@ -218,7 +218,7 @@ export class SustainabilityAnalyzerService {
           id: exp.id,
           description: String(exp.description ?? ""),
           date: String(exp.date ?? ""),
-          amount: String(exp.amount ?? ""),
+          amount: exp.amount, // Mantener como viene para la IA
           currency: String(exp.currency ?? ""),
           category: String(exp.category ?? ""),
           supplier: String(exp.supplier ?? ""),
@@ -407,9 +407,11 @@ export class SustainabilityAnalyzerService {
            b) Utiliza description, category y supplier para determinar la relación
 
       2. **CÁLCULOS FINANCIEROS POR ACTIVIDAD**:
+         - IMPORTANTE: Los amounts pueden venir como strings, conviértelos a números antes de calcular
          - OpEx (Gastos Operativos): Suma de gastos recurrentes (servicios, salarios, mantenimiento, suministros)
          - CapEx (Gastos de Capital): Suma de inversiones (equipos, software, infraestructura, maquinaria)
-         - Turnover (Facturación estimada): Calcula basado en proporción típica del sector (OpEx + CapEx) * factor_sector
+         - Turnover (Facturación estimada): Calcula basado en proporción típica del sector (OpEx + CapEx) * 3
+         - TODOS los valores deben ser números, NO strings
 
       3. **INDICADORES DNSH** (Do Not Significant Harm) como porcentajes 0-100:
          - climateChangeMitigation: % de gastos que contribuyen a mitigar cambio climático

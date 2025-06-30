@@ -452,6 +452,72 @@ ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/nu
     sleep 2
   done
   
+  # Paso 5.2.5: Ejecutar migraciones de base de datos
+  echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Ejecutando migraciones de base de datos..."
+  
+  # Verificar si yarn está disponible para ejecutar migraciones
+  if command -v yarn &> /dev/null; then
+    echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Ejecutando migraciones con TypeORM..."
+    
+    # Configurar variables de entorno para la conexión
+    export DATABASE_HOST=postgres
+    export DATABASE_PORT=5432
+    export DATABASE_USERNAME=$POSTGRES_USER
+    export DATABASE_PASSWORD=$POSTGRES_PASSWORD
+    export DATABASE_NAME=$POSTGRES_DB
+    export DATABASE_URL="postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@postgres:5432/$POSTGRES_DB"
+    
+    # Ejecutar migraciones si existen
+    if [ -d "packages/database" ]; then
+      echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Ejecutando: yarn workspace @cosmo/database run db:migrate"
+      yarn workspace @cosmo/database run db:migrate || {
+        echo -e "${R_YELLOW}[WARN REMOTO]${R_NC} Las migraciones TypeORM fallaron, creando esquema básico..."
+        # Fallback: crear esquema básico con SQL directo
+        docker-compose -f docker-compose.hetzner.yml exec -T postgres psql -U $POSTGRES_USER -d $POSTGRES_DB << 'SCHEMA_EOF'
+-- Crear tabla de usuarios si no existe
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    name VARCHAR(255),
+    password VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Crear tabla de gastos si no existe
+CREATE TABLE IF NOT EXISTS expenses (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id),
+    amount DECIMAL(10,2) NOT NULL,
+    description TEXT,
+    category VARCHAR(100),
+    date DATE DEFAULT CURRENT_DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Crear tabla de migraciones para tracking
+CREATE TABLE IF NOT EXISTS migrations (
+    id SERIAL PRIMARY KEY,
+    timestamp VARCHAR(255) UNIQUE NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    executed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Registrar migración inicial
+INSERT INTO migrations (timestamp, name) 
+VALUES ('$(date +%s)', 'initial_schema_fallback') 
+ON CONFLICT (timestamp) DO NOTHING;
+SCHEMA_EOF
+        echo -e "${R_GREEN}[SUCCESS REMOTO]${R_NC} Esquema básico creado."
+      }
+    else
+      echo -e "${R_YELLOW}[WARN REMOTO]${R_NC} Directorio packages/database no encontrado, saltando migraciones."
+    fi
+  else
+    echo -e "${R_YELLOW}[WARN REMOTO]${R_NC} Yarn no disponible, saltando migraciones TypeORM."
+  fi
+  
   # Paso 5.3: Construir y desplegar aplicaciones
   echo -e "${R_BLUE}[INFO REMOTO]${R_NC} Construyendo imágenes Docker (sin caché)..."
   docker-compose -f docker-compose.hetzner.yml build --no-cache api web

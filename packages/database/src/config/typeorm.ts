@@ -2,12 +2,41 @@ import { config as dotenvConfig } from "dotenv";
 import { DataSource, DataSourceOptions } from "typeorm";
 import path from "path";
 
-// Load .env file from the root of the 'database' package (e.g., packages/database/.env)
-dotenvConfig({ path: path.resolve(__dirname, "../../.env") });
+// Load .env file from multiple possible locations
+const envPaths = [
+  path.resolve(__dirname, "../../.env"), // packages/database/.env
+  path.resolve(__dirname, "../../../../.env"), // root .env
+  path.resolve(__dirname, "../../../../.env.hetzner.production"), // production env
+];
 
+// Try to load from different locations
+for (const envPath of envPaths) {
+  try {
+    dotenvConfig({ path: envPath });
+    console.log(`✅ Loaded config from: ${envPath}`);
+    break;
+  } catch (error) {
+    // Continue to next path
+  }
+}
+
+// Priority order for environment variables (more specific first)
 const {
   DATABASE_URL,
   NODE_ENV,
+  // Standard database variables
+  DATABASE_HOST,
+  DATABASE_PORT,
+  DATABASE_USERNAME,
+  DATABASE_PASSWORD,
+  DATABASE_NAME,
+  // Postgres-specific variables
+  POSTGRES_HOST,
+  POSTGRES_PORT,
+  POSTGRES_USER,
+  POSTGRES_PASSWORD,
+  POSTGRES_DB,
+  // Legacy variables for backward compatibility
   DB_HOST,
   DB_PORT,
   DB_USER,
@@ -18,17 +47,32 @@ const {
 let connectionBaseOptions: Partial<DataSourceOptions>;
 
 if (DATABASE_URL) {
+  console.log(`🔗 Using DATABASE_URL connection`);
   connectionBaseOptions = {
     url: DATABASE_URL,
   };
 } else {
-  // Fallback if DATABASE_URL is not set, and individual DB variables are used
+  // Use the most specific variables available, with fallbacks
+  const host = DATABASE_HOST || POSTGRES_HOST || DB_HOST || "localhost";
+  const port = parseInt(
+    DATABASE_PORT || POSTGRES_PORT || DB_PORT || "5432",
+    10
+  );
+  const username = DATABASE_USERNAME || POSTGRES_USER || DB_USER || "postgres";
+  const password =
+    DATABASE_PASSWORD || POSTGRES_PASSWORD || DB_PASSWORD || "postgres";
+  const database = DATABASE_NAME || POSTGRES_DB || DB_NAME || "cosmo_dev";
+
+  console.log(
+    `🔗 Using individual connection params: ${username}@${host}:${port}/${database}`
+  );
+
   connectionBaseOptions = {
-    host: DB_HOST || "localhost",
-    port: parseInt(DB_PORT || "5432", 10),
-    username: DB_USER,
-    password: DB_PASSWORD,
-    database: DB_NAME,
+    host,
+    port,
+    username,
+    password,
+    database,
   };
 }
 
@@ -39,10 +83,13 @@ const config = {
   migrations: [path.join(__dirname, "../migrations/**/*.{ts,js}")],
   synchronize: false, // Should be false for a migration-based workflow
   logging: NODE_ENV === "development" ? ["query", "error"] : ["error"],
-  // cli: { // Optional: Explicitly tell TypeORM where to find/create migration files
-  //   migrationsDir: 'src/migrations' // This ensures 'migration:create' puts .ts files here
-  // }
+  // Ensure proper SSL configuration for production
+  ssl: NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
 };
+
+console.log(
+  `🗄️ TypeORM config loaded for environment: ${NODE_ENV || "development"}`
+);
 
 const AppDataSource = new DataSource(config as DataSourceOptions);
 export default AppDataSource;

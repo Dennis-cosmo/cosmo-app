@@ -76,18 +76,22 @@ export class CSVParser {
         description: String(row[mapping.description]).trim(),
         amount: amount,
         currency: String(row[mapping.currency] || "EUR").toUpperCase(),
-        category: row[mapping.category]
-          ? String(row[mapping.category]).trim()
-          : undefined,
-        vendor: row[mapping.vendor]
-          ? String(row[mapping.vendor]).trim()
-          : undefined,
-        notes: row[mapping.notes]
-          ? String(row[mapping.notes]).trim()
-          : undefined,
-        paymentMethod: row[mapping.paymentMethod]
-          ? String(row[mapping.paymentMethod]).trim()
-          : undefined,
+        category:
+          mapping.category && row[mapping.category]
+            ? String(row[mapping.category]).trim()
+            : undefined,
+        vendor:
+          mapping.vendor && row[mapping.vendor]
+            ? String(row[mapping.vendor]).trim()
+            : undefined,
+        notes:
+          mapping.notes && row[mapping.notes]
+            ? String(row[mapping.notes]).trim()
+            : undefined,
+        paymentMethod:
+          mapping.paymentMethod && row[mapping.paymentMethod]
+            ? String(row[mapping.paymentMethod]).trim()
+            : undefined,
       };
     });
   }

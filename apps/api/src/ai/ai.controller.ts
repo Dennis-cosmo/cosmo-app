@@ -6,6 +6,7 @@ import {
   Get,
   Logger,
   Query,
+  Request,
 } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags, ApiQuery } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
@@ -23,6 +24,7 @@ import {
   SustainabilityAnalysisResultDto,
 } from "./dto/sustainability-analysis.dto";
 import { SustainabilityJobRedisService } from "./services/sustainability-job-redis.service";
+import { SustainabilityResultsService } from "./services/sustainability-results.service";
 
 @ApiTags("ai")
 @Controller("ai")
@@ -32,7 +34,8 @@ export class AiController {
   constructor(
     private readonly expenseClassifierService: ExpenseClassifierService,
     private readonly aiService: AiService,
-    private readonly sustainabilityAnalyzer: SustainabilityAnalyzerService
+    private readonly sustainabilityAnalyzer: SustainabilityAnalyzerService,
+    private readonly sustainabilityResultsService: SustainabilityResultsService
   ) {}
 
   @Post("classify-expense")
@@ -133,6 +136,222 @@ export class AiController {
       return { status: "error", error: job.error };
     }
     return { status: job.status };
+  }
+
+  @Post("analyze-sustainability-by-activities")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Analiza sostenibilidad por actividades económicas (asíncrono)",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Job creado para análisis por actividades",
+    type: Object,
+  })
+  async analyzeSustainabilityByActivities(
+    @Body() analysisDto: SustainabilityAnalysisDto,
+    @Request() req: any
+  ): Promise<{ jobId: string }> {
+    const userId = req.user.id;
+
+    this.logger.log(
+      `Análisis por actividades para ${analysisDto.expenses.length} gastos, usuario ${userId}`
+    );
+
+    const job = await SustainabilityJobRedisService.createJob();
+
+    // Procesar en background
+    (async () => {
+      try {
+        const result =
+          await this.sustainabilityAnalyzer.analyzeSustainabilityByActivities(
+            analysisDto.expenses,
+            analysisDto.userContext,
+            analysisDto.options
+          );
+        await SustainabilityJobRedisService.setJobResult(job.id, result);
+      } catch (err: any) {
+        await SustainabilityJobRedisService.setJobError(job.id, err.message);
+      }
+    })();
+
+    return { jobId: job.id };
+  }
+
+  @Post("save-sustainability-analysis")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Guarda un análisis de sostenibilidad en la base de datos",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Análisis guardado exitosamente",
+    type: Object,
+  })
+  async saveSustainabilityAnalysis(
+    @Body() data: { analysisResult: any; metadata?: any },
+    @Request() req: any
+  ): Promise<{ success: boolean; analysisId: string }> {
+    const userId = req.user.id;
+
+    try {
+      // Validar datos de entrada
+      if (!data.analysisResult) {
+        this.logger.error("Datos de análisis faltantes o inválidos");
+        throw new Error("analysisResult es requerido");
+      }
+
+      if (
+        !data.analysisResult.activitiesResults ||
+        !Array.isArray(data.analysisResult.activitiesResults)
+      ) {
+        this.logger.error("activitiesResults faltante o no es array");
+        throw new Error("activitiesResults debe ser un array");
+      }
+
+      this.logger.log(
+        `💾 Iniciando guardado de análisis para usuario ${userId}`,
+        {
+          activitiesCount: data.analysisResult.activitiesResults.length,
+          totalExpenses:
+            data.analysisResult.summary?.totalExpensesAnalyzed || 0,
+        }
+      );
+
+      const saved = await this.sustainabilityResultsService.saveAnalysisResult(
+        userId,
+        data.analysisResult,
+        data.metadata || {}
+      );
+
+      this.logger.log(
+        `✅ Análisis guardado exitosamente: ${saved.id} para usuario ${userId}`
+      );
+
+      return {
+        success: true,
+        analysisId: saved.id,
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error al guardar análisis para usuario ${userId}: ${error.message}`,
+        error.stack
+      );
+      throw new Error(`Error al guardar análisis: ${error.message}`);
+    }
+  }
+
+  @Get("latest-sustainability-analysis")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Obtiene el análisis de sostenibilidad más reciente del usuario",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Análisis más reciente o null si no existe",
+    type: Object,
+  })
+  async getLatestSustainabilityAnalysis(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    try {
+      const latestAnalysis =
+        await this.sustainabilityResultsService.getLatestAnalysisForUser(
+          userId
+        );
+
+      if (latestAnalysis) {
+        this.logger.log(
+          `Obtenido análisis más reciente para usuario ${userId}: ${latestAnalysis.id}`
+        );
+      } else {
+        this.logger.log(
+          `No se encontró análisis previo para usuario ${userId}`
+        );
+      }
+
+      return latestAnalysis;
+    } catch (error: any) {
+      this.logger.error(
+        `Error al obtener análisis más reciente: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  @Get("sustainability-analyses")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Obtiene todos los análisis de sostenibilidad del usuario",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de análisis del usuario",
+    type: Object,
+  })
+  @ApiQuery({
+    name: "limit",
+    required: false,
+    description: "Número máximo de resultados (por defecto 10)",
+  })
+  async getAllSustainabilityAnalyses(
+    @Request() req: any,
+    @Query("limit") limit?: string
+  ): Promise<any[]> {
+    const userId = req.user.id;
+    const limitNumber = limit ? parseInt(limit, 10) : 10;
+
+    try {
+      this.logger.log(
+        `📚 Cargando análisis para usuario ${userId} (límite: ${limitNumber})`
+      );
+
+      const analyses =
+        await this.sustainabilityResultsService.getAllAnalysesForUser(
+          userId,
+          limitNumber
+        );
+
+      this.logger.log(
+        `✅ Obtenidos ${analyses.length} análisis para usuario ${userId}`
+      );
+
+      return analyses;
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error al obtener análisis del usuario ${userId}: ${error.message}`,
+        error.stack
+      );
+      throw new Error(`Error al obtener análisis: ${error.message}`);
+    }
+  }
+
+  @Get("sustainability-analysis-stats")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Obtiene estadísticas de análisis de sostenibilidad del usuario",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Estadísticas de análisis del usuario",
+    type: Object,
+  })
+  async getSustainabilityAnalysisStats(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    try {
+      const stats =
+        await this.sustainabilityResultsService.getAnalysisStats(userId);
+
+      this.logger.log(
+        `Calculadas estadísticas para usuario ${userId}: ${stats.totalAnalyses} análisis`
+      );
+
+      return stats;
+    } catch (error: any) {
+      this.logger.error(`Error al calcular estadísticas: ${error.message}`);
+      throw error;
+    }
   }
 
   @Get("test")

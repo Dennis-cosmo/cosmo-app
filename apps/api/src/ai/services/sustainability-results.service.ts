@@ -1,0 +1,246 @@
+import { Injectable, Logger } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository, LessThan } from "typeorm";
+import { SustainabilityAnalysisResult } from "@cosmo/database";
+
+@Injectable()
+export class SustainabilityResultsService {
+  private readonly logger = new Logger(SustainabilityResultsService.name);
+
+  constructor(
+    @InjectRepository(SustainabilityAnalysisResult)
+    private readonly sustainabilityResultsRepository: Repository<SustainabilityAnalysisResult>
+  ) {}
+
+  /**
+   * Guarda un nuevo análisis de sostenibilidad en la base de datos
+   * @param userId ID del usuario que realizó el análisis
+   * @param analysisData Datos del análisis por actividades
+   * @param metadata Metadatos del procesamiento (modelo IA, tiempo, tokens)
+   * @returns El análisis guardado
+   */
+  async saveAnalysisResult(
+    userId: string,
+    analysisData: any,
+    metadata: {
+      aiModel?: string;
+      processingTimeMs?: number;
+      tokensUsed?: number;
+    }
+  ): Promise<SustainabilityAnalysisResult> {
+    try {
+      const analysisResult = this.sustainabilityResultsRepository.create({
+        userId,
+        analysisDate: new Date(),
+        totalExpensesAnalyzed: analysisData.summary?.totalExpensesAnalyzed || 0,
+        totalAmountAnalyzed: analysisData.activitiesResults.reduce(
+          (sum: number, activity: any) =>
+            sum + (activity.opex + activity.capex),
+          0
+        ),
+        currency: "EUR",
+        activitiesAnalysis: analysisData.activitiesResults,
+        aiModel: metadata.aiModel,
+        processingTimeMs: metadata.processingTimeMs,
+        tokensUsed: metadata.tokensUsed,
+      });
+
+      const savedResult =
+        await this.sustainabilityResultsRepository.save(analysisResult);
+
+      this.logger.log(
+        `Guardado análisis de sostenibilidad ID ${savedResult.id} para usuario ${userId} con ${analysisData.activitiesResults.length} actividades`
+      );
+
+      return savedResult;
+    } catch (error: any) {
+      this.logger.error(
+        `Error al guardar análisis: ${error.message}`,
+        error.stack
+      );
+      throw new Error(`No se pudo guardar el análisis: ${error.message}`);
+    }
+  }
+
+  /**
+   * Obtiene el análisis más reciente de un usuario
+   * @param userId ID del usuario
+   * @returns El análisis más reciente o null si no existe
+   */
+  async getLatestAnalysisForUser(
+    userId: string
+  ): Promise<SustainabilityAnalysisResult | null> {
+    try {
+      const latestAnalysis = await this.sustainabilityResultsRepository.findOne(
+        {
+          where: { userId },
+          order: { analysisDate: "DESC" },
+        }
+      );
+
+      this.logger.debug(
+        `Obteniendo análisis más reciente para usuario ${userId}: ${latestAnalysis ? `encontrado ID ${latestAnalysis.id}` : "no encontrado"}`
+      );
+
+      return latestAnalysis;
+    } catch (error: any) {
+      this.logger.error(
+        `Error al obtener análisis más reciente: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Obtiene todos los análisis de un usuario ordenados por fecha (más reciente primero)
+   * @param userId ID del usuario
+   * @param limit Número máximo de resultados (por defecto 10)
+   * @returns Lista de análisis del usuario
+   */
+  async getAllAnalysesForUser(
+    userId: string,
+    limit: number = 10
+  ): Promise<SustainabilityAnalysisResult[]> {
+    try {
+      const analyses = await this.sustainabilityResultsRepository.find({
+        where: { userId },
+        order: { analysisDate: "DESC" },
+        take: limit,
+      });
+
+      this.logger.debug(
+        `Obteniendo análisis para usuario ${userId} (límite: ${limit}): encontrados ${analyses.length} análisis`
+      );
+
+      return analyses;
+    } catch (error: any) {
+      this.logger.error(
+        `Error al obtener análisis del usuario: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Obtiene un análisis específico por ID, verificando que pertenezca al usuario
+   * @param analysisId ID del análisis
+   * @param userId ID del usuario (para verificación de pertenencia)
+   * @returns El análisis solicitado o null si no existe/no pertenece al usuario
+   */
+  async getAnalysisById(
+    analysisId: string,
+    userId: string
+  ): Promise<SustainabilityAnalysisResult | null> {
+    try {
+      const analysis = await this.sustainabilityResultsRepository.findOne({
+        where: { id: analysisId, userId },
+      });
+
+      this.logger.debug(
+        `Obteniendo análisis ${analysisId} para usuario ${userId}: ${analysis ? "encontrado" : "no encontrado o no pertenece al usuario"}`
+      );
+
+      return analysis;
+    } catch (error: any) {
+      this.logger.error(`Error al obtener análisis por ID: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Elimina un análisis específico (solo si pertenece al usuario)
+   * @param analysisId ID del análisis a eliminar
+   * @param userId ID del usuario (para verificación de pertenencia)
+   * @returns true si se eliminó exitosamente, false si no se encontró
+   */
+  async deleteAnalysis(analysisId: string, userId: string): Promise<boolean> {
+    try {
+      const result = await this.sustainabilityResultsRepository.delete({
+        id: analysisId,
+        userId,
+      });
+
+      const deleted = Boolean(result.affected && result.affected > 0);
+
+      this.logger.log(
+        `Eliminando análisis ${analysisId} del usuario ${userId}: ${deleted ? "eliminado exitosamente" : "no encontrado o no pertenece al usuario"}`
+      );
+
+      return deleted;
+    } catch (error: any) {
+      this.logger.error(`Error al eliminar análisis: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Obtiene estadísticas de análisis para un usuario
+   * @param userId ID del usuario
+   * @returns Estadísticas básicas de los análisis del usuario
+   */
+  async getAnalysisStats(userId: string): Promise<{
+    totalAnalyses: number;
+    latestAnalysisDate: Date | null;
+    totalExpensesAnalyzed: number;
+    totalAmountAnalyzed: number;
+  }> {
+    try {
+      const analyses = await this.sustainabilityResultsRepository.find({
+        where: { userId },
+        order: { analysisDate: "DESC" },
+      });
+
+      const stats = {
+        totalAnalyses: analyses.length,
+        latestAnalysisDate:
+          analyses.length > 0 ? analyses[0].analysisDate : null,
+        totalExpensesAnalyzed: analyses.reduce(
+          (sum, analysis) => sum + analysis.totalExpensesAnalyzed,
+          0
+        ),
+        totalAmountAnalyzed: analyses.reduce(
+          (sum, analysis) => sum + Number(analysis.totalAmountAnalyzed),
+          0
+        ),
+      };
+
+      this.logger.debug(
+        `Calculadas estadísticas para usuario ${userId}: ${JSON.stringify(stats)}`
+      );
+
+      return stats;
+    } catch (error: any) {
+      this.logger.error(`Error al calcular estadísticas: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Limpia análisis antiguos según una política de retención
+   * @param retentionDays Número de días a mantener (por defecto 90)
+   * @returns Número de análisis eliminados
+   */
+  async cleanupOldAnalyses(retentionDays: number = 90): Promise<number> {
+    try {
+      const cutoffDate = new Date();
+      cutoffDate.setDate(cutoffDate.getDate() - retentionDays);
+
+      const result = await this.sustainabilityResultsRepository.delete({
+        analysisDate: LessThan(cutoffDate),
+      });
+
+      const deletedCount = result.affected || 0;
+
+      this.logger.log(
+        `Limpieza de análisis anteriores a ${retentionDays} días (${cutoffDate.toISOString()}): eliminados ${deletedCount} análisis`
+      );
+
+      return deletedCount;
+    } catch (error: any) {
+      this.logger.error(
+        `Error en limpieza de análisis antiguos: ${error.message}`
+      );
+      throw error;
+    }
+  }
+}

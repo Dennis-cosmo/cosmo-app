@@ -168,6 +168,171 @@ export class SustainabilityAnalyzerService {
   }
 
   /**
+   * Analiza gastos por actividades económicas específicas del usuario
+   * @param expenses Lista de gastos a analizar
+   * @param userContext Contexto del usuario con actividades económicas
+   * @param options Opciones adicionales para la IA
+   * @returns Análisis de sostenibilidad organizado por actividades económicas
+   */
+  async analyzeSustainabilityByActivities(
+    expenses: any[],
+    userContext: any,
+    options?: any
+  ): Promise<any> {
+    try {
+      // Validar datos de entrada
+      if (!expenses || !Array.isArray(expenses) || expenses.length === 0) {
+        throw new Error("La lista de gastos está vacía o es inválida");
+      }
+
+      if (
+        !userContext?.euTaxonomyActivities ||
+        userContext.euTaxonomyActivities.length === 0
+      ) {
+        throw new Error(
+          "No se encontraron actividades económicas para el usuario"
+        );
+      }
+
+      // Intentar obtener resultado del caché
+      const cacheKey = { expenses, userContext, version: "v2_activities" };
+      const cachedResult = await this.aiCacheService.getCachedResult<any>(
+        cacheKey,
+        this.buildActivitiesAnalysisPrompt()
+      );
+
+      if (cachedResult) {
+        this.logger.debug(
+          "Usando resultado en caché para el análisis por actividades"
+        );
+        return cachedResult;
+      }
+
+      // Construir el prompt dinámico por actividades
+      const prompt = this.buildActivitiesAnalysisPrompt();
+      const systemInstruction = this.buildActivitiesSystemInstruction();
+
+      // Preparar datos para IA
+      const requestData = {
+        expenses: expenses.map((exp) => ({
+          id: exp.id,
+          description: String(exp.description ?? ""),
+          date: String(exp.date ?? ""),
+          amount: String(exp.amount ?? ""),
+          currency: String(exp.currency ?? ""),
+          category: String(exp.category ?? ""),
+          supplier: String(exp.supplier ?? ""),
+        })),
+        userContext: {
+          ...userContext,
+          activities: userContext.euTaxonomyActivities.map((activity: any) => ({
+            id: activity.id,
+            name: activity.name,
+            code: activity.code,
+            sectorName: activity.sectorName,
+            description: activity.description,
+          })),
+        },
+      };
+
+      // Logging detallado para debugging
+      this.logger.log(`🔍 Datos preparados para análisis:`, {
+        totalExpenses: requestData.expenses.length,
+        totalActivities: requestData.userContext.activities.length,
+        expensesSample: requestData.expenses.slice(0, 3),
+        activitiesList: requestData.userContext.activities.map(
+          (a: any) => a.name
+        ),
+        totalAmount: requestData.expenses.reduce(
+          (sum, exp) => sum + parseFloat(exp.amount),
+          0
+        ),
+      });
+
+      // Procesar con IA
+      const IA_TIMEOUT_MS = 120000; // 2 minutos para análisis más complejo
+      let resultRaw: any;
+
+      this.logger.log(`🤖 Enviando solicitud a IA...`, {
+        promptLength: prompt.length,
+        dataSize: JSON.stringify(requestData).length,
+        maxTokens: options?.maxTokens || 4000,
+      });
+
+      try {
+        resultRaw = await Promise.race([
+          this.aiService.processWithAI<typeof requestData, any>(
+            requestData,
+            prompt,
+            {
+              ...options,
+              systemInstruction,
+              responseFormat: "json_object",
+              maxTokens: 4000, // Más tokens para respuesta más detallada
+            }
+          ),
+          new Promise((_, reject) =>
+            setTimeout(
+              () =>
+                reject(
+                  new Error("Timeout: análisis por actividades tardó demasiado")
+                ),
+              IA_TIMEOUT_MS
+            )
+          ),
+        ]);
+
+        this.logger.log(`🎯 Respuesta cruda de IA recibida:`, {
+          type: typeof resultRaw,
+          keys:
+            resultRaw && typeof resultRaw === "object"
+              ? Object.keys(resultRaw)
+              : "N/A",
+          resultPreview: JSON.stringify(resultRaw).substring(0, 500) + "...",
+        });
+      } catch (err) {
+        this.logger.error(`❌ Error en análisis por actividades: ${err}`);
+        throw new Error("El análisis por actividades falló. Intenta de nuevo.");
+      }
+
+      // Procesar y validar respuesta
+      this.logger.log(`🔄 Procesando respuesta de IA...`);
+      const result = this.processActivitiesAnalysisResult(resultRaw);
+
+      this.logger.log(`✅ Resultado procesado:`, {
+        hasActivitiesResults: !!result.activitiesResults,
+        activitiesCount: result.activitiesResults?.length || 0,
+        hasSummary: !!result.summary,
+        summaryKeys: result.summary ? Object.keys(result.summary) : "N/A",
+        totalExpensesInSummary: result.summary?.totalExpensesAnalyzed || 0,
+        totalAmountInSummary: result.summary?.totalAmountAnalyzed || 0,
+      });
+
+      // Guardar en caché
+      await this.aiCacheService.cacheResult(
+        cacheKey,
+        prompt,
+        result,
+        {
+          promptTokens: result.usage?.promptTokens,
+          completionTokens: result.usage?.completionTokens,
+          totalTokens: result.usage?.totalTokens,
+          model: result.model,
+        },
+        24
+      );
+
+      return result;
+    } catch (error: any) {
+      this.logger.error(
+        `Error en análisis por actividades: ${error.message}`,
+        error.stack
+      );
+      throw error;
+    }
+  }
+
+  /**
    * Valida que la respuesta tenga la estructura esperada
    */
   private isValidAnalysisResult(result: any): boolean {
@@ -221,6 +386,162 @@ export class SustainabilityAnalyzerService {
         "recommendations": [array de recomendaciones de mejora]
       }
     `;
+  }
+
+  /**
+   * Construye el prompt para análisis por actividades económicas
+   */
+  private buildActivitiesAnalysisPrompt(): string {
+    return `
+      Realiza un análisis de sostenibilidad según la taxonomía verde de la UE para gastos empresariales organizados por actividades económicas.
+
+      ENTRADA DE DATOS:
+      - expenses: Array de objetos con { id, description, amount, date, category, currency, supplier }
+      - userContext.activities: Array de actividades económicas de la empresa
+
+      INSTRUCCIONES DETALLADAS:
+      1. **PROCESAMIENTO DE DATOS**:
+         - Usa TODO el array de expenses como contexto base
+         - Para cada actividad económica en userContext.activities:
+           a) Segmenta los gastos que corresponden a esa actividad específica
+           b) Utiliza description, category y supplier para determinar la relación
+
+      2. **CÁLCULOS FINANCIEROS POR ACTIVIDAD**:
+         - OpEx (Gastos Operativos): Suma de gastos recurrentes (servicios, salarios, mantenimiento, suministros)
+         - CapEx (Gastos de Capital): Suma de inversiones (equipos, software, infraestructura, maquinaria)
+         - Turnover (Facturación estimada): Calcula basado en proporción típica del sector (OpEx + CapEx) * factor_sector
+
+      3. **INDICADORES DNSH** (Do Not Significant Harm) como porcentajes 0-100:
+         - climateChangeMitigation: % de gastos que contribuyen a mitigar cambio climático
+         - climateChangeAdaptation: % que contribuyen a adaptación climática
+         - circularEconomy: % que apoyan economía circular
+         - water: % que contribuyen al uso sostenible del agua
+         - pollution: % que ayudan a prevenir contaminación
+         - biodiversity: % que protegen biodiversidad
+
+      4. **CLASIFICACIÓN DE SOSTENIBILIDAD**:
+         - Clasifica cada gasto como sostenible o no sostenible según taxonomía UE
+         - Calcula totales y porcentajes por actividad
+
+      5. **VALIDACIÓN DE DATOS**:
+         - Asegúrate de que la suma de todos los gastos procesados = total de expenses
+         - Verifica que cada actividad tenga al menos algunos gastos asignados
+         - Si una actividad no tiene gastos relacionados, asigna valores 0
+
+      FORMATO JSON REQUERIDO:
+      {
+        "activitiesResults": [
+          {
+            "activityId": "id_de_la_actividad",
+            "activityName": "nombre_completo_actividad",
+            "activityCode": "codigo_nace_si_disponible",
+            "sectorName": "sector_economico",
+            "opex": numero_euros,
+            "capex": numero_euros,
+            "turnover": numero_euros_estimado,
+            "dnshIndicators": {
+              "climateChangeMitigation": porcentaje_0_100,
+              "climateChangeAdaptation": porcentaje_0_100,
+              "circularEconomy": porcentaje_0_100,
+              "water": porcentaje_0_100,
+              "pollution": porcentaje_0_100,
+              "biodiversity": porcentaje_0_100
+            },
+            "sustainableExpenses": [array_gastos_con_id_amount_reason],
+            "nonSustainableExpenses": [array_gastos_con_id_amount_reason],
+            "sustainableTotal": suma_gastos_sostenibles,
+            "nonSustainableTotal": suma_gastos_no_sostenibles,
+            "sustainablePercentage": porcentaje_sostenibilidad,
+            "recommendations": ["rec1", "rec2", "rec3"]
+          }
+        ],
+        "summary": {
+          "totalActivities": numero_actividades_procesadas,
+          "totalExpensesAnalyzed": total_gastos_input,
+          "totalAmountAnalyzed": suma_total_euros,
+          "overallSustainablePercentage": porcentaje_global
+        }
+      }
+
+      REGLAS CRÍTICAS:
+      - Responde ÚNICAMENTE con JSON válido
+      - NO incluyas texto explicativo fuera del JSON
+      - Asegúrate de procesar TODOS los gastos proporcionados
+      - Los totales deben ser matemáticamente consistentes
+    `;
+  }
+
+  /**
+   * Construye las instrucciones del sistema para análisis por actividades
+   */
+  private buildActivitiesSystemInstruction(): string {
+    return `Eres un experto en finanzas sostenibles, taxonomía verde de la UE y análisis empresarial por actividades económicas.
+    Tu especialidad es analizar gastos corporativos y relacionarlos con actividades económicas específicas según la taxonomía UE.
+    Debes proporcionar análisis detallados por actividad, incluyendo métricas financieras (OpEx, CapEx, Turnover) y 
+    indicadores DNSH (Do Not Significant Harm) como porcentajes precisos.
+    Siempre respondes con JSON estructurado y datos cuantitativos específicos.`;
+  }
+
+  /**
+   * Procesa y valida el resultado del análisis por actividades
+   */
+  private processActivitiesAnalysisResult(resultRaw: any): any {
+    this.logger.log(`🔍 Procesando resultado crudo:`, {
+      type: typeof resultRaw,
+      isString: typeof resultRaw === "string",
+      contentPreview:
+        typeof resultRaw === "string"
+          ? resultRaw.substring(0, 200)
+          : JSON.stringify(resultRaw).substring(0, 200),
+    });
+
+    // Extraer JSON si viene como string
+    let result = resultRaw;
+    if (typeof resultRaw === "string") {
+      this.logger.log(`📝 Extrayendo JSON de string...`);
+      const extracted = this.extractJsonFromText(resultRaw);
+      if (!extracted) {
+        this.logger.error(
+          `❌ No se pudo extraer JSON válido de la respuesta:`,
+          resultRaw
+        );
+        throw new Error(
+          "Respuesta de IA no contiene JSON válido para análisis por actividades"
+        );
+      }
+      result = extracted;
+      this.logger.log(`✅ JSON extraído correctamente:`, {
+        keys: Object.keys(result),
+        hasActivitiesResults: !!result.activitiesResults,
+      });
+    }
+
+    // Validar estructura
+    if (!result.activitiesResults || !Array.isArray(result.activitiesResults)) {
+      this.logger.error(`❌ Estructura inválida:`, {
+        hasActivitiesResults: !!result.activitiesResults,
+        isArray: Array.isArray(result.activitiesResults),
+        resultKeys: Object.keys(result || {}),
+        activitiesType: typeof result.activitiesResults,
+      });
+      throw new Error(
+        "Respuesta de IA no tiene el formato esperado (falta activitiesResults)"
+      );
+    }
+
+    this.logger.log(`✅ Estructura validada:`, {
+      activitiesCount: result.activitiesResults.length,
+      firstActivityKeys: result.activitiesResults[0]
+        ? Object.keys(result.activitiesResults[0])
+        : "N/A",
+      hasSummary: !!result.summary,
+    });
+
+    // Asegurar campos requeridos
+    if (!result.usage) result.usage = {};
+    if (!result.model) result.model = null;
+
+    return result;
   }
 
   /**

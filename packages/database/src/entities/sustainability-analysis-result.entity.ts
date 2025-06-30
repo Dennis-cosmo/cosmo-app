@@ -1,0 +1,94 @@
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
+} from "typeorm";
+import { User } from "./user.entity";
+
+@Entity("sustainability_analysis_results")
+export class SustainabilityAnalysisResult {
+  @PrimaryGeneratedColumn("uuid")
+  id!: string;
+
+  @Column({ name: "user_id" })
+  @Index()
+  userId!: string;
+
+  @ManyToOne(() => User)
+  @JoinColumn({ name: "user_id" })
+  user!: User;
+
+  @Column({ name: "analysis_date", type: "timestamp", default: () => "NOW()" })
+  @Index()
+  analysisDate!: Date;
+
+  @Column({ name: "total_expenses_analyzed", type: "integer" })
+  totalExpensesAnalyzed!: number;
+
+  @Column({
+    name: "total_amount_analyzed",
+    type: "decimal",
+    precision: 15,
+    scale: 2,
+  })
+  totalAmountAnalyzed!: number;
+
+  @Column({ length: 3, default: "EUR" })
+  currency!: string;
+
+  @Column({ name: "activities_analysis", type: "jsonb" })
+  activitiesAnalysis!: ActivityAnalysisResult[];
+
+  @Column({ name: "ai_model", length: 100, nullable: true })
+  aiModel?: string;
+
+  @Column({ name: "processing_time_ms", type: "integer", nullable: true })
+  processingTimeMs?: number;
+
+  @Column({ name: "tokens_used", type: "integer", nullable: true })
+  tokensUsed?: number;
+
+  @CreateDateColumn({ name: "created_at" })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: "updated_at" })
+  updatedAt!: Date;
+}
+
+/**
+ * Interfaz para los resultados de análisis por actividad económica
+ */
+export interface ActivityAnalysisResult {
+  activityId: string;
+  activityName: string;
+  activityCode?: string;
+  sectorName?: string;
+
+  // Métricas financieras
+  opex: number;
+  capex: number;
+  turnover: number;
+
+  // Indicadores DNSH (Do Not Significant Harm) como porcentajes 0-100
+  dnshIndicators: {
+    climateChangeMitigation: number;
+    climateChangeAdaptation: number;
+    circularEconomy: number;
+    water: number;
+    pollution: number;
+    biodiversity: number;
+  };
+
+  // Datos de soporte
+  sustainableExpenses: any[];
+  nonSustainableExpenses: any[];
+  sustainableTotal: number;
+  nonSustainableTotal: number;
+  sustainablePercentage: number;
+  recommendations: string[];
+}

@@ -37,19 +37,31 @@ configure_env: ## Create missing .env files
 
 deploy: deploy-hetzner ## Main deployment command
 
-deploy-hetzner: ## Deploy to Hetzner server
+deploy-hetzner: ## Deploy to Hetzner server (simplified pipeline)
 	@echo "🚀 Deploying to Hetzner server..."
-	./scripts/deploy-simple.sh
+	@echo "   • Mantiene volúmenes de datos (postgres, redis)"
+	@echo "   • Elimina y reconstruye aplicación sin cache"  
+	@echo "   • Ejecuta migraciones automáticamente"
+	@echo ""
+	./scripts/deploy-hetzner.sh
 
 deploy-logs: ## Monitor deployment logs
 	@echo "📋 Monitoring deployment logs..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
 		"cd /app && docker compose -f docker-compose.hetzner.yml logs -f"
 
-deploy-status: ## Check deployment status
+deploy-status: ## Check deployment status (uses .env.hetzner.production)
 	@echo "📊 Checking deployment status..."
-	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-		"cd /app && docker compose -f docker-compose.hetzner.yml ps"
+	@if [ -f .env.hetzner.production ]; then \
+		source .env.hetzner.production && \
+		ssh -i "$${SSH_KEY_PATH:-$$HOME/.ssh/id_ed25519_hetzner}" \
+			"$${REMOTE_USER:-root}@$$HETZNER_SERVER_IP" \
+			"cd /app && echo '=== Container Status ===' && docker compose -f docker-compose.hetzner.yml ps && echo -e '\n=== Data Volumes ===' && docker volume ls | grep -E '(postgres|redis)' && echo -e '\n=== Recent API Logs ===' && docker compose -f docker-compose.hetzner.yml logs --tail=3 api"; \
+	else \
+		echo "❌ .env.hetzner.production not found - using legacy command"; \
+		ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+			"cd /app && docker compose -f docker-compose.hetzner.yml ps"; \
+	fi
 
 deploy-restart: ## Restart all services
 	@echo "🔄 Restarting all services..."
@@ -67,7 +79,7 @@ deploy-ssl: ## Run SSL setup script on Hetzner server
 		"cd /app/scripts && chmod +x setup-ssl.sh && ./setup-ssl.sh"
 
 # ----------------------------------------
-# 🔧 Maintenance
+# � Maintenance
 # ----------------------------------------
 
 deploy-backup: ## Create manual backup

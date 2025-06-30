@@ -78,7 +78,7 @@ services:
       - "3000"
     volumes:
       - /app/.env:/app/.env:ro
-      - web-logs:/app/.next/cache
+    # Removido: web-logs volume - se reconstruye cada vez
     labels:
       - "gdpr.service=frontend"
       - "gdpr.cookies=session-only"
@@ -143,8 +143,8 @@ services:
       - cosmo-network
     expose:
       - "4000"
-    volumes:
-      - api-logs:/app/logs
+    volumes: []
+    # Removido: api-logs volume - se reconstruye cada vez
     labels:
       - "gdpr.service=api"
       - "gdpr.data-processing=EU-only"
@@ -246,11 +246,9 @@ services:
       - "gdpr.data-location=EU"
 
 volumes:
-  # Volúmenes para logs - no persistentes
-  nginx-logs:
-  api-logs:
-  web-logs:
-  redis-logs:
+  # Los volúmenes se manejan externamente en /mnt/hetzner-volume/
+  # Solo se mantienen datos de postgres y redis
+  {} # Necesario para sintaxis válida cuando no hay volúmenes definidos
 
 networks:
   cosmo-network:

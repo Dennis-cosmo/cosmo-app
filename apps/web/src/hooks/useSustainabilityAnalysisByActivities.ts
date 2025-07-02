@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 
 // Interfaces para el análisis por actividades
@@ -24,16 +24,39 @@ export interface ActivityAnalysisResult {
   nonSustainableTotal: number;
   sustainablePercentage: number;
   recommendations: string[];
+  processingTimeMs?: number;
+}
+
+export interface UnassignedExpense {
+  id: string;
+  description: string;
+  amount: number;
+  currency: string;
+  reason: string;
+  suggestedActivity?: string;
+}
+
+export interface GeneralRecommendations {
+  forActivities?: string[];
+  forUnassignedExpenses?: string[];
+  suggestedNewActivities?: string[];
 }
 
 export interface ActivitiesAnalysisResult {
   activitiesResults: ActivityAnalysisResult[];
+  unassignedExpenses?: UnassignedExpense[];
   summary: {
     totalActivities: number;
     totalExpensesAnalyzed: number;
+    assignedExpenses?: number;
+    unassignedExpenses?: number;
     totalAmountAnalyzed: number;
+    assignedAmount?: number;
+    unassignedAmount?: number;
     overallSustainablePercentage: number;
   };
+  recommendations?: GeneralRecommendations;
+  processingTimeMs?: number;
 }
 
 export interface SavedAnalysisResult {
@@ -72,6 +95,8 @@ export const useSustainabilityAnalysisByActivities = () => {
 
     setIsAnalyzing(true);
     setError(null);
+
+    const startTime = Date.now(); // Registrar tiempo de inicio
 
     try {
       console.log("🚀 Iniciando análisis por actividades...", {
@@ -128,7 +153,15 @@ export const useSustainabilityAnalysisByActivities = () => {
         console.log("📊 Estado del job:", resultData.status);
 
         if (resultData.status === "done") {
+          const endTime = Date.now();
+          const processingTimeMs = endTime - startTime; // Calcular tiempo real de procesamiento
+
           console.log("✅ Análisis completado:", resultData.result);
+          console.log(`⏱️ Tiempo de procesamiento: ${processingTimeMs}ms`);
+
+          // Agregar el tiempo de procesamiento al resultado
+          resultData.result.processingTimeMs = processingTimeMs;
+
           setAnalysisResult(resultData.result);
           setIsAnalyzing(false);
         } else if (resultData.status === "error") {
@@ -185,7 +218,7 @@ export const useSustainabilityAnalysisByActivities = () => {
             analysisResult: analysisData,
             metadata: {
               aiModel: "gpt-4o",
-              processingTimeMs: Date.now(),
+              processingTimeMs: analysisData.processingTimeMs || 5000, // Usar tiempo real o 5 segundos por defecto
               ...metadata,
             },
           }),
@@ -217,50 +250,53 @@ export const useSustainabilityAnalysisByActivities = () => {
   /**
    * Carga todos los análisis guardados del usuario
    */
-  const loadSavedAnalyses = async (limit: number = 10) => {
-    if (!session?.accessToken) {
-      setError("No hay sesión activa");
-      return;
-    }
-
-    setIsLoadingSaved(true);
-    setError(null);
-
-    try {
-      console.log("📚 Cargando análisis guardados...");
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/sustainability-analyses?limit=${limit}`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          errorData.message || "Error al cargar análisis guardados"
-        );
+  const loadSavedAnalyses = useCallback(
+    async (limit: number = 10) => {
+      if (!session?.accessToken) {
+        setError("No hay sesión activa");
+        return;
       }
 
-      const analyses = await response.json();
-      console.log("📊 Análisis cargados:", analyses.length);
+      setIsLoadingSaved(true);
+      setError(null);
 
-      setSavedAnalyses(analyses);
-      setIsLoadingSaved(false);
-    } catch (err: any) {
-      console.error("❌ Error al cargar análisis guardados:", err);
-      setError(err.message);
-      setIsLoadingSaved(false);
-    }
-  };
+      try {
+        console.log("📚 Cargando análisis guardados...");
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/ai/sustainability-analyses?limit=${limit}`,
+          {
+            headers: {
+              Authorization: `Bearer ${session.accessToken}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(
+            errorData.message || "Error al cargar análisis guardados"
+          );
+        }
+
+        const analyses = await response.json();
+        console.log("📊 Análisis cargados:", analyses.length);
+
+        setSavedAnalyses(analyses);
+        setIsLoadingSaved(false);
+      } catch (err: any) {
+        console.error("❌ Error al cargar análisis guardados:", err);
+        setError(err.message);
+        setIsLoadingSaved(false);
+      }
+    },
+    [session?.accessToken]
+  );
 
   /**
    * Obtiene el análisis más reciente del usuario
    */
-  const loadLatestAnalysis = async () => {
+  const loadLatestAnalysis = useCallback(async () => {
     if (!session?.accessToken) {
       setError("No hay sesión activa");
       return null;
@@ -290,18 +326,75 @@ export const useSustainabilityAnalysisByActivities = () => {
       if (latestAnalysis) {
         console.log("📈 Análisis más reciente cargado:", latestAnalysis.id);
 
+        // Asegurar que los valores numéricos sean números
+        const safeToNumber = (value: any): number => {
+          if (value === null || value === undefined) return 0;
+          const num = Number(value);
+          return isNaN(num) ? 0 : num;
+        };
+
+        // Convertir actividades asegurando tipos numéricos
+        const convertedActivities = (
+          latestAnalysis.activitiesAnalysis || []
+        ).map((activity: any) => ({
+          ...activity,
+          opex: safeToNumber(activity.opex),
+          capex: safeToNumber(activity.capex),
+          turnover: safeToNumber(activity.turnover),
+          sustainableTotal: safeToNumber(activity.sustainableTotal),
+          nonSustainableTotal: safeToNumber(activity.nonSustainableTotal),
+          sustainablePercentage: safeToNumber(activity.sustainablePercentage),
+          dnshIndicators: activity.dnshIndicators
+            ? {
+                climateChangeMitigation: safeToNumber(
+                  activity.dnshIndicators.climateChangeMitigation
+                ),
+                climateChangeAdaptation: safeToNumber(
+                  activity.dnshIndicators.climateChangeAdaptation
+                ),
+                circularEconomy: safeToNumber(
+                  activity.dnshIndicators.circularEconomy
+                ),
+                water: safeToNumber(activity.dnshIndicators.water),
+                pollution: safeToNumber(activity.dnshIndicators.pollution),
+                biodiversity: safeToNumber(
+                  activity.dnshIndicators.biodiversity
+                ),
+              }
+            : {
+                climateChangeMitigation: 0,
+                climateChangeAdaptation: 0,
+                circularEconomy: 0,
+                water: 0,
+                pollution: 0,
+                biodiversity: 0,
+              },
+        }));
+
         // Convertir el análisis guardado al formato esperado
         const formattedResult: ActivitiesAnalysisResult = {
-          activitiesResults: latestAnalysis.activitiesAnalysis,
+          activitiesResults: convertedActivities,
           summary: {
-            totalActivities: latestAnalysis.activitiesAnalysis.length,
-            totalExpensesAnalyzed: latestAnalysis.totalExpensesAnalyzed,
-            totalAmountAnalyzed: latestAnalysis.totalAmountAnalyzed,
-            overallSustainablePercentage: calculateOverallSustainablePercentage(
-              latestAnalysis.activitiesAnalysis
+            totalActivities: convertedActivities.length,
+            totalExpensesAnalyzed: safeToNumber(
+              latestAnalysis.totalExpensesAnalyzed
             ),
+            totalAmountAnalyzed: safeToNumber(
+              latestAnalysis.totalAmountAnalyzed
+            ),
+            overallSustainablePercentage:
+              calculateOverallSustainablePercentage(convertedActivities),
           },
         };
+
+        // Agregar fecha del análisis para el dashboard (como propiedad adicional)
+        (formattedResult.summary as any).analysisDate =
+          latestAnalysis.analysisDate;
+
+        console.log("✅ Análisis formateado correctamente:", {
+          totalAmountAnalyzed: formattedResult.summary.totalAmountAnalyzed,
+          type: typeof formattedResult.summary.totalAmountAnalyzed,
+        });
 
         setAnalysisResult(formattedResult);
         return formattedResult;
@@ -314,12 +407,12 @@ export const useSustainabilityAnalysisByActivities = () => {
       setError(err.message);
       return null;
     }
-  };
+  }, [session?.accessToken]);
 
   /**
    * Obtiene estadísticas de análisis del usuario
    */
-  const loadAnalysisStats = async () => {
+  const loadAnalysisStats = useCallback(async () => {
     if (!session?.accessToken) {
       setError("No hay sesión activa");
       return null;
@@ -349,7 +442,7 @@ export const useSustainabilityAnalysisByActivities = () => {
       setError(err.message);
       return null;
     }
-  };
+  }, [session?.accessToken]);
 
   /**
    * Calcula el porcentaje de sostenibilidad general

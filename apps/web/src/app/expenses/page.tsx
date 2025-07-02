@@ -177,16 +177,16 @@ export default function ExpensesPage() {
       return;
     }
 
-    await saveAnalysis(analysisResult);
+    const savedId = await saveAnalysis(analysisResult);
+
+    // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
+    if (savedId) {
+      await loadSavedAnalyses(5); // Cargar solo los últimos 5
+    }
   };
 
-  // Cargar análisis guardados cuando se monta el componente
-  useEffect(() => {
-    if (session) {
-      loadSavedAnalyses();
-      loadLatestAnalysis();
-    }
-  }, [session, loadSavedAnalyses, loadLatestAnalysis]);
+  // NO CARGAR ANÁLISIS AUTOMÁTICAMENTE - Solo cuando el usuario lo solicite
+  // Los análisis se cargan solo después de hacer un nuevo análisis o al hacer click en "Ver Guardados"
 
   const handleQuickBooksDataLoaded = (qbData: QuickBooksExpense[]) => {
     setExpenses(qbData);
@@ -435,8 +435,8 @@ export default function ExpensesPage() {
           </div>
         )}
 
-        {/* Lista de Análisis Guardados */}
-        {savedAnalyses.length > 0 && (
+        {/* Lista de Análisis Guardados - Solo se muestra después de hacer análisis */}
+        {analysisResult && savedAnalyses.length > 0 && (
           <div className="mb-8">
             <h2 className="text-xl font-bold text-white mb-4">
               Análisis Guardados

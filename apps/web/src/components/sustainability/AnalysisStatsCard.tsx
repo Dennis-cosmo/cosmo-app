@@ -75,7 +75,7 @@ export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
   }
 
   return (
-    <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
+    <div className=" p-6 rounded-lg border border-[#3E9D0A]/30">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-white">
           📈 Resumen de Análisis

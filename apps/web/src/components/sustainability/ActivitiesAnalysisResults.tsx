@@ -284,6 +284,176 @@ export const ActivitiesAnalysisResults: React.FC<
           )
         )}
       </div>
+
+      {/* Gastos No Alineados */}
+      {analysisResult.unassignedExpenses &&
+        analysisResult.unassignedExpenses.length > 0 && (
+          <div className="bg-[#1A1A1A] p-6 rounded-lg shadow-md border border-orange-500/20">
+            <div className="mb-4">
+              <h3 className="text-xl font-semibold text-[#E1E1E1] flex items-center gap-2">
+                ⚠️ Gastos No Alineados con Actividades Económicas
+              </h3>
+              <p className="text-sm text-[#E1E1E1]/60 mt-1">
+                Los siguientes gastos no pudieron ser asignados a ninguna de las
+                actividades económicas configuradas
+              </p>
+            </div>
+
+            {/* Resumen de gastos no alineados */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="bg-orange-100 p-4 rounded-lg border border-orange-200">
+                <div className="text-2xl font-bold text-orange-600">
+                  {analysisResult.unassignedExpenses.length}
+                </div>
+                <div className="text-sm text-orange-700">
+                  Gastos No Alineados
+                </div>
+              </div>
+              <div className="bg-orange-100 p-4 rounded-lg border border-orange-200">
+                <div className="text-2xl font-bold text-orange-600">
+                  {formatCurrency(analysisResult.summary.unassignedAmount || 0)}
+                </div>
+                <div className="text-sm text-orange-700">
+                  Importe No Asignado
+                </div>
+              </div>
+              <div className="bg-orange-100 p-4 rounded-lg border border-orange-200">
+                <div className="text-2xl font-bold text-orange-600">
+                  {formatPercentage(
+                    ((analysisResult.summary.unassignedAmount || 0) /
+                      (analysisResult.summary.totalAmountAnalyzed || 1)) *
+                      100
+                  )}
+                </div>
+                <div className="text-sm text-orange-700">% del Total</div>
+              </div>
+            </div>
+
+            {/* Lista de gastos no alineados */}
+            <div className="space-y-3 mb-6">
+              <h4 className="font-semibold text-[#E1E1E1]">
+                Detalle de Gastos:
+              </h4>
+              <div className="grid gap-3">
+                {analysisResult.unassignedExpenses.map(
+                  (expense: any, index: number) => (
+                    <div
+                      key={expense.id || index}
+                      className="bg-[#2A2A2A] p-4 rounded-lg border border-orange-500/30"
+                    >
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex-1">
+                          <div className="font-medium text-[#E1E1E1]">
+                            {expense.description}
+                          </div>
+                          <div className="text-sm text-[#E1E1E1]/60">
+                            {formatCurrency(expense.amount, expense.currency)}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-2 space-y-1">
+                        <div className="text-sm text-orange-300">
+                          <span className="font-medium">Razón:</span>{" "}
+                          {expense.reason}
+                        </div>
+                        {expense.suggestedActivity && (
+                          <div className="text-sm text-blue-300">
+                            <span className="font-medium">
+                              Actividad sugerida:
+                            </span>{" "}
+                            {expense.suggestedActivity}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+      {/* Recomendaciones Generales */}
+      {analysisResult.recommendations && (
+        <div className="bg-[#1A1A1A] p-6 rounded-lg shadow-md border border-blue-500/20">
+          <h3 className="text-xl font-semibold text-[#E1E1E1] mb-4 flex items-center gap-2">
+            💡 Recomendaciones Generales
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Recomendaciones para actividades */}
+            {analysisResult.recommendations.forActivities &&
+              analysisResult.recommendations.forActivities.length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-blue-300">
+                    Para Actividades Actuales:
+                  </h4>
+                  <ul className="space-y-2">
+                    {analysisResult.recommendations.forActivities.map(
+                      (rec: string, idx: number) => (
+                        <li
+                          key={idx}
+                          className="text-sm text-[#E1E1E1]/80 flex items-start gap-2"
+                        >
+                          <span className="text-blue-400">•</span>
+                          <span>{rec}</span>
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
+              )}
+
+            {/* Recomendaciones para gastos no alineados */}
+            {analysisResult.recommendations.forUnassignedExpenses &&
+              analysisResult.recommendations.forUnassignedExpenses.length >
+                0 && (
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-orange-300">
+                    Para Gastos No Alineados:
+                  </h4>
+                  <ul className="space-y-2">
+                    {analysisResult.recommendations.forUnassignedExpenses.map(
+                      (rec: string, idx: number) => (
+                        <li
+                          key={idx}
+                          className="text-sm text-[#E1E1E1]/80 flex items-start gap-2"
+                        >
+                          <span className="text-orange-400">•</span>
+                          <span>{rec}</span>
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
+              )}
+
+            {/* Nuevas actividades sugeridas */}
+            {analysisResult.recommendations.suggestedNewActivities &&
+              analysisResult.recommendations.suggestedNewActivities.length >
+                0 && (
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-green-300">
+                    Actividades Económicas Sugeridas:
+                  </h4>
+                  <ul className="space-y-2">
+                    {analysisResult.recommendations.suggestedNewActivities.map(
+                      (activity: string, idx: number) => (
+                        <li
+                          key={idx}
+                          className="text-sm text-[#E1E1E1]/80 flex items-start gap-2"
+                        >
+                          <span className="text-green-400">+</span>
+                          <span>{activity}</span>
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
+              )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

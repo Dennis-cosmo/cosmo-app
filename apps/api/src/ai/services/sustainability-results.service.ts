@@ -183,6 +183,8 @@ export class SustainabilityResultsService {
     latestAnalysisDate: Date | null;
     totalExpensesAnalyzed: number;
     totalAmountAnalyzed: number;
+    averageSustainabilityScore: number;
+    topSustainableActivity: string | null;
   }> {
     try {
       const analyses = await this.sustainabilityResultsRepository.find({
@@ -190,22 +192,84 @@ export class SustainabilityResultsService {
         order: { analysisDate: "DESC" },
       });
 
+      // Si no hay análisis, devolver estadísticas vacías
+      if (analyses.length === 0) {
+        return {
+          totalAnalyses: 0,
+          latestAnalysisDate: null,
+          totalExpensesAnalyzed: 0,
+          totalAmountAnalyzed: 0,
+          averageSustainabilityScore: 0,
+          topSustainableActivity: null,
+        };
+      }
+
+      // Calcular estadísticas básicas
+      const totalExpensesAnalyzed = analyses.reduce(
+        (sum, analysis) => sum + analysis.totalExpensesAnalyzed,
+        0
+      );
+      const totalAmountAnalyzed = analyses.reduce(
+        (sum, analysis) => sum + Number(analysis.totalAmountAnalyzed),
+        0
+      );
+
+      // Calcular promedio de sostenibilidad
+      let totalSustainableAmount = 0;
+      let totalAmount = 0;
+      let allActivities: any[] = [];
+
+      analyses.forEach((analysis) => {
+        if (
+          analysis.activitiesAnalysis &&
+          Array.isArray(analysis.activitiesAnalysis)
+        ) {
+          analysis.activitiesAnalysis.forEach((activity: any) => {
+            if (
+              activity.sustainableTotal !== undefined &&
+              activity.nonSustainableTotal !== undefined
+            ) {
+              totalSustainableAmount += Number(activity.sustainableTotal || 0);
+              totalAmount +=
+                Number(activity.sustainableTotal || 0) +
+                Number(activity.nonSustainableTotal || 0);
+              allActivities.push(activity);
+            }
+          });
+        }
+      });
+
+      const averageSustainabilityScore =
+        totalAmount > 0 ? (totalSustainableAmount / totalAmount) * 100 : 0;
+
+      // Encontrar la actividad más sostenible
+      let topSustainableActivity: string | null = null;
+      if (allActivities.length > 0) {
+        const activityWithHighestPercentage = allActivities.reduce(
+          (prev, current) => {
+            const prevPercentage = prev.sustainablePercentage || 0;
+            const currentPercentage = current.sustainablePercentage || 0;
+            return currentPercentage > prevPercentage ? current : prev;
+          }
+        );
+        topSustainableActivity =
+          activityWithHighestPercentage.activityName || null;
+      }
+
       const stats = {
         totalAnalyses: analyses.length,
-        latestAnalysisDate:
-          analyses.length > 0 ? analyses[0].analysisDate : null,
-        totalExpensesAnalyzed: analyses.reduce(
-          (sum, analysis) => sum + analysis.totalExpensesAnalyzed,
-          0
-        ),
-        totalAmountAnalyzed: analyses.reduce(
-          (sum, analysis) => sum + Number(analysis.totalAmountAnalyzed),
-          0
-        ),
+        latestAnalysisDate: analyses[0].analysisDate,
+        totalExpensesAnalyzed,
+        totalAmountAnalyzed,
+        averageSustainabilityScore,
+        topSustainableActivity,
       };
 
       this.logger.debug(
-        `Calculadas estadísticas para usuario ${userId}: ${JSON.stringify(stats)}`
+        `Calculadas estadísticas para usuario ${userId}: ${JSON.stringify({
+          ...stats,
+          latestAnalysisDate: stats.latestAnalysisDate?.toISOString(),
+        })}`
       );
 
       return stats;

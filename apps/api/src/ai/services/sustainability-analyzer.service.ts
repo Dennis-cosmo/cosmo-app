@@ -268,7 +268,7 @@ export class SustainabilityAnalyzerService {
               ...options,
               systemInstruction,
               responseFormat: "json_object",
-              maxTokens: 4000, // Más tokens para respuesta más detallada
+              maxTokens: 7000, // Más tokens para respuesta más detallada
             }
           ),
           new Promise((_, reject) =>
@@ -400,47 +400,48 @@ export class SustainabilityAnalyzerService {
       - userContext.activities: Array de actividades económicas de la empresa
 
       INSTRUCCIONES DETALLADAS:
-      1. **PROCESAMIENTO DE DATOS**:
-         - Usa TODO el array de expenses como contexto base
-         - Para cada actividad económica en userContext.activities:
-           a) Segmenta los gastos que corresponden a esa actividad específica
-           b) Utiliza description, category y supplier para determinar la relación
+      1. **ANÁLISIS DE ALINEACIÓN**:
+         - Evalúa cada gasto para determinar si se relaciona con alguna de las actividades económicas
+         - Un gasto está ALINEADO si su descripción, categoría o proveedor tienen relación directa o indirecta
+         - Un gasto está NO ALINEADO si no encaja en ninguna actividad económica configurada
+         - Sé estricto: solo asigna gastos que realmente tengan sentido para cada actividad
 
-      2. **CÁLCULOS FINANCIEROS POR ACTIVIDAD**:
-         - IMPORTANTE: Los amounts pueden venir como strings, conviértelos a números antes de calcular
-         - OpEx (Gastos Operativos): Suma de gastos recurrentes (servicios, salarios, mantenimiento, suministros)
-         - CapEx (Gastos de Capital): Suma de inversiones (equipos, software, infraestructura, maquinaria)
-         - Turnover (Facturación estimada): Calcula basado en proporción típica del sector (OpEx + CapEx) * 3
-         - TODOS los valores deben ser números, NO strings
+      2. **PROCESAMIENTO DE GASTOS ALINEADOS**:
+         - Para gastos que SÍ se alinean con actividades:
+           a) Asígnalos a la actividad más apropiada
+           b) Calcula OpEx, CapEx y métricas por actividad
+           c) Evalúa sostenibilidad según taxonomía UE
+         - Para gastos que NO se alinean con ninguna actividad:
+           a) Repórtalos en un array separado "unassignedExpenses"
+           b) Explica por qué no se alinean
+           c) Sugiere qué tipo de actividad económica necesitarían
 
-      3. **INDICADORES DNSH** (Do Not Significant Harm) como porcentajes 0-100:
-         - climateChangeMitigation: % de gastos que contribuyen a mitigar cambio climático
-         - climateChangeAdaptation: % que contribuyen a adaptación climática
-         - circularEconomy: % que apoyan economía circular
-         - water: % que contribuyen al uso sostenible del agua
-         - pollution: % que ayudan a prevenir contaminación
-         - biodiversity: % que protegen biodiversidad
+      3. **CÁLCULOS FINANCIEROS POR ACTIVIDAD** (solo para gastos alineados):
+         - OpEx (Gastos Operativos): Gastos recurrentes relacionados con la actividad
+         - CapEx (Gastos de Capital): Inversiones relacionadas con la actividad
+         - Turnover (Facturación estimada): (OpEx + CapEx) * 2.5 como estimación sectorial
+         - Si una actividad no tiene gastos alineados, todos sus valores serán 0
 
-      4. **CLASIFICACIÓN DE SOSTENIBILIDAD**:
-         - Clasifica cada gasto como sostenible o no sostenible según taxonomía UE
-         - Calcula totales y porcentajes por actividad
+      4. **INDICADORES DNSH** (Do Not Significant Harm) como porcentajes 0-100:
+         - Calcula solo basado en los gastos realmente asignados a cada actividad
+         - Si no hay gastos asignados, todos los indicadores serán 0
 
-      5. **VALIDACIÓN DE DATOS**:
-         - Asegúrate de que la suma de todos los gastos procesados = total de expenses
-         - Verifica que cada actividad tenga al menos algunos gastos asignados
-         - Si una actividad no tiene gastos relacionados, asigna valores 0
+      5. **RECOMENDACIONES INTELIGENTES**:
+         - Para actividades con gastos: recomienda mejoras de sostenibilidad
+         - Para actividades sin gastos: sugiere qué tipos de gastos deberían tener
+         - Para gastos no alineados: sugiere actividades económicas faltantes
 
       FORMATO JSON REQUERIDO:
       {
         "activitiesResults": [
           {
             "activityId": "id_de_la_actividad",
-            "activityName": "nombre_completo_actividad",
+            "activityName": "nombre_completo_actividad", 
             "activityCode": "codigo_nace_si_disponible",
             "sectorName": "sector_economico",
-            "opex": numero_euros,
-            "capex": numero_euros,
-            "turnover": numero_euros_estimado,
+            "opex": numero_o_0,
+            "capex": numero_o_0,
+            "turnover": numero_estimado_o_0,
             "dnshIndicators": {
               "climateChangeMitigation": porcentaje_0_100,
               "climateChangeAdaptation": porcentaje_0_100,
@@ -449,27 +450,48 @@ export class SustainabilityAnalyzerService {
               "pollution": porcentaje_0_100,
               "biodiversity": porcentaje_0_100
             },
-            "sustainableExpenses": [array_gastos_con_id_amount_reason],
-            "nonSustainableExpenses": [array_gastos_con_id_amount_reason],
+            "sustainableExpenses": [gastos_sostenibles_asignados],
+            "nonSustainableExpenses": [gastos_no_sostenibles_asignados],
             "sustainableTotal": suma_gastos_sostenibles,
             "nonSustainableTotal": suma_gastos_no_sostenibles,
             "sustainablePercentage": porcentaje_sostenibilidad,
-            "recommendations": ["rec1", "rec2", "rec3"]
+            "recommendations": ["recomendaciones_especificas_para_esta_actividad"]
+          }
+        ],
+        "unassignedExpenses": [
+          {
+            "id": "id_del_gasto",
+            "description": "descripcion_gasto",
+            "amount": monto_numerico,
+            "currency": "moneda",
+            "reason": "explicacion_por_que_no_se_alinea",
+            "suggestedActivity": "tipo_de_actividad_economica_que_necesitaria"
           }
         ],
         "summary": {
-          "totalActivities": numero_actividades_procesadas,
+          "totalActivities": numero_actividades_configuradas,
           "totalExpensesAnalyzed": total_gastos_input,
-          "totalAmountAnalyzed": suma_total_euros,
-          "overallSustainablePercentage": porcentaje_global
+          "assignedExpenses": numero_gastos_asignados,
+          "unassignedExpenses": numero_gastos_no_asignados,
+          "totalAmountAnalyzed": suma_total_gastos_input,
+          "assignedAmount": suma_gastos_asignados,
+          "unassignedAmount": suma_gastos_no_asignados,
+          "overallSustainablePercentage": porcentaje_global_solo_gastos_asignados
+        },
+        "recommendations": {
+          "forActivities": ["recomendaciones_para_actividades_actuales"],
+          "forUnassignedExpenses": ["que_hacer_con_gastos_no_alineados"],
+          "suggestedNewActivities": ["actividades_economicas_que_deberian_agregar"]
         }
       }
 
       REGLAS CRÍTICAS:
       - Responde ÚNICAMENTE con JSON válido
       - NO incluyas texto explicativo fuera del JSON
-      - Asegúrate de procesar TODOS los gastos proporcionados
-      - Los totales deben ser matemáticamente consistentes
+      - NO fuerces asignaciones que no tengan sentido
+      - Es mejor reportar gastos como no alineados que hacer asignaciones forzadas incorrectas
+      - La suma de assignedAmount + unassignedAmount = totalAmountAnalyzed
+      - Sé honesto: si los gastos no encajan, repórtalos como unassigned
     `;
   }
 
@@ -538,6 +560,88 @@ export class SustainabilityAnalyzerService {
         : "N/A",
       hasSummary: !!result.summary,
     });
+
+    // VALIDACIÓN MATEMÁTICA Y DETECCIÓN DE VALORES EN 0
+    this.logger.log(`🔢 Validación matemática:`, {
+      totalActivities: result.activitiesResults.length,
+      activitiesWithZeroOpex: result.activitiesResults.filter(
+        (a: any) => a.opex === 0
+      ).length,
+      activitiesWithZeroCapex: result.activitiesResults.filter(
+        (a: any) => a.capex === 0
+      ).length,
+      totalOpexSum: result.activitiesResults.reduce(
+        (sum: number, a: any) => sum + (a.opex || 0),
+        0
+      ),
+      totalCapexSum: result.activitiesResults.reduce(
+        (sum: number, a: any) => sum + (a.capex || 0),
+        0
+      ),
+      summaryTotalAmount: result.summary?.totalAmountAnalyzed || 0,
+      hasUnassignedExpenses: !!result.unassignedExpenses,
+      unassignedExpensesCount: result.unassignedExpenses?.length || 0,
+      unassignedAmount: result.summary?.unassignedAmount || 0,
+      assignedAmount: result.summary?.assignedAmount || 0,
+    });
+
+    // Verificar si todos los valores están en 0
+    const allActivitiesEmpty = result.activitiesResults.every(
+      (activity: any) =>
+        activity.opex === 0 && activity.capex === 0 && activity.turnover === 0
+    );
+
+    if (allActivitiesEmpty) {
+      this.logger.warn(
+        `⚠️  ADVERTENCIA: Todas las actividades tienen valores en 0`
+      );
+
+      if (result.unassignedExpenses && result.unassignedExpenses.length > 0) {
+        this.logger.log(`📋 Gastos no alineados detectados:`, {
+          count: result.unassignedExpenses.length,
+          totalUnassigned: result.summary?.unassignedAmount || 0,
+          examples: result.unassignedExpenses.slice(0, 3).map((exp: any) => ({
+            description: exp.description,
+            amount: exp.amount,
+            reason: exp.reason,
+          })),
+        });
+      } else {
+        this.logger.warn(
+          `Esto indica que la IA no logró asignar gastos a las actividades`
+        );
+        this.logger.warn(
+          `Resultado será devuelto tal como está para debugging`
+        );
+      }
+    }
+
+    // Log detallado de cada actividad para debugging
+    result.activitiesResults.forEach((activity: any, index: number) => {
+      this.logger.log(`📊 Actividad ${index + 1}:`, {
+        name: activity.activityName,
+        opex: activity.opex,
+        capex: activity.capex,
+        turnover: activity.turnover,
+        sustainableExpensesCount: activity.sustainableExpenses?.length || 0,
+        nonSustainableExpensesCount:
+          activity.nonSustainableExpenses?.length || 0,
+        sustainableTotal: activity.sustainableTotal,
+        nonSustainableTotal: activity.nonSustainableTotal,
+        hasRecommendations: activity.recommendations?.length > 0,
+      });
+    });
+
+    // Log de recomendaciones generales si existen
+    if (result.recommendations) {
+      this.logger.log(`💡 Recomendaciones generales disponibles:`, {
+        forActivities: result.recommendations.forActivities?.length || 0,
+        forUnassignedExpenses:
+          result.recommendations.forUnassignedExpenses?.length || 0,
+        suggestedNewActivities:
+          result.recommendations.suggestedNewActivities?.length || 0,
+      });
+    }
 
     // Asegurar campos requeridos
     if (!result.usage) result.usage = {};

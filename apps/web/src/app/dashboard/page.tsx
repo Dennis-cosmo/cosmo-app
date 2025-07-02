@@ -79,11 +79,16 @@ export default function DashboardUpdated() {
           if (stats) {
             setAnalysisStats(stats);
 
-            // Actualizar sustainability score con datos reales
-            setCompanyInfo((prev) => ({
-              ...prev,
-              sustainabilityScore: `${stats.averageSustainabilityScore?.toFixed(1)}% Sostenible`,
-            }));
+            // Actualizar sustainability score con datos reales solo si hay datos
+            if (
+              stats.averageSustainabilityScore !== undefined &&
+              stats.totalAnalyses > 0
+            ) {
+              setCompanyInfo((prev) => ({
+                ...prev,
+                sustainabilityScore: `${stats.averageSustainabilityScore.toFixed(1)}% Sostenible`,
+              }));
+            }
           }
 
           // Cargar último análisis para datos del dashboard
@@ -105,6 +110,66 @@ export default function DashboardUpdated() {
     loadLatestAnalysis,
   ]);
 
+  // Renderizar empty state si no hay datos
+  const renderEmptyState = () => (
+    <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-12 rounded-lg border border-[#3E9D0A]/20 text-center">
+      <div className="mb-6">
+        <div className="text-6xl mb-4">📊</div>
+        <h3 className="text-2xl font-semibold text-white mb-2">
+          ¡Bienvenido a tu Dashboard de Sostenibilidad!
+        </h3>
+        <p className="text-gray-400 text-lg mb-6">
+          Para comenzar, sube tu primera planilla de gastos y realiza un
+          análisis de sostenibilidad
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div className="bg-[#2A2A2A] p-6 rounded-lg border border-gray-600">
+          <div className="text-3xl mb-3">📋</div>
+          <h4 className="text-lg font-medium text-white mb-2">
+            1. Subir Gastos
+          </h4>
+          <p className="text-sm text-gray-400 mb-4">
+            Sube un archivo CSV con tus gastos empresariales para analizar
+          </p>
+          <a
+            href="/expenses"
+            className="inline-block px-4 py-2 bg-[#3E9D0A] hover:bg-[#4BAE0C] text-white rounded-lg transition-colors duration-200"
+          >
+            Ir a Gastos →
+          </a>
+        </div>
+
+        <div className="bg-[#2A2A2A] p-6 rounded-lg border border-gray-600">
+          <div className="text-3xl mb-3">🌱</div>
+          <h4 className="text-lg font-medium text-white mb-2">
+            2. Analizar Sostenibilidad
+          </h4>
+          <p className="text-sm text-gray-400 mb-4">
+            Realiza análisis automáticos según la taxonomía verde de la UE
+          </p>
+          <button
+            disabled
+            className="inline-block px-4 py-2 bg-gray-600 text-gray-400 rounded-lg cursor-not-allowed"
+          >
+            Primero sube gastos
+          </button>
+        </div>
+      </div>
+
+      <div className="text-sm text-gray-500">
+        💡 Una vez que realices tu primer análisis, aquí verás estadísticas
+        detalladas y tarjetas de actividades
+      </div>
+    </div>
+  );
+
+  // Verificar si tenemos datos para mostrar
+  const hasData = analysisStats && analysisStats.totalAnalyses > 0;
+  const hasRealData =
+    realSustainabilityData && realSustainabilityData.activitiesResults;
+
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Header */}
@@ -124,15 +189,24 @@ export default function DashboardUpdated() {
             </span>
           </div>
           <div className="flex gap-3 mt-4 md:mt-0">
-            <button className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105">
+            <a
+              href="/integrations"
+              className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
+            >
               Connect
-            </button>
-            <button className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105">
+            </a>
+            <a
+              href="/expenses"
+              className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
+            >
               Upload Document
-            </button>
-            <button className="px-5 py-2 rounded-md bg-lime-accent hover:bg-eco-green text-cosmo-500 font-medium transition-all duration-200 shadow-sm hover:scale-105">
+            </a>
+            <a
+              href="/reports"
+              className="px-5 py-2 rounded-md bg-lime-accent hover:bg-eco-green text-cosmo-500 font-medium transition-all duration-200 shadow-sm hover:scale-105"
+            >
               Generate Report
-            </button>
+            </a>
           </div>
         </div>
       </header>
@@ -165,173 +239,323 @@ export default function DashboardUpdated() {
             Análisis de Sostenibilidad por Actividades
           </div>
 
-          {/* Stats Card */}
-          <div className="mb-8">
-            <AnalysisStatsCard
-              stats={analysisStats}
-              isLoading={!session?.accessToken || isLoadingSaved}
-            />
-          </div>
+          {/* Empty State o Contenido con datos */}
+          {!hasData ? (
+            renderEmptyState()
+          ) : (
+            <>
+              {/* Stats Card */}
+              <div className="mb-8">
+                <AnalysisStatsCard
+                  stats={analysisStats}
+                  isLoading={!session?.accessToken || isLoadingSaved}
+                />
+              </div>
 
-          {/* Real Sustainability Data from Latest Analysis */}
-          {realSustainabilityData && (
-            <div className="mb-8">
-              <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
-                <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
-                  📊 Último Análisis Realizado
-                  <span className="text-sm text-gray-400 ml-auto">
-                    {new Date(
-                      realSustainabilityData.summary?.analysisDate || Date.now()
-                    ).toLocaleDateString("es-ES")}
-                  </span>
-                </h3>
+              {/* Real Sustainability Data from Latest Analysis */}
+              {hasRealData && (
+                <div className="mb-8">
+                  <div className="p-6 rounded-lg border border-[#3E9D0A]/20">
+                    <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+                      📊 Último Análisis Realizado
+                      <span className="text-sm text-gray-400 ml-auto">
+                        {new Date(
+                          realSustainabilityData.summary?.analysisDate ||
+                            Date.now()
+                        ).toLocaleDateString("es-ES")}
+                      </span>
+                    </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                  <div className="bg-[#2A2A2A] p-4 rounded-lg border border-gray-600">
-                    <div className="text-2xl font-bold text-blue-400 mb-1">
-                      {realSustainabilityData.summary?.totalActivities || 0}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                      <div className=" p-4 rounded-lg border border-gray-600">
+                        <div className="text-2xl font-bold text-blue-400 mb-1">
+                          {realSustainabilityData.summary?.totalActivities || 0}
+                        </div>
+                        <div className="text-sm text-gray-400">
+                          Actividades Analizadas
+                        </div>
+                      </div>
+                      <div className=" p-4 rounded-lg border border-gray-600">
+                        <div className="text-2xl font-bold text-green-400 mb-1">
+                          {realSustainabilityData.summary
+                            ?.totalExpensesAnalyzed || 0}
+                        </div>
+                        <div className="text-sm text-gray-400">
+                          Gastos Analizados
+                        </div>
+                      </div>
+                      <div className=" p-4 rounded-lg border border-gray-600">
+                        <div className="text-2xl font-bold text-[#3E9D0A] mb-1">
+                          €
+                          {(
+                            realSustainabilityData.summary
+                              ?.totalAmountAnalyzed || 0
+                          ).toFixed(0)}
+                        </div>
+                        <div className="text-sm text-gray-400">
+                          Importe Total
+                        </div>
+                      </div>
+                      <div className=" p-4 rounded-lg border border-gray-600">
+                        <div className="text-2xl font-bold text-yellow-400 mb-1">
+                          {(
+                            realSustainabilityData.summary
+                              ?.overallSustainablePercentage || 0
+                          ).toFixed(1)}
+                          %
+                        </div>
+                        <div className="text-sm text-gray-400">
+                          Sostenibilidad
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-sm text-gray-400">
-                      Actividades Analizadas
-                    </div>
-                  </div>
-                  <div className="bg-[#2A2A2A] p-4 rounded-lg border border-gray-600">
-                    <div className="text-2xl font-bold text-green-400 mb-1">
-                      {realSustainabilityData.summary?.totalExpensesAnalyzed ||
-                        0}
-                    </div>
-                    <div className="text-sm text-gray-400">
-                      Gastos Analizados
-                    </div>
-                  </div>
-                  <div className="bg-[#2A2A2A] p-4 rounded-lg border border-gray-600">
-                    <div className="text-2xl font-bold text-[#3E9D0A] mb-1">
-                      €
-                      {(
-                        realSustainabilityData.summary?.totalAmountAnalyzed || 0
-                      ).toFixed(0)}
-                    </div>
-                    <div className="text-sm text-gray-400">Importe Total</div>
-                  </div>
-                  <div className="bg-[#2A2A2A] p-4 rounded-lg border border-gray-600">
-                    <div className="text-2xl font-bold text-yellow-400 mb-1">
-                      {(
-                        realSustainabilityData.summary
-                          ?.overallSustainablePercentage || 0
-                      ).toFixed(1)}
-                      %
-                    </div>
-                    <div className="text-sm text-gray-400">Sostenibilidad</div>
-                  </div>
-                </div>
 
-                {/* Quick Activities Overview */}
-                {realSustainabilityData.activitiesResults &&
-                  realSustainabilityData.activitiesResults.length > 0 && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {realSustainabilityData.activitiesResults
-                        .slice(0, 2)
-                        .map((activity: any, index: number) => (
-                          <div
-                            key={index}
-                            className="bg-[#2A2A2A] p-4 rounded-lg border border-gray-600"
-                          >
-                            <h4 className="font-medium text-white mb-2 truncate">
-                              {activity.activityName}
-                            </h4>
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-sm text-gray-400">
-                                Sostenibilidad:
-                              </span>
-                              <span
-                                className={`font-bold ${activity.sustainablePercentage >= 70 ? "text-green-400" : activity.sustainablePercentage >= 50 ? "text-yellow-400" : "text-red-400"}`}
-                              >
-                                {activity.sustainablePercentage?.toFixed(1)}%
-                              </span>
-                            </div>
-                            <div className="grid grid-cols-3 gap-2 text-xs">
-                              <div className="text-center">
-                                <div className="text-blue-400 font-medium">
-                                  €{activity.opex?.toFixed(0)}
-                                </div>
-                                <div className="text-gray-500">OpEx</div>
-                              </div>
-                              <div className="text-center">
-                                <div className="text-green-400 font-medium">
-                                  €{activity.capex?.toFixed(0)}
-                                </div>
-                                <div className="text-gray-500">CapEx</div>
-                              </div>
-                              <div className="text-center">
-                                <div className="text-purple-400 font-medium">
-                                  €{activity.turnover?.toFixed(0)}
-                                </div>
-                                <div className="text-gray-500">Turnover</div>
-                              </div>
-                            </div>
+                    {/* Activities Dashboard Cards */}
+                    {realSustainabilityData.activitiesResults &&
+                      realSustainabilityData.activitiesResults.length > 0 && (
+                        <div className="space-y-6">
+                          <h4 className="text-lg font-semibold text-white flex items-center gap-2">
+                            🎯 Actividades Económicas Analizadas
+                            <span className="text-sm text-gray-400 font-normal">
+                              ({realSustainabilityData.activitiesResults.length}{" "}
+                              actividades)
+                            </span>
+                          </h4>
 
-                            {/* DNSH Indicators */}
-                            {activity.dnshIndicators && (
-                              <div className="mt-3 pt-3 border-t border-gray-600">
-                                <div className="text-xs text-gray-400 mb-2">
-                                  Indicadores DNSH:
-                                </div>
-                                <div className="grid grid-cols-3 gap-1 text-xs">
-                                  <div className="text-center">
-                                    <div
-                                      className={`font-medium ${activity.dnshIndicators.climateChangeMitigation >= 80 ? "text-green-400" : "text-yellow-400"}`}
-                                    >
-                                      {activity.dnshIndicators.climateChangeMitigation.toFixed(
-                                        0
+                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            {realSustainabilityData.activitiesResults.map(
+                              (activity: any, index: number) => (
+                                <div
+                                  key={index}
+                                  className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] animate-fadeIn"
+                                  style={{ animationDelay: `${index * 100}ms` }}
+                                >
+                                  {/* Header con nombre y score */}
+                                  <div className="flex items-start justify-between mb-4">
+                                    <div className="flex-1">
+                                      <h5 className="font-semibold text-white text-lg leading-tight pr-4">
+                                        {activity.activityName ||
+                                          "Actividad sin nombre"}
+                                      </h5>
+                                      {activity.activityCode && (
+                                        <span className="text-xs text-gray-400 mt-1 block">
+                                          Código: {activity.activityCode}
+                                        </span>
                                       )}
-                                      %
                                     </div>
-                                    <div className="text-gray-500">Clima</div>
-                                  </div>
-                                  <div className="text-center">
-                                    <div
-                                      className={`font-medium ${activity.dnshIndicators.circularEconomy >= 80 ? "text-green-400" : "text-yellow-400"}`}
-                                    >
-                                      {activity.dnshIndicators.circularEconomy.toFixed(
-                                        0
-                                      )}
-                                      %
-                                    </div>
-                                    <div className="text-gray-500">
-                                      Circular
+                                    <div className="flex flex-col items-end">
+                                      <div
+                                        className={`text-2xl font-bold ${
+                                          (activity.sustainablePercentage ||
+                                            0) >= 70
+                                            ? "text-[#3E9D0A]"
+                                            : (activity.sustainablePercentage ||
+                                                  0) >= 50
+                                              ? "text-yellow-400"
+                                              : "text-red-400"
+                                        }`}
+                                      >
+                                        {(
+                                          activity.sustainablePercentage || 0
+                                        ).toFixed(1)}
+                                        %
+                                      </div>
+                                      <span className="text-xs text-gray-400">
+                                        Sostenibilidad
+                                      </span>
                                     </div>
                                   </div>
-                                  <div className="text-center">
-                                    <div
-                                      className={`font-medium ${activity.dnshIndicators.biodiversity >= 80 ? "text-green-400" : "text-yellow-400"}`}
-                                    >
-                                      {activity.dnshIndicators.biodiversity.toFixed(
-                                        0
-                                      )}
-                                      %
+
+                                  {/* Métricas principales */}
+                                  <div className="grid grid-cols-3 gap-4 mb-4">
+                                    <div className="text-center bg-black/20 rounded-lg py-3">
+                                      <div className="text-lg font-bold text-blue-400">
+                                        €
+                                        {((activity.opex || 0) / 1000).toFixed(
+                                          0
+                                        )}
+                                        K
+                                      </div>
+                                      <div className="text-xs text-gray-400">
+                                        OpEx
+                                      </div>
                                     </div>
-                                    <div className="text-gray-500">Bio</div>
+                                    <div className="text-center bg-black/20 rounded-lg py-3">
+                                      <div className="text-lg font-bold text-[#3E9D0A]">
+                                        €
+                                        {((activity.capex || 0) / 1000).toFixed(
+                                          0
+                                        )}
+                                        K
+                                      </div>
+                                      <div className="text-xs text-gray-400">
+                                        CapEx
+                                      </div>
+                                    </div>
+                                    <div className="text-center bg-black/20 rounded-lg py-3">
+                                      <div className="text-lg font-bold text-purple-400">
+                                        €
+                                        {(
+                                          (activity.turnover || 0) / 1000
+                                        ).toFixed(0)}
+                                        K
+                                      </div>
+                                      <div className="text-xs text-gray-400">
+                                        Turnover
+                                      </div>
+                                    </div>
                                   </div>
+
+                                  {/* Barras de sostenibilidad */}
+                                  <div className="mb-4">
+                                    <div className="flex justify-between text-xs text-gray-400 mb-1">
+                                      <span>Distribución Sostenible</span>
+                                      <span>
+                                        €
+                                        {(
+                                          (activity.sustainableTotal || 0) /
+                                          1000
+                                        ).toFixed(0)}
+                                        K / €
+                                        {(
+                                          ((activity.sustainableTotal || 0) +
+                                            (activity.nonSustainableTotal ||
+                                              0)) /
+                                          1000
+                                        ).toFixed(0)}
+                                        K
+                                      </span>
+                                    </div>
+                                    <div className="w-full bg-gray-700 rounded-full h-2">
+                                      <div
+                                        className="bg-gradient-to-r from-[#3E9D0A] to-lime-accent h-2 rounded-full transition-all duration-500"
+                                        style={{
+                                          width: `${Math.min(activity.sustainablePercentage || 0, 100)}%`,
+                                        }}
+                                      ></div>
+                                    </div>
+                                  </div>
+
+                                  {/* Indicadores DNSH */}
+                                  {activity.dnshIndicators && (
+                                    <div className="border-t border-gray-600 pt-4">
+                                      <div className="text-xs text-gray-400 mb-3 flex items-center gap-1">
+                                        🛡️ Indicadores DNSH
+                                      </div>
+                                      <div className="grid grid-cols-3 gap-3">
+                                        <div className="text-center">
+                                          <div
+                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
+                                            style={{
+                                              backgroundColor:
+                                                (activity.dnshIndicators
+                                                  .climateChangeMitigation ||
+                                                  0) >= 80
+                                                  ? "#3E9D0A"
+                                                  : (activity.dnshIndicators
+                                                        .climateChangeMitigation ||
+                                                        0) >= 60
+                                                    ? "#EAB308"
+                                                    : "#EF4444",
+                                              color: "white",
+                                            }}
+                                          >
+                                            {(
+                                              activity.dnshIndicators
+                                                .climateChangeMitigation || 0
+                                            ).toFixed(0)}
+                                          </div>
+                                          <div className="text-xs text-gray-400">
+                                            Clima
+                                          </div>
+                                        </div>
+                                        <div className="text-center">
+                                          <div
+                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
+                                            style={{
+                                              backgroundColor:
+                                                (activity.dnshIndicators
+                                                  .circularEconomy || 0) >= 80
+                                                  ? "#3E9D0A"
+                                                  : (activity.dnshIndicators
+                                                        .circularEconomy ||
+                                                        0) >= 60
+                                                    ? "#EAB308"
+                                                    : "#EF4444",
+                                              color: "white",
+                                            }}
+                                          >
+                                            {(
+                                              activity.dnshIndicators
+                                                .circularEconomy || 0
+                                            ).toFixed(0)}
+                                          </div>
+                                          <div className="text-xs text-gray-400">
+                                            Circular
+                                          </div>
+                                        </div>
+                                        <div className="text-center">
+                                          <div
+                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
+                                            style={{
+                                              backgroundColor:
+                                                (activity.dnshIndicators
+                                                  .biodiversity || 0) >= 80
+                                                  ? "#3E9D0A"
+                                                  : (activity.dnshIndicators
+                                                        .biodiversity || 0) >=
+                                                      60
+                                                    ? "#EAB308"
+                                                    : "#EF4444",
+                                              color: "white",
+                                            }}
+                                          >
+                                            {(
+                                              activity.dnshIndicators
+                                                .biodiversity || 0
+                                            ).toFixed(0)}
+                                          </div>
+                                          <div className="text-xs text-gray-400">
+                                            Bio
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Recomendaciones */}
+                                  {activity.recommendations &&
+                                    activity.recommendations.length > 0 && (
+                                      <div className="border-t border-gray-600 pt-4 mt-4">
+                                        <div className="text-xs text-gray-400 mb-2">
+                                          💡 Recomendación principal:
+                                        </div>
+                                        <p className="text-sm text-gray-300 italic">
+                                          {activity.recommendations[0]}
+                                        </p>
+                                      </div>
+                                    )}
                                 </div>
-                              </div>
+                              )
                             )}
                           </div>
-                        ))}
-                    </div>
-                  )}
-              </div>
-            </div>
-          )}
+                        </div>
+                      )}
+                  </div>
+                </div>
+              )}
 
-          {/* Saved Analyses List */}
-          {savedAnalyses.length > 0 && (
-            <div className="mb-8">
-              <SavedAnalysesList
-                analyses={savedAnalyses.slice(0, 5)}
-                isLoading={isLoadingSaved}
-                onRefresh={() => loadSavedAnalyses(10)}
-              />
-            </div>
+              {/* Saved Analyses List */}
+              {savedAnalyses.length > 0 && (
+                <div className="mb-8">
+                  <SavedAnalysesList
+                    analyses={savedAnalyses.slice(0, 5)}
+                    isLoading={isLoadingSaved}
+                    onRefresh={() => loadSavedAnalyses(10)}
+                  />
+                </div>
+              )}
+            </>
           )}
         </div>
 

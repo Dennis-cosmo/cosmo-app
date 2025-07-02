@@ -47,7 +47,7 @@ export class SustainabilityAnalysisResult {
   @Column({ name: "ai_model", length: 100, nullable: true })
   aiModel?: string;
 
-  @Column({ name: "processing_time_ms", type: "integer", nullable: true })
+  @Column({ name: "processing_time_ms", type: "bigint", nullable: true })
   processingTimeMs?: number;
 
   @Column({ name: "tokens_used", type: "integer", nullable: true })

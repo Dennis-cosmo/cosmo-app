@@ -147,3 +147,49 @@ docker_build: ## Build Docker containers
 
 docker_reset: ## Reset Docker with volume removal and rebuild
 	docker compose down -v && docker compose up -d --build
+
+# ----------------------------------------
+# 🗄️ Database Operations
+# ----------------------------------------
+
+db-migrate: ## Run database migrations
+	@echo "🔄 Running database migrations..."
+	cd packages/database && yarn db:migrate
+
+db-generate: ## Generate new migration from entity changes
+	@echo "📝 Generating new migration..."
+	cd packages/database && yarn db:generate
+
+db-revert: ## Revert last migration
+	@echo "⏪ Reverting last migration..."
+	cd packages/database && yarn db:revert
+
+db-create-migration: ## Create new empty migration file
+	@echo "📄 Creating new migration file..."
+	@read -p "Enter migration name: " name; \
+	cd packages/database && yarn migration:create src/migrations/$$name
+
+# ----------------------------------------
+# 📋 API Documentation & Testing
+# ----------------------------------------
+
+api-docs: ## Open Swagger documentation in browser
+	@./docs/scripts/generate-postman.sh docs
+
+api-schema: ## Generate OpenAPI/Swagger schema JSON
+	@./docs/scripts/generate-postman.sh schema
+
+postman-collection: ## Generate Postman collection from OpenAPI schema
+	@./docs/scripts/generate-postman.sh collection
+
+postman-env: ## Generate Postman environment files
+	@./docs/scripts/generate-postman.sh env
+
+postman-all: ## Generate complete Postman setup
+	@./docs/scripts/generate-postman.sh all
+
+postman-optimize: ## Optimize existing Postman collection structure
+	@./docs/scripts/optimize-postman.sh optimize
+
+api-test-health: ## Test API health endpoint
+	@./docs/scripts/generate-postman.sh test

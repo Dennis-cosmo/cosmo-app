@@ -113,7 +113,6 @@ services:
 
       # Para uso interno en el contenedor (server-side)
       - API_INTERNAL_URL=http://api:4000
-      - SERVER_API_URL=http://api:4000
 
       # Variables críticas para hot reload de Next.js
       - WATCHPACK_POLLING=true

@@ -112,8 +112,44 @@ apps/*/dist
 packages/*/dist
 EOF
 
+print_status "Limpiando completamente el directorio en servidor antes del deployment..."
+ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$REMOTE_USER@$HETZNER_SERVER_IP" << 'CLEANUP_EOF'
+  echo "🧹 Realizando limpieza completa del directorio /app..."
+  
+  # Detener todos los contenedores si existen
+  if [ -f /app/docker-compose.hetzner.yml ]; then
+    cd /app
+    echo "Deteniendo todos los contenedores..."
+    docker compose -f docker-compose.hetzner.yml down --remove-orphans || true
+  fi
+  
+  # Limpiar todo el directorio /app EXCEPTO los volúmenes de datos
+  echo "Limpiando directorio /app (manteniendo volúmenes de datos)..."
+  rm -rf /app/*
+  rm -rf /app/.[^.]*
+  
+  # Limpiar imágenes y contenedores huérfanos
+  echo "Limpiando Docker completamente..."
+  docker system prune -af || true
+  docker container prune -f || true
+  docker image prune -af || true
+  
+  # Crear directorio limpio
+  mkdir -p /app
+  
+  echo "✅ Limpieza completa finalizada"
+CLEANUP_EOF
+
+if [ $? -ne 0 ]; then
+  print_error "Error durante la limpieza del servidor."
+  rm -f "$TAR_EXCLUDE_FILE"
+  exit 1
+fi
+
+print_success "Servidor limpiado completamente"
+
 print_status "Comprimiendo y enviando archivos al servidor..."
-tar --exclude-from="$TAR_EXCLUDE_FILE" -czf - . | ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$REMOTE_USER@$HETZNER_SERVER_IP" "mkdir -p /app && rm -rf /app/* && cd /app && tar xzf -"
+tar --exclude-from="$TAR_EXCLUDE_FILE" -czf - . | ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$REMOTE_USER@$HETZNER_SERVER_IP" "cd /app && tar xzf -"
 if [ $? -ne 0 ]; then
   print_error "Error durante la transferencia de archivos."
   rm -f "$TAR_EXCLUDE_FILE"
@@ -162,45 +198,35 @@ ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/nu
     exit 1
   fi
   
-  # Verificar servicios existentes antes de la limpieza
-  echo -e "${B}[REMOTO]${NC} Estado inicial de contenedores:"
-  docker compose -f docker-compose.hetzner.yml ps || true
-  
-  # PASO 1: Detener y eliminar contenedores de aplicación (mantener datos)
+  # PASO 1: Limpieza completa de Docker state (empezar desde cero)
   echo -e "${B}[REMOTO]${NC} ======================================"
-  echo -e "${B}[REMOTO]${NC} LIMPIEZA DE APLICACIÓN"
+  echo -e "${B}[REMOTO]${NC} LIMPIEZA COMPLETA DE DOCKER"
   echo -e "${B}[REMOTO]${NC} ======================================"
   
-  echo -e "${B}[REMOTO]${NC} Deteniendo servicios de aplicación..."
-  docker compose -f docker-compose.hetzner.yml stop api web nginx || true
+  # Detener TODOS los contenedores relacionados con el proyecto
+  echo -e "${B}[REMOTO]${NC} Deteniendo TODOS los contenedores del proyecto..."
+  docker compose -f docker-compose.hetzner.yml down --remove-orphans --volumes || true
   
-  echo -e "${B}[REMOTO]${NC} Eliminando contenedores de aplicación..."
-  docker compose -f docker-compose.hetzner.yml rm -f api web nginx || true
-  
-  # PASO 2: Limpiar imágenes de aplicación (no de datos)
-  echo -e "${B}[REMOTO]${NC} Limpiando imágenes de aplicación..."
-  
-  # Obtener el nombre del proyecto
-  PROJECT_NAME=$(docker compose -f docker-compose.hetzner.yml config --format json 2>/dev/null | grep '"name"' | head -1 | cut -d'"' -f4 || echo "cosmo-web")
-  echo -e "${B}[REMOTO]${NC} Nombre del proyecto: $PROJECT_NAME"
-  
-  # Eliminar imágenes específicas de aplicación
-  echo -e "${B}[REMOTO]${NC} Buscando imágenes de aplicación para eliminar..."
-  IMAGES_TO_DELETE=$(docker images --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}" | grep -E "${PROJECT_NAME}.*-(api|web|nginx)" | awk '{print $2}' || true)
-  
-  if [ -n "$IMAGES_TO_DELETE" ]; then
-    echo -e "${B}[REMOTO]${NC} Eliminando imágenes: $IMAGES_TO_DELETE"
-    echo "$IMAGES_TO_DELETE" | xargs -r docker rmi -f || true
-  else
-    echo -e "${Y}[REMOTO]${NC} No se encontraron imágenes de aplicación específicas para eliminar"
-  fi
-  
-  # Limpieza general de imágenes sin usar
-  echo -e "${B}[REMOTO]${NC} Ejecutando limpieza general de Docker..."
-  docker image prune -f || true
+  # Limpiar contenedores detenidos
+  echo -e "${B}[REMOTO]${NC} Eliminando contenedores detenidos..."
   docker container prune -f || true
   
-  # PASO 3: Asegurar que servicios de datos estén funcionando
+  # Eliminar TODAS las imágenes del proyecto (forzar reconstrucción completa)
+  echo -e "${B}[REMOTO]${NC} Eliminando todas las imágenes del proyecto..."
+  PROJECT_NAME=$(docker compose -f docker-compose.hetzner.yml config --format json 2>/dev/null | grep '"name"' | head -1 | cut -d'"' -f4 || echo "cosmo")
+  echo -e "${B}[REMOTO]${NC} Proyecto identificado: $PROJECT_NAME"
+  
+  # Eliminar todas las imágenes que contengan el nombre del proyecto
+  docker images --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}" | grep -i "$PROJECT_NAME" | awk '{print $2}' | xargs -r docker rmi -f || true
+  
+  # Limpieza profunda de Docker
+  echo -e "${B}[REMOTO]${NC} Ejecutando limpieza profunda de Docker..."
+  docker system prune -af || true
+  docker builder prune -af || true
+  
+  echo -e "${G}[REMOTO]${NC} Limpieza completa de Docker finalizada"
+  
+  # PASO 2: Verificar servicios existentes
   echo -e "${B}[REMOTO]${NC} ======================================"
   echo -e "${B}[REMOTO]${NC} VERIFICANDO SERVICIOS DE DATOS"
   echo -e "${B}[REMOTO]${NC} ======================================"
@@ -208,21 +234,24 @@ ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/nu
   echo -e "${B}[REMOTO]${NC} Levantando servicios de datos..."
   docker compose -f docker-compose.hetzner.yml up -d postgres redis
   
-  # Esperar PostgreSQL
-  echo -e "${B}[REMOTO]${NC} Esperando PostgreSQL..."
-  for i in {1..30}; do
-    if docker compose -f docker-compose.hetzner.yml exec -T postgres pg_isready -U ${POSTGRES_USER:-postgres} >/dev/null 2>&1; then
-      echo -e "${G}[REMOTO]${NC} PostgreSQL listo"
+  # Esperar a que la base de datos esté lista
+  echo "⏳ Esperando a que la base de datos esté lista..."
+  retries=30
+  count=0
+  while [ $count -lt $retries ]; do
+    if docker compose -f docker-compose.hetzner.yml exec -T postgres pg_isready -U ${DATABASE_USER:-postgres} >/dev/null 2>&1; then
+      echo "✅ La base de datos está lista."
       break
     fi
-    echo -e "${Y}[REMOTO]${NC} Esperando PostgreSQL... ($i/30)"
+    echo "⏳ Esperando a que la base de datos esté lista... ($count/$retries)"
     sleep 2
+    count=$((count+1))
   done
   
   # Esperar Redis
   echo -e "${B}[REMOTO]${NC} Esperando Redis..."
   for i in {1..15}; do
-    if docker compose -f docker-compose.hetzner.yml exec -T redis redis-cli ping 2>/dev/null | grep -q PONG; then
+    if docker compose -f docker-compose.hetzner.yml exec -T redis redis-cli -a "${REDIS_PASSWORD}" ping 2>/dev/null | grep -q PONG; then
       echo -e "${G}[REMOTO]${NC} Redis listo"
       break
     fi
@@ -235,62 +264,14 @@ ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/nu
   echo -e "${B}[REMOTO]${NC} EJECUTANDO MIGRACIONES"
   echo -e "${B}[REMOTO]${NC} ======================================"
   
-  # Configurar variables homologadas para TypeORM
-  export NODE_ENV=production
-  export DB_HOST=postgres
-  export DB_PORT=5432
-  export DB_USER=${POSTGRES_USER:-postgres}
-  export DB_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-  export DB_NAME=${POSTGRES_DB:-cosmo_dev}
-  
-  # También exportar con nombres alternativos para compatibilidad
-  export DATABASE_HOST=$DB_HOST
-  export DATABASE_PORT=$DB_PORT
-  export DATABASE_USERNAME=$DB_USER
-  export DATABASE_PASSWORD=$DB_PASSWORD
-  export DATABASE_NAME=$DB_NAME
-  
-  echo -e "${B}[REMOTO]${NC} Variables de DB configuradas:"
-  echo -e "${B}[REMOTO]${NC}   HOST: $DB_HOST"
-  echo -e "${B}[REMOTO]${NC}   PORT: $DB_PORT"
-  echo -e "${B}[REMOTO]${NC}   USER: $DB_USER"
-  echo -e "${B}[REMOTO]${NC}   DB: $DB_NAME"
-  
-  # Verificar si tenemos los directorios necesarios
-  if [ -d "packages/database" ]; then
-    echo -e "${B}[REMOTO]${NC} Directorio packages/database encontrado"
-    
-    # Instalar dependencias si es necesario
-    if [ ! -d "node_modules" ]; then
-      echo -e "${B}[REMOTO]${NC} Instalando dependencias..."
-      if command -v yarn >/dev/null 2>&1; then
-        yarn install --production
-      else
-        npm install --production
-      fi
-    fi
-    
-    # Ejecutar migraciones
-    echo -e "${B}[REMOTO]${NC} Ejecutando migraciones..."
-    if command -v yarn >/dev/null 2>&1; then
-      echo -e "${B}[REMOTO]${NC} Usando yarn para ejecutar migraciones..."
-      if yarn workspace @cosmo/database run db:migrate; then
-        echo -e "${G}[REMOTO]${NC} Migraciones ejecutadas exitosamente"
-      else
-        echo -e "${Y}[REMOTO]${NC} Error en migraciones, continuando con deployment..."
-      fi
-    else
-      echo -e "${B}[REMOTO]${NC} Usando npm para ejecutar migraciones..."
-      cd packages/database
-      if npx typeorm migration:run -d src/config/typeorm.js; then
-        echo -e "${G}[REMOTO]${NC} Migraciones ejecutadas exitosamente"
-      else
-        echo -e "${Y}[REMOTO]${NC} Error en migraciones, continuando con deployment..."
-      fi
-      cd ../..
-    fi
+  echo "🏃 Ejecutando migraciones de la base de datos..."
+  # Usar un contenedor basado en la imagen de la API para ejecutar migraciones
+  # Esto asegura que el entorno es idéntico al de producción
+  docker compose -f docker-compose.hetzner.yml run --rm --no-deps api yarn db:migrate
+  if [ $? -eq 0 ]; then
+    echo -e "${G}[REMOTO]${NC} Migraciones ejecutadas exitosamente"
   else
-    echo -e "${Y}[REMOTO]${NC} Directorio packages/database no encontrado, saltando migraciones"
+    echo -e "${R}[REMOTO]${NC} Error durante la ejecución de migraciones. El proceso de deployment continuará, pero la base de datos podría no estar actualizada."
   fi
   
   # PASO 5: Construir y levantar servicios de aplicación sin cache

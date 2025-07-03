@@ -1,15 +1,13 @@
 import { getSession, useSession } from "next-auth/react";
 
-// Constantes para configuración de API
+// Unificar la obtención de la URL de la API
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+
 const API_CONFIG = {
-  // Cuando estamos en el navegador, usamos la URL relativa para que haga la petición al mismo dominio
-  // Pero excluimos las rutas de NextAuth que necesitan seguir siendo manejadas por Next.js
-  baseUrl:
-    typeof window !== "undefined"
-      ? "/api" // URL relativa para peticiones desde el navegador
-      : process.env.SERVER_API_URL ||
-        process.env.API_INTERNAL_URL ||
-        "http://api:4000", // URL para peticiones desde el servidor (dentro del contenedor)
+  // Para peticiones del navegador, usamos una URL relativa que será
+  // redirigida por los `rewrites` de Next.js. Esto evita problemas de CORS.
+  // Para peticiones del servidor, usamos la URL absoluta de la API.
+  baseUrl: typeof window !== "undefined" ? "/api" : API_URL,
   defaultTimeout: 30000,
   retryCount: 1,
 };

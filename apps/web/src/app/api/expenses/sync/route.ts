@@ -6,6 +6,8 @@ import { authOptions } from "../../../../lib/auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
 /**
  * Endpoint para sincronizar gastos con la API del backend
  * POST /api/expenses/sync
@@ -31,10 +33,6 @@ export async function POST(request: Request) {
     }
 
     // Enviar los datos al backend
-    const API_URL =
-      process.env.SERVER_API_URL ||
-      process.env.API_INTERNAL_URL ||
-      "http://api:4000";
     const apiUrl = `${API_URL}/expenses/sync`;
     console.log(`Enviando petición a: ${apiUrl}`);
 
@@ -87,10 +85,6 @@ export async function GET(request: Request) {
     }
 
     // Obtener gastos del backend
-    const API_URL =
-      process.env.SERVER_API_URL ||
-      process.env.API_INTERNAL_URL ||
-      "http://api:4000";
     const apiUrl = `${API_URL}/expenses`;
 
     const backendResponse = await fetch(apiUrl, {

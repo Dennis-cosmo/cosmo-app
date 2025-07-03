@@ -27,9 +27,13 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
 @Module({
   imports: [
-    // Configuración de variables de entorno
     ConfigModule.forRoot({
-      isGlobal: true,
+      isGlobal: true, // <-- Asegura que las variables de entorno estén disponibles globalmente
+      // Apunta al .env correcto según el entorno
+      // En local (dev), sube dos niveles para encontrar el .env raíz.
+      // En producción (docker), usa la ruta provista por el volumen.
+      envFilePath:
+        process.env.NODE_ENV === "production" ? ".env" : "../../.env",
     }),
 
     // Conexión a la base de datos

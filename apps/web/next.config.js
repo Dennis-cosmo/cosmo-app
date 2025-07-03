@@ -2,21 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
 
-  // Configuración de variables de entorno
-  env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-    NEXTAUTH_URL:
-      process.env.NEXTAUTH_URL ||
-      (process.env.NODE_ENV === "development"
-        ? "http://localhost:3000"
-        : process.env.NEXTAUTH_URL),
-    NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
-
-    QUICKBOOKS_CLIENT_ID: process.env.QUICKBOOKS_CLIENT_ID,
-    QUICKBOOKS_CLIENT_SECRET: process.env.QUICKBOOKS_CLIENT_SECRET,
-    QUICKBOOKS_REDIRECT_URI: process.env.QUICKBOOKS_REDIRECT_URI,
-    QUICKBOOKS_ENVIRONMENT: process.env.QUICKBOOKS_ENVIRONMENT,
-  },
+  // Las variables de entorno públicas (con prefijo NEXT_PUBLIC_)
+  // y las privadas (sin prefijo) son accesibles automáticamente
+  // en el servidor. No es necesario duplicarlas aquí.
 
   // Transpilación de paquetes del monorepo
   transpilePackages: ["@cosmo/shared"],
@@ -38,13 +26,16 @@ const nextConfig = {
 
   // Configuración de rewrite para redirigir peticiones /api a la API real
   async rewrites() {
-    // En desarrollo Docker, usar API interna para comunicación server-side
-    const apiUrl =
-      process.env.SERVER_API_URL ||
-      process.env.API_INTERNAL_URL ||
-      "http://api:4000";
+    // Usar siempre la URL pública de la API para los rewrites.
+    // Esto funciona tanto en local como en producción porque Next.js maneja el proxy.
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-    console.log("URL de la API configurada:", apiUrl);
+    console.log("URL de la API configurada para rewrites:", apiUrl);
+
+    if (!apiUrl) {
+      console.error("Error: NEXT_PUBLIC_API_URL no está definida. Los rewrites de la API no funcionarán.");
+      return [];
+    }
 
     return [
       // Excluimos las rutas de NextAuth de la redirección
@@ -85,7 +76,7 @@ const nextConfig = {
 
   // Configuración de imágenes
   images: {
-    domains: ["localhost"],
+    domains: ["localhost", "simplycosmo.com"],
     unoptimized: process.env.NODE_ENV === "development",
   },
 

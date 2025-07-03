@@ -1,0 +1,11 @@
+date,description,amount,currency,category,vendor
+2024-01-15,Compra de paneles solares,15000,EUR,Energía renovable,SolarTech España
+2024-01-20,Servicios de oficina,350,EUR,Oficina,Telefónica
+2024-02-01,Sistema de gestión ambiental,2500,EUR,Tecnología,EcoSoft Solutions
+2024-02-05,Material de oficina,120,EUR,Suministros,Office Depot
+2024-02-10,Auditoría energética,800,EUR,Consultoría,Green Audit SL
+2024-02-15,Combustible vehículos,450,EUR,Transporte,Repsol
+2024-02-20,Instalación LED,1200,EUR,Eficiencia energética,LED Pro
+2024-03-01,Software sostenibilidad,600,EUR,Software,SustainTrack
+2024-03-05,Mantenimiento HVAC,300,EUR,Mantenimiento,ClimaTech
+2024-03-10,Formación sostenibilidad,500,EUR,Formación,EcoTraining 

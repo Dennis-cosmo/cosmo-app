@@ -271,8 +271,9 @@ export function CompanyProfile() {
               Nivel sostenible
             </p>
             <p className="font-medium text-gray-900 dark:text-white">
-              {sustainabilityLevelNames[displayData.sustainabilityLevel] ||
-                displayData.sustainabilityLevel}
+              {sustainabilityLevelNames[
+                displayData.sustainabilityLevel as keyof typeof sustainabilityLevelNames
+              ] || displayData.sustainabilityLevel}
             </p>
           </div>
         </div>

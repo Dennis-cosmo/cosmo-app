@@ -188,7 +188,7 @@ export const tokenService = {
       // Como solución temporal, podemos almacenar en el objeto global (solo para desarrollo)
       // NOTA: Esto no es ideal para producción - usar una base de datos es lo recomendado
       if (typeof global !== "undefined") {
-        if (!global._quickbooksTokens) {
+        if (!(global as any)._quickbooksTokens) {
           (global as any)._quickbooksTokens = {};
         }
         (global as any)._quickbooksTokens[companyId] = tokens;
@@ -197,7 +197,9 @@ export const tokenService = {
       console.log(`Tokens guardados para la compañía ${companyId}`);
     } catch (error) {
       console.error("Error al guardar tokens:", error);
-      throw new Error(`No se pudieron guardar los tokens: ${error.message}`);
+      throw new Error(
+        `No se pudieron guardar los tokens: ${(error as Error).message}`
+      );
     }
   },
 

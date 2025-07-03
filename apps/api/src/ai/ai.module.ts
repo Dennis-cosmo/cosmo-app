@@ -6,13 +6,18 @@ import { AiService } from "./services/ai.service";
 import { AiCacheService } from "./services/ai-cache.service";
 import { ExpenseClassifierService } from "./services/expense-classifier.service";
 import { AiCache } from "./entities/ai-cache.entity";
+import { SustainabilityAnalysisResult } from "@cosmo/database";
 import { OpenAiProvider } from "./providers/openai.provider";
 import { DeepSeekProvider } from "./providers/deepseek.provider";
 import { AiProviderFactory } from "./services/ai-provider.factory";
 import { SustainabilityAnalyzerService } from "./services/sustainability-analyzer.service";
+import { SustainabilityResultsService } from "./services/sustainability-results.service";
 
 @Module({
-  imports: [ConfigModule, TypeOrmModule.forFeature([AiCache])],
+  imports: [
+    ConfigModule,
+    TypeOrmModule.forFeature([AiCache, SustainabilityAnalysisResult]),
+  ],
   controllers: [AiController],
   providers: [
     AiService,
@@ -22,6 +27,7 @@ import { SustainabilityAnalyzerService } from "./services/sustainability-analyze
     DeepSeekProvider,
     AiProviderFactory,
     SustainabilityAnalyzerService,
+    SustainabilityResultsService,
   ],
   exports: [
     AiService,
@@ -29,6 +35,7 @@ import { SustainabilityAnalyzerService } from "./services/sustainability-analyze
     ExpenseClassifierService,
     AiProviderFactory,
     SustainabilityAnalyzerService,
+    SustainabilityResultsService,
   ],
 })
 export class AiModule {}

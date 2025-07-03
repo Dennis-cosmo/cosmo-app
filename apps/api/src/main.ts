@@ -19,8 +19,17 @@ async function bootstrap() {
   // Seguridad
   app.use(helmet());
 
-  // Habilitar CORS
-  app.enableCors();
+  // Habilitar CORS con configuración específica para desarrollo
+  app.enableCors({
+    origin: [
+      "http://localhost:3000", // Frontend en desarrollo local
+      "http://127.0.0.1:3000", // Frontend alternativo
+      "http://web:3000", // Frontend desde contenedor
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  });
 
   // Configurar validación global
   app.useGlobalPipes(
@@ -69,6 +78,7 @@ async function bootstrap() {
   // Iniciar el servidor en el puerto 4000
   await app.listen(4000);
   console.log(`La aplicación está corriendo en: http://localhost:4000`);
+  console.log(`Swagger disponible en: http://localhost:4000/api`);
 }
 
 bootstrap();

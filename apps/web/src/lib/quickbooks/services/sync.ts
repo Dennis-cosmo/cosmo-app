@@ -98,7 +98,7 @@ const cacheExpenses = async (
 
     // También guardar una versión con los IDs para verificación rápida
     const idMap = expenses.reduce((acc, e) => {
-      acc[e.id] = true;
+      (acc as any)[e.id] = true;
       return acc;
     }, {});
     await redis.set(`${cacheKey}:ids`, JSON.stringify(idMap), "EX", 86400);

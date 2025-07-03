@@ -41,7 +41,12 @@
     "hetzner:restart": "ssh -i ~/.ssh/id_rsa root@$HETZNER_SERVER_IP 'cd /app && docker-compose -f docker-compose.hetzner.yml restart'",
     "hetzner:backup": "ssh -i ~/.ssh/id_rsa root@$HETZNER_SERVER_IP '/app/scripts/backup.sh'",
     "gdpr:generate-secrets": "echo 'JWT_SECRET:' && openssl rand -base64 64 && echo 'NEXTAUTH_SECRET:' && openssl rand -base64 64",
-    "gdpr:validate": "node scripts/gdpr-validator.js"
+    "gdpr:validate": "node scripts/gdpr-validator.js",
+    "docker:reset-hard": "docker-compose down -v && docker system prune -af && docker volume prune -f && yarn docker:dev:build && yarn docker:dev:up",
+    "docker:dev:hot": "chmod +x scripts/docker-dev-hot.sh && ./scripts/docker-dev-hot.sh",
+    "dev:docker": "docker-compose -f docker-compose.dev.yml up --build",
+    "dev:docker:clean": "docker-compose -f docker-compose.dev.yml down -v && docker system prune -af",
+    "dev:docker:rebuild": "docker-compose -f docker-compose.dev.yml down -v && docker-compose -f docker-compose.dev.yml up --build --force-recreate"
   },
   "devDependencies": {
     "@babel/plugin-proposal-class-properties": "^7.18.6",

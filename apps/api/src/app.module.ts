@@ -3,7 +3,14 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { User, Expense, Report, SyncLog } from "@cosmo/database";
+import {
+  User,
+  Expense,
+  Report,
+  SyncLog,
+  SustainabilityAnalysisResult,
+} from "@cosmo/database";
+import { AiCache } from "./ai/entities/ai-cache.entity";
 import { AppController } from "./app.controller";
 import { AuthModule } from "./auth/auth.module";
 import { UsersModule } from "./users/users.module";
@@ -49,6 +56,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
           SyncLog,
           TaxonomySector,
           TaxonomyActivity,
+          SustainabilityAnalysisResult,
+          AiCache,
         ],
         synchronize: configService.get<string>("NODE_ENV") === "development",
         logging: configService.get<string>("NODE_ENV") === "development",

@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, LessThan } from "typeorm";
-import { Expense, SyncLog } from "@cosmo/database";
+import { Expense, SyncLog, ExpenseStatus } from "@cosmo/database";
 import { ConfigService } from "@nestjs/config";
 
 @Injectable()
@@ -56,10 +56,10 @@ export class DataRetentionService {
       const result = await this.expenseRepository.update(
         {
           date: LessThan(cutoffDate),
-          status: "approved",
+          status: "approved" as ExpenseStatus,
         },
         {
-          status: "archived",
+          status: "archived" as ExpenseStatus,
         }
       );
 

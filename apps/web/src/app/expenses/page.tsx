@@ -7,8 +7,10 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
 import { CSVExpense } from "../../lib/csv/types";
-import SustainabilityAnalysisButton from "../../components/expenses/SustainabilityAnalysisButton";
-import SustainabilityAnalysisClient from "../../components/expenses/SustainabilityAnalysisClient";
+import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
+import { ActivitiesAnalysisResults } from "../../components/sustainability/ActivitiesAnalysisResults";
+import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
+import { useUserProfile } from "../../hooks/useUserProfile";
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
 import CSVUploadButton from "../../components/expenses/CSVUploadButton";
 import QuickBooksSyncStatus from "../../components/expenses/QuickBooksSyncStatus";
@@ -25,6 +27,24 @@ export default function ExpensesPage() {
   );
   const [syncStatus, setSyncStatus] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Hook para perfil de usuario (actividades económicas)
+  const { profile, loading: profileLoading } = useUserProfile();
+
+  // Hook para análisis de sostenibilidad por actividades
+  const {
+    isAnalyzing,
+    analysisResult,
+    error: analysisError,
+    isSaving,
+    savedAnalyses,
+    isLoadingSaved,
+    analyzeByActivities,
+    saveAnalysis,
+    loadSavedAnalyses,
+    loadLatestAnalysis,
+    clearState,
+  } = useSustainabilityAnalysisByActivities();
 
   // Verificar autenticación
   if (status === "loading") {
@@ -95,6 +115,12 @@ export default function ExpensesPage() {
   };
 
   const handleCSVDataLoaded = (csvData: CSVExpense[]) => {
+    console.log("🔍 CSV data loaded:", {
+      totalRecords: csvData.length,
+      sampleRecord: csvData[0],
+      totalAmount: csvData.reduce((sum, expense) => sum + expense.amount, 0),
+    });
+
     // Normalizar los datos CSV para que sean compatibles
     const normalizedData = csvData.map((expense, index) => ({
       ...expense,
@@ -103,6 +129,11 @@ export default function ExpensesPage() {
       sourceId: expense.id || `csv-${index}`,
     }));
 
+    console.log("✅ Normalized expenses:", {
+      count: normalizedData.length,
+      sampleNormalized: normalizedData[0],
+    });
+
     setExpenses(normalizedData);
     setDataSource("csv");
 
@@ -110,6 +141,52 @@ export default function ExpensesPage() {
     sessionStorage.setItem("currentExpenses", JSON.stringify(normalizedData));
     sessionStorage.setItem("currentDataSource", "csv");
   };
+
+  // Función para manejar nuevo análisis por actividades
+  const handleNewAnalysisByActivities = async () => {
+    if (!expenses.length) {
+      console.error("❌ No hay gastos para analizar");
+      return;
+    }
+
+    if (!profile?.euTaxonomyActivities?.length) {
+      console.error("❌ No hay actividades económicas configuradas");
+      return;
+    }
+
+    console.log("🚀 Iniciando análisis por actividades...", {
+      expensesCount: expenses.length,
+      activitiesCount: profile.euTaxonomyActivities.length,
+      expensesSample: expenses.slice(0, 3),
+      activities: profile.euTaxonomyActivities.map((a) => a.name),
+      totalAmount: expenses.reduce((sum, exp) => sum + exp.amount, 0),
+    });
+
+    const userContext = {
+      organizationName: profile.organizationName || "Mi Empresa",
+      euTaxonomyActivities: profile.euTaxonomyActivities,
+    };
+
+    await analyzeByActivities(expenses, userContext);
+  };
+
+  // Función para guardar análisis
+  const handleSaveAnalysis = async () => {
+    if (!analysisResult) {
+      console.error("❌ No hay resultado de análisis para guardar");
+      return;
+    }
+
+    const savedId = await saveAnalysis(analysisResult);
+
+    // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
+    if (savedId) {
+      await loadSavedAnalyses(5); // Cargar solo los últimos 5
+    }
+  };
+
+  // NO CARGAR ANÁLISIS AUTOMÁTICAMENTE - Solo cuando el usuario lo solicite
+  // Los análisis se cargan solo después de hacer un nuevo análisis o al hacer click en "Ver Guardados"
 
   const handleQuickBooksDataLoaded = (qbData: QuickBooksExpense[]) => {
     setExpenses(qbData);
@@ -168,7 +245,36 @@ export default function ExpensesPage() {
             </p>
           </div>
           <div className="mt-4 sm:mt-0 flex space-x-3">
-            <SustainabilityAnalysisButton />
+            {expenses.length > 0 && profile?.euTaxonomyActivities?.length && (
+              <button
+                onClick={handleNewAnalysisByActivities}
+                disabled={isAnalyzing || profileLoading}
+                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
+              >
+                {isAnalyzing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black mr-2"></div>
+                    Analizando...
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      className="-ml-1 mr-2 h-5 w-5"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Analizar por Actividades
+                  </>
+                )}
+              </button>
+            )}
             <Link
               href="/integrations/quickbooks"
               className="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-cosmo-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-white bg-white dark:bg-cosmo-800 hover:bg-gray-50 dark:hover:bg-cosmo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green dark:focus:ring-offset-cosmo-800"
@@ -303,10 +409,66 @@ export default function ExpensesPage() {
           </div>
         )}
 
-        {/* Sustainability Analysis Container */}
-        <div id="sustainability-analysis-container" className="hidden">
-          <SustainabilityAnalysisClient />
-        </div>
+        {/* Análisis de Sostenibilidad por Actividades */}
+        {analysisError && (
+          <div className="mb-8 bg-red-900/20 border border-red-500/20 rounded-lg p-4">
+            <h3 className="text-lg font-medium text-red-300 mb-2">
+              Error en el análisis
+            </h3>
+            <p className="text-red-200">{analysisError}</p>
+            <button
+              onClick={handleNewAnalysisByActivities}
+              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {analysisResult && (
+          <div className="mb-8">
+            <ActivitiesAnalysisResults
+              analysisResult={analysisResult}
+              onSaveAnalysis={handleSaveAnalysis}
+              isSaving={isSaving}
+            />
+          </div>
+        )}
+
+        {/* Lista de Análisis Guardados - Solo se muestra después de hacer análisis */}
+        {analysisResult && savedAnalyses.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-xl font-bold text-white mb-4">
+              Análisis Guardados
+            </h2>
+            <SavedAnalysesList
+              analyses={savedAnalyses}
+              isLoading={isLoadingSaved}
+              onRefresh={loadSavedAnalyses}
+            />
+          </div>
+        )}
+
+        {/* Información de estado cuando no hay actividades configuradas */}
+        {expenses.length > 0 &&
+          !profile?.euTaxonomyActivities?.length &&
+          !profileLoading && (
+            <div className="mb-8 bg-amber-900/20 border border-amber-500/20 rounded-lg p-4">
+              <h3 className="text-lg font-medium text-amber-300 mb-2">
+                Configuración requerida
+              </h3>
+              <p className="text-amber-200 mb-3">
+                Para realizar análisis de sostenibilidad, necesitas configurar
+                tus actividades económicas primero.
+              </p>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 text-sm"
+              >
+                Configurar Actividades
+              </Link>
+            </div>
+          )}
 
         {/* Expenses List */}
         {expenses.length > 0 ? (

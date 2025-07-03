@@ -63,15 +63,37 @@ export class AuthService {
       this.logger.log(`Intentando autenticar usuario: ${normalizedEmail}`);
 
       this.logger.debug(`Buscando usuario con email: ${normalizedEmail}`);
+
+      // Buscar usuario con condiciones más flexibles
       const user = await this.usersRepository.findOne({
-        where: { email: normalizedEmail },
+        where: [
+          { email: normalizedEmail },
+          { email: email }, // También buscar sin normalizar por si hay diferencias
+        ],
       });
-      this.logger.debug(`Usuario encontrado: ${JSON.stringify(user, null, 2)}`);
+
+      this.logger.debug(
+        `Usuario encontrado: ${user ? `ID: ${user.id}, Email: ${user.email}, Tipo: ${user.registrationType}` : "null"}`
+      );
 
       if (!user) {
         this.logger.warn(
           `Intento de login fallido para email inexistente: ${normalizedEmail}`
         );
+
+        // Verificar si el usuario fue creado recientemente (última hora) para debug
+        const recentUser = await this.usersRepository
+          .createQueryBuilder("user")
+          .where("LOWER(user.email) = LOWER(:email)", { email: email })
+          .orWhere("user.email = :originalEmail", { originalEmail: email })
+          .getOne();
+
+        if (recentUser) {
+          this.logger.error(
+            `🔍 Usuario encontrado con query diferente: ${recentUser.email} (ID: ${recentUser.id})`
+          );
+        }
+
         // Usar un tiempo constante para evitar timing attacks
         await bcryptjs.compare(password, "$2a$12$" + "a".repeat(53));
         throw new UnauthorizedException("Email o contraseña incorrectos");

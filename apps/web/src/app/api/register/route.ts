@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const API_URL =
-  process.env.SERVER_API_URL ||
-  process.env.API_INTERNAL_URL ||
-  "http://api:4000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,6 +14,8 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    console.log(`Realizando petición de registro a: ${API_URL}/auth/register`);
 
     // Redirigir la solicitud al backend
     const response = await fetch(`${API_URL}/auth/register`, {

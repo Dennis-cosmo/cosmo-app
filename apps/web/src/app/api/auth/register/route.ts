@@ -2,10 +2,7 @@ import { NextResponse } from "next/server";
 
 // API URL para el servicio de autenticación
 // En el servidor usamos la URL interna para comunicación server-side
-const API_URL =
-  process.env.SERVER_API_URL ||
-  process.env.API_INTERNAL_URL ||
-  "http://api:4000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export async function POST(request: Request) {
   try {

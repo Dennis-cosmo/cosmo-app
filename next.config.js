@@ -33,6 +33,7 @@ const nextConfig = {
   output: "export",
   images: {
     unoptimized: true,
+    domains: ["simplycosmo.com", "https://simplycosmo.com/"],
   },
   trailingSlash: true,
 };

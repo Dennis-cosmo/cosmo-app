@@ -7,6 +7,7 @@ import { useSession, signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import React from "react";
 import LogoPrincipal from "./logos/LogoPrincipal";
+import { Button } from "./ui/Button";
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -301,18 +302,22 @@ export default function Header() {
               </div>
             ) : (
               <>
-                <Link
+                <Button
+                  asChild
                   href="/auth/login"
-                  className="bg-transparent border border-white/20 hover:border-eco-green text-white/90 px-4 py-2 rounded-md transition-all duration-300 hover:text-eco-green hover:shadow-lg hover:shadow-eco-green/20"
+                  variant="secondary"
+                  size="sm"
                 >
                   Login
-                </Link>
-                <Link
+                </Button>
+                <Button
+                  asChild
                   href="/auth/register"
-                  className="bg-eco-green hover:bg-eco-green text-cosmo-500 px-4 py-2 rounded-md transition-all duration-300 font-medium hover:shadow-lg hover:shadow-eco-green/20 hover:-translate-y-1"
+                  variant="primary"
+                  size="sm"
                 >
                   Register
-                </Link>
+                </Button>
               </>
             )}
           </div>
@@ -463,18 +468,24 @@ export default function Header() {
               </>
             ) : (
               <div className="pt-4 flex flex-col space-y-2">
-                <Link
+                <Button
+                  asChild
                   href="/auth/login"
-                  className="bg-transparent border border-white/20 hover:border-eco-green text-white/90 px-4 py-2 rounded-md transition-all duration-300 hover:text-eco-green w-full text-center"
+                  variant="secondary"
+                  size="sm"
+                  className="w-full"
                 >
                   Login
-                </Link>
-                <Link
+                </Button>
+                <Button
+                  asChild
                   href="/auth/register"
-                  className="bg-eco-green hover:bg-eco-green text-cosmo-500 px-4 py-2 rounded-md transition-all duration-300 font-medium w-full text-center"
+                  variant="primary"
+                  size="sm"
+                  className="w-full"
                 >
                   Register
-                </Link>
+                </Button>
               </div>
             )}
           </div>

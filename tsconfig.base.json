@@ -21,12 +21,11 @@
     "baseUrl": ".",
     "paths": {
       "@cosmo/api/*": ["apps/api/src/*"],
-      "@cosmo/web/*": ["apps/web/src/*"],
       "@cosmo/database/*": ["packages/database/src/*"],
       "@cosmo/shared/*": ["packages/shared/src/*"],
       "@cosmo/connectors/*": ["packages/connectors/src/*"],
       "@cosmo/ui/*": ["packages/ui/src/*"]
     },
-    "types": ["node"],
+    "types": ["node"]
   }
 }

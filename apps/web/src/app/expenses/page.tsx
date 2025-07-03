@@ -46,15 +46,7 @@ export default function ExpensesPage() {
     clearState,
   } = useSustainabilityAnalysisByActivities();
 
-  // Verificar autenticación
-  if (status === "loading") {
-    return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#3E9D0A]"></div>
-      </div>
-    );
-  }
-
+  // Redirección temprana si no hay sesión
   if (!session) {
     redirect("/auth/login");
   }
@@ -87,7 +79,7 @@ export default function ExpensesPage() {
     };
 
     loadStoredData();
-  }, []);
+  }, [session]);
 
   // Función para cargar gastos de QuickBooks
   const loadQuickBooksData = async () => {

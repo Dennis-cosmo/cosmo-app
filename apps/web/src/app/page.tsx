@@ -770,10 +770,10 @@ export default function Home() {
                 </h2>
                 <p className="text-xl text-emerald-200/90 mb-8 leading-relaxed">
                   We believe finance has the power to shape a better, more
-                  sustainable world. That's why we're building the tools and
-                  connections that enable investors, companies, and financial
-                  institutions to align capital with climate action and social
-                  impact.
+                  sustainable world. That&apos;s why we&apos;re building the
+                  tools and connections that enable investors, companies, and
+                  financial institutions to align capital with climate action
+                  and social impact.
                 </p>
 
                 <div className="space-y-8 mb-8">
@@ -867,7 +867,7 @@ export default function Home() {
                           </h3>
                           <p className="text-slate-300 leading-relaxed">
                             A world where capital flows naturally toward
-                            sustainability — because it's measurable,
+                            sustainability — because it&apos;s measurable,
                             trustworthy, and strategically aligned.
                           </p>
                         </div>
@@ -1072,7 +1072,7 @@ export default function Home() {
                 Get in Touch
               </h2>
               <p className="text-xl text-emerald-200/80">
-                Have questions? We'd love to hear from you.
+                Have questions? We&apos;d love to hear from you.
               </p>
             </div>
 

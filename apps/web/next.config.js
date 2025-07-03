@@ -1,4 +1,21 @@
 /** @type {import('next').NextConfig} */
+
+const path = require("path");
+
+// Determinar qué archivo .env usar según el entorno
+// Solo usar el archivo de producción si estamos en un deployment real (Hetzner)
+const envFile =
+  process.env.DEPLOYMENT_ENV === "production"
+    ? "../../.env.hetzner.production"
+    : "../../.env";
+
+const envPath = path.join(__dirname, envFile);
+
+// Cargar el archivo .env correspondiente
+require("dotenv").config({ path: envPath });
+
+console.log(`🔧 Cargando variables de entorno desde: ${envFile}`);
+
 const nextConfig = {
   reactStrictMode: true,
 
@@ -33,7 +50,9 @@ const nextConfig = {
     console.log("URL de la API configurada para rewrites:", apiUrl);
 
     if (!apiUrl) {
-      console.error("Error: NEXT_PUBLIC_API_URL no está definida. Los rewrites de la API no funcionarán.");
+      console.error(
+        "Error: NEXT_PUBLIC_API_URL no está definida. Los rewrites de la API no funcionarán."
+      );
       return [];
     }
 
@@ -80,19 +99,36 @@ const nextConfig = {
     unoptimized: process.env.NODE_ENV === "development",
   },
 
-  // Configuración experimental para desarrollo
+  // Configuración de optimización mejorada
+  swcMinify: true, // Usar SWC minifier (más rápido y estable)
+  poweredByHeader: false,
+
+  // Configuración para evitar errores de SSR en Docker
   experimental: {
     // Mejorar hot reload en desarrollo
-    ...(process.env.NODE_ENV === "development" && {
-      optimizePackageImports: ["@cosmo/shared"],
-    }),
+    ...(process.env.NODE_ENV === "development" &&
+      !process.env.DOCKER_BUILD && {
+        optimizePackageImports: ["@cosmo/shared"],
+      }),
   },
 
-  // Configuración específica para desarrollo que previene problemas SSR
-  ...(process.env.NODE_ENV === "development" && {
-    swcMinify: false,
-    poweredByHeader: false,
-  }),
+  // Configuración de webpack optimizada
+  webpack: (config, { dev, isServer }) => {
+    // Solo deshabilitar minificación en desarrollo si hay problemas
+    if (dev && !isServer) {
+      config.optimization.minimize = false;
+    }
+
+    // Configuración mejorada para manejar módulos
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      fs: false,
+      net: false,
+      tls: false,
+    };
+
+    return config;
+  },
 };
 
 module.exports = nextConfig;

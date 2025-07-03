@@ -27,7 +27,7 @@ const getStartDateFromPreferences = (
   preferences: QuickBooksSyncPreferences
 ): string => {
   const now = new Date();
-  let startDate = new Date();
+  const startDate = new Date();
 
   switch (preferences.importPeriod) {
     case "1month":

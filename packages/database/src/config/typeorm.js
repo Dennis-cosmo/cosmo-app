@@ -4,7 +4,7 @@ const path = require("path");
 
 // Cargar variables de entorno solo en desarrollo
 // En producción las variables vienen del contenedor
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV !== "production") {
   try {
     const rootEnvPath = path.resolve(__dirname, "../../../../.env");
     dotenvConfig({ path: rootEnvPath });
@@ -18,12 +18,18 @@ if (process.env.NODE_ENV !== 'production') {
 const {
   DATABASE_URL,
   NODE_ENV,
-  
+
   // Variables principales (estas son las que usaremos)
-  DB_HOST = process.env.DATABASE_HOST || process.env.POSTGRES_HOST || "localhost",
-  DB_PORT = process.env.DATABASE_PORT || process.env.POSTGRES_PORT || "5432", 
-  DB_USER = process.env.DATABASE_USERNAME || process.env.POSTGRES_USER || "postgres",
-  DB_PASSWORD = process.env.DATABASE_PASSWORD || process.env.POSTGRES_PASSWORD || "postgres",
+  DB_HOST = process.env.DATABASE_HOST ||
+    process.env.POSTGRES_HOST ||
+    "localhost",
+  DB_PORT = process.env.DATABASE_PORT || process.env.POSTGRES_PORT || "5432",
+  DB_USER = process.env.DATABASE_USERNAME ||
+    process.env.POSTGRES_USER ||
+    "postgres",
+  DB_PASSWORD = process.env.DATABASE_PASSWORD ||
+    process.env.POSTGRES_PASSWORD ||
+    "postgres",
   DB_NAME = process.env.DATABASE_NAME || process.env.POSTGRES_DB || "cosmo_dev",
 } = process.env;
 

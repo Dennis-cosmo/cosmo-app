@@ -1,15 +1,29 @@
 import { getSession, useSession } from "next-auth/react";
 
 // Constantes para configuración de API
+
+const getServerSideApiUrl = () => {
+  // For local development (yarn dev), the API is on localhost.
+  // NEXT_PUBLIC_API_URL should be http://localhost:4000
+  if (process.env.NODE_ENV !== 'production') {
+    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  }
+  // In a Docker container, we use the internal service name 'api'.
+  // We can rely on an environment variable like SERVER_API_URL set in docker-compose.
+  if (process.env.SERVER_API_URL) {
+    return process.env.SERVER_API_URL;
+  }
+  // Fallback for production if SERVER_API_URL isn't set for some reason.
+  return 'http://api:4000';
+};
+
 const API_CONFIG = {
   // Cuando estamos en el navegador, usamos la URL relativa para que haga la petición al mismo dominio
   // Pero excluimos las rutas de NextAuth que necesitan seguir siendo manejadas por Next.js
   baseUrl:
     typeof window !== "undefined"
       ? "/api" // URL relativa para peticiones desde el navegador
-      : process.env.SERVER_API_URL ||
-        process.env.API_INTERNAL_URL ||
-        "http://api:4000", // URL para peticiones desde el servidor (dentro del contenedor)
+      : getServerSideApiUrl(), // URL para peticiones desde el servidor
   defaultTimeout: 30000,
   retryCount: 1,
 };

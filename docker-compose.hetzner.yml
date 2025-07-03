@@ -43,12 +43,8 @@ services:
       dockerfile: ./docker/web.Dockerfile
       args:
         - NODE_ENV=production
-        - GDPR_ENABLED=${GDPR_ENABLED}
-        - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
-        - NEXTAUTH_URL=${NEXTAUTH_URL}
-        - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}
-        - QUICKBOOKS_CLIENT_SECRET=${QUICKBOOKS_CLIENT_SECRET}
-        - QUICKBOOKS_REDIRECT_URI=${QUICKBOOKS_REDIRECT_URI}
+    env_file:
+      - .env
     environment:
       # Core Next.js
       - NODE_ENV=${NODE_ENV}
@@ -76,8 +72,7 @@ services:
       - cosmo-network
     expose:
       - "3000"
-    volumes:
-      - /app/.env:/app/.env:ro
+    volumes: []
     # Removido: web-logs volume - se reconstruye cada vez
     labels:
       - "gdpr.service=frontend"
@@ -92,7 +87,8 @@ services:
       dockerfile: ./docker/api.Dockerfile
       args:
         - NODE_ENV=production
-        - GDPR_ENABLED=${GDPR_ENABLED}
+    env_file:
+      - .env
     environment:
       # Core API
       - NODE_ENV=${NODE_ENV}
@@ -100,15 +96,16 @@ services:
       - FRONTEND_URL=${FRONTEND_URL}
 
       # Database
-      - DATABASE_URL=${DATABASE_URL}
       - DATABASE_HOST=${DATABASE_HOST}
       - DATABASE_PORT=${DATABASE_PORT}
-      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_USER=${DATABASE_USER}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - DATABASE_NAME=${DATABASE_NAME}
+      - DATABASE_DB=${DATABASE_DB}
 
       # Redis
-      - REDIS_URL=${REDIS_URL}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
 
       # Authentication
       - JWT_SECRET=${JWT_SECRET}
@@ -155,9 +152,9 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}-postgres
     image: postgres:16-alpine
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_DB: ${DATABASE_DB}
       # GDPR Compliance settings
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
     volumes:
@@ -170,10 +167,10 @@ services:
     networks:
       - cosmo-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER}"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
       start_period: 30s
     expose:
       - "5432"
@@ -222,9 +219,9 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}-backup
     image: postgres:16-alpine
     environment:
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_DB=${POSTGRES_DB}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_DB=${DATABASE_DB}
       - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS}
     volumes:
       - /mnt/hetzner-volume/postgres:/var/lib/postgresql/data:ro

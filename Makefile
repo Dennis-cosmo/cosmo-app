@@ -37,19 +37,31 @@ configure_env: ## Create missing .env files
 
 deploy: deploy-hetzner ## Main deployment command
 
-deploy-hetzner: ## Deploy to Hetzner server
+deploy-hetzner: ## Deploy to Hetzner server (simplified pipeline)
 	@echo "🚀 Deploying to Hetzner server..."
-	./scripts/deploy-simple.sh
+	@echo "   • Mantiene volúmenes de datos (postgres, redis)"
+	@echo "   • Elimina y reconstruye aplicación sin cache"  
+	@echo "   • Ejecuta migraciones automáticamente"
+	@echo ""
+	./scripts/deploy-hetzner.sh
 
 deploy-logs: ## Monitor deployment logs
 	@echo "📋 Monitoring deployment logs..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
 		"cd /app && docker compose -f docker-compose.hetzner.yml logs -f"
 
-deploy-status: ## Check deployment status
+deploy-status: ## Check deployment status (uses .env.hetzner.production)
 	@echo "📊 Checking deployment status..."
-	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-		"cd /app && docker compose -f docker-compose.hetzner.yml ps"
+	@if [ -f .env.hetzner.production ]; then \
+		source .env.hetzner.production && \
+		ssh -i "$${SSH_KEY_PATH:-$$HOME/.ssh/id_ed25519_hetzner}" \
+			"$${REMOTE_USER:-root}@$$HETZNER_SERVER_IP" \
+			"cd /app && echo '=== Container Status ===' && docker compose -f docker-compose.hetzner.yml ps && echo -e '\n=== Data Volumes ===' && docker volume ls | grep -E '(postgres|redis)' && echo -e '\n=== Recent API Logs ===' && docker compose -f docker-compose.hetzner.yml logs --tail=3 api"; \
+	else \
+		echo "❌ .env.hetzner.production not found - using legacy command"; \
+		ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+			"cd /app && docker compose -f docker-compose.hetzner.yml ps"; \
+	fi
 
 deploy-restart: ## Restart all services
 	@echo "🔄 Restarting all services..."
@@ -59,7 +71,7 @@ deploy-restart: ## Restart all services
 deploy-rebuild: ## Rebuild and redeploy everything (no cache)
 	@echo "🔨 Rebuilding and redeploying (no cache)..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-		"cd /app && docker compose -f docker-compose.hetzner.yml down && docker system prune -f && docker compose -f docker-compose.hetzner.yml build --no-cache && docker compose -f docker-compose.hetzner.yml up -d"
+		"cd /app && docker compose -f docker-compose.hetzner.yml down -v && docker system prune -f && docker compose -f docker-compose.hetzner.yml build --no-cache && docker compose -f docker-compose.hetzner.yml up -d"
 
 deploy-ssl: ## Run SSL setup script on Hetzner server
 	@echo "🔒 Running SSL setup on Hetzner server..."
@@ -67,7 +79,7 @@ deploy-ssl: ## Run SSL setup script on Hetzner server
 		"cd /app/scripts && chmod +x setup-ssl.sh && ./setup-ssl.sh"
 
 # ----------------------------------------
-# 🔧 Maintenance
+# � Maintenance
 # ----------------------------------------
 
 deploy-backup: ## Create manual backup
@@ -127,10 +139,6 @@ ci-check-setup: ## Check if CI/CD prerequisites are ready
 	@echo "   2. Copy env file to GitHub secrets"
 	@echo "   3. Push to main branch to trigger deployment"
 
-ci-node-version: ## Show Node.js version from package.json
-	@echo "📦 Node.js version from package.json engines:"
-	@./scripts/get-node-version.sh
-
 # ----------------------------------------
 # 🔗 Quick Access
 # ----------------------------------------
@@ -179,6 +187,47 @@ db-create-migration: ## Create new empty migration file
 	@echo "📄 Creating new migration file..."
 	@read -p "Enter migration name: " name; \
 	cd packages/database && yarn migration:create src/migrations/$$name
+
+# ----------------------------------------
+# 🗄️ Database Operations (Remote - Hetzner)
+# ----------------------------------------
+
+db-migrate-hetzner: ## Run database migrations on Hetzner server (manual)
+	@echo "🔄 Running database migrations manually on Hetzner server..."
+	@echo "ℹ️  Note: Migrations run automatically during deployment"
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && yarn workspace @cosmo/database run db:migrate"
+
+db-generate-hetzner: ## Generate new migration on Hetzner server  
+	@echo "📝 Generating new migration on Hetzner server..."
+	@echo "⚠️  Warning: This should typically be done locally and committed"
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && yarn workspace @cosmo/database run db:generate"
+
+db-revert-hetzner: ## Revert last migration on Hetzner server
+	@echo "⏪ Reverting last migration on Hetzner server..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && POSTGRES_USER=cosmo_prod_user POSTGRES_PASSWORD=bpHTi6U4uJaEmUnNRuevxFAas3OPGyRi POSTGRES_DB=cosmo_production DATABASE_HOST=localhost DATABASE_PORT=5432 yarn workspace @cosmo/database run db:revert"
+
+db-status-hetzner: ## Check database migration status on Hetzner
+	@echo "📊 Checking database status on Hetzner server..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml exec -T postgres psql -U \$$POSTGRES_USER -d \$$POSTGRES_DB -c 'SELECT * FROM migrations ORDER BY timestamp DESC LIMIT 5;'"
+
+db-tables-hetzner: ## List all tables in Hetzner database
+	@echo "📋 Listing tables in Hetzner database..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml exec -T postgres psql -U cosmo_prod_user -d cosmo_production -c '\dt'"
+
+db-connect-hetzner: ## Connect to Hetzner database interactively
+	@echo "🔌 Connecting to Hetzner database..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml exec postgres psql -U cosmo_prod_user -d cosmo_production"
+
+db-backup-hetzner: ## Create database backup on Hetzner
+	@echo "💾 Creating database backup on Hetzner..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml exec -T postgres pg_dump -U cosmo_prod_user cosmo_production > backup_$(shell date +%Y%m%d_%H%M%S).sql && echo 'Backup created: backup_$(shell date +%Y%m%d_%H%M%S).sql'"
 
 # ----------------------------------------
 # 📋 API Documentation & Testing

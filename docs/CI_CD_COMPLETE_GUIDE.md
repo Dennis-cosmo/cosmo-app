@@ -45,7 +45,6 @@ graph TD
 
 ### **Support Scripts**
 
-- `scripts/get-node-version.sh` ⭐ - Node.js version extraction
 - `scripts/deploy-simple.sh` 🔄 - Reused by CI/CD
 
 ### **Documentation**

@@ -39,10 +39,16 @@ services:
   web:
     container_name: ${COMPOSE_PROJECT_NAME}-web
     build:
-      context: /app
+      context: .
       dockerfile: ./docker/web.Dockerfile
       args:
         - NODE_ENV=production
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+        - NEXTAUTH_URL=${NEXTAUTH_URL}
+        - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}
+        - QUICKBOOKS_CLIENT_SECRET=${QUICKBOOKS_CLIENT_SECRET}
+        - QUICKBOOKS_REDIRECT_URI=${QUICKBOOKS_REDIRECT_URI}
     env_file:
       - .env
     environment:
@@ -73,7 +79,7 @@ services:
     expose:
       - "3000"
     volumes: []
-    # Removido: web-logs volume - se reconstruye cada vez
+    # NO volumes for web - rebuilds completely each deployment
     labels:
       - "gdpr.service=frontend"
       - "gdpr.cookies=session-only"
@@ -83,7 +89,7 @@ services:
   api:
     container_name: ${COMPOSE_PROJECT_NAME}-api
     build:
-      context: /app
+      context: .
       dockerfile: ./docker/api.Dockerfile
       args:
         - NODE_ENV=production
@@ -141,7 +147,7 @@ services:
     expose:
       - "4000"
     volumes: []
-    # Removido: api-logs volume - se reconstruye cada vez
+    # NO volumes for api - rebuilds completely each deployment
     labels:
       - "gdpr.service=api"
       - "gdpr.data-processing=EU-only"

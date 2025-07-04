@@ -22,12 +22,7 @@ services:
       - "gdpr.service=proxy"
       - "gdpr.data-location=EU"
     healthcheck:
-      test:
-        [
-          "CMD",
-          "nginx",
-          "-t"
-        ]
+      test: ["CMD", "nginx", "-t"]
       interval: 30s
       timeout: 10s
       retries: 3

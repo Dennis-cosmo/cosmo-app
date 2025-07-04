@@ -24,13 +24,13 @@ const {
     process.env.POSTGRES_HOST ||
     "localhost",
   DB_PORT = process.env.DATABASE_PORT || process.env.POSTGRES_PORT || "5432",
-  DB_USER = process.env.DATABASE_USERNAME ||
+  DB_USER = process.env.DATABASE_USER ||
     process.env.POSTGRES_USER ||
     "postgres",
   DB_PASSWORD = process.env.DATABASE_PASSWORD ||
     process.env.POSTGRES_PASSWORD ||
     "postgres",
-  DB_NAME = process.env.DATABASE_NAME || process.env.POSTGRES_DB || "cosmo_dev",
+  DB_NAME = process.env.DATABASE_DB || process.env.POSTGRES_DB || "cosmo_dev",
 } = process.env;
 
 let connectionBaseOptions = {};
@@ -69,7 +69,11 @@ const config = {
   synchronize: false, // Should be false for a migration-based workflow
   logging: NODE_ENV === "development" ? ["query", "error"] : ["error"],
   // Ensure proper SSL configuration for production
-  ssl: NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+  // Use this if the database requires SSL and you are connecting over the internet
+  // ssl: NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+
+  // SSL disabled for internal Docker network connections
+  ssl: false,
 };
 
 console.log(

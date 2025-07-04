@@ -187,18 +187,19 @@ jobs:
             
             # Ejecutar migraciones de base de datos
             echo "🗄️ Running database migrations..."
-            # Esperar a que postgres esté completamente listo
-            sleep 10
-            
-            # Intentar ejecutar migraciones con synchronize como fallback
-            if docker compose -f docker-compose.hetzner.yml exec -T api yarn workspace @cosmo/database run db:migrate 2>/dev/null; then
-              echo "✅ Migrations executed successfully"
+            # Usar el script de migraciones que maneja múltiples métodos
+            if bash scripts/run-migrations.sh; then
+              echo "✅ Database migrations completed successfully"
             else
-              echo "⚠️ Migration failed, enabling synchronize temporarily..."
-              # Como fallback, reiniciar el API con synchronize habilitado temporalmente
+              echo "⚠️ Migration script failed, trying synchronize fallback..."
+              # Como último recurso, habilitar synchronize temporalmente
+              echo "ENABLE_DB_SYNC=true" >> .env
               docker compose -f docker-compose.hetzner.yml restart api
-              sleep 15
+              sleep 20
               echo "✅ API restarted with table auto-creation"
+              # Limpiar la variable después de que las tablas se hayan creado
+              sed -i '/ENABLE_DB_SYNC=true/d' .env
+              docker compose -f docker-compose.hetzner.yml restart api
             fi
             
             # Verificar estado final

@@ -69,6 +69,14 @@ jobs:
             [ -f docker-compose.hetzner.yml ] && echo "✅ docker-compose.hetzner.yml OK" || echo "❌ docker-compose.hetzner.yml missing"
             echo "⚙️ .env existe:"
             [ -f .env ] && echo "✅ .env OK" || echo "❌ .env missing"
+            
+            echo "🔍 Verificando contenido del .env (primeras 10 líneas, sin valores sensibles):"
+            if [ -f .env ]; then
+              echo "Variables encontradas:"
+              grep -E "^[A-Z_]+" .env | cut -d'=' -f1 | head -20
+            else
+              echo "❌ .env file not found"
+            fi
           VERIFY_EOF
 
           # Ejecutar deployment en servidor
@@ -88,14 +96,17 @@ jobs:
               echo "ℹ️ PostgreSQL not running, skipping backup"
             fi
             
-            # Usar script de limpieza específico
-            echo "🧹 Running specific cleanup for web and api..."
-            bash scripts/cleanup-app-containers.sh
-
-            # Cargar variables de entorno y exportarlas
+            # Cargar variables de entorno PRIMERO
+            echo "📋 Loading environment variables..."
             set -a  # Export all variables
             source .env
             set +a  # Stop exporting
+            
+            # Verificar que el .env se cargó correctamente
+            echo "🔍 Verifying .env file was loaded..."
+            echo "COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-NOT_SET}"
+            echo "DATABASE_USER: ${DATABASE_USER:-NOT_SET}"
+            echo "NODE_ENV: ${NODE_ENV:-NOT_SET}"
             
             # Verificar variables críticas
             echo "🔍 Verifying critical environment variables..."
@@ -108,6 +119,10 @@ jobs:
               exit 1
             fi
             echo "✅ Environment variables verified"
+
+            # Usar script de limpieza específico
+            echo "🧹 Running specific cleanup for web and api..."
+            bash scripts/cleanup-app-containers.sh
 
             # Limpiar específicamente las imágenes de web y api por nombre
             echo "🧹 Force cleaning web and api images..."

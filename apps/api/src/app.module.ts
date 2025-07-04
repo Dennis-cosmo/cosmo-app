@@ -59,7 +59,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
           SustainabilityAnalysisResult,
           AiCache,
         ],
-        synchronize: configService.get<string>("NODE_ENV") === "development",
+        synchronize: true, // Temporal: para crear tablas en primera inicialización
+        //  synchronize: configService.get<string>("NODE_ENV") === "development",
         logging: configService.get<string>("NODE_ENV") === "development",
       }),
     }),

@@ -1,11 +1,13 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import { useState, useRef } from "react";
 import LogoPrincipal from "../components/logos/LogoPrincipal";
 import { Button } from "../components/ui/Button";
+import { useTranslation } from "../hooks/useTranslation";
 
 export default function Home() {
-  // Estado para feedback del formulario
+  const { t, tArray } = useTranslation();
+
+  // Form feedback state
   const [leadStatus, setLeadStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
@@ -13,19 +15,7 @@ export default function Home() {
   const [showToast, setShowToast] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Estados para animaciones
-  const [scrollY, setScrollY] = useState(0);
-  const [visibleSections, setVisibleSections] = useState<Set<string>>(
-    new Set()
-  );
-
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Handler para el envío del formulario
+  // Form submission handler
   const handleLeadSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLeadStatus("loading");
@@ -43,14 +33,14 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (!res.ok) throw new Error("No se pudo enviar el formulario");
+      if (!res.ok) throw new Error(t("landing.contact.error"));
       setLeadStatus("success");
       setShowToast(true);
       form.reset();
       setTimeout(() => setShowToast(false), 4000);
     } catch (err: any) {
       setLeadStatus("error");
-      setLeadError(err.message || "Error desconocido");
+      setLeadError(err.message || t("landing.contact.unknown_error"));
     }
   };
 
@@ -80,22 +70,20 @@ export default function Home() {
               />
             </div>
             <h1 className="text-6xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.3s_forwards]">
-              <span className="text-white">Empowering the Future of </span>
+              <span className="text-white">{t("landing.hero.title")} </span>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500 animate-gradient-x">
-                Sustainable Finance
+                {t("landing.hero.title_highlight")}
               </span>
             </h1>
             <p className="text-2xl mb-12 text-emerald-200/90 max-w-4xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_0.6s_forwards] leading-relaxed">
-              We bridge sustainability and finance with the digital
-              infrastructure, data, and insights needed to accelerate capital
-              flows into impactful projects
+              {t("landing.hero.subtitle")}
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-6 opacity-0 animate-[fadeIn_1s_ease-out_0.9s_forwards]">
               <Button asChild href="/auth/register" variant="primary" size="lg">
-                Get Started for Free
+                {t("landing.hero.cta_primary")}
               </Button>
               <Button variant="secondary" size="lg">
-                Watch Demo
+                {t("landing.hero.cta_secondary")}
               </Button>
             </div>
           </div>
@@ -104,21 +92,21 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_1.2s_forwards]">
             {[
               {
-                title: "ESG Reports Generated",
-                value: "75%",
-                subtitle: "Faster than traditional methods",
+                title: t("landing.metrics.esg_reports.title"),
+                value: t("landing.metrics.esg_reports.value"),
+                subtitle: t("landing.metrics.esg_reports.subtitle"),
                 gradient: "from-emerald-500 to-lime-400",
               },
               {
-                title: "Green Capital Connected",
-                value: "$2.5B+",
-                subtitle: "In sustainable financing",
+                title: t("landing.metrics.green_capital.title"),
+                value: t("landing.metrics.green_capital.value"),
+                subtitle: t("landing.metrics.green_capital.subtitle"),
                 gradient: "from-lime-400 to-emerald-500",
               },
               {
-                title: "Companies Empowered",
-                value: "500+",
-                subtitle: "Across 15 countries",
+                title: t("landing.metrics.companies.title"),
+                value: t("landing.metrics.companies.value"),
+                subtitle: t("landing.metrics.companies.subtitle"),
                 gradient: "from-emerald-400 to-teal-400",
               },
             ].map((metric, index) => (
@@ -152,10 +140,10 @@ export default function Home() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
             <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
-              Our Solutions
+              {t("landing.solutions.title")}
             </h2>
             <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
-              Comprehensive tools for every stage of your sustainability journey
+              {t("landing.solutions.subtitle")}
             </p>
           </div>
 
@@ -179,49 +167,43 @@ export default function Home() {
                   </svg>
                 </div>
                 <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
-                  ESG Reporting Made Effortless
+                  {t("landing.solutions.esg_reporting.title")}
                 </h3>
               </div>
               <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
-                Reduce reporting time by up to 75%. Cosmo leverages advanced AI
-                to integrate financial and sustainability data, classifying it
-                in accordance with leading international frameworks.
+                {t("landing.solutions.esg_reporting.description")}
               </p>
               <div className="grid grid-cols-2 gap-4 mb-6">
-                {[
-                  "SFDR Compliance",
-                  "IFRS S1 & S2",
-                  "ICMA Standards",
-                  "GHG Accounting",
-                ].map((feature) => (
-                  <div
-                    key={feature}
-                    className="flex items-center text-emerald-300"
-                  >
-                    <svg
-                      className="w-5 h-5 mr-2 text-lime-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                {tArray("landing.solutions.esg_reporting.features").map(
+                  (feature: string) => (
+                    <div
+                      key={feature}
+                      className="flex items-center text-emerald-300"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    <span className="text-sm font-medium">{feature}</span>
-                  </div>
-                ))}
+                      <svg
+                        className="w-5 h-5 mr-2 text-lime-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      <span className="text-sm font-medium">{feature}</span>
+                    </div>
+                  )
+                )}
               </div>
               <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4">
                 <p className="text-emerald-200 text-sm">
                   <strong className="text-emerald-300">
-                    Automated Features:
+                    {t("landing.solutions.esg_reporting.automated_features")}
                   </strong>{" "}
-                  Taxonomy classification, emissions accounting, social impact
-                  analysis, and governance structure evaluation.
+                  {t("landing.solutions.esg_reporting.automated_description")}
                 </p>
               </div>
             </div>
@@ -245,41 +227,36 @@ export default function Home() {
                   </svg>
                 </div>
                 <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
-                  Unlock Green Capital
+                  {t("landing.solutions.green_financing.title")}
                 </h3>
               </div>
               <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
-                Connect directly with verified green investors and access
-                preferential financing. Standardize sustainability disclosures
-                to meet investor requirements.
+                {t("landing.solutions.green_financing.description")}
               </p>
               <div className="space-y-3 mb-6">
-                {[
-                  "Connect with green lenders & impact investors",
-                  "Showcase environmental performance data",
-                  "Green bond & sustainability-linked loan support",
-                  "Access to preferential lending terms",
-                ].map((benefit) => (
-                  <div
-                    key={benefit}
-                    className="flex items-start text-emerald-200"
-                  >
-                    <svg
-                      className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                {tArray("landing.solutions.green_financing.benefits").map(
+                  (benefit: string) => (
+                    <div
+                      key={benefit}
+                      className="flex items-start text-emerald-200"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-                      />
-                    </svg>
-                    <span className="text-sm">{benefit}</span>
-                  </div>
-                ))}
+                      <svg
+                        className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                        />
+                      </svg>
+                      <span className="text-sm">{benefit}</span>
+                    </div>
+                  )
+                )}
               </div>
             </div>
 
@@ -297,45 +274,41 @@ export default function Home() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth="2"
-                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2H5a2 2 0 00-2 2v2M7 7h10"
                     />
                   </svg>
                 </div>
                 <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
-                  Portfolio Builder for Investors
+                  {t("landing.solutions.portfolio_builder.title")}
                 </h3>
               </div>
               <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
-                Design, monitor, and optimize sustainable investment portfolios.
-                Perfect for structuring green bonds and evaluating climate risk.
+                {t("landing.solutions.portfolio_builder.description")}
               </p>
               <div className="grid grid-cols-1 gap-3 mb-6">
-                {[
-                  "Curate impact-driven portfolios with ESG criteria",
-                  "Project-level due diligence for green assets",
-                  "Green bond mapping & compliance monitoring",
-                  "Real-time impact & risk dashboard",
-                ].map((feature) => (
-                  <div
-                    key={feature}
-                    className="flex items-center text-emerald-200 bg-emerald-500/5 rounded-lg p-3"
-                  >
-                    <svg
-                      className="w-4 h-4 mr-3 text-teal-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                {tArray("landing.solutions.portfolio_builder.features").map(
+                  (feature: string) => (
+                    <div
+                      key={feature}
+                      className="flex items-center text-emerald-200 bg-emerald-500/5 rounded-lg p-3"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                    <span className="text-sm font-medium">{feature}</span>
-                  </div>
-                ))}
+                      <svg
+                        className="w-4 h-4 mr-3 text-teal-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      <span className="text-sm font-medium">{feature}</span>
+                    </div>
+                  )
+                )}
               </div>
             </div>
 
@@ -358,13 +331,11 @@ export default function Home() {
                   </svg>
                 </div>
                 <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
-                  ESG Risk Analysis
+                  {t("landing.solutions.risk_analysis.title")}
                 </h3>
               </div>
               <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
-                Turn ESG risks into strategic advantages with data-driven
-                assessments and tailored recommendations across your entire
-                value chain.
+                {t("landing.solutions.risk_analysis.description")}
               </p>
               <div className="space-y-4">
                 {[
@@ -384,8 +355,12 @@ export default function Home() {
                         />
                       </svg>
                     ),
-                    title: "GHG Emissions",
-                    desc: "Scopes 1, 2, and 3 quantification",
+                    title: t(
+                      "landing.solutions.risk_analysis.ghg_emissions.title"
+                    ),
+                    desc: t(
+                      "landing.solutions.risk_analysis.ghg_emissions.description"
+                    ),
                     bgColor: "from-blue-500/20 to-cyan-500/10",
                     borderColor: "border-blue-500/30",
                   },
@@ -405,8 +380,12 @@ export default function Home() {
                         />
                       </svg>
                     ),
-                    title: "Social Impact",
-                    desc: "Labor practices & community engagement",
+                    title: t(
+                      "landing.solutions.risk_analysis.social_impact.title"
+                    ),
+                    desc: t(
+                      "landing.solutions.risk_analysis.social_impact.description"
+                    ),
                     bgColor: "from-purple-500/20 to-pink-500/10",
                     borderColor: "border-purple-500/30",
                   },
@@ -426,8 +405,12 @@ export default function Home() {
                         />
                       </svg>
                     ),
-                    title: "Governance",
-                    desc: "Board independence & compliance analysis",
+                    title: t(
+                      "landing.solutions.risk_analysis.governance.title"
+                    ),
+                    desc: t(
+                      "landing.solutions.risk_analysis.governance.description"
+                    ),
                     bgColor: "from-amber-500/20 to-orange-500/10",
                     borderColor: "border-amber-500/30",
                   },
@@ -468,11 +451,10 @@ export default function Home() {
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
               <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-400">
-                Green Expense Tracking
+                {t("landing.green_tracking.title")}
               </h2>
               <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
-                Monitor your sustainable CAPEX and OPEX with precision,
-                transparency, and regulatory alignment
+                {t("landing.green_tracking.subtitle")}
               </p>
             </div>
 
@@ -480,52 +462,61 @@ export default function Home() {
               <div className="space-y-8">
                 <div className="bg-gradient-to-r from-emerald-500/10 to-lime-500/10 rounded-2xl p-8 border border-emerald-500/20">
                   <h3 className="text-2xl font-bold text-white mb-4">
-                    Complete Financial Transparency
+                    {t("landing.green_tracking.transparency_title")}
                   </h3>
                   <div className="space-y-4">
-                    {[
-                      "Tag and classify sustainable expenses by environmental/social impact",
-                      "Link expenses directly to green portfolios and projects",
-                      "Real-time updates with Excel/API integration",
-                      "Automated compliance reporting for green bonds and taxonomies",
-                    ].map((feature, index) => (
-                      <div key={index} className="flex items-start">
-                        <div className="w-6 h-6 bg-gradient-to-r from-emerald-400 to-lime-400 rounded-full flex items-center justify-center mr-3 mt-1 flex-shrink-0">
-                          <svg
-                            className="w-3 h-3 text-black"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="3"
-                              d="M5 13l4 4L19 7"
-                            />
-                          </svg>
+                    {tArray("landing.green_tracking.features").map(
+                      (feature: string, index: number) => (
+                        <div key={index} className="flex items-start">
+                          <div className="w-6 h-6 bg-gradient-to-r from-emerald-400 to-lime-400 rounded-full flex items-center justify-center mr-3 mt-1 flex-shrink-0">
+                            <svg
+                              className="w-3 h-3 text-black"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="3"
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
+                          </div>
+                          <p className="text-emerald-200/80">{feature}</p>
                         </div>
-                        <p className="text-emerald-200/80">{feature}</p>
-                      </div>
-                    ))}
+                      )
+                    )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4">
                   {[
                     {
-                      label: "Companies Tracking",
-                      value: "200+",
+                      label: t(
+                        "landing.green_tracking.stats.companies_tracking.label"
+                      ),
+                      value: t(
+                        "landing.green_tracking.stats.companies_tracking.value"
+                      ),
                       color: "from-emerald-400 to-lime-400",
                     },
                     {
-                      label: "Green CAPEX Monitored",
-                      value: "$500M+",
+                      label: t(
+                        "landing.green_tracking.stats.green_capex.label"
+                      ),
+                      value: t(
+                        "landing.green_tracking.stats.green_capex.value"
+                      ),
                       color: "from-lime-400 to-teal-400",
                     },
                     {
-                      label: "Compliance Rate",
-                      value: "99.8%",
+                      label: t(
+                        "landing.green_tracking.stats.compliance_rate.label"
+                      ),
+                      value: t(
+                        "landing.green_tracking.stats.compliance_rate.value"
+                      ),
                       color: "from-teal-400 to-emerald-400",
                     },
                   ].map((stat, index) => (
@@ -549,7 +540,7 @@ export default function Home() {
               <div className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 rounded-3xl p-8 border border-emerald-500/20">
                 <div className="mb-6">
                   <h4 className="text-xl font-bold text-white mb-4">
-                    Sample CAPEX/OPEX Dashboard
+                    {t("landing.green_tracking.dashboard.title")}
                   </h4>
                 </div>
 
@@ -557,56 +548,198 @@ export default function Home() {
                   <div className="flex justify-between items-center bg-emerald-500/10 rounded-lg p-4">
                     <div>
                       <div className="text-white font-semibold">
-                        Green CAPEX
+                        {t(
+                          "landing.green_tracking.dashboard.green_capex.title"
+                        )}
                       </div>
                       <div className="text-emerald-200/60 text-sm">
-                        Clean technology investments
+                        {t(
+                          "landing.green_tracking.dashboard.green_capex.description"
+                        )}
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-emerald-400 font-bold text-lg">
-                        $2.4M
+                        {t(
+                          "landing.green_tracking.dashboard.green_capex.value"
+                        )}
                       </div>
-                      <div className="text-emerald-300 text-sm">+12% vs Q3</div>
+                      <div className="text-emerald-300 text-sm">
+                        {t(
+                          "landing.green_tracking.dashboard.green_capex.change"
+                        )}
+                      </div>
                     </div>
                   </div>
 
                   <div className="flex justify-between items-center bg-lime-500/10 rounded-lg p-4">
                     <div>
                       <div className="text-white font-semibold">
-                        Sustainable OPEX
+                        {t(
+                          "landing.green_tracking.dashboard.sustainable_opex.title"
+                        )}
                       </div>
                       <div className="text-emerald-200/60 text-sm">
-                        Operational green expenses
+                        {t(
+                          "landing.green_tracking.dashboard.sustainable_opex.description"
+                        )}
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-lime-400 font-bold text-lg">
-                        $850K
+                        {t(
+                          "landing.green_tracking.dashboard.sustainable_opex.value"
+                        )}
                       </div>
-                      <div className="text-lime-300 text-sm">+8% vs Q3</div>
+                      <div className="text-lime-300 text-sm">
+                        {t(
+                          "landing.green_tracking.dashboard.sustainable_opex.change"
+                        )}
+                      </div>
                     </div>
                   </div>
 
                   <div className="flex justify-between items-center bg-teal-500/10 rounded-lg p-4">
                     <div>
                       <div className="text-white font-semibold">
-                        Taxonomy Alignment
+                        {t(
+                          "landing.green_tracking.dashboard.taxonomy_alignment.title"
+                        )}
                       </div>
                       <div className="text-emerald-200/60 text-sm">
-                        EU & Colombia standards
+                        {t(
+                          "landing.green_tracking.dashboard.taxonomy_alignment.description"
+                        )}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-teal-400 font-bold text-lg">87%</div>
+                      <div className="text-teal-400 font-bold text-lg">
+                        {t(
+                          "landing.green_tracking.dashboard.taxonomy_alignment.value"
+                        )}
+                      </div>
                       <div className="text-teal-300 text-sm">
-                        Fully compliant
+                        {t(
+                          "landing.green_tracking.dashboard.taxonomy_alignment.status"
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Values Section */}
+      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/5 via-transparent to-emerald-500/5"></div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-20">
+            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+              {t("landing.values.title")}
+            </h2>
+            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+              {t("landing.values.subtitle")}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+            {[
+              {
+                icon: (
+                  <svg
+                    className="w-12 h-12 text-emerald-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
+                  </svg>
+                ),
+                title: t("landing.values.purpose_driven.title"),
+                description: t("landing.values.purpose_driven.description"),
+              },
+              {
+                icon: (
+                  <svg
+                    className="w-12 h-12 text-lime-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                ),
+                title: t("landing.values.transparency.title"),
+                description: t("landing.values.transparency.description"),
+              },
+              {
+                icon: (
+                  <svg
+                    className="w-12 h-12 text-teal-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                    />
+                  </svg>
+                ),
+                title: t("landing.values.collaboration.title"),
+                description: t("landing.values.collaboration.description"),
+              },
+              {
+                icon: (
+                  <svg
+                    className="w-12 h-12 text-emerald-300"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                ),
+                title: t("landing.values.data_driven.title"),
+                description: t("landing.values.data_driven.description"),
+              },
+            ].map((value, index) => (
+              <div
+                key={index}
+                className="group bg-gradient-to-br from-cosmo-800/40 to-cosmo-900/30 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8 text-center hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/10"
+              >
+                <div className="w-24 h-24 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
+                  {value.icon}
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
+                  {value.title}
+                </h3>
+                <p className="text-emerald-200/70 leading-relaxed">
+                  {value.description}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -618,18 +751,17 @@ export default function Home() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
             <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
-              Who We Serve
+              {t("landing.segments.title")}
             </h2>
             <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
-              Tailored solutions for every stakeholder in the sustainable
-              finance ecosystem
+              {t("landing.segments.subtitle")}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
             {[
               {
-                title: "Companies",
+                title: t("landing.segments.companies.title"),
                 icon: (
                   <svg
                     className="w-16 h-16 text-emerald-400"
@@ -645,17 +777,12 @@ export default function Home() {
                     />
                   </svg>
                 ),
-                subtitle: "From SMEs to Corporations",
-                benefits: [
-                  "Demonstrate sustainability investments",
-                  "Access green financing opportunities",
-                  "Prepare for ESG reporting requirements",
-                  "Connect with impact investors",
-                ],
-                cta: "Start Tracking Your Impact",
+                subtitle: t("landing.segments.companies.subtitle"),
+                benefits: tArray("landing.segments.companies.benefits"),
+                cta: t("landing.segments.companies.cta"),
               },
               {
-                title: "Investors",
+                title: t("landing.segments.investors.title"),
                 icon: (
                   <svg
                     className="w-16 h-16 text-emerald-400"
@@ -671,17 +798,12 @@ export default function Home() {
                     />
                   </svg>
                 ),
-                subtitle: "Impact & Climate Funds",
-                benefits: [
-                  "Build sustainable investment portfolios",
-                  "Monitor fund allocation in real-time",
-                  "Ensure taxonomy compliance",
-                  "Generate impact reports",
-                ],
-                cta: "Explore Portfolio Tools",
+                subtitle: t("landing.segments.investors.subtitle"),
+                benefits: tArray("landing.segments.investors.benefits"),
+                cta: t("landing.segments.investors.cta"),
               },
               {
-                title: "Banks & Financial Institutions",
+                title: t("landing.segments.banks.title"),
                 icon: (
                   <svg
                     className="w-16 h-16 text-emerald-400"
@@ -697,14 +819,9 @@ export default function Home() {
                     />
                   </svg>
                 ),
-                subtitle: "Leading Sustainable Finance",
-                benefits: [
-                  "Structure green loans and bonds",
-                  "Monitor use-of-proceeds",
-                  "Meet regulatory requirements",
-                  "Develop new green products",
-                ],
-                cta: "Build Green Products",
+                subtitle: t("landing.segments.banks.subtitle"),
+                benefits: tArray("landing.segments.banks.benefits"),
+                cta: t("landing.segments.banks.cta"),
               },
             ].map((segment, index) => (
               <div
@@ -722,7 +839,7 @@ export default function Home() {
                 </div>
 
                 <div className="space-y-3 mb-8">
-                  {segment.benefits.map((benefit, idx) => (
+                  {segment.benefits.map((benefit: string, idx: number) => (
                     <div key={idx} className="flex items-start">
                       <svg
                         className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
@@ -766,14 +883,10 @@ export default function Home() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               <div>
                 <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
-                  About Cosmo
+                  {t("landing.about.title")}
                 </h2>
                 <p className="text-xl text-emerald-200/90 mb-8 leading-relaxed">
-                  We believe finance has the power to shape a better, more
-                  sustainable world. That&apos;s why we&apos;re building the
-                  tools and connections that enable investors, companies, and
-                  financial institutions to align capital with climate action
-                  and social impact.
+                  {t("landing.about.description")}
                 </p>
 
                 <div className="space-y-8 mb-8">
@@ -813,12 +926,10 @@ export default function Home() {
                         </div>
                         <div className="flex-1">
                           <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
-                            Our Mission
+                            {t("landing.about.mission.title")}
                           </h3>
                           <p className="text-slate-300 leading-relaxed">
-                            Accelerate the global transition to a sustainable
-                            economy by equipping market actors with digital
-                            infrastructure, data, and insights.
+                            {t("landing.about.mission.description")}
                           </p>
                         </div>
                       </div>
@@ -863,12 +974,10 @@ export default function Home() {
                         </div>
                         <div className="flex-1">
                           <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-lime-300 transition-colors">
-                            Our Vision
+                            {t("landing.about.vision.title")}
                           </h3>
                           <p className="text-slate-300 leading-relaxed">
-                            A world where capital flows naturally toward
-                            sustainability — because it&apos;s measurable,
-                            trustworthy, and strategically aligned.
+                            {t("landing.about.vision.description")}
                           </p>
                         </div>
                       </div>
@@ -882,7 +991,7 @@ export default function Home() {
                   variant="primary"
                   size="lg"
                 >
-                  Join Our Mission
+                  {t("landing.about.cta")}
                   <svg
                     className="w-5 h-5 ml-2"
                     fill="none"
@@ -917,8 +1026,8 @@ export default function Home() {
                         />
                       </svg>
                     ),
-                    title: "Purpose-driven Impact",
-                    desc: "Everything designed for meaningful environmental & social value",
+                    title: t("landing.values.purpose_driven.title"),
+                    desc: t("landing.values.purpose_driven.description"),
                   },
                   {
                     icon: (
@@ -936,8 +1045,8 @@ export default function Home() {
                         />
                       </svg>
                     ),
-                    title: "Radical Transparency",
-                    desc: "Clarity and traceability in every data point and decision",
+                    title: t("landing.values.transparency.title"),
+                    desc: t("landing.values.transparency.description"),
                   },
                   {
                     icon: (
@@ -955,8 +1064,8 @@ export default function Home() {
                         />
                       </svg>
                     ),
-                    title: "Collaboration by Conviction",
-                    desc: "Building networks across sectors and communities",
+                    title: t("landing.values.collaboration.title"),
+                    desc: t("landing.values.collaboration.description"),
                   },
                   {
                     icon: (
@@ -974,8 +1083,8 @@ export default function Home() {
                         />
                       </svg>
                     ),
-                    title: "Data-driven Action",
-                    desc: "Complex information into actionable intelligence",
+                    title: t("landing.values.data_driven.title"),
+                    desc: t("landing.values.data_driven.description"),
                   },
                 ].map((value, index) => (
                   <div
@@ -1020,32 +1129,36 @@ export default function Home() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
-              Ready to Transform Your Sustainable Finance Journey?
+              {t("landing.cta_section.title")}
             </h2>
             <p className="text-xl text-emerald-200/90 mb-12 leading-relaxed">
-              Join hundreds of companies, investors, and financial institutions
-              already building the future of sustainable finance with Cosmo.
+              {t("landing.cta_section.subtitle")}
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-6 mb-16">
               <Button asChild href="/auth/register" variant="primary" size="xl">
-                Start Your Free Trial
+                {t("landing.cta_section.cta_primary")}
               </Button>
               <Button variant="secondary" size="xl">
-                Schedule a Demo
+                {t("landing.cta_section.cta_secondary")}
               </Button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
               {[
-                { value: "No Setup Fees", desc: "Get started immediately" },
                 {
-                  value: "14-Day Free Trial",
-                  desc: "Full access to all features",
+                  value: t("landing.cta_section.offers.no_setup.title"),
+                  desc: t("landing.cta_section.offers.no_setup.description"),
                 },
                 {
-                  value: "Expert Support",
-                  desc: "Onboarding & training included",
+                  value: t("landing.cta_section.offers.free_trial.title"),
+                  desc: t("landing.cta_section.offers.free_trial.description"),
+                },
+                {
+                  value: t("landing.cta_section.offers.expert_support.title"),
+                  desc: t(
+                    "landing.cta_section.offers.expert_support.description"
+                  ),
                 },
               ].map((offer, index) => (
                 <div
@@ -1069,10 +1182,10 @@ export default function Home() {
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-16">
               <h2 className="text-4xl font-bold mb-6 text-white">
-                Get in Touch
+                {t("landing.contact.title")}
               </h2>
               <p className="text-xl text-emerald-200/80">
-                Have questions? We&apos;d love to hear from you.
+                {t("landing.contact.subtitle")}
               </p>
             </div>
 
@@ -1085,52 +1198,57 @@ export default function Home() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-emerald-200/80 text-sm font-medium mb-2">
-                      Organization Name *
+                      {t("landing.contact.organization_name")}{" "}
+                      {t("landing.contact.required")}
                     </label>
                     <input
                       type="text"
                       name="organizationName"
                       required
                       className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
-                      placeholder="Your company name"
+                      placeholder={t(
+                        "landing.contact.placeholder.organization"
+                      )}
                     />
                   </div>
                   <div>
                     <label className="block text-emerald-200/80 text-sm font-medium mb-2">
-                      Contact Name *
+                      {t("landing.contact.contact_name")}{" "}
+                      {t("landing.contact.required")}
                     </label>
                     <input
                       type="text"
                       name="contactName"
                       required
                       className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
-                      placeholder="Your full name"
+                      placeholder={t("landing.contact.placeholder.name")}
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-emerald-200/80 text-sm font-medium mb-2">
-                    Email Address *
+                    {t("landing.contact.contact_email")}{" "}
+                    {t("landing.contact.required")}
                   </label>
                   <input
                     type="email"
                     name="contactEmail"
                     required
                     className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
-                    placeholder="your@email.com"
+                    placeholder={t("landing.contact.placeholder.email")}
                   />
                 </div>
 
                 <div>
                   <label className="block text-emerald-200/80 text-sm font-medium mb-2">
-                    Message
+                    {t("landing.contact.message")}
                   </label>
                   <textarea
                     name="message"
                     rows={4}
                     className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 resize-none"
-                    placeholder="Tell us about your sustainability goals..."
+                    placeholder={t("landing.contact.placeholder.message")}
                   />
                 </div>
 
@@ -1145,10 +1263,10 @@ export default function Home() {
                   variant="primary"
                   size="lg"
                   loading={leadStatus === "loading"}
-                  loadingText="Sending..."
+                  loadingText={t("landing.contact.sending")}
                   className="w-full"
                 >
-                  Send Message
+                  {t("landing.contact.send")}
                 </Button>
               </form>
             </div>
@@ -1173,7 +1291,7 @@ export default function Home() {
                 d="M5 13l4 4L19 7"
               />
             </svg>
-            Message sent successfully!
+            {t("landing.contact.success")}
           </div>
         </div>
       )}

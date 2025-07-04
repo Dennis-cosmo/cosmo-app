@@ -19,6 +19,13 @@ console.log(`🔧 Cargando variables de entorno desde: ${envFile}`);
 const nextConfig = {
   reactStrictMode: true,
 
+  // Internacionalización
+  i18n: {
+    locales: ["es", "en"],
+    defaultLocale: "en",
+    localeDetection: false,
+  },
+
   // Las variables de entorno públicas (con prefijo NEXT_PUBLIC_)
   // y las privadas (sin prefijo) son accesibles automáticamente
   // en el servidor. No es necesario duplicarlas aquí.

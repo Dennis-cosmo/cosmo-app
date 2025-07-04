@@ -1,0 +1,432 @@
+{
+    "welcome": "Bienvenido a Cosmo",
+    "app_name": "Cosmo",
+    "app_description": "Plataforma de Finanzas Sostenibles",
+    "page_titles": {
+        "home": "Cosmo - Plataforma de Finanzas Sostenibles",
+        "dashboard": "Dashboard - Cosmo",
+        "login": "Iniciar Sesión - Cosmo",
+        "register": "Registro - Cosmo"
+    },
+    "meta_descriptions": {
+        "home": "Automatización de seguimiento de gastos y reportes de sostenibilidad para cumplimiento ESG",
+        "dashboard": "Gestiona tus finanzas sostenibles y reportes ESG",
+        "login": "Accede a tu dashboard de finanzas sostenibles de Cosmo",
+        "register": "Únete a Cosmo para rastrear tu viaje de finanzas sostenibles"
+    },
+    "navigation": {
+        "home": "Inicio",
+        "dashboard": "Panel",
+        "expenses": "Gastos",
+        "reports": "Reportes",
+        "sustainability": "Sostenibilidad",
+        "integrations": "Integraciones",
+        "investors": "Inversores",
+        "settings": "Configuración",
+        "profile": "Perfil",
+        "help": "Ayuda",
+        "portfolio": "Portfolio",
+        "bank_portfolio": "Portfolio Bancario",
+        "investment_portfolio": "Portfolio de Inversión"
+    },
+    "actions": {
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "edit": "Editar",
+        "add": "Agregar",
+        "create": "Crear",
+        "update": "Actualizar",
+        "search": "Buscar",
+        "filter": "Filtrar",
+        "export": "Exportar",
+        "import": "Importar",
+        "submit": "Enviar",
+        "confirm": "Confirmar",
+        "back": "Volver",
+        "next": "Siguiente",
+        "previous": "Anterior",
+        "retry": "Reintentar",
+        "refresh": "Actualizar",
+        "select": "Seleccionar",
+        "upload": "Subir",
+        "download": "Descargar",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "share": "Compartir",
+        "close": "Cerrar",
+        "open": "Abrir",
+        "view": "Ver",
+        "preview": "Vista previa",
+        "change_language": "Cambiar idioma"
+    },
+    "status": {
+        "loading": "Cargando...",
+        "success": "Éxito",
+        "error": "Error",
+        "warning": "Advertencia",
+        "info": "Información",
+        "pending": "Pendiente",
+        "processing": "Procesando...",
+        "completed": "Completado",
+        "failed": "Fallido",
+        "cancelled": "Cancelado",
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "draft": "Borrador",
+        "published": "Publicado"
+    },
+    "common_words": {
+        "yes": "Sí",
+        "no": "No",
+        "all": "Todos",
+        "none": "Ninguno",
+        "other": "Otro",
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "amount": "Monto",
+        "quantity": "Cantidad",
+        "date": "Fecha",
+        "time": "Hora",
+        "name": "Nombre",
+        "description": "Descripción",
+        "category": "Categoría",
+        "type": "Tipo",
+        "status": "Estado"
+    },
+    "forms": {
+        "required": "Este campo es obligatorio",
+        "invalid_email": "Email inválido",
+        "invalid_format": "Formato inválido",
+        "invalid_password": "Contraseña inválida",
+        "too_short": "Demasiado corto",
+        "too_long": "Demasiado largo",
+        "passwords_must_match": "Las contraseñas deben coincidir",
+        "invalid_date": "Fecha inválida",
+        "invalid_number": "Número inválido",
+        "file_too_large": "El archivo es demasiado grande",
+        "invalid_file_type": "Tipo de archivo inválido"
+    },
+    "currency": {
+        "EUR": "Euro",
+        "USD": "Dólar estadounidense",
+        "GBP": "Libra esterlina",
+        "CAD": "Dólar canadiense",
+        "JPY": "Yen japonés",
+        "CHF": "Franco suizo",
+        "AUD": "Dólar australiano"
+    },
+    "time": {
+        "now": "Ahora",
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "tomorrow": "Mañana",
+        "this_week": "Esta semana",
+        "last_week": "Semana pasada",
+        "this_month": "Este mes",
+        "last_month": "Mes pasado",
+        "this_year": "Este año",
+        "seconds": "segundos",
+        "minutes": "minutos",
+        "hours": "horas",
+        "days": "días",
+        "weeks": "semanas",
+        "months": "meses",
+        "years": "años"
+    },
+    "auth": {
+        "login": "Iniciar sesión",
+        "logout": "Cerrar sesión",
+        "register": "Registrarse",
+        "forgot_password": "¿Olvidaste tu contraseña?",
+        "reset_password": "Restablecer contraseña",
+        "change_password": "Cambiar contraseña",
+        "email": "Email",
+        "password": "Contraseña",
+        "remember_me": "Recordarme",
+        "already_have_account": "¿Ya tienes una cuenta?",
+        "dont_have_account": "¿No tienes cuenta?"
+    },
+    "header": {
+        "hello": "Hola"
+    },
+    "errors": {
+        "general": "Ha ocurrido un error",
+        "network": "Error de red",
+        "server": "Error del servidor",
+        "not_found": "No encontrado",
+        "unauthorized": "No autorizado",
+        "forbidden": "Prohibido",
+        "validation": "Error de validación",
+        "timeout": "Tiempo agotado",
+        "offline": "Sin conexión a internet"
+    },
+    "footer": {
+        "about": "Acerca de",
+        "contact": "Contacto",
+        "terms": "Términos y condiciones",
+        "privacy": "Política de privacidad",
+        "cookies": "Política de cookies",
+        "copyright": "© {year} Cosmo. Todos los derechos reservados.",
+        "version": "Versión",
+        "support": "Soporte",
+        "help": "Ayuda",
+        "documentation": "Documentación",
+        "description": "Automatizando las finanzas sostenibles para empresas comprometidas con el planeta.",
+        "resources": "Recursos",
+        "product": "Producto",
+        "company": "Empresa",
+        "blog": "Blog",
+        "success_stories": "Casos de éxito",
+        "community": "Comunidad",
+        "features": "Características",
+        "pricing": "Precios",
+        "integrations": "Integraciones",
+        "api": "API",
+        "careers": "Carreras",
+        "press": "Prensa",
+        "partners": "Socios",
+        "legal": "Legal",
+        "sales": "Ventas",
+        "demo": "Demo"
+    },
+    "landing": {
+        "hero": {
+            "title": "Empoderando el Futuro de las",
+            "title_highlight": "Finanzas Sostenibles",
+            "subtitle": "Conectamos la sostenibilidad y las finanzas con la infraestructura digital, datos e insights necesarios para acelerar los flujos de capital hacia proyectos de impacto",
+            "cta_primary": "Comenzar Gratis",
+            "cta_secondary": "Ver Demo",
+            "watch_demo": "Ver demostración"
+        },
+        "metrics": {
+            "esg_reports": {
+                "title": "Reportes ESG Generados",
+                "value": "75%",
+                "subtitle": "Más rápido que métodos tradicionales"
+            },
+            "green_capital": {
+                "title": "Capital Verde Conectado",
+                "value": "$2.5B+",
+                "subtitle": "En financiamiento sostenible"
+            },
+            "companies": {
+                "title": "Empresas Empoderadas",
+                "value": "500+",
+                "subtitle": "A través de 15 países"
+            }
+        },
+        "solutions": {
+            "title": "Nuestras Soluciones",
+            "subtitle": "Herramientas integrales para cada etapa de tu viaje de sostenibilidad",
+            "esg_reporting": {
+                "title": "Reportes ESG Sin Esfuerzo",
+                "description": "Reduce el tiempo de reportes hasta un 75%. Cosmo utiliza IA avanzada para integrar datos financieros y de sostenibilidad, clasificándolos de acuerdo con los principales marcos internacionales.",
+                "features": [
+                    "Cumplimiento SFDR",
+                    "IFRS S1 & S2",
+                    "Estándares ICMA",
+                    "Contabilidad GEI"
+                ],
+                "automated_features": "Funciones Automatizadas:",
+                "automated_description": "Clasificación taxonómica, contabilidad de emisiones, análisis de impacto social y evaluación de estructura de gobierno."
+            },
+            "green_financing": {
+                "title": "Desbloquea Capital Verde",
+                "description": "Conéctate directamente con inversores verdes verificados y accede a financiamiento preferencial. Estandariza las divulgaciones de sostenibilidad para cumplir con los requisitos de los inversores.",
+                "benefits": [
+                    "Conecta con prestamistas verdes e inversores de impacto",
+                    "Muestra datos de rendimiento ambiental",
+                    "Soporte para bonos verdes y préstamos vinculados a sostenibilidad",
+                    "Acceso a términos de préstamo preferenciales"
+                ]
+            },
+            "portfolio_builder": {
+                "title": "Constructor de Portafolios para Inversores",
+                "description": "Diseña, monitorea y optimiza portafolios de inversión sostenible. Perfecto para estructurar bonos verdes y evaluar riesgo climático.",
+                "features": [
+                    "Crea portafolios orientados al impacto con criterios ESG",
+                    "Diligencia debida a nivel de proyecto para activos verdes",
+                    "Mapeo de bonos verdes y monitoreo de cumplimiento",
+                    "Dashboard de impacto y riesgo en tiempo real"
+                ]
+            },
+            "risk_analysis": {
+                "title": "Análisis de Riesgo ESG",
+                "description": "Convierte los riesgos ESG en ventajas estratégicas con evaluaciones basadas en datos y recomendaciones personalizadas a través de toda tu cadena de valor.",
+                "ghg_emissions": {
+                    "title": "Emisiones GEI",
+                    "description": "Cuantificación de Alcances 1, 2 y 3"
+                },
+                "social_impact": {
+                    "title": "Impacto Social",
+                    "description": "Prácticas laborales y participación comunitaria"
+                },
+                "governance": {
+                    "title": "Gobernanza",
+                    "description": "Independencia del consejo y análisis de cumplimiento"
+                }
+            }
+        },
+        "green_tracking": {
+            "title": "Seguimiento de Gastos Verdes",
+            "subtitle": "Monitorea tu CAPEX y OPEX sostenible con precisión, transparencia y alineación regulatoria",
+            "transparency_title": "Transparencia Financiera Completa",
+            "features": [
+                "Etiqueta y clasifica gastos sostenibles por impacto ambiental/social",
+                "Vincula gastos directamente a portafolios y proyectos verdes",
+                "Actualizaciones en tiempo real con integración Excel/API",
+                "Reportes de cumplimiento automatizados para bonos verdes y taxonomías"
+            ],
+            "stats": {
+                "companies_tracking": {
+                    "label": "Empresas Monitoreando",
+                    "value": "200+"
+                },
+                "green_capex": {
+                    "label": "CAPEX Verde Monitoreado",
+                    "value": "$500M+"
+                },
+                "compliance_rate": {
+                    "label": "Tasa de Cumplimiento",
+                    "value": "99.8%"
+                }
+            },
+            "dashboard": {
+                "title": "Dashboard Muestra CAPEX/OPEX",
+                "green_capex": {
+                    "title": "CAPEX Verde",
+                    "description": "Inversiones en tecnología limpia",
+                    "value": "$2.4M",
+                    "change": "+12% vs T3"
+                },
+                "sustainable_opex": {
+                    "title": "OPEX Sostenible",
+                    "description": "Gastos operacionales verdes",
+                    "value": "$850K",
+                    "change": "+8% vs T3"
+                },
+                "taxonomy_alignment": {
+                    "title": "Alineación Taxonómica",
+                    "description": "Estándares UE y Colombia",
+                    "value": "87%",
+                    "status": "Totalmente cumplido"
+                }
+            }
+        },
+        "segments": {
+            "title": "A Quién Servimos",
+            "subtitle": "Soluciones personalizadas para cada actor en el ecosistema de finanzas sostenibles",
+            "companies": {
+                "title": "Empresas",
+                "subtitle": "De PYMES a Corporaciones",
+                "benefits": [
+                    "Demuestra inversiones de sostenibilidad",
+                    "Accede a oportunidades de financiamiento verde",
+                    "Prepárate para requisitos de reportes ESG",
+                    "Conéctate con inversores de impacto"
+                ],
+                "cta": "Comienza a Rastrear tu Impacto"
+            },
+            "investors": {
+                "title": "Inversores",
+                "subtitle": "Fondos de Impacto y Climáticos",
+                "benefits": [
+                    "Construye portafolios de inversión sostenible",
+                    "Monitorea asignación de fondos en tiempo real",
+                    "Asegura cumplimiento taxonómico",
+                    "Genera reportes de impacto"
+                ],
+                "cta": "Explora Herramientas de Portafolio"
+            },
+            "banks": {
+                "title": "Bancos e Instituciones Financieras",
+                "subtitle": "Liderando las Finanzas Sostenibles",
+                "benefits": [
+                    "Estructura préstamos y bonos verdes",
+                    "Monitorea uso de recursos",
+                    "Cumple requisitos regulatorios",
+                    "Desarrolla nuevos productos verdes"
+                ],
+                "cta": "Construye Productos Verdes"
+            }
+        },
+        "about": {
+            "title": "Acerca de Cosmo",
+            "description": "Creemos que las finanzas tienen el poder de dar forma a un mundo mejor y más sostenible. Por eso estamos construyendo las herramientas y conexiones que permiten a inversores, empresas e instituciones financieras alinear el capital con la acción climática y el impacto social.",
+            "mission": {
+                "title": "Nuestra Misión",
+                "description": "Acelerar la transición global hacia una economía sostenible equipando a los actores del mercado con infraestructura digital, datos e insights."
+            },
+            "vision": {
+                "title": "Nuestra Visión",
+                "description": "Un mundo donde el capital fluya naturalmente hacia la sostenibilidad — porque es medible, confiable y estratégicamente alineado."
+            },
+            "cta": "Únete a Nuestra Misión"
+        },
+        "values": {
+            "title": "Nuestros Valores",
+            "subtitle": "Los principios que guían todo lo que hacemos",
+            "purpose_driven": {
+                "title": "Impacto Orientado al Propósito",
+                "description": "Todo diseñado para generar valor ambiental y social significativo"
+            },
+            "transparency": {
+                "title": "Transparencia Radical",
+                "description": "Claridad y trazabilidad en cada punto de datos y decisión"
+            },
+            "collaboration": {
+                "title": "Colaboración por Convicción",
+                "description": "Construyendo redes a través de sectores y comunidades"
+            },
+            "data_driven": {
+                "title": "Acción Basada en Datos",
+                "description": "Información compleja en inteligencia accionable"
+            }
+        },
+        "cta_section": {
+            "title": "¿Listo para Transformar tu Viaje de Finanzas Sostenibles?",
+            "subtitle": "Únete a cientos de empresas, inversores e instituciones financieras que ya están construyendo el futuro de las finanzas sostenibles con Cosmo.",
+            "cta_primary": "Inicia tu Prueba Gratuita",
+            "cta_secondary": "Programa una Demo",
+            "offers": {
+                "no_setup": {
+                    "title": "Sin Tarifas de Configuración",
+                    "description": "Comienza inmediatamente"
+                },
+                "free_trial": {
+                    "title": "Prueba Gratuita de 14 Días",
+                    "description": "Acceso completo a todas las funciones"
+                },
+                "expert_support": {
+                    "title": "Soporte Experto",
+                    "description": "Incorporación y entrenamiento incluidos"
+                }
+            }
+        },
+        "contact": {
+            "title": "Ponte en Contacto",
+            "subtitle": "¿Tienes preguntas? Nos encantaría escucharte.",
+            "organization_name": "Nombre de la Organización",
+            "contact_name": "Nombre de Contacto",
+            "contact_email": "Dirección de Correo",
+            "message": "Mensaje",
+            "send": "Enviar Mensaje",
+            "sending": "Enviando...",
+            "success": "¡Mensaje enviado exitosamente!",
+            "error": "No se pudo enviar el formulario",
+            "unknown_error": "Error desconocido",
+            "required": "*",
+            "placeholder": {
+                "organization": "El nombre de tu empresa",
+                "name": "Tu nombre completo",
+                "email": "tu@email.com",
+                "message": "Cuéntanos sobre tus objetivos de sostenibilidad..."
+            }
+        },
+        "features": {
+            "title": "¿Por qué elegir Cosmo?",
+            "subtitle": "Nuestra plataforma integral transforma cómo las empresas gestionan sus finanzas sostenibles"
+        }
+    }
+}

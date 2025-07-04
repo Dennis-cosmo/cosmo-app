@@ -1,0 +1,485 @@
+{
+    "welcome": "Welcome to Cosmo",
+    "app_name": "Cosmo",
+    "app_description": "Sustainable Finance Platform",
+    "page_titles": {
+        "home": "Cosmo - Sustainable Finance Platform",
+        "dashboard": "Dashboard - Cosmo",
+        "login": "Login - Cosmo",
+        "register": "Register - Cosmo"
+    },
+    "meta_descriptions": {
+        "home": "Automation of expense tracking and sustainability reports for ESG compliance",
+        "dashboard": "Manage your sustainable finances and ESG reporting",
+        "login": "Access your Cosmo sustainable finance dashboard",
+        "register": "Join Cosmo to track your sustainable finance journey"
+    },
+    "navigation": {
+        "home": "Home",
+        "dashboard": "Dashboard",
+        "expenses": "Expenses",
+        "reports": "Reports",
+        "sustainability": "Sustainability",
+        "analytics": "Analytics",
+        "integrations": "Integrations",
+        "investors": "Investors",
+        "settings": "Settings",
+        "profile": "Profile",
+        "support": "Support",
+        "help": "Help",
+        "documentation": "Documentation",
+        "contact": "Contact",
+        "about": "About",
+        "portfolio": "Portfolio",
+        "bank_portfolio": "Bank Portfolio",
+        "investment_portfolio": "Investment Portfolio"
+    },
+    "actions": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "edit": "Edit",
+        "close": "Close",
+        "search": "Search",
+        "filter": "Filter",
+        "export": "Export",
+        "import": "Import",
+        "confirm": "Confirm",
+        "back": "Back",
+        "next": "Next",
+        "previous": "Previous",
+        "submit": "Submit",
+        "retry": "Retry",
+        "refresh": "Refresh",
+        "select": "Select",
+        "upload": "Upload",
+        "download": "Download",
+        "copy": "Copy",
+        "share": "Share",
+        "create": "Create",
+        "add": "Add",
+        "remove": "Remove",
+        "update": "Update",
+        "view": "View",
+        "change_language": "Change language",
+        "print": "Print",
+        "copied": "Copied",
+        "open": "Open",
+        "preview": "Preview"
+    },
+    "status": {
+        "loading": "Loading...",
+        "success": "Success",
+        "error": "Error",
+        "warning": "Warning",
+        "info": "Information",
+        "pending": "Pending",
+        "processing": "Processing...",
+        "completed": "Completed",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "active": "Active",
+        "inactive": "Inactive",
+        "draft": "Draft",
+        "published": "Published",
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "online": "Online",
+        "offline": "Offline",
+        "connected": "Connected",
+        "disconnected": "Disconnected",
+        "available": "Available",
+        "unavailable": "Unavailable"
+    },
+    "common_words": {
+        "yes": "Yes",
+        "no": "No",
+        "all": "All",
+        "none": "None",
+        "other": "Other",
+        "ok": "OK",
+        "welcome": "Welcome to Cosmo",
+        "copied": "Copied",
+        "name": "Name",
+        "description": "Description",
+        "type": "Type",
+        "category": "Category",
+        "status": "Status",
+        "date": "Date",
+        "time": "Time",
+        "user": "User",
+        "users": "Users",
+        "company": "Company",
+        "organization": "Organization",
+        "project": "Project",
+        "task": "Task",
+        "file": "File",
+        "folder": "Folder",
+        "document": "Document",
+        "image": "Image",
+        "video": "Video",
+        "audio": "Audio",
+        "data": "Data",
+        "report": "Report",
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "amount": "Amount",
+        "quantity": "Quantity",
+        "price": "Price",
+        "cost": "Cost",
+        "value": "Value",
+        "budget": "Budget",
+        "expense": "Expense",
+        "income": "Income",
+        "profit": "Profit",
+        "loss": "Loss"
+    },
+    "forms": {
+        "required": "Required",
+        "optional": "Optional",
+        "placeholder": "Enter...",
+        "select_option": "Select an option",
+        "email": "Email",
+        "password": "Password",
+        "confirm_password": "Confirm password",
+        "first_name": "First name",
+        "last_name": "Last name",
+        "phone": "Phone",
+        "address": "Address",
+        "city": "City",
+        "country": "Country",
+        "postal_code": "Postal code",
+        "comments": "Comments",
+        "notes": "Notes",
+        "message": "Message",
+        "subject": "Subject",
+        "title": "Title"
+    },
+    "currency": {
+        "eur": "€",
+        "usd": "$",
+        "gbp": "£",
+        "amount_in": "Amount in",
+        "total_cost": "Total cost",
+        "unit_price": "Unit price"
+    },
+    "time": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "tomorrow": "Tomorrow",
+        "this_week": "This week",
+        "last_week": "Last week",
+        "next_week": "Next week",
+        "this_month": "This month",
+        "last_month": "Last month",
+        "next_month": "Next month",
+        "this_year": "This year",
+        "last_year": "Last year",
+        "minutes": "Minutes",
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months",
+        "years": "Years"
+    },
+    "auth": {
+        "login": "Login",
+        "logout": "Logout",
+        "register": "Register",
+        "sign_in": "Sign in",
+        "sign_out": "Sign out",
+        "sign_up": "Sign up",
+        "forgot_password": "Forgot password",
+        "reset_password": "Reset password",
+        "change_password": "Change password",
+        "current_password": "Current password",
+        "new_password": "New password",
+        "remember_me": "Remember me"
+    },
+    "header": {
+        "hello": "Hello"
+    },
+    "errors": {
+        "notFound": "Not found",
+        "unauthorized": "Unauthorized",
+        "forbidden": "Forbidden",
+        "serverError": "Server error",
+        "networkError": "Network error",
+        "validation_error": "Validation error",
+        "required_field": "This field is required",
+        "invalid_email": "Invalid email format",
+        "password_too_short": "Password too short",
+        "passwords_not_match": "Passwords do not match",
+        "something_went_wrong": "Something went wrong",
+        "please_try_again": "Please try again",
+        "operation_failed": "Operation failed",
+        "access_denied": "Access denied"
+    },
+    "footer": {
+        "terms": "Terms and conditions",
+        "privacy": "Privacy policy",
+        "cookies": "Cookie policy",
+        "copyright": "© {year} Cosmo. All rights reserved.",
+        "version": "Version",
+        "description": "Automating sustainable finance for companies committed to the planet.",
+        "resources": "Resources",
+        "product": "Product",
+        "company": "Company",
+        "support": "Support",
+        "about": "About",
+        "contact": "Contact",
+        "blog": "Blog",
+        "documentation": "Documentation",
+        "success_stories": "Success Stories",
+        "community": "Community",
+        "features": "Features",
+        "pricing": "Pricing",
+        "integrations": "Integrations",
+        "api": "API",
+        "careers": "Careers",
+        "press": "Press",
+        "partners": "Partners",
+        "legal": "Legal",
+        "sales": "Sales",
+        "demo": "Demo"
+    },
+    "landing": {
+        "hero": {
+            "title": "Empowering the Future of",
+            "title_highlight": "Sustainable Finance",
+            "subtitle": "We bridge sustainability and finance with the digital infrastructure, data, and insights needed to accelerate capital flows into impactful projects",
+            "cta_primary": "Get Started for Free",
+            "cta_secondary": "Watch Demo",
+            "watch_demo": "Watch demonstration"
+        },
+        "metrics": {
+            "esg_reports": {
+                "title": "ESG Reports Generated",
+                "value": "75%",
+                "subtitle": "Faster than traditional methods"
+            },
+            "green_capital": {
+                "title": "Green Capital Connected",
+                "value": "$2.5B+",
+                "subtitle": "In sustainable financing"
+            },
+            "companies": {
+                "title": "Companies Empowered",
+                "value": "500+",
+                "subtitle": "Across 15 countries"
+            }
+        },
+        "solutions": {
+            "title": "Our Solutions",
+            "subtitle": "Comprehensive tools for every stage of your sustainability journey",
+            "esg_reporting": {
+                "title": "ESG Reporting Made Effortless",
+                "description": "Reduce reporting time by up to 75%. Cosmo leverages advanced AI to integrate financial and sustainability data, classifying it in accordance with leading international frameworks.",
+                "features": [
+                    "SFDR Compliance",
+                    "IFRS S1 & S2",
+                    "ICMA Standards",
+                    "GHG Accounting"
+                ],
+                "automated_features": "Automated Features:",
+                "automated_description": "Taxonomy classification, emissions accounting, social impact analysis, and governance structure evaluation."
+            },
+            "green_financing": {
+                "title": "Unlock Green Capital",
+                "description": "Connect directly with verified green investors and access preferential financing. Standardize sustainability disclosures to meet investor requirements.",
+                "benefits": [
+                    "Connect with green lenders & impact investors",
+                    "Showcase environmental performance data",
+                    "Green bond & sustainability-linked loan support",
+                    "Access to preferential lending terms"
+                ]
+            },
+            "portfolio_builder": {
+                "title": "Portfolio Builder for Investors",
+                "description": "Design, monitor, and optimize sustainable investment portfolios. Perfect for structuring green bonds and evaluating climate risk.",
+                "features": [
+                    "Curate impact-driven portfolios with ESG criteria",
+                    "Project-level due diligence for green assets",
+                    "Green bond mapping & compliance monitoring",
+                    "Real-time impact & risk dashboard"
+                ]
+            },
+            "risk_analysis": {
+                "title": "ESG Risk Analysis",
+                "description": "Turn ESG risks into strategic advantages with data-driven assessments and tailored recommendations across your entire value chain.",
+                "ghg_emissions": {
+                    "title": "GHG Emissions",
+                    "description": "Scopes 1, 2, and 3 quantification"
+                },
+                "social_impact": {
+                    "title": "Social Impact",
+                    "description": "Labor practices & community engagement"
+                },
+                "governance": {
+                    "title": "Governance",
+                    "description": "Board independence & compliance analysis"
+                }
+            }
+        },
+        "green_tracking": {
+            "title": "Green Expense Tracking",
+            "subtitle": "Monitor your sustainable CAPEX and OPEX with precision, transparency, and regulatory alignment",
+            "transparency_title": "Complete Financial Transparency",
+            "features": [
+                "Tag and classify sustainable expenses by environmental/social impact",
+                "Link expenses directly to green portfolios and projects",
+                "Real-time updates with Excel/API integration",
+                "Automated compliance reporting for green bonds and taxonomies"
+            ],
+            "stats": {
+                "companies_tracking": {
+                    "label": "Companies Tracking",
+                    "value": "200+"
+                },
+                "green_capex": {
+                    "label": "Green CAPEX Monitored",
+                    "value": "$500M+"
+                },
+                "compliance_rate": {
+                    "label": "Compliance Rate",
+                    "value": "99.8%"
+                }
+            },
+            "dashboard": {
+                "title": "Sample CAPEX/OPEX Dashboard",
+                "green_capex": {
+                    "title": "Green CAPEX",
+                    "description": "Clean technology investments",
+                    "value": "$2.4M",
+                    "change": "+12% vs Q3"
+                },
+                "sustainable_opex": {
+                    "title": "Sustainable OPEX",
+                    "description": "Operational green expenses",
+                    "value": "$850K",
+                    "change": "+8% vs Q3"
+                },
+                "taxonomy_alignment": {
+                    "title": "Taxonomy Alignment",
+                    "description": "EU & Colombia standards",
+                    "value": "87%",
+                    "status": "Fully compliant"
+                }
+            }
+        },
+        "segments": {
+            "title": "Who We Serve",
+            "subtitle": "Tailored solutions for every stakeholder in the sustainable finance ecosystem",
+            "companies": {
+                "title": "Companies",
+                "subtitle": "From SMEs to Corporations",
+                "benefits": [
+                    "Demonstrate sustainability investments",
+                    "Access green financing opportunities",
+                    "Prepare for ESG reporting requirements",
+                    "Connect with impact investors"
+                ],
+                "cta": "Start Tracking Your Impact"
+            },
+            "investors": {
+                "title": "Investors",
+                "subtitle": "Impact & Climate Funds",
+                "benefits": [
+                    "Build sustainable investment portfolios",
+                    "Monitor fund allocation in real-time",
+                    "Ensure taxonomy compliance",
+                    "Generate impact reports"
+                ],
+                "cta": "Explore Portfolio Tools"
+            },
+            "banks": {
+                "title": "Banks & Financial Institutions",
+                "subtitle": "Leading Sustainable Finance",
+                "benefits": [
+                    "Structure green loans and bonds",
+                    "Monitor use-of-proceeds",
+                    "Meet regulatory requirements",
+                    "Develop new green products"
+                ],
+                "cta": "Build Green Products"
+            }
+        },
+        "about": {
+            "title": "About Cosmo",
+            "description": "We believe finance has the power to shape a better, more sustainable world. That's why we're building the tools and connections that enable investors, companies, and financial institutions to align capital with climate action and social impact.",
+            "mission": {
+                "title": "Our Mission",
+                "description": "Accelerate the global transition to a sustainable economy by equipping market actors with digital infrastructure, data, and insights."
+            },
+            "vision": {
+                "title": "Our Vision",
+                "description": "A world where capital flows naturally toward sustainability — because it's measurable, trustworthy, and strategically aligned."
+            },
+            "cta": "Join Our Mission"
+        },
+        "values": {
+            "title": "Our Values",
+            "subtitle": "The principles that guide everything we do",
+            "purpose_driven": {
+                "title": "Purpose-driven Impact",
+                "description": "Everything designed for meaningful environmental & social value"
+            },
+            "transparency": {
+                "title": "Radical Transparency",
+                "description": "Clarity and traceability in every data point and decision"
+            },
+            "collaboration": {
+                "title": "Collaboration by Conviction",
+                "description": "Building networks across sectors and communities"
+            },
+            "data_driven": {
+                "title": "Data-driven Action",
+                "description": "Complex information into actionable intelligence"
+            }
+        },
+        "cta_section": {
+            "title": "Ready to Transform Your Sustainable Finance Journey?",
+            "subtitle": "Join hundreds of companies, investors, and financial institutions already building the future of sustainable finance with Cosmo.",
+            "cta_primary": "Start Your Free Trial",
+            "cta_secondary": "Schedule a Demo",
+            "offers": {
+                "no_setup": {
+                    "title": "No Setup Fees",
+                    "description": "Get started immediately"
+                },
+                "free_trial": {
+                    "title": "14-Day Free Trial",
+                    "description": "Full access to all features"
+                },
+                "expert_support": {
+                    "title": "Expert Support",
+                    "description": "Onboarding & training included"
+                }
+            }
+        },
+        "contact": {
+            "title": "Get in Touch",
+            "subtitle": "Have questions? We'd love to hear from you.",
+            "organization_name": "Organization Name",
+            "contact_name": "Contact Name",
+            "contact_email": "Email Address",
+            "message": "Message",
+            "send": "Send Message",
+            "sending": "Sending...",
+            "success": "Message sent successfully!",
+            "error": "Could not send form",
+            "unknown_error": "Unknown error",
+            "required": "*",
+            "placeholder": {
+                "organization": "Your company name",
+                "name": "Your full name",
+                "email": "your@email.com",
+                "message": "Tell us about your sustainability goals..."
+            }
+        },
+        "features": {
+            "title": "Why choose Cosmo?",
+            "subtitle": "Our comprehensive platform transforms how companies manage their sustainable finances"
+        }
+    }
+}

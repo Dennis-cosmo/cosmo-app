@@ -231,14 +231,14 @@ jobs:
           }
 
           # Verificar endpoints
-          check_endpoint "https://116.203.234.222" "Frontend (HTTPS)"
-          check_endpoint "https://116.203.234.222/health" "API Health (HTTPS)"
+          check_endpoint "https://simplycosmo.com" "Frontend (HTTPS)"
+          check_endpoint "https://simplycosmo.com/health" "API Health (HTTPS)"
 
-          # Fallback a HTTP si HTTPS falla
+          # Fallback a IP si el dominio falla
           if [ $? -ne 0 ]; then
-            echo "⚠️ HTTPS failed, trying HTTP as fallback..."
-            check_endpoint "http://116.203.234.222" "Frontend (HTTP Fallback)"
-            check_endpoint "http://116.203.234.222/health" "API Health (HTTP Fallback)"
+            echo "⚠️ Domain failed, trying IP with SSL bypass..."
+            check_endpoint "http://116.203.234.222" "Frontend (HTTP via IP)"
+            check_endpoint "http://116.203.234.222/health" "API Health (HTTP via IP)"
           fi
 
           if [ $? -eq 0 ]; then

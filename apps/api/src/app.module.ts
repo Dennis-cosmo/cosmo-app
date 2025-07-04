@@ -34,7 +34,7 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
       // En producción (docker), usa la ruta provista por el volumen.
       envFilePath:
         process.env.NODE_ENV === "production" ? ".env" : "../../.env",
-    }), 
+    }),
 
     // Conexión a la base de datos
     TypeOrmModule.forRootAsync({

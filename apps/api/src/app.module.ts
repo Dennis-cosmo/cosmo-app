@@ -34,7 +34,7 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
       // En producción (docker), usa la ruta provista por el volumen.
       envFilePath:
         process.env.NODE_ENV === "production" ? ".env" : "../../.env",
-    }),
+    }), 
 
     // Conexión a la base de datos
     TypeOrmModule.forRootAsync({
@@ -44,10 +44,10 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
         type: "postgres",
         host: configService.get<string>("DATABASE_HOST") || "localhost",
         port: parseInt(configService.get<string>("DATABASE_PORT") || "5432"),
-        username: configService.get<string>("DATABASE_USERNAME") || "postgres",
+        username: configService.get<string>("DATABASE_USER") || "postgres",
         password:
           configService.get<string>("DATABASE_PASSWORD") || "postgres123",
-        database: configService.get<string>("DATABASE_NAME") || "cosmo_dev",
+        database: configService.get<string>("DATABASE_DB") || "cosmo_dev",
         entities: [
           User,
           Expense,

@@ -1,24 +1,8 @@
 name: 🚀 Deploy to Hetzner Production
 
 on:
-      - name: 🔒 Setup SSL certificates
-        run: |
-          echo "🔒 Setting up SSL certificates on Hetzner server..."
-          ssh root@116.203.234.222 << 'SSL_EOF'
-            cd /app
-            
-            # Verificar si ya existen certificados SSL
-            if [ -d "/mnt/hetzner-volume/ssl/letsencrypt/live/simplycosmo.com" ]; then
-              echo "✅ SSL certificates already exist"
-              ls -la /mnt/hetzner-volume/ssl/letsencrypt/live/simplycosmo.com/
-            else
-              echo "📋 SSL certificates not found, will be set up after file copy"
-              # Crear directorio para SSL si no existe
-              mkdir -p /mnt/hetzner-volume/ssl
-            fi
-          SSL_EOF
-
-      - name: 🚀 Deploy to Hetzneres: [main]
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [closed]
@@ -249,7 +233,7 @@ jobs:
           # Verificar endpoints
           check_endpoint "https://116.203.234.222" "Frontend (HTTPS)"
           check_endpoint "https://116.203.234.222/health" "API Health (HTTPS)"
-          
+
           # Fallback a HTTP si HTTPS falla
           if [ $? -ne 0 ]; then
             echo "⚠️ HTTPS failed, trying HTTP as fallback..."

@@ -270,7 +270,12 @@ const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: 
     });
 };
 
-  // Function to get translated options
+export default function RegisterForm() {
+  const router = useRouter();
+  const { t } = useI18n();
+  const [step, setStep] = useState(1);
+  
+  // Functions to get translated options (moved inside component to access t hook)
   const getCompanySizeOptions = () => [
     { value: "", label: t("auth.register_form.options.company_sizes.select") },
     { value: "1-10", label: t("auth.register_form.options.company_sizes.1-10") },
@@ -435,11 +440,6 @@ const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: 
       ),
     },
   });
-
-export default function RegisterForm() {
-  const router = useRouter();
-  const { t } = useI18n();
-  const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [generalError, setGeneralError] = useState("");
@@ -1629,7 +1629,7 @@ export default function RegisterForm() {
           Países de operación *
         </label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {operatingCountryOptions.map((country) => (
+          {getOperatingCountryOptions().map((country) => (
             <label
               key={country.value}
               className="flex items-center space-x-2 cursor-pointer"
@@ -1775,7 +1775,7 @@ export default function RegisterForm() {
           Países de operación *
         </label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {operatingCountryOptions.map((country) => (
+          {getOperatingCountryOptions().map((country) => (
             <label
               key={country.value}
               className="flex items-center space-x-2 cursor-pointer"
@@ -1947,7 +1947,7 @@ export default function RegisterForm() {
           Países de operación *
         </label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {operatingCountryOptions.map((country) => (
+          {getOperatingCountryOptions().map((country) => (
             <label
               key={country.value}
               className="flex items-center space-x-2 cursor-pointer"
@@ -2053,7 +2053,7 @@ export default function RegisterForm() {
           Productos estructurados sostenibles *
         </label>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {structuredProductsOptions.map((product) => (
+          {getStructuredProductsOptions().map((product) => (
             <label
               key={product.value}
               className="flex items-center space-x-3 p-4 border border-emerald-900/20 rounded-lg hover:bg-emerald-500/10 cursor-pointer transition-all duration-200 bg-cosmo-800/30 backdrop-blur-sm"
@@ -2232,7 +2232,7 @@ export default function RegisterForm() {
           onChange={handleChange}
           className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
         >
-          {sustainabilityLevelOptions.map((option) => (
+          {getSustainabilityLevelOptions().map((option) => (
             <option
               key={option.value}
               value={option.value}
@@ -2249,7 +2249,7 @@ export default function RegisterForm() {
           Objetivos de sostenibilidad
         </label>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {sustainabilityGoalsOptions.map((goal) => (
+          {getSustainabilityGoalsOptions().map((goal) => (
             <label
               key={goal.value}
               className="flex items-center space-x-3 p-4 border border-emerald-900/20 rounded-lg hover:bg-emerald-500/10 cursor-pointer transition-all duration-200 bg-cosmo-800/30 backdrop-blur-sm"
@@ -2277,7 +2277,7 @@ export default function RegisterForm() {
           Certificaciones actuales
         </label>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {certificationsOptions.map((cert) => (
+          {getCertificationsOptions().map((cert) => (
             <label
               key={cert.value}
               className="flex items-center space-x-3 p-4 border border-emerald-900/20 rounded-lg hover:bg-emerald-500/10 cursor-pointer transition-all duration-200 bg-cosmo-800/30 backdrop-blur-sm"
@@ -2310,7 +2310,7 @@ export default function RegisterForm() {
           onChange={handleChange}
           className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
         >
-          {budgetRangeOptions.map((option) => (
+          {getBudgetRangeOptions().map((option) => (
             <option
               key={option.value}
               value={option.value}
@@ -2360,7 +2360,7 @@ export default function RegisterForm() {
             <span className="text-white/70">Tipo de registro:</span>
             <span className="font-medium text-white">
               {formData.registrationType &&
-                registrationTypeInfo[
+                getRegistrationTypeInfo()[
                   formData.registrationType as RegistrationType
                 ]?.title}
             </span>

@@ -3,8 +3,11 @@
 import Link from "next/link";
 import RegisterForm from "./RegisterForm";
 import LogoPrincipal from "../logos/LogoPrincipal";
+import { useI18n } from "../../providers/I18nProvider";
 
 export default function RegisterPageContent() {
+  const { t } = useI18n();
+  
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left Panel - Decorative - Sticky with height minus header */}
@@ -31,10 +34,10 @@ export default function RegisterPageContent() {
             />
           </div>
           <h2 className="text-4xl font-bold text-white mb-6">
-            Crea tu cuenta en Cosmo
+            {t("auth.register_page.title")}
           </h2>
           <p className="text-emerald-200/80 text-lg">
-            Únete a la revolución de las finanzas sostenibles.
+            {t("auth.register_page.subtitle")}
           </p>
         </div>
       </div>
@@ -54,10 +57,10 @@ export default function RegisterPageContent() {
 
             <div className="text-center mb-8">
               <h1 className="text-2xl font-bold text-white mb-2">
-                Crea tu cuenta
+                {t("auth.register_page.create_account")}
               </h1>
               <p className="text-emerald-200/60">
-                Completa el formulario para empezar
+                {t("auth.register_page.form_description")}
               </p>
             </div>
 
@@ -67,12 +70,12 @@ export default function RegisterPageContent() {
 
             <div className="mt-6 text-center">
               <p className="text-gray-400">
-                ¿Ya tienes una cuenta?{" "}
+                {t("auth.register_page.already_have_account")} {" "}
                 <Link
                   href="/auth/login"
                   className="font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
                 >
-                  Inicia sesión aquí
+                  {t("auth.register_page.login_here")}
                 </Link>
               </p>
             </div>

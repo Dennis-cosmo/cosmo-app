@@ -10,6 +10,7 @@ import { TermsModal } from "../modals/TermsModal";
 import { PrivacyModal } from "../modals/PrivacyModal";
 import { Button } from "../ui/Button";
 import { signIn } from "next-auth/react";
+import { useI18n } from "../../providers/I18nProvider";
 
 // Enums para tipos de registro
 enum RegistrationType {

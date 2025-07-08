@@ -6,10 +6,12 @@ import { useSession } from "next-auth/react";
 import DirectLoginForm from "./DirectLoginForm";
 import LogoPrincipal from "../logos/LogoPrincipal";
 import IconPrincipal from "../logos/IconPrincipal";
+import { useI18n } from "../../providers/I18nProvider";
 
 export default function LoginPageContent() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { t } = useI18n();
 
   // Si el usuario ya está autenticado, redirigir según su tipo
   useEffect(() => {
@@ -51,11 +53,10 @@ export default function LoginPageContent() {
             />
           </div>
           <h2 className="text-4xl font-bold text-white mb-6">
-            Gestiona la sostenibilidad de tu empresa
+            {t("auth.login_page.title")}
           </h2>
           <p className="text-emerald-200/80 text-lg">
-            Analiza, mide y mejora tu impacto ambiental con nuestra plataforma
-            inteligente.
+            {t("auth.login_page.subtitle")}
           </p>
         </div>
       </div>
@@ -74,10 +75,10 @@ export default function LoginPageContent() {
 
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold text-white mb-2">
-              ¡Bienvenido de nuevo!
+              {t("auth.login_page.welcome_back")}
             </h1>
             <p className="text-emerald-200/60">
-              Inicia sesión para acceder a tu dashboard
+              {t("auth.login_page.login_description")}
             </p>
           </div>
 
@@ -87,7 +88,7 @@ export default function LoginPageContent() {
                 <div className="inline-flex items-center gap-2">
                   <div className="animate-spin rounded-full h-5 w-5 border-2 border-emerald-400 border-t-transparent"></div>
                   <span className="text-emerald-200/60">
-                    Verificando sesión...
+                    {t("auth.login_page.checking_session")}
                   </span>
                 </div>
               </div>
@@ -99,10 +100,10 @@ export default function LoginPageContent() {
                   className="mx-auto text-emerald-400"
                 />
                 <p className="text-emerald-400 font-medium">
-                  Sesión iniciada correctamente
+                  {t("auth.login_page.login_successful")}
                 </p>
                 <p className="text-emerald-200/60">
-                  Redirigiendo al dashboard...
+                  {t("auth.login_page.redirecting")}
                 </p>
               </div>
             ) : (
@@ -112,12 +113,12 @@ export default function LoginPageContent() {
 
           <div className="text-center mt-6">
             <p className="text-emerald-200/60">
-              ¿No tienes una cuenta?
+              {t("auth.login_page.no_account")} {" "}
               <a
                 href="/auth/register"
                 className="text-emerald-400 hover:text-emerald-300 transition-colors duration-200"
               >
-                Regístrate aquí
+                {t("auth.login_page.register_here")}
               </a>
             </p>
           </div>

@@ -194,7 +194,312 @@
         "change_password": "Change password",
         "current_password": "Current password",
         "new_password": "New password",
-        "remember_me": "Remember me"
+        "remember_me": "Remember me",
+        "login_page": {
+            "title": "Manage your company's sustainability",
+            "subtitle": "Analyze, measure and improve your environmental impact with our intelligent platform.",
+            "welcome_back": "Welcome back!",
+            "login_description": "Sign in to access your dashboard",
+            "checking_session": "Checking session...",
+            "login_successful": "Successfully logged in",
+            "redirecting": "Redirecting to dashboard...",
+            "no_account": "Don't have an account?",
+            "register_here": "Register here"
+        },
+        "login_form": {
+            "email_label": "Email",
+            "password_label": "Password",
+            "email_placeholder": "your@email.com",
+            "password_placeholder": "••••••••",
+            "invalid_credentials": "Invalid credentials",
+            "login_error": "Login error. Please try again.",
+            "logging_in": "Signing in...",
+            "login_button": "Sign in",
+            "test_credentials": "Test credentials:",
+            "test_email": "Email: test@test.com",
+            "test_password": "Password: Password123!"
+        },
+        "register_page": {
+            "title": "Create your Cosmo account",
+            "subtitle": "Join the sustainable finance revolution.",
+            "create_account": "Create your account",
+            "form_description": "Complete the form to get started",
+            "already_have_account": "Already have an account?",
+            "login_here": "Sign in here"
+        },
+        "register_form": {
+            "step_titles": {
+                "type": "Type",
+                "account": "Account",
+                "company": "Company",
+                "bank": "Bank",
+                "investment": "Investment",
+                "taxonomy": "Taxonomy",
+                "sustainability": "Sustainability",
+                "products": "Products",
+                "documentation": "Documentation",
+                "verification": "Verification"
+            },
+            "step_descriptions": {
+                "type": "Select registration type",
+                "account": "Account information",
+                "company": "Company details",
+                "bank": "Institution details",
+                "investment": "Fund details",
+                "taxonomy": "Activity classification",
+                "sustainability": "Goals and certifications",
+                "products": "Structured products",
+                "documentation": "KYC and certifications",
+                "verification": "Terms and conditions"
+            },
+            "registration_types": {
+                "company": {
+                    "title": "Company Registration",
+                    "description": "For companies looking to classify and report their activities according to EU taxonomy"
+                },
+                "bank": {
+                    "title": "Bank Registration",
+                    "description": "For financial institutions offering sustainable structured products"
+                },
+                "investment": {
+                    "title": "Investment Registration",
+                    "description": "For investment funds and managers specialized in sustainable investment"
+                }
+            },
+            "form_labels": {
+                "first_name": "First name",
+                "last_name": "Last name",
+                "email": "Email",
+                "password": "Password",
+                "confirm_password": "Confirm password",
+                "organization_name": "Organization name",
+                "company_name": "Company name",
+                "bank_name": "Bank name",
+                "fund_name": "Fund name",
+                "authorized_representative": "Authorized representative",
+                "operating_countries": "Operating countries",
+                "company_legal_name": "Legal company name",
+                "tax_id": "Tax ID",
+                "company_size": "Company size",
+                "industry": "Industry",
+                "website": "Website",
+                "address": "Address",
+                "representative_position": "Representative position",
+                "regulatory_license": "Regulatory license",
+                "investment_type": "Investment type",
+                "legal_entity_registration": "Legal entity registration",
+                "ultimate_beneficiary_owner": "Ultimate beneficial owner",
+                "esg_certification_path": "ESG certification path"
+            },
+            "placeholders": {
+                "first_name": "Your first name",
+                "last_name": "Your last name",
+                "email": "your@email.com",
+                "password": "••••••••",
+                "company_name": "Commercial name",
+                "bank_name": "Bank name",
+                "fund_name": "Fund name",
+                "legal_name": "Legal/fiscal name",
+                "tax_id": "A12345678",
+                "website": "https://yourcompany.com",
+                "address": "Complete company address",
+                "authorized_representative": "Name of authorized representative",
+                "representative_position": "Director, Manager, etc.",
+                "regulatory_license": "License number or authorization",
+                "investment_fund": "Investment fund name",
+                "legal_registration": "Legal regulator registration number",
+                "beneficial_owner": "Full name of ultimate beneficiary",
+                "esg_certification": "Describe your ESG certification strategy and standards you follow"
+            },
+            "buttons": {
+                "previous": "Previous",
+                "next": "Next",
+                "create_account": "Create account",
+                "registering": "Registering...",
+                "change_registration_type": "Change registration type"
+            },
+            "validation_errors": {
+                "email_required": "Please enter a valid email",
+                "password_min_length": "Password must be at least 8 characters",
+                "passwords_not_match": "Passwords do not match",
+                "first_name_required": "First name must be at least 2 characters",
+                "last_name_required": "Last name must be at least 2 characters",
+                "registration_type_required": "You must select a registration type",
+                "organization_name_required": "Organization name is required",
+                "company_name_required": "Company name is required",
+                "bank_name_required": "Bank name is required",
+                "fund_name_required": "Fund name is required",
+                "authorized_representative_required": "Authorized representative is required",
+                "operating_countries_required": "You must select at least one country",
+                "representative_position_required": "Representative position is required",
+                "structured_products_required": "You must select at least one product",
+                "investment_type_required": "Investment type is required",
+                "accept_terms_required": "You must accept the terms and conditions",
+                "accept_privacy_required": "You must accept the privacy policy",
+                "invalid_url": "Please enter a valid URL"
+            },
+            "options": {
+                "company_sizes": {
+                    "select": "Select...",
+                    "1-10": "1-10 employees",
+                    "11-50": "11-50 employees",
+                    "51-200": "51-200 employees",
+                    "201-1000": "201-1000 employees",
+                    "1000+": "More than 1000 employees"
+                },
+                "industries": {
+                    "select": "Select...",
+                    "technology": "Technology",
+                    "manufacturing": "Manufacturing",
+                    "retail": "Retail",
+                    "finance": "Financial services",
+                    "healthcare": "Healthcare",
+                    "education": "Education",
+                    "energy": "Energy",
+                    "transportation": "Transportation",
+                    "agriculture": "Agriculture",
+                    "construction": "Construction",
+                    "consulting": "Consulting",
+                    "other": "Other"
+                },
+                "countries": {
+                    "spain": "Spain",
+                    "france": "France",
+                    "germany": "Germany",
+                    "italy": "Italy",
+                    "portugal": "Portugal",
+                    "netherlands": "Netherlands",
+                    "belgium": "Belgium",
+                    "austria": "Austria",
+                    "poland": "Poland",
+                    "colombia": "Colombia",
+                    "costa_rica": "Costa Rica",
+                    "panama": "Panama",
+                    "mexico": "Mexico",
+                    "other": "Other"
+                },
+                "structured_products": {
+                    "green_bonds": "Green bonds",
+                    "sustainability_loans": "Sustainability loans",
+                    "esg_funds": "ESG funds",
+                    "carbon_credits": "Carbon credits",
+                    "impact_investments": "Impact investments",
+                    "sustainable_derivatives": "Sustainable derivatives"
+                },
+                "investment_types": {
+                    "sustainable": "Sustainable",
+                    "transition": "Transition"
+                },
+                "sustainability_levels": {
+                    "select": "Select...",
+                    "beginner": "Beginner - Starting the sustainability journey",
+                    "intermediate": "Intermediate - Implementing some practices",
+                    "advanced": "Advanced - Established sustainability program",
+                    "leader": "Leader - Industry sustainability reference"
+                },
+                "sustainability_goals": {
+                    "carbon_reduction": "Carbon footprint reduction",
+                    "waste_reduction": "Waste reduction",
+                    "renewable_energy": "Transition to renewable energy",
+                    "water_conservation": "Water conservation",
+                    "sustainable_supply": "Sustainable supply chain",
+                    "circular_economy": "Circular economy",
+                    "esg_reporting": "ESG reporting",
+                    "employee_wellbeing": "Employee wellbeing",
+                    "community_impact": "Community impact"
+                },
+                "certifications": {
+                    "iso14001": "ISO 14001",
+                    "bcorp": "B Corp",
+                    "iso50001": "ISO 50001",
+                    "ecolabel": "EU Ecolabel",
+                    "fairtrade": "Fairtrade",
+                    "leed": "LEED",
+                    "energy_star": "Energy Star",
+                    "greenguard": "GREENGUARD",
+                    "fsc": "FSC"
+                },
+                "budget_ranges": {
+                    "select": "Select...",
+                    "less_5000": "Less than €5,000 per year",
+                    "5000_20000": "Between €5,000 and €20,000 per year",
+                    "20000_50000": "Between €20,000 and €50,000 per year",
+                    "50000_100000": "Between €50,000 and €100,000 per year",
+                    "more_100000": "More than €100,000 per year"
+                }
+            },
+            "step_content": {
+                "type_selection": {
+                    "title": "Select registration type",
+                    "description": "Choose the option that best describes your organization"
+                },
+                "basic_info": {
+                    "title": "Account information",
+                    "description": "Create your account to get started"
+                },
+                "company_info": {
+                    "title": "Company information",
+                    "description": "Provide your company details"
+                },
+                "bank_info": {
+                    "title": "Bank information",
+                    "description": "Provide your financial institution details"
+                },
+                "investment_info": {
+                    "title": "Investment information",
+                    "description": "Provide your investment fund details"
+                },
+                "taxonomy": {
+                    "title": "EU Taxonomy",
+                    "description": "Classify your company's activities according to EU taxonomy",
+                    "info_title": "Taxonomy information",
+                    "info_description": "You can select up to 3 activities that best describe your company's main operations. This will help us provide more accurate reports."
+                },
+                "structured_products": {
+                    "title": "Structured products",
+                    "description": "Select the sustainable products you offer",
+                    "products_label": "Sustainable structured products",
+                    "additional_license_label": "Additional regulatory license",
+                    "additional_license_placeholder": "Additional information about regulatory licenses or certifications"
+                },
+                "kyc_documentation": {
+                    "title": "Documentation and certifications",
+                    "description": "Additional information for KYC verification",
+                    "warning_title": "Document verification",
+                    "warning_description": "We may need to verify some of these documents during the account review process."
+                },
+                "sustainability": {
+                    "title": "Sustainability goals",
+                    "description": "Tell us about your sustainability initiatives",
+                    "maturity_level": "Sustainability maturity level",
+                    "goals": "Sustainability goals",
+                    "current_certifications": "Current certifications",
+                    "annual_budget": "Annual sustainability budget",
+                    "additional_notes": "Additional notes",
+                    "notes_placeholder": "Tell us more about your sustainability initiatives, challenges or future plans..."
+                },
+                "verification": {
+                    "title": "Verification and terms",
+                    "description": "Accept the terms to complete registration",
+                    "summary_title": "Registration summary",
+                    "summary_fields": {
+                        "type": "Registration type:",
+                        "name": "Name:",
+                        "email": "Email:",
+                        "company": "Company:",
+                        "bank": "Bank:",
+                        "fund": "Fund:",
+                        "countries": "Countries:"
+                    },
+                    "accept_terms": "I accept the {terms} of use of the platform",
+                    "accept_privacy": "I accept the {privacy} and the processing of my personal data",
+                    "terms_link": "terms and conditions",
+                    "privacy_link": "privacy policy",
+                    "completion_info_title": "Almost done!",
+                    "completion_info_description": "Once you complete registration, you will receive a confirmation email and can immediately access your dashboard."
+                }
+            }
+        }
     },
     "header": {
         "hello": "Hello"

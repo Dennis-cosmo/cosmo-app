@@ -66,38 +66,38 @@ const investmentDetailsSchema = z.object({
 });
 
 // Esquema principal de registro con validaciones condicionales
-const createRegisterSchema = (registrationType: RegistrationType | "") => {
+const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: string) => string) => {
   // Esquema base común para todos los tipos (sin refinements)
   const baseFields = {
     // Campos básicos comunes
-    email: z.string().email("Por favor, introduce un email válido"),
+    email: z.string().email(t("auth.register_form.validation_errors.email_required")),
     password: z
       .string()
-      .min(8, "La contraseña debe tener al menos 8 caracteres"),
+      .min(8, t("auth.register_form.validation_errors.password_min_length")),
     confirmPassword: z.string(),
-    firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-    lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+    firstName: z.string().min(2, t("auth.register_form.validation_errors.first_name_required")),
+    lastName: z.string().min(2, t("auth.register_form.validation_errors.last_name_required")),
 
     // Tipo de registro
     registrationType: z.nativeEnum(RegistrationType, {
-      required_error: "Debe seleccionar un tipo de registro",
+      required_error: t("auth.register_form.validation_errors.registration_type_required"),
     }),
 
     // CAMPOS COMUNES PARA TODOS LOS TIPOS
     operatingCountries: z
       .array(z.string())
-      .min(1, "Debe seleccionar al menos un país"),
+      .min(1, t("auth.register_form.validation_errors.operating_countries_required")),
 
     // Verificación
     acceptTerms: z
       .boolean()
       .refine(
         (val) => val === true,
-        "Debes aceptar los términos y condiciones"
+        t("auth.register_form.validation_errors.accept_terms_required")
       ),
     acceptPrivacy: z
       .boolean()
-      .refine((val) => val === true, "Debes aceptar la política de privacidad"),
+      .refine((val) => val === true, t("auth.register_form.validation_errors.accept_privacy_required")),
   };
 
   // Esquemas específicos según el tipo de registro
@@ -108,14 +108,14 @@ const createRegisterSchema = (registrationType: RegistrationType | "") => {
         // Campo unificado para el nombre de la organización
         organizationName: z
           .string()
-          .min(2, "El nombre de la empresa es requerido"),
+          .min(2, t("auth.register_form.validation_errors.company_name_required")),
         companyLegalName: z.string().optional(),
         taxId: z.string().optional(),
         companySize: z.string().optional(),
         industry: z.string().optional(),
         website: z
           .string()
-          .refine(urlValidator, "Por favor introduce una URL válida")
+          .refine(urlValidator, t("auth.register_form.validation_errors.invalid_url"))
           .optional()
           .or(z.literal("")),
         address: z.string().optional(),
@@ -150,7 +150,7 @@ const createRegisterSchema = (registrationType: RegistrationType | "") => {
         // Esto es clave para evitar validaciones de campos irrelevantes
       })
       .refine((data) => data.password === data.confirmPassword, {
-        message: "Las contraseñas no coinciden",
+        message: t("auth.register_form.validation_errors.passwords_not_match"),
         path: ["confirmPassword"],
       });
   }
@@ -160,21 +160,21 @@ const createRegisterSchema = (registrationType: RegistrationType | "") => {
       .object({
         ...baseFields,
         // Campo unificado para el nombre de la organización
-        organizationName: z.string().min(2, "El nombre del banco es requerido"),
+        organizationName: z.string().min(2, t("auth.register_form.validation_errors.bank_name_required")),
 
         // Campo requerido para banco
         authorizedRepresentative: z
           .string()
-          .min(2, "El representante autorizado es requerido"),
+          .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
 
         // Detalles del banco (requeridos)
         bankDetails: z.object({
           representativePosition: z
             .string()
-            .min(2, "El cargo del representante es requerido"),
+            .min(2, t("auth.register_form.validation_errors.representative_position_required")),
           structuredProducts: z
             .array(z.string())
-            .min(1, "Debe seleccionar al menos un producto"),
+            .min(1, t("auth.register_form.validation_errors.structured_products_required")),
           regulatoryLicense: z.string().optional(),
         }),
 
@@ -186,7 +186,7 @@ const createRegisterSchema = (registrationType: RegistrationType | "") => {
         // Esto es clave para evitar validaciones de campos irrelevantes
       })
       .refine((data) => data.password === data.confirmPassword, {
-        message: "Las contraseñas no coinciden",
+        message: t("auth.register_form.validation_errors.passwords_not_match"),
         path: ["confirmPassword"],
       });
   }
@@ -196,17 +196,17 @@ const createRegisterSchema = (registrationType: RegistrationType | "") => {
       .object({
         ...baseFields,
         // Campo unificado para el nombre de la organización
-        organizationName: z.string().min(2, "El nombre del fondo es requerido"),
+        organizationName: z.string().min(2, t("auth.register_form.validation_errors.fund_name_required")),
 
         // Campo requerido para inversión
         authorizedRepresentative: z
           .string()
-          .min(2, "El representante autorizado es requerido"),
+          .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
 
         // Detalles de inversión (requeridos)
         investmentDetails: z.object({
           investmentType: z.nativeEnum(InvestmentType, {
-            required_error: "El tipo de inversión es requerido",
+            required_error: t("auth.register_form.validation_errors.investment_type_required"),
           }),
           legalEntityRegistration: z.string().optional(),
           ultimateBeneficiaryOwner: z.string().optional(),
@@ -221,7 +221,7 @@ const createRegisterSchema = (registrationType: RegistrationType | "") => {
         // Esto es clave para evitar validaciones de campos irrelevantes
       })
       .refine((data) => data.password === data.confirmPassword, {
-        message: "Las contraseñas no coinciden",
+        message: t("auth.register_form.validation_errors.passwords_not_match"),
         path: ["confirmPassword"],
       });
   }
@@ -265,182 +265,180 @@ const createRegisterSchema = (registrationType: RegistrationType | "") => {
         .optional(),
     })
     .refine((data) => data.password === data.confirmPassword, {
-      message: "Las contraseñas no coinciden",
+      message: t("auth.register_form.validation_errors.passwords_not_match"),
       path: ["confirmPassword"],
     });
 };
 
-// Opciones para los campos de selección
-const companySizeOptions = [
-  { value: "", label: "Seleccionar..." },
-  { value: "1-10", label: "1-10 empleados" },
-  { value: "11-50", label: "11-50 empleados" },
-  { value: "51-200", label: "51-200 empleados" },
-  { value: "201-1000", label: "201-1000 empleados" },
-  { value: "1000+", label: "Más de 1000 empleados" },
-];
+  // Function to get translated options
+  const getCompanySizeOptions = () => [
+    { value: "", label: t("auth.register_form.options.company_sizes.select") },
+    { value: "1-10", label: t("auth.register_form.options.company_sizes.1-10") },
+    { value: "11-50", label: t("auth.register_form.options.company_sizes.11-50") },
+    { value: "51-200", label: t("auth.register_form.options.company_sizes.51-200") },
+    { value: "201-1000", label: t("auth.register_form.options.company_sizes.201-1000") },
+    { value: "1000+", label: t("auth.register_form.options.company_sizes.1000+") },
+  ];
 
-const industryOptions = [
-  { value: "", label: "Seleccionar..." },
-  { value: "technology", label: "Tecnología" },
-  { value: "manufacturing", label: "Manufactura" },
-  { value: "retail", label: "Comercio minorista" },
-  { value: "finance", label: "Servicios financieros" },
-  { value: "healthcare", label: "Salud" },
-  { value: "education", label: "Educación" },
-  { value: "energy", label: "Energía" },
-  { value: "transportation", label: "Transporte" },
-  { value: "agriculture", label: "Agricultura" },
-  { value: "construction", label: "Construcción" },
-  { value: "consulting", label: "Consultoría" },
-  { value: "other", label: "Otro" },
-];
+  const getIndustryOptions = () => [
+    { value: "", label: t("auth.register_form.options.industries.select") },
+    { value: "technology", label: t("auth.register_form.options.industries.technology") },
+    { value: "manufacturing", label: t("auth.register_form.options.industries.manufacturing") },
+    { value: "retail", label: t("auth.register_form.options.industries.retail") },
+    { value: "finance", label: t("auth.register_form.options.industries.finance") },
+    { value: "healthcare", label: t("auth.register_form.options.industries.healthcare") },
+    { value: "education", label: t("auth.register_form.options.industries.education") },
+    { value: "energy", label: t("auth.register_form.options.industries.energy") },
+    { value: "transportation", label: t("auth.register_form.options.industries.transportation") },
+    { value: "agriculture", label: t("auth.register_form.options.industries.agriculture") },
+    { value: "construction", label: t("auth.register_form.options.industries.construction") },
+    { value: "consulting", label: t("auth.register_form.options.industries.consulting") },
+    { value: "other", label: t("auth.register_form.options.industries.other") },
+  ];
 
-const operatingCountryOptions = [
-  { value: "spain", label: "España" },
-  { value: "france", label: "Francia" },
-  { value: "germany", label: "Alemania" },
-  { value: "italy", label: "Italia" },
-  { value: "portugal", label: "Portugal" },
-  { value: "netherlands", label: "Países Bajos" },
-  { value: "belgium", label: "Bélgica" },
-  { value: "austria", label: "Austria" },
-  { value: "poland", label: "Polonia" },
-  { value: "colombia", label: "Colombia" },
-  { value: "costa_rica", label: "Costa Rica" },
-  { value: "panama", label: "Panamá" },
-  { value: "mexico", label: "México" },
-  { value: "other", label: "Otro" },
-];
+  const getOperatingCountryOptions = () => [
+    { value: "spain", label: t("auth.register_form.options.countries.spain") },
+    { value: "france", label: t("auth.register_form.options.countries.france") },
+    { value: "germany", label: t("auth.register_form.options.countries.germany") },
+    { value: "italy", label: t("auth.register_form.options.countries.italy") },
+    { value: "portugal", label: t("auth.register_form.options.countries.portugal") },
+    { value: "netherlands", label: t("auth.register_form.options.countries.netherlands") },
+    { value: "belgium", label: t("auth.register_form.options.countries.belgium") },
+    { value: "austria", label: t("auth.register_form.options.countries.austria") },
+    { value: "poland", label: t("auth.register_form.options.countries.poland") },
+    { value: "colombia", label: t("auth.register_form.options.countries.colombia") },
+    { value: "costa_rica", label: t("auth.register_form.options.countries.costa_rica") },
+    { value: "panama", label: t("auth.register_form.options.countries.panama") },
+    { value: "mexico", label: t("auth.register_form.options.countries.mexico") },
+    { value: "other", label: t("auth.register_form.options.countries.other") },
+  ];
 
-const structuredProductsOptions = [
-  { value: "green_bonds", label: "Bonos verdes" },
-  { value: "sustainability_loans", label: "Préstamos de sostenibilidad" },
-  { value: "esg_funds", label: "Fondos ESG" },
-  { value: "carbon_credits", label: "Créditos de carbono" },
-  { value: "impact_investments", label: "Inversiones de impacto" },
-  { value: "sustainable_derivatives", label: "Derivados sostenibles" },
-];
+  const getStructuredProductsOptions = () => [
+    { value: "green_bonds", label: t("auth.register_form.options.structured_products.green_bonds") },
+    { value: "sustainability_loans", label: t("auth.register_form.options.structured_products.sustainability_loans") },
+    { value: "esg_funds", label: t("auth.register_form.options.structured_products.esg_funds") },
+    { value: "carbon_credits", label: t("auth.register_form.options.structured_products.carbon_credits") },
+    { value: "impact_investments", label: t("auth.register_form.options.structured_products.impact_investments") },
+    { value: "sustainable_derivatives", label: t("auth.register_form.options.structured_products.sustainable_derivatives") },
+  ];
 
-const sustainabilityLevelOptions = [
-  { value: "", label: "Seleccionar..." },
-  {
-    value: "beginner",
-    label: "Principiante - Comenzando el viaje de sostenibilidad",
-  },
-  {
-    value: "intermediate",
-    label: "Intermedio - Implementando algunas prácticas",
-  },
-  {
-    value: "advanced",
-    label: "Avanzado - Programa de sostenibilidad establecido",
-  },
-  {
-    value: "leader",
-    label: "Líder - Referente en sostenibilidad en la industria",
-  },
-];
+  const getSustainabilityLevelOptions = () => [
+    { value: "", label: t("auth.register_form.options.sustainability_levels.select") },
+    {
+      value: "beginner",
+      label: t("auth.register_form.options.sustainability_levels.beginner"),
+    },
+    {
+      value: "intermediate",
+      label: t("auth.register_form.options.sustainability_levels.intermediate"),
+    },
+    {
+      value: "advanced",
+      label: t("auth.register_form.options.sustainability_levels.advanced"),
+    },
+    {
+      value: "leader",
+      label: t("auth.register_form.options.sustainability_levels.leader"),
+    },
+  ];
 
-const sustainabilityGoalsOptions = [
-  { value: "carbon_reduction", label: "Reducción de huella de carbono" },
-  { value: "waste_reduction", label: "Reducción de residuos" },
-  { value: "renewable_energy", label: "Transición a energías renovables" },
-  { value: "water_conservation", label: "Conservación del agua" },
-  { value: "sustainable_supply", label: "Cadena de suministro sostenible" },
-  { value: "circular_economy", label: "Economía circular" },
-  { value: "esg_reporting", label: "Informes ESG" },
-  { value: "employee_wellbeing", label: "Bienestar de empleados" },
-  { value: "community_impact", label: "Impacto en la comunidad" },
-];
+  const getSustainabilityGoalsOptions = () => [
+    { value: "carbon_reduction", label: t("auth.register_form.options.sustainability_goals.carbon_reduction") },
+    { value: "waste_reduction", label: t("auth.register_form.options.sustainability_goals.waste_reduction") },
+    { value: "renewable_energy", label: t("auth.register_form.options.sustainability_goals.renewable_energy") },
+    { value: "water_conservation", label: t("auth.register_form.options.sustainability_goals.water_conservation") },
+    { value: "sustainable_supply", label: t("auth.register_form.options.sustainability_goals.sustainable_supply") },
+    { value: "circular_economy", label: t("auth.register_form.options.sustainability_goals.circular_economy") },
+    { value: "esg_reporting", label: t("auth.register_form.options.sustainability_goals.esg_reporting") },
+    { value: "employee_wellbeing", label: t("auth.register_form.options.sustainability_goals.employee_wellbeing") },
+    { value: "community_impact", label: t("auth.register_form.options.sustainability_goals.community_impact") },
+  ];
 
-const certificationsOptions = [
-  { value: "iso14001", label: "ISO 14001" },
-  { value: "bcorp", label: "B Corp" },
-  { value: "iso50001", label: "ISO 50001" },
-  { value: "ecolabel", label: "EU Ecolabel" },
-  { value: "fairtrade", label: "Fairtrade" },
-  { value: "leed", label: "LEED" },
-  { value: "energy_star", label: "Energy Star" },
-  { value: "greenguard", label: "GREENGUARD" },
-  { value: "fsc", label: "FSC" },
-];
+  const getCertificationsOptions = () => [
+    { value: "iso14001", label: t("auth.register_form.options.certifications.iso14001") },
+    { value: "bcorp", label: t("auth.register_form.options.certifications.bcorp") },
+    { value: "iso50001", label: t("auth.register_form.options.certifications.iso50001") },
+    { value: "ecolabel", label: t("auth.register_form.options.certifications.ecolabel") },
+    { value: "fairtrade", label: t("auth.register_form.options.certifications.fairtrade") },
+    { value: "leed", label: t("auth.register_form.options.certifications.leed") },
+    { value: "energy_star", label: t("auth.register_form.options.certifications.energy_star") },
+    { value: "greenguard", label: t("auth.register_form.options.certifications.greenguard") },
+    { value: "fsc", label: t("auth.register_form.options.certifications.fsc") },
+  ];
 
-const budgetRangeOptions = [
-  { value: "", label: "Seleccionar..." },
-  { value: "less_5000", label: "Menos de 5.000€ al año" },
-  { value: "5000_20000", label: "Entre 5.000€ y 20.000€ al año" },
-  { value: "20000_50000", label: "Entre 20.000€ y 50.000€ al año" },
-  { value: "50000_100000", label: "Entre 50.000€ y 100.000€ al año" },
-  { value: "more_100000", label: "Más de 100.000€ al año" },
-];
+  const getBudgetRangeOptions = () => [
+    { value: "", label: t("auth.register_form.options.budget_ranges.select") },
+    { value: "less_5000", label: t("auth.register_form.options.budget_ranges.less_5000") },
+    { value: "5000_20000", label: t("auth.register_form.options.budget_ranges.5000_20000") },
+    { value: "20000_50000", label: t("auth.register_form.options.budget_ranges.20000_50000") },
+    { value: "50000_100000", label: t("auth.register_form.options.budget_ranges.50000_100000") },
+    { value: "more_100000", label: t("auth.register_form.options.budget_ranges.more_100000") },
+  ];
 
-// Títulos y descripciones para cada tipo de registro
-const registrationTypeInfo = {
-  [RegistrationType.COMPANY]: {
-    title: "Registro de Empresa",
-    description:
-      "Para empresas que buscan clasificar y reportar sus actividades según la taxonomía de la UE",
-    icon: (
-      <svg
-        className="w-8 h-8 text-emerald-400"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-        />
-      </svg>
-    ),
-  },
-  [RegistrationType.BANK]: {
-    title: "Registro de Banco",
-    description:
-      "Para instituciones financieras que ofrecen productos estructurados sostenibles",
-    icon: (
-      <svg
-        className="w-8 h-8 text-emerald-400"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M4 7l8-4 8 4M6 7v14M18 7v14"
-        />
-      </svg>
-    ),
-  },
-  [RegistrationType.INVESTMENT]: {
-    title: "Registro de Inversión",
-    description:
-      "Para fondos de inversión y gestoras especializadas en inversión sostenible",
-    icon: (
-      <svg
-        className="w-8 h-8 text-emerald-400"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-        />
-      </svg>
-    ),
-  },
-};
+  // Títulos y descripciones para cada tipo de registro
+  const getRegistrationTypeInfo = () => ({
+    [RegistrationType.COMPANY]: {
+      title: t("auth.register_form.registration_types.company.title"),
+      description: t("auth.register_form.registration_types.company.description"),
+      icon: (
+        <svg
+          className="w-8 h-8 text-emerald-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+          />
+        </svg>
+      ),
+    },
+    [RegistrationType.BANK]: {
+      title: t("auth.register_form.registration_types.bank.title"),
+      description: t("auth.register_form.registration_types.bank.description"),
+      icon: (
+        <svg
+          className="w-8 h-8 text-emerald-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M4 7l8-4 8 4M6 7v14M18 7v14"
+          />
+        </svg>
+      ),
+    },
+    [RegistrationType.INVESTMENT]: {
+      title: t("auth.register_form.registration_types.investment.title"),
+      description: t("auth.register_form.registration_types.investment.description"),
+      icon: (
+        <svg
+          className="w-8 h-8 text-emerald-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+          />
+        </svg>
+      ),
+    },
+  });
 
 export default function RegisterForm() {
   const router = useRouter();
+  const { t } = useI18n();
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
@@ -872,7 +870,7 @@ export default function RegisterForm() {
         // Paso de selección de tipo
         return z.object({
           registrationType: z.nativeEnum(RegistrationType, {
-            required_error: "Debe seleccionar un tipo de registro",
+            required_error: t("auth.register_form.validation_errors.registration_type_required"),
           }),
         });
 
@@ -880,23 +878,23 @@ export default function RegisterForm() {
         // Paso de información básica (común para todos)
         return z
           .object({
-            email: z.string().email("Por favor, introduce un email válido"),
+            email: z.string().email(t("auth.register_form.validation_errors.email_required")),
             password: z
               .string()
-              .min(8, "La contraseña debe tener al menos 8 caracteres"),
+              .min(8, t("auth.register_form.validation_errors.password_min_length")),
             confirmPassword: z.string(),
             firstName: z
               .string()
-              .min(2, "El nombre debe tener al menos 2 caracteres"),
+              .min(2, t("auth.register_form.validation_errors.first_name_required")),
             lastName: z
               .string()
-              .min(2, "El apellido debe tener al menos 2 caracteres"),
+              .min(2, t("auth.register_form.validation_errors.last_name_required")),
             operatingCountries: z
               .array(z.string())
-              .min(1, "Debe seleccionar al menos un país"),
+              .min(1, t("auth.register_form.validation_errors.operating_countries_required")),
           })
           .refine((data) => data.password === data.confirmPassword, {
-            message: "Las contraseñas no coinciden",
+            message: t("auth.register_form.validation_errors.passwords_not_match"),
             path: ["confirmPassword"],
           });
 
@@ -906,14 +904,14 @@ export default function RegisterForm() {
           return z.object({
             organizationName: z
               .string()
-              .min(2, "El nombre de la empresa es requerido"),
+              .min(2, t("auth.register_form.validation_errors.company_name_required")),
             companyLegalName: z.string().optional(),
             taxId: z.string().optional(),
             companySize: z.string().optional(),
             industry: z.string().optional(),
             website: z
               .string()
-              .refine(urlValidator, "URL no válida")
+              .refine(urlValidator, t("auth.register_form.validation_errors.invalid_url"))
               .optional()
               .or(z.literal("")),
             address: z.string().optional(),
@@ -922,15 +920,15 @@ export default function RegisterForm() {
           return z.object({
             organizationName: z
               .string()
-              .min(2, "El nombre del banco es requerido"),
+              .min(2, t("auth.register_form.validation_errors.bank_name_required")),
             authorizedRepresentative: z
               .string()
-              .min(2, "El representante autorizado es requerido"),
+              .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
             bankDetails: z
               .object({
                 representativePosition: z
                   .string()
-                  .min(2, "El cargo del representante es requerido"),
+                  .min(2, t("auth.register_form.validation_errors.representative_position_required")),
               })
               .partial(),
           });
@@ -938,14 +936,14 @@ export default function RegisterForm() {
           return z.object({
             organizationName: z
               .string()
-              .min(2, "El nombre del fondo es requerido"),
+              .min(2, t("auth.register_form.validation_errors.fund_name_required")),
             authorizedRepresentative: z
               .string()
-              .min(2, "El representante autorizado es requerido"),
+              .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
             investmentDetails: z
               .object({
                 investmentType: z.nativeEnum(InvestmentType, {
-                  required_error: "El tipo de inversión es requerido",
+                  required_error: t("auth.register_form.validation_errors.investment_type_required"),
                 }),
               })
               .partial(),
@@ -966,7 +964,7 @@ export default function RegisterForm() {
             bankDetails: z.object({
               structuredProducts: z
                 .array(z.string())
-                .min(1, "Debe seleccionar al menos un producto"),
+                .min(1, t("auth.register_form.validation_errors.structured_products_required")),
               regulatoryLicense: z.string().optional(),
             }),
           });
@@ -997,12 +995,12 @@ export default function RegisterForm() {
           return z.object({
             acceptTerms: z
               .boolean()
-              .refine((val) => val === true, "Debes aceptar los términos"),
+              .refine((val) => val === true, t("auth.register_form.validation_errors.accept_terms_required")),
             acceptPrivacy: z
               .boolean()
               .refine(
                 (val) => val === true,
-                "Debes aceptar la política de privacidad"
+                t("auth.register_form.validation_errors.accept_privacy_required")
               ),
           });
         }
@@ -1013,12 +1011,12 @@ export default function RegisterForm() {
         return z.object({
           acceptTerms: z
             .boolean()
-            .refine((val) => val === true, "Debes aceptar los términos"),
+            .refine((val) => val === true, t("auth.register_form.validation_errors.accept_terms_required")),
           acceptPrivacy: z
             .boolean()
             .refine(
               (val) => val === true,
-              "Debes aceptar la política de privacidad"
+              t("auth.register_form.validation_errors.accept_privacy_required")
             ),
         });
 
@@ -1093,7 +1091,7 @@ export default function RegisterForm() {
         "Validando con schema específico para:",
         formData.registrationType
       );
-      const registerSchema = createRegisterSchema(formData.registrationType);
+      const registerSchema = createRegisterSchema(formData.registrationType, t);
       const validatedData = registerSchema.parse(formData);
       console.log("✅ Validación exitosa:", validatedData);
 
@@ -2618,7 +2616,8 @@ export default function RegisterForm() {
                   console.log("=== VALIDACIÓN MANUAL COMPLETA ===");
                   try {
                     const registerSchema = createRegisterSchema(
-                      formData.registrationType
+                      formData.registrationType,
+                      t
                     );
                     const validatedData = registerSchema.parse(formData);
                     console.log(

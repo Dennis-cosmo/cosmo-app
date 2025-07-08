@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Font fallbacks for when Google Fonts are not available */
+:root {
+  --font-instrument-sans:
+    "Instrument Sans", ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+body {
+  font-family: var(--font-instrument-sans);
+}
+
 /* Estilos personalizados para el scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 8px;

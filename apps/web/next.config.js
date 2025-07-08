@@ -50,15 +50,16 @@ const nextConfig = {
 
   // Configuración de rewrite para redirigir peticiones /api a la API real
   async rewrites() {
-    // Usar siempre la URL pública de la API para los rewrites.
-    // Esto funciona tanto en local como en producción porque Next.js maneja el proxy.
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    // En Docker, usar la URL interna para los rewrites (server-side)
+    // En desarrollo local sin Docker, usar localhost
+    const internalApiUrl =
+      process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
 
-    console.log("URL de la API configurada para rewrites:", apiUrl);
+    console.log("URL de la API configurada para rewrites:", internalApiUrl);
 
-    if (!apiUrl) {
+    if (!internalApiUrl) {
       console.error(
-        "Error: NEXT_PUBLIC_API_URL no está definida. Los rewrites de la API no funcionarán."
+        "Error: API_INTERNAL_URL ni NEXT_PUBLIC_API_URL están definidas. Los rewrites de la API no funcionarán."
       );
       return [];
     }
@@ -72,7 +73,7 @@ const nextConfig = {
       // Redirigimos el resto de las peticiones /api a la API real
       {
         source: "/api/:path*",
-        destination: `${apiUrl}/:path*`,
+        destination: `${internalApiUrl}/:path*`,
       },
     ];
   },

@@ -94,7 +94,7 @@ services:
       dockerfile: ./docker/web.Dockerfile
       args:
         - NODE_ENV=${NODE_ENV:-development}
-        - NEXT_PUBLIC_API_URL=http://api:4000
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
         - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
         - NEXTAUTH_URL=${NEXTAUTH_URL}
         - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}
@@ -111,9 +111,9 @@ services:
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
 
       # URL para la API. Debe ser accesible tanto desde el navegador como desde el servidor.
-      # En el entorno de Docker, esta será la URL interna del servicio de API.
+      # En desarrollo local usamos localhost, en producción será la URL externa.
       # Next.js la usará para los rewrites y para las llamadas desde el servidor.
-      - NEXT_PUBLIC_API_URL=http://api:4000
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
       # QuickBooks
       - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}

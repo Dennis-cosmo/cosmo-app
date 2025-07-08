@@ -1202,7 +1202,7 @@ export default function RegisterForm() {
 
       console.log("Datos preparados para envío:", registrationData);
 
-      const response = await fetch("/api/register", {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

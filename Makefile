@@ -167,6 +167,15 @@ docker_build: ## Build Docker containers
 docker_reset: ## Reset Docker with volume removal and rebuild
 	docker compose down -v && docker compose up -d --build
 
+docker_up_dev: ## Start Docker containers
+	docker compose -f docker-compose.dev.yml up -d
+
+docker_build_dev: ## Build Docker containers
+	docker compose -f docker-compose.dev.yml build
+
+docker_reset_dev: ## Reset Docker with volume removal and rebuild
+	docker compose -f docker-compose.dev.yml down -v && docker compose -f docker-compose.dev.yml up -d --build
+
 # ----------------------------------------
 # 🗄️ Database Operations
 # ----------------------------------------
@@ -192,11 +201,30 @@ db-create-migration: ## Create new empty migration file
 # 🗄️ Database Operations (Remote - Hetzner)
 # ----------------------------------------
 
-db-migrate-hetzner: ## Run database migrations on Hetzner server (manual)
-	@echo "🔄 Running database migrations manually on Hetzner server..."
-	@echo "ℹ️  Note: Migrations run automatically during deployment"
+db-migrate-hetzner: ## Run database migrations on Hetzner server
+	@echo "🔄 Running database migrations on Hetzner server..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-		"cd /app && yarn workspace @cosmo/database run db:migrate"
+		"cd /app && ./scripts/run-migrations.sh"
+
+db-migrate-hetzner-force: ## Force run migrations using script
+	@echo "🔄 Force running database migrations with script..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && docker compose -f docker-compose.hetzner.yml exec -T api yarn workspace @cosmo/database run db:migrate"
+
+db-sync-hetzner: ## Enable synchronize temporarily to create tables
+	@echo "🔄 Enabling database synchronization temporarily..."
+	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+		"cd /app && echo 'ENABLE_DB_SYNC=true' >> .env && docker compose -f docker-compose.hetzner.yml restart api && sleep 20 && sed -i '/ENABLE_DB_SYNC=true/d' .env && docker compose -f docker-compose.hetzner.yml restart api"
+
+db-reset-hetzner: ## Reset database (WARNING: destroys all data)
+	@echo "⚠️  WARNING: This will destroy all database data!"
+	@read -p "Are you sure? Type 'yes' to continue: " confirm; \
+	if [ "$$confirm" = "yes" ]; then \
+		ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
+			"cd /app && docker compose -f docker-compose.hetzner.yml down && rm -rf /mnt/hetzner-volume/postgres && docker compose -f docker-compose.hetzner.yml up -d"; \
+	else \
+		echo "❌ Operation cancelled"; \
+	fi
 
 db-generate-hetzner: ## Generate new migration on Hetzner server  
 	@echo "📝 Generating new migration on Hetzner server..."

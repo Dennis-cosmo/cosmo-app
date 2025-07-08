@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { AuthProvider, I18nProvider } from "../providers";
-
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-instrument-sans",
-});
+import { instrumentSans } from "../lib/fonts";
 
 export const metadata: Metadata = {
   title: "Cosmo - Plataforma de Finanzas Sostenibles",

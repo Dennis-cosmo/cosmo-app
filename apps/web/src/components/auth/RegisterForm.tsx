@@ -623,8 +623,8 @@ export default function RegisterForm() {
       return [
         {
           number: 1,
-          title: "Tipo",
-          description: "Selecciona el tipo de registro",
+          title: t("auth.register_form.step_titles.type"),
+          description: t("auth.register_form.step_descriptions.type"),
         },
       ];
     }
@@ -632,83 +632,83 @@ export default function RegisterForm() {
     switch (type) {
       case RegistrationType.COMPANY:
         return [
-          { number: 1, title: "Tipo", description: "Tipo de registro" },
+          { number: 1, title: t("auth.register_form.step_titles.type"), description: t("auth.register_form.step_descriptions.type") },
           {
             number: 2,
-            title: "Cuenta",
-            description: "Información de la cuenta",
+            title: t("auth.register_form.step_titles.account"),
+            description: t("auth.register_form.step_descriptions.account"),
           },
           {
             number: 3,
-            title: "Empresa",
-            description: "Detalles de la empresa",
+            title: t("auth.register_form.step_titles.company"),
+            description: t("auth.register_form.step_descriptions.company"),
           },
           {
             number: 4,
-            title: "Taxonomía",
-            description: "Clasificación de actividades",
+            title: t("auth.register_form.step_titles.taxonomy"),
+            description: t("auth.register_form.step_descriptions.taxonomy"),
           },
           {
             number: 5,
-            title: "Sostenibilidad",
-            description: "Objetivos y certificaciones",
+            title: t("auth.register_form.step_titles.sustainability"),
+            description: t("auth.register_form.step_descriptions.sustainability"),
           },
           {
             number: 6,
-            title: "Verificación",
-            description: "Términos y condiciones",
+            title: t("auth.register_form.step_titles.verification"),
+            description: t("auth.register_form.step_descriptions.verification"),
           },
         ];
       case RegistrationType.BANK:
         return [
-          { number: 1, title: "Tipo", description: "Tipo de registro" },
+          { number: 1, title: t("auth.register_form.step_titles.type"), description: t("auth.register_form.step_descriptions.type") },
           {
             number: 2,
-            title: "Cuenta",
-            description: "Información de la cuenta",
+            title: t("auth.register_form.step_titles.account"),
+            description: t("auth.register_form.step_descriptions.account"),
           },
           {
             number: 3,
-            title: "Banco",
-            description: "Detalles de la institución",
+            title: t("auth.register_form.step_titles.bank"),
+            description: t("auth.register_form.step_descriptions.bank"),
           },
           {
             number: 4,
-            title: "Productos",
-            description: "Productos estructurados",
+            title: t("auth.register_form.step_titles.products"),
+            description: t("auth.register_form.step_descriptions.products"),
           },
           {
             number: 5,
-            title: "Verificación",
-            description: "Términos y condiciones",
+            title: t("auth.register_form.step_titles.verification"),
+            description: t("auth.register_form.step_descriptions.verification"),
           },
         ];
       case RegistrationType.INVESTMENT:
         return [
-          { number: 1, title: "Tipo", description: "Tipo de registro" },
+          { number: 1, title: t("auth.register_form.step_titles.type"), description: t("auth.register_form.step_descriptions.type") },
           {
             number: 2,
-            title: "Cuenta",
-            description: "Información de la cuenta",
+            title: t("auth.register_form.step_titles.account"),
+            description: t("auth.register_form.step_descriptions.account"),
           },
-          { number: 3, title: "Inversión", description: "Detalles del fondo" },
+          { number: 3, title: t("auth.register_form.step_titles.investment"), description: t("auth.register_form.step_descriptions.investment") },
           {
             number: 4,
-            title: "Documentación",
-            description: "KYC y certificaciones",
+            title: t("auth.register_form.step_titles.documentation"),
+            description: t("auth.register_form.step_descriptions.documentation"),
           },
           {
             number: 5,
-            title: "Verificación",
-            description: "Términos y condiciones",
+            title: t("auth.register_form.step_titles.verification"),
+            description: t("auth.register_form.step_descriptions.verification"),
           },
         ];
       default:
         return [
           {
             number: 1,
-            title: "Tipo",
-            description: "Selecciona el tipo de registro",
+            title: t("auth.register_form.step_titles.type"),
+            description: t("auth.register_form.step_descriptions.type"),
           },
         ];
     }
@@ -1259,16 +1259,19 @@ export default function RegisterForm() {
   };
 
   // Renderizar el paso del selector de tipo de registro
-  const renderRegistrationTypeStep = () => (
-    <div className="space-y-6">
-      <div className="text-center">
-        <h2 className="text-3xl font-bold text-white mb-3">
-          Selecciona el tipo de registro
-        </h2>
-        <p className="text-white/70 text-lg">
-          Elige la opción que mejor describa tu organización
-        </p>
-      </div>
+  const renderRegistrationTypeStep = () => {
+    const registrationTypeInfo = getRegistrationTypeInfo();
+    
+    return (
+      <div className="space-y-6">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold text-white mb-3">
+            {t("auth.register_form.step_content.type_selection.title")}
+          </h2>
+          <p className="text-white/70 text-lg">
+            {t("auth.register_form.step_content.type_selection.description")}
+          </p>
+        </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {Object.entries(registrationTypeInfo).map(([key, info]) => (
@@ -1328,15 +1331,15 @@ export default function RegisterForm() {
     <div className="space-y-8">
       <div className="text-center">
         <h2 className="text-3xl font-bold text-white mb-3">
-          Información de la cuenta
+          {t("auth.register_form.step_content.basic_info.title")}
         </h2>
-        <p className="text-white/70 text-lg">Crea tu cuenta para comenzar</p>
+        <p className="text-white/70 text-lg">{t("auth.register_form.step_content.basic_info.description")}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Nombre *
+            {t("auth.register_form.form_labels.first_name")} *
           </label>
           <input
             type="text"
@@ -1346,7 +1349,7 @@ export default function RegisterForm() {
             className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
               errors.firstName ? "border-red-500/50" : ""
             }`}
-            placeholder="Tu nombre"
+            placeholder={t("auth.register_form.placeholders.first_name")}
           />
           {errors.firstName && (
             <p className="text-red-400 text-sm mt-1">{errors.firstName}</p>
@@ -1355,7 +1358,7 @@ export default function RegisterForm() {
 
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Apellido *
+            {t("auth.register_form.form_labels.last_name")} *
           </label>
           <input
             type="text"
@@ -1365,7 +1368,7 @@ export default function RegisterForm() {
             className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
               errors.lastName ? "border-red-500/50" : ""
             }`}
-            placeholder="Tu apellido"
+            placeholder={t("auth.register_form.placeholders.last_name")}
           />
           {errors.lastName && (
             <p className="text-red-400 text-sm mt-1">{errors.lastName}</p>
@@ -1375,7 +1378,7 @@ export default function RegisterForm() {
 
       <div>
         <label className="block text-white/80 text-sm font-medium mb-2">
-          Email *
+          {t("auth.register_form.form_labels.email")} *
         </label>
         <input
           type="email"
@@ -1385,7 +1388,7 @@ export default function RegisterForm() {
           className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
             errors.email ? "border-red-500/50" : ""
           }`}
-          placeholder="tu@email.com"
+          placeholder={t("auth.register_form.placeholders.email")}
         />
         {errors.email && (
           <p className="text-red-400 text-sm mt-1">{errors.email}</p>
@@ -1395,7 +1398,7 @@ export default function RegisterForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Contraseña *
+            {t("auth.register_form.form_labels.password")} *
           </label>
           <input
             type="password"
@@ -1405,7 +1408,7 @@ export default function RegisterForm() {
             className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
               errors.password ? "border-red-500/50" : ""
             }`}
-            placeholder="••••••••"
+            placeholder={t("auth.register_form.placeholders.password")}
           />
           {errors.password && (
             <p className="text-red-400 text-sm mt-1">{errors.password}</p>
@@ -1414,7 +1417,7 @@ export default function RegisterForm() {
 
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Confirmar contraseña *
+            {t("auth.register_form.form_labels.confirm_password")} *
           </label>
           <input
             type="password"
@@ -1424,7 +1427,7 @@ export default function RegisterForm() {
             className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
               errors.confirmPassword ? "border-red-500/50" : ""
             }`}
-            placeholder="••••••••"
+            placeholder={t("auth.register_form.placeholders.password")}
           />
           {errors.confirmPassword && (
             <p className="text-red-400 text-sm mt-1">
@@ -1436,10 +1439,10 @@ export default function RegisterForm() {
 
       <div>
         <label className="block text-white/80 text-sm font-medium mb-2">
-          Países de operación *
+          {t("auth.register_form.form_labels.operating_countries")} *
         </label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto bg-cosmo-800/30 border border-emerald-900/20 rounded-lg p-3">
-          {operatingCountryOptions.map((country) => (
+          {getOperatingCountryOptions().map((country) => (
             <label key={country.value} className="flex items-center space-x-2">
               <input
                 type="checkbox"
@@ -1471,10 +1474,10 @@ export default function RegisterForm() {
     <div className="space-y-8">
       <div className="text-center">
         <h2 className="text-3xl font-bold text-white mb-3">
-          Información de la empresa
+          {t("auth.register_form.step_content.company_info.title")}
         </h2>
         <p className="text-white/70 text-lg">
-          Proporciona los detalles de tu empresa
+          {t("auth.register_form.step_content.company_info.description")}
         </p>
       </div>
 
@@ -1482,10 +1485,10 @@ export default function RegisterForm() {
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
             {formData.registrationType === RegistrationType.COMPANY
-              ? "Nombre de la empresa *"
+              ? t("auth.register_form.form_labels.company_name")
               : formData.registrationType === RegistrationType.BANK
-                ? "Nombre del banco *"
-                : "Nombre del fondo *"}
+                ? t("auth.register_form.form_labels.bank_name")
+                : t("auth.register_form.form_labels.fund_name")} *
           </label>
           <input
             type="text"
@@ -1497,10 +1500,10 @@ export default function RegisterForm() {
             }`}
             placeholder={
               formData.registrationType === RegistrationType.COMPANY
-                ? "Nombre comercial"
+                ? t("auth.register_form.placeholders.company_name")
                 : formData.registrationType === RegistrationType.BANK
-                  ? "Nombre del banco"
-                  : "Nombre del fondo"
+                  ? t("auth.register_form.placeholders.bank_name")
+                  : t("auth.register_form.placeholders.fund_name")
             }
           />
           {errors.organizationName && (
@@ -1512,7 +1515,7 @@ export default function RegisterForm() {
 
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Nombre legal de la empresa
+            {t("auth.register_form.form_labels.company_legal_name")}
           </label>
           <input
             type="text"
@@ -1520,7 +1523,7 @@ export default function RegisterForm() {
             value={formData.companyLegalName}
             onChange={handleChange}
             className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
-            placeholder="Nombre legal/fiscal"
+            placeholder={t("auth.register_form.placeholders.legal_name")}
           />
         </div>
       </div>
@@ -1528,7 +1531,7 @@ export default function RegisterForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            NIF/CIF
+            {t("auth.register_form.form_labels.tax_id")}
           </label>
           <input
             type="text"
@@ -1536,13 +1539,13 @@ export default function RegisterForm() {
             value={formData.taxId}
             onChange={handleChange}
             className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
-            placeholder="A12345678"
+            placeholder={t("auth.register_form.placeholders.tax_id")}
           />
         </div>
 
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Tamaño de la empresa
+            {t("auth.register_form.form_labels.company_size")}
           </label>
           <select
             name="companySize"
@@ -1550,7 +1553,7 @@ export default function RegisterForm() {
             onChange={handleChange}
             className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
           >
-            {companySizeOptions.map((option) => (
+            {getCompanySizeOptions().map((option) => (
               <option
                 key={option.value}
                 value={option.value}
@@ -1566,7 +1569,7 @@ export default function RegisterForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Sector
+            {t("auth.register_form.form_labels.industry")}
           </label>
           <select
             name="industry"
@@ -1574,7 +1577,7 @@ export default function RegisterForm() {
             onChange={handleChange}
             className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
           >
-            {industryOptions.map((option) => (
+            {getIndustryOptions().map((option) => (
               <option
                 key={option.value}
                 value={option.value}
@@ -1588,7 +1591,7 @@ export default function RegisterForm() {
 
         <div>
           <label className="block text-white/80 text-sm font-medium mb-2">
-            Sitio web
+            {t("auth.register_form.form_labels.website")}
           </label>
           <input
             type="url"
@@ -1598,7 +1601,7 @@ export default function RegisterForm() {
             className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
               errors.website ? "border-red-500/50" : ""
             }`}
-            placeholder="https://tuempresa.com"
+            placeholder={t("auth.register_form.placeholders.website")}
           />
           {errors.website && (
             <p className="text-red-400 text-sm mt-1">{errors.website}</p>
@@ -2550,7 +2553,7 @@ export default function RegisterForm() {
                 <div className="inline-flex items-center px-6 py-4 bg-gradient-to-r from-emerald-500/10 to-emerald-600/10 border border-emerald-500/30 rounded-xl backdrop-blur-sm">
                   <div className="flex items-center justify-center w-12 h-12 bg-emerald-500/20 rounded-lg mr-4">
                     {
-                      registrationTypeInfo[
+                      getRegistrationTypeInfo()[
                         formData.registrationType as RegistrationType
                       ]?.icon
                     }
@@ -2558,7 +2561,7 @@ export default function RegisterForm() {
                   <div className="text-left">
                     <p className="text-lg font-semibold text-white">
                       {formData.registrationType &&
-                        registrationTypeInfo[
+                        getRegistrationTypeInfo()[
                           formData.registrationType as RegistrationType
                         ]?.title}
                     </p>
@@ -2567,7 +2570,7 @@ export default function RegisterForm() {
                       onClick={() => setStep(1)}
                       className="text-sm text-emerald-400 hover:text-emerald-300 underline decoration-emerald-400/50 hover:decoration-emerald-300 transition-colors duration-200"
                     >
-                      Cambiar tipo de registro
+                      {t("auth.register_form.buttons.change_registration_type")}
                     </button>
                   </div>
                 </div>
@@ -2655,7 +2658,7 @@ export default function RegisterForm() {
               variant="ghost"
               size="md"
             >
-              Anterior
+              {t("auth.register_form.buttons.previous")}
             </Button>
 
             {step < maxStep ? (
@@ -2666,7 +2669,7 @@ export default function RegisterForm() {
                 size="md"
                 className="w-auto"
               >
-                Siguiente
+                {t("auth.register_form.buttons.next")}
               </Button>
             ) : (
               <Button
@@ -2676,10 +2679,10 @@ export default function RegisterForm() {
                 variant="primary"
                 size="md"
                 loading={isLoading}
-                loadingText="Registrando..."
+                loadingText={t("auth.register_form.buttons.registering")}
                 className="w-auto"
               >
-                Crear cuenta
+                {t("auth.register_form.buttons.create_account")}
               </Button>
             )}
           </div>

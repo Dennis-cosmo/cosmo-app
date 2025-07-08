@@ -3,11 +3,11 @@
 import Link from "next/link";
 import RegisterForm from "./RegisterForm";
 import LogoPrincipal from "../logos/LogoPrincipal";
-import { useI18n } from "../../providers/I18nProvider";
+import { useI18n } from "../../providers";
 
 export default function RegisterPageContent() {
   const { t } = useI18n();
-  
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left Panel - Decorative - Sticky with height minus header */}
@@ -70,7 +70,7 @@ export default function RegisterPageContent() {
 
             <div className="mt-6 text-center">
               <p className="text-gray-400">
-                {t("auth.register_page.already_have_account")} {" "}
+                {t("auth.register_page.already_have_account")}{" "}
                 <Link
                   href="/auth/login"
                   className="font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"

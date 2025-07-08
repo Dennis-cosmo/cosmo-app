@@ -3,13 +3,11 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import Link from "next/link";
 import EUTaxonomySelector from "../ui/EUTaxonomySelector";
 import { TaxonomyActivity } from "../../data/taxonomyData";
 import { TermsModal } from "../modals/TermsModal";
 import { PrivacyModal } from "../modals/PrivacyModal";
 import { Button } from "../ui/Button";
-import { signIn } from "next-auth/react";
 import { useI18n } from "../../providers/I18nProvider";
 
 // Enums para tipos de registro
@@ -66,27 +64,41 @@ const investmentDetailsSchema = z.object({
 });
 
 // Esquema principal de registro con validaciones condicionales
-const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: string) => string) => {
+const createRegisterSchema = (
+  registrationType: RegistrationType | "",
+  t: (key: string) => string
+) => {
   // Esquema base común para todos los tipos (sin refinements)
   const baseFields = {
     // Campos básicos comunes
-    email: z.string().email(t("auth.register_form.validation_errors.email_required")),
+    email: z
+      .string()
+      .email(t("auth.register_form.validation_errors.email_required")),
     password: z
       .string()
       .min(8, t("auth.register_form.validation_errors.password_min_length")),
     confirmPassword: z.string(),
-    firstName: z.string().min(2, t("auth.register_form.validation_errors.first_name_required")),
-    lastName: z.string().min(2, t("auth.register_form.validation_errors.last_name_required")),
+    firstName: z
+      .string()
+      .min(2, t("auth.register_form.validation_errors.first_name_required")),
+    lastName: z
+      .string()
+      .min(2, t("auth.register_form.validation_errors.last_name_required")),
 
     // Tipo de registro
     registrationType: z.nativeEnum(RegistrationType, {
-      required_error: t("auth.register_form.validation_errors.registration_type_required"),
+      required_error: t(
+        "auth.register_form.validation_errors.registration_type_required"
+      ),
     }),
 
     // CAMPOS COMUNES PARA TODOS LOS TIPOS
     operatingCountries: z
       .array(z.string())
-      .min(1, t("auth.register_form.validation_errors.operating_countries_required")),
+      .min(
+        1,
+        t("auth.register_form.validation_errors.operating_countries_required")
+      ),
 
     // Verificación
     acceptTerms: z
@@ -97,7 +109,10 @@ const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: 
       ),
     acceptPrivacy: z
       .boolean()
-      .refine((val) => val === true, t("auth.register_form.validation_errors.accept_privacy_required")),
+      .refine(
+        (val) => val === true,
+        t("auth.register_form.validation_errors.accept_privacy_required")
+      ),
   };
 
   // Esquemas específicos según el tipo de registro
@@ -108,14 +123,20 @@ const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: 
         // Campo unificado para el nombre de la organización
         organizationName: z
           .string()
-          .min(2, t("auth.register_form.validation_errors.company_name_required")),
+          .min(
+            2,
+            t("auth.register_form.validation_errors.company_name_required")
+          ),
         companyLegalName: z.string().optional(),
         taxId: z.string().optional(),
         companySize: z.string().optional(),
         industry: z.string().optional(),
         website: z
           .string()
-          .refine(urlValidator, t("auth.register_form.validation_errors.invalid_url"))
+          .refine(
+            urlValidator,
+            t("auth.register_form.validation_errors.invalid_url")
+          )
           .optional()
           .or(z.literal("")),
         address: z.string().optional(),
@@ -160,21 +181,38 @@ const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: 
       .object({
         ...baseFields,
         // Campo unificado para el nombre de la organización
-        organizationName: z.string().min(2, t("auth.register_form.validation_errors.bank_name_required")),
+        organizationName: z
+          .string()
+          .min(2, t("auth.register_form.validation_errors.bank_name_required")),
 
         // Campo requerido para banco
         authorizedRepresentative: z
           .string()
-          .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
+          .min(
+            2,
+            t(
+              "auth.register_form.validation_errors.authorized_representative_required"
+            )
+          ),
 
         // Detalles del banco (requeridos)
         bankDetails: z.object({
           representativePosition: z
             .string()
-            .min(2, t("auth.register_form.validation_errors.representative_position_required")),
+            .min(
+              2,
+              t(
+                "auth.register_form.validation_errors.representative_position_required"
+              )
+            ),
           structuredProducts: z
             .array(z.string())
-            .min(1, t("auth.register_form.validation_errors.structured_products_required")),
+            .min(
+              1,
+              t(
+                "auth.register_form.validation_errors.structured_products_required"
+              )
+            ),
           regulatoryLicense: z.string().optional(),
         }),
 
@@ -196,17 +234,26 @@ const createRegisterSchema = (registrationType: RegistrationType | "", t: (key: 
       .object({
         ...baseFields,
         // Campo unificado para el nombre de la organización
-        organizationName: z.string().min(2, t("auth.register_form.validation_errors.fund_name_required")),
+        organizationName: z
+          .string()
+          .min(2, t("auth.register_form.validation_errors.fund_name_required")),
 
         // Campo requerido para inversión
         authorizedRepresentative: z
           .string()
-          .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
+          .min(
+            2,
+            t(
+              "auth.register_form.validation_errors.authorized_representative_required"
+            )
+          ),
 
         // Detalles de inversión (requeridos)
         investmentDetails: z.object({
           investmentType: z.nativeEnum(InvestmentType, {
-            required_error: t("auth.register_form.validation_errors.investment_type_required"),
+            required_error: t(
+              "auth.register_form.validation_errors.investment_type_required"
+            ),
           }),
           legalEntityRegistration: z.string().optional(),
           ultimateBeneficiaryOwner: z.string().optional(),
@@ -274,61 +321,169 @@ export default function RegisterForm() {
   const router = useRouter();
   const { t } = useI18n();
   const [step, setStep] = useState(1);
-  
+
   // Functions to get translated options (moved inside component to access t hook)
   const getCompanySizeOptions = () => [
     { value: "", label: t("auth.register_form.options.company_sizes.select") },
-    { value: "1-10", label: t("auth.register_form.options.company_sizes.1-10") },
-    { value: "11-50", label: t("auth.register_form.options.company_sizes.11-50") },
-    { value: "51-200", label: t("auth.register_form.options.company_sizes.51-200") },
-    { value: "201-1000", label: t("auth.register_form.options.company_sizes.201-1000") },
-    { value: "1000+", label: t("auth.register_form.options.company_sizes.1000+") },
+    {
+      value: "1-10",
+      label: t("auth.register_form.options.company_sizes.1-10"),
+    },
+    {
+      value: "11-50",
+      label: t("auth.register_form.options.company_sizes.11-50"),
+    },
+    {
+      value: "51-200",
+      label: t("auth.register_form.options.company_sizes.51-200"),
+    },
+    {
+      value: "201-1000",
+      label: t("auth.register_form.options.company_sizes.201-1000"),
+    },
+    {
+      value: "1000+",
+      label: t("auth.register_form.options.company_sizes.1000+"),
+    },
   ];
 
   const getIndustryOptions = () => [
     { value: "", label: t("auth.register_form.options.industries.select") },
-    { value: "technology", label: t("auth.register_form.options.industries.technology") },
-    { value: "manufacturing", label: t("auth.register_form.options.industries.manufacturing") },
-    { value: "retail", label: t("auth.register_form.options.industries.retail") },
-    { value: "finance", label: t("auth.register_form.options.industries.finance") },
-    { value: "healthcare", label: t("auth.register_form.options.industries.healthcare") },
-    { value: "education", label: t("auth.register_form.options.industries.education") },
-    { value: "energy", label: t("auth.register_form.options.industries.energy") },
-    { value: "transportation", label: t("auth.register_form.options.industries.transportation") },
-    { value: "agriculture", label: t("auth.register_form.options.industries.agriculture") },
-    { value: "construction", label: t("auth.register_form.options.industries.construction") },
-    { value: "consulting", label: t("auth.register_form.options.industries.consulting") },
+    {
+      value: "technology",
+      label: t("auth.register_form.options.industries.technology"),
+    },
+    {
+      value: "manufacturing",
+      label: t("auth.register_form.options.industries.manufacturing"),
+    },
+    {
+      value: "retail",
+      label: t("auth.register_form.options.industries.retail"),
+    },
+    {
+      value: "finance",
+      label: t("auth.register_form.options.industries.finance"),
+    },
+    {
+      value: "healthcare",
+      label: t("auth.register_form.options.industries.healthcare"),
+    },
+    {
+      value: "education",
+      label: t("auth.register_form.options.industries.education"),
+    },
+    {
+      value: "energy",
+      label: t("auth.register_form.options.industries.energy"),
+    },
+    {
+      value: "transportation",
+      label: t("auth.register_form.options.industries.transportation"),
+    },
+    {
+      value: "agriculture",
+      label: t("auth.register_form.options.industries.agriculture"),
+    },
+    {
+      value: "construction",
+      label: t("auth.register_form.options.industries.construction"),
+    },
+    {
+      value: "consulting",
+      label: t("auth.register_form.options.industries.consulting"),
+    },
     { value: "other", label: t("auth.register_form.options.industries.other") },
   ];
 
   const getOperatingCountryOptions = () => [
     { value: "spain", label: t("auth.register_form.options.countries.spain") },
-    { value: "france", label: t("auth.register_form.options.countries.france") },
-    { value: "germany", label: t("auth.register_form.options.countries.germany") },
+    {
+      value: "france",
+      label: t("auth.register_form.options.countries.france"),
+    },
+    {
+      value: "germany",
+      label: t("auth.register_form.options.countries.germany"),
+    },
     { value: "italy", label: t("auth.register_form.options.countries.italy") },
-    { value: "portugal", label: t("auth.register_form.options.countries.portugal") },
-    { value: "netherlands", label: t("auth.register_form.options.countries.netherlands") },
-    { value: "belgium", label: t("auth.register_form.options.countries.belgium") },
-    { value: "austria", label: t("auth.register_form.options.countries.austria") },
-    { value: "poland", label: t("auth.register_form.options.countries.poland") },
-    { value: "colombia", label: t("auth.register_form.options.countries.colombia") },
-    { value: "costa_rica", label: t("auth.register_form.options.countries.costa_rica") },
-    { value: "panama", label: t("auth.register_form.options.countries.panama") },
-    { value: "mexico", label: t("auth.register_form.options.countries.mexico") },
+    {
+      value: "portugal",
+      label: t("auth.register_form.options.countries.portugal"),
+    },
+    {
+      value: "netherlands",
+      label: t("auth.register_form.options.countries.netherlands"),
+    },
+    {
+      value: "belgium",
+      label: t("auth.register_form.options.countries.belgium"),
+    },
+    {
+      value: "austria",
+      label: t("auth.register_form.options.countries.austria"),
+    },
+    {
+      value: "poland",
+      label: t("auth.register_form.options.countries.poland"),
+    },
+    {
+      value: "colombia",
+      label: t("auth.register_form.options.countries.colombia"),
+    },
+    {
+      value: "costa_rica",
+      label: t("auth.register_form.options.countries.costa_rica"),
+    },
+    {
+      value: "panama",
+      label: t("auth.register_form.options.countries.panama"),
+    },
+    {
+      value: "mexico",
+      label: t("auth.register_form.options.countries.mexico"),
+    },
     { value: "other", label: t("auth.register_form.options.countries.other") },
   ];
 
   const getStructuredProductsOptions = () => [
-    { value: "green_bonds", label: t("auth.register_form.options.structured_products.green_bonds") },
-    { value: "sustainability_loans", label: t("auth.register_form.options.structured_products.sustainability_loans") },
-    { value: "esg_funds", label: t("auth.register_form.options.structured_products.esg_funds") },
-    { value: "carbon_credits", label: t("auth.register_form.options.structured_products.carbon_credits") },
-    { value: "impact_investments", label: t("auth.register_form.options.structured_products.impact_investments") },
-    { value: "sustainable_derivatives", label: t("auth.register_form.options.structured_products.sustainable_derivatives") },
+    {
+      value: "green_bonds",
+      label: t("auth.register_form.options.structured_products.green_bonds"),
+    },
+    {
+      value: "sustainability_loans",
+      label: t(
+        "auth.register_form.options.structured_products.sustainability_loans"
+      ),
+    },
+    {
+      value: "esg_funds",
+      label: t("auth.register_form.options.structured_products.esg_funds"),
+    },
+    {
+      value: "carbon_credits",
+      label: t("auth.register_form.options.structured_products.carbon_credits"),
+    },
+    {
+      value: "impact_investments",
+      label: t(
+        "auth.register_form.options.structured_products.impact_investments"
+      ),
+    },
+    {
+      value: "sustainable_derivatives",
+      label: t(
+        "auth.register_form.options.structured_products.sustainable_derivatives"
+      ),
+    },
   ];
 
   const getSustainabilityLevelOptions = () => [
-    { value: "", label: t("auth.register_form.options.sustainability_levels.select") },
+    {
+      value: "",
+      label: t("auth.register_form.options.sustainability_levels.select"),
+    },
     {
       value: "beginner",
       label: t("auth.register_form.options.sustainability_levels.beginner"),
@@ -348,43 +503,127 @@ export default function RegisterForm() {
   ];
 
   const getSustainabilityGoalsOptions = () => [
-    { value: "carbon_reduction", label: t("auth.register_form.options.sustainability_goals.carbon_reduction") },
-    { value: "waste_reduction", label: t("auth.register_form.options.sustainability_goals.waste_reduction") },
-    { value: "renewable_energy", label: t("auth.register_form.options.sustainability_goals.renewable_energy") },
-    { value: "water_conservation", label: t("auth.register_form.options.sustainability_goals.water_conservation") },
-    { value: "sustainable_supply", label: t("auth.register_form.options.sustainability_goals.sustainable_supply") },
-    { value: "circular_economy", label: t("auth.register_form.options.sustainability_goals.circular_economy") },
-    { value: "esg_reporting", label: t("auth.register_form.options.sustainability_goals.esg_reporting") },
-    { value: "employee_wellbeing", label: t("auth.register_form.options.sustainability_goals.employee_wellbeing") },
-    { value: "community_impact", label: t("auth.register_form.options.sustainability_goals.community_impact") },
+    {
+      value: "carbon_reduction",
+      label: t(
+        "auth.register_form.options.sustainability_goals.carbon_reduction"
+      ),
+    },
+    {
+      value: "waste_reduction",
+      label: t(
+        "auth.register_form.options.sustainability_goals.waste_reduction"
+      ),
+    },
+    {
+      value: "renewable_energy",
+      label: t(
+        "auth.register_form.options.sustainability_goals.renewable_energy"
+      ),
+    },
+    {
+      value: "water_conservation",
+      label: t(
+        "auth.register_form.options.sustainability_goals.water_conservation"
+      ),
+    },
+    {
+      value: "sustainable_supply",
+      label: t(
+        "auth.register_form.options.sustainability_goals.sustainable_supply"
+      ),
+    },
+    {
+      value: "circular_economy",
+      label: t(
+        "auth.register_form.options.sustainability_goals.circular_economy"
+      ),
+    },
+    {
+      value: "esg_reporting",
+      label: t("auth.register_form.options.sustainability_goals.esg_reporting"),
+    },
+    {
+      value: "employee_wellbeing",
+      label: t(
+        "auth.register_form.options.sustainability_goals.employee_wellbeing"
+      ),
+    },
+    {
+      value: "community_impact",
+      label: t(
+        "auth.register_form.options.sustainability_goals.community_impact"
+      ),
+    },
   ];
 
   const getCertificationsOptions = () => [
-    { value: "iso14001", label: t("auth.register_form.options.certifications.iso14001") },
-    { value: "bcorp", label: t("auth.register_form.options.certifications.bcorp") },
-    { value: "iso50001", label: t("auth.register_form.options.certifications.iso50001") },
-    { value: "ecolabel", label: t("auth.register_form.options.certifications.ecolabel") },
-    { value: "fairtrade", label: t("auth.register_form.options.certifications.fairtrade") },
-    { value: "leed", label: t("auth.register_form.options.certifications.leed") },
-    { value: "energy_star", label: t("auth.register_form.options.certifications.energy_star") },
-    { value: "greenguard", label: t("auth.register_form.options.certifications.greenguard") },
+    {
+      value: "iso14001",
+      label: t("auth.register_form.options.certifications.iso14001"),
+    },
+    {
+      value: "bcorp",
+      label: t("auth.register_form.options.certifications.bcorp"),
+    },
+    {
+      value: "iso50001",
+      label: t("auth.register_form.options.certifications.iso50001"),
+    },
+    {
+      value: "ecolabel",
+      label: t("auth.register_form.options.certifications.ecolabel"),
+    },
+    {
+      value: "fairtrade",
+      label: t("auth.register_form.options.certifications.fairtrade"),
+    },
+    {
+      value: "leed",
+      label: t("auth.register_form.options.certifications.leed"),
+    },
+    {
+      value: "energy_star",
+      label: t("auth.register_form.options.certifications.energy_star"),
+    },
+    {
+      value: "greenguard",
+      label: t("auth.register_form.options.certifications.greenguard"),
+    },
     { value: "fsc", label: t("auth.register_form.options.certifications.fsc") },
   ];
 
   const getBudgetRangeOptions = () => [
     { value: "", label: t("auth.register_form.options.budget_ranges.select") },
-    { value: "less_5000", label: t("auth.register_form.options.budget_ranges.less_5000") },
-    { value: "5000_20000", label: t("auth.register_form.options.budget_ranges.5000_20000") },
-    { value: "20000_50000", label: t("auth.register_form.options.budget_ranges.20000_50000") },
-    { value: "50000_100000", label: t("auth.register_form.options.budget_ranges.50000_100000") },
-    { value: "more_100000", label: t("auth.register_form.options.budget_ranges.more_100000") },
+    {
+      value: "less_5000",
+      label: t("auth.register_form.options.budget_ranges.less_5000"),
+    },
+    {
+      value: "5000_20000",
+      label: t("auth.register_form.options.budget_ranges.5000_20000"),
+    },
+    {
+      value: "20000_50000",
+      label: t("auth.register_form.options.budget_ranges.20000_50000"),
+    },
+    {
+      value: "50000_100000",
+      label: t("auth.register_form.options.budget_ranges.50000_100000"),
+    },
+    {
+      value: "more_100000",
+      label: t("auth.register_form.options.budget_ranges.more_100000"),
+    },
   ];
 
   // Títulos y descripciones para cada tipo de registro
   const getRegistrationTypeInfo = () => ({
     [RegistrationType.COMPANY]: {
       title: t("auth.register_form.registration_types.company.title"),
-      description: t("auth.register_form.registration_types.company.description"),
+      description: t(
+        "auth.register_form.registration_types.company.description"
+      ),
       icon: (
         <svg
           className="w-8 h-8 text-emerald-400"
@@ -422,7 +661,9 @@ export default function RegisterForm() {
     },
     [RegistrationType.INVESTMENT]: {
       title: t("auth.register_form.registration_types.investment.title"),
-      description: t("auth.register_form.registration_types.investment.description"),
+      description: t(
+        "auth.register_form.registration_types.investment.description"
+      ),
       icon: (
         <svg
           className="w-8 h-8 text-emerald-400"
@@ -632,7 +873,11 @@ export default function RegisterForm() {
     switch (type) {
       case RegistrationType.COMPANY:
         return [
-          { number: 1, title: t("auth.register_form.step_titles.type"), description: t("auth.register_form.step_descriptions.type") },
+          {
+            number: 1,
+            title: t("auth.register_form.step_titles.type"),
+            description: t("auth.register_form.step_descriptions.type"),
+          },
           {
             number: 2,
             title: t("auth.register_form.step_titles.account"),
@@ -651,7 +896,9 @@ export default function RegisterForm() {
           {
             number: 5,
             title: t("auth.register_form.step_titles.sustainability"),
-            description: t("auth.register_form.step_descriptions.sustainability"),
+            description: t(
+              "auth.register_form.step_descriptions.sustainability"
+            ),
           },
           {
             number: 6,
@@ -661,7 +908,11 @@ export default function RegisterForm() {
         ];
       case RegistrationType.BANK:
         return [
-          { number: 1, title: t("auth.register_form.step_titles.type"), description: t("auth.register_form.step_descriptions.type") },
+          {
+            number: 1,
+            title: t("auth.register_form.step_titles.type"),
+            description: t("auth.register_form.step_descriptions.type"),
+          },
           {
             number: 2,
             title: t("auth.register_form.step_titles.account"),
@@ -685,17 +936,27 @@ export default function RegisterForm() {
         ];
       case RegistrationType.INVESTMENT:
         return [
-          { number: 1, title: t("auth.register_form.step_titles.type"), description: t("auth.register_form.step_descriptions.type") },
+          {
+            number: 1,
+            title: t("auth.register_form.step_titles.type"),
+            description: t("auth.register_form.step_descriptions.type"),
+          },
           {
             number: 2,
             title: t("auth.register_form.step_titles.account"),
             description: t("auth.register_form.step_descriptions.account"),
           },
-          { number: 3, title: t("auth.register_form.step_titles.investment"), description: t("auth.register_form.step_descriptions.investment") },
+          {
+            number: 3,
+            title: t("auth.register_form.step_titles.investment"),
+            description: t("auth.register_form.step_descriptions.investment"),
+          },
           {
             number: 4,
             title: t("auth.register_form.step_titles.documentation"),
-            description: t("auth.register_form.step_descriptions.documentation"),
+            description: t(
+              "auth.register_form.step_descriptions.documentation"
+            ),
           },
           {
             number: 5,
@@ -870,7 +1131,9 @@ export default function RegisterForm() {
         // Paso de selección de tipo
         return z.object({
           registrationType: z.nativeEnum(RegistrationType, {
-            required_error: t("auth.register_form.validation_errors.registration_type_required"),
+            required_error: t(
+              "auth.register_form.validation_errors.registration_type_required"
+            ),
           }),
         });
 
@@ -878,23 +1141,41 @@ export default function RegisterForm() {
         // Paso de información básica (común para todos)
         return z
           .object({
-            email: z.string().email(t("auth.register_form.validation_errors.email_required")),
+            email: z
+              .string()
+              .email(t("auth.register_form.validation_errors.email_required")),
             password: z
               .string()
-              .min(8, t("auth.register_form.validation_errors.password_min_length")),
+              .min(
+                8,
+                t("auth.register_form.validation_errors.password_min_length")
+              ),
             confirmPassword: z.string(),
             firstName: z
               .string()
-              .min(2, t("auth.register_form.validation_errors.first_name_required")),
+              .min(
+                2,
+                t("auth.register_form.validation_errors.first_name_required")
+              ),
             lastName: z
               .string()
-              .min(2, t("auth.register_form.validation_errors.last_name_required")),
+              .min(
+                2,
+                t("auth.register_form.validation_errors.last_name_required")
+              ),
             operatingCountries: z
               .array(z.string())
-              .min(1, t("auth.register_form.validation_errors.operating_countries_required")),
+              .min(
+                1,
+                t(
+                  "auth.register_form.validation_errors.operating_countries_required"
+                )
+              ),
           })
           .refine((data) => data.password === data.confirmPassword, {
-            message: t("auth.register_form.validation_errors.passwords_not_match"),
+            message: t(
+              "auth.register_form.validation_errors.passwords_not_match"
+            ),
             path: ["confirmPassword"],
           });
 
@@ -904,14 +1185,20 @@ export default function RegisterForm() {
           return z.object({
             organizationName: z
               .string()
-              .min(2, t("auth.register_form.validation_errors.company_name_required")),
+              .min(
+                2,
+                t("auth.register_form.validation_errors.company_name_required")
+              ),
             companyLegalName: z.string().optional(),
             taxId: z.string().optional(),
             companySize: z.string().optional(),
             industry: z.string().optional(),
             website: z
               .string()
-              .refine(urlValidator, t("auth.register_form.validation_errors.invalid_url"))
+              .refine(
+                urlValidator,
+                t("auth.register_form.validation_errors.invalid_url")
+              )
               .optional()
               .or(z.literal("")),
             address: z.string().optional(),
@@ -920,15 +1207,28 @@ export default function RegisterForm() {
           return z.object({
             organizationName: z
               .string()
-              .min(2, t("auth.register_form.validation_errors.bank_name_required")),
+              .min(
+                2,
+                t("auth.register_form.validation_errors.bank_name_required")
+              ),
             authorizedRepresentative: z
               .string()
-              .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
+              .min(
+                2,
+                t(
+                  "auth.register_form.validation_errors.authorized_representative_required"
+                )
+              ),
             bankDetails: z
               .object({
                 representativePosition: z
                   .string()
-                  .min(2, t("auth.register_form.validation_errors.representative_position_required")),
+                  .min(
+                    2,
+                    t(
+                      "auth.register_form.validation_errors.representative_position_required"
+                    )
+                  ),
               })
               .partial(),
           });
@@ -936,14 +1236,24 @@ export default function RegisterForm() {
           return z.object({
             organizationName: z
               .string()
-              .min(2, t("auth.register_form.validation_errors.fund_name_required")),
+              .min(
+                2,
+                t("auth.register_form.validation_errors.fund_name_required")
+              ),
             authorizedRepresentative: z
               .string()
-              .min(2, t("auth.register_form.validation_errors.authorized_representative_required")),
+              .min(
+                2,
+                t(
+                  "auth.register_form.validation_errors.authorized_representative_required"
+                )
+              ),
             investmentDetails: z
               .object({
                 investmentType: z.nativeEnum(InvestmentType, {
-                  required_error: t("auth.register_form.validation_errors.investment_type_required"),
+                  required_error: t(
+                    "auth.register_form.validation_errors.investment_type_required"
+                  ),
                 }),
               })
               .partial(),
@@ -964,7 +1274,12 @@ export default function RegisterForm() {
             bankDetails: z.object({
               structuredProducts: z
                 .array(z.string())
-                .min(1, t("auth.register_form.validation_errors.structured_products_required")),
+                .min(
+                  1,
+                  t(
+                    "auth.register_form.validation_errors.structured_products_required"
+                  )
+                ),
               regulatoryLicense: z.string().optional(),
             }),
           });
@@ -995,12 +1310,17 @@ export default function RegisterForm() {
           return z.object({
             acceptTerms: z
               .boolean()
-              .refine((val) => val === true, t("auth.register_form.validation_errors.accept_terms_required")),
+              .refine(
+                (val) => val === true,
+                t("auth.register_form.validation_errors.accept_terms_required")
+              ),
             acceptPrivacy: z
               .boolean()
               .refine(
                 (val) => val === true,
-                t("auth.register_form.validation_errors.accept_privacy_required")
+                t(
+                  "auth.register_form.validation_errors.accept_privacy_required"
+                )
               ),
           });
         }
@@ -1011,7 +1331,10 @@ export default function RegisterForm() {
         return z.object({
           acceptTerms: z
             .boolean()
-            .refine((val) => val === true, t("auth.register_form.validation_errors.accept_terms_required")),
+            .refine(
+              (val) => val === true,
+              t("auth.register_form.validation_errors.accept_terms_required")
+            ),
           acceptPrivacy: z
             .boolean()
             .refine(
@@ -1261,7 +1584,7 @@ export default function RegisterForm() {
   // Renderizar el paso del selector de tipo de registro
   const renderRegistrationTypeStep = () => {
     const registrationTypeInfo = getRegistrationTypeInfo();
-    
+
     return (
       <div className="space-y-6">
         <div className="text-center">
@@ -1273,58 +1596,59 @@ export default function RegisterForm() {
           </p>
         </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {Object.entries(registrationTypeInfo).map(([key, info]) => (
-          <div
-            key={key}
-            className={`border-2 rounded-xl p-8 cursor-pointer transition-all duration-300 hover:shadow-2xl hover:scale-105 ${
-              formData.registrationType === key
-                ? "border-emerald-400 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 shadow-emerald-500/25 shadow-xl"
-                : "border-emerald-900/30 hover:border-emerald-500/50 bg-cosmo-800/40 backdrop-blur-sm"
-            }`}
-            onClick={() => {
-              handleChangeRegistrationType(key as RegistrationType);
-            }}
-          >
-            <div className="text-center">
-              <div className="flex justify-center mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {Object.entries(registrationTypeInfo).map(([key, info]) => (
+            <div
+              key={key}
+              className={`border-2 rounded-xl p-8 cursor-pointer transition-all duration-300 hover:shadow-2xl hover:scale-105 ${
+                formData.registrationType === key
+                  ? "border-emerald-400 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 shadow-emerald-500/25 shadow-xl"
+                  : "border-emerald-900/30 hover:border-emerald-500/50 bg-cosmo-800/40 backdrop-blur-sm"
+              }`}
+              onClick={() => {
+                handleChangeRegistrationType(key as RegistrationType);
+              }}
+            >
+              <div className="text-center">
+                <div className="flex justify-center mb-4">
+                  <div
+                    className={`p-4 rounded-xl ${formData.registrationType === key ? "bg-emerald-500/20" : "bg-emerald-900/20"}`}
+                  >
+                    {info.icon}
+                  </div>
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-3">
+                  {info.title}
+                </h3>
+                <p className="text-sm text-white/70 leading-relaxed">
+                  {info.description}
+                </p>
+              </div>
+              <div className="mt-6 flex justify-center">
                 <div
-                  className={`p-4 rounded-xl ${formData.registrationType === key ? "bg-emerald-500/20" : "bg-emerald-900/20"}`}
+                  className={`w-5 h-5 rounded-full border-2 transition-all duration-200 ${
+                    formData.registrationType === key
+                      ? "bg-emerald-400 border-emerald-400 shadow-lg shadow-emerald-400/30"
+                      : "border-emerald-700/50"
+                  }`}
                 >
-                  {info.icon}
+                  {formData.registrationType === key && (
+                    <div className="w-full h-full rounded-full bg-white scale-50 transition-transform duration-200"></div>
+                  )}
                 </div>
               </div>
-              <h3 className="text-xl font-semibold text-white mb-3">
-                {info.title}
-              </h3>
-              <p className="text-sm text-white/70 leading-relaxed">
-                {info.description}
-              </p>
             </div>
-            <div className="mt-6 flex justify-center">
-              <div
-                className={`w-5 h-5 rounded-full border-2 transition-all duration-200 ${
-                  formData.registrationType === key
-                    ? "bg-emerald-400 border-emerald-400 shadow-lg shadow-emerald-400/30"
-                    : "border-emerald-700/50"
-                }`}
-              >
-                {formData.registrationType === key && (
-                  <div className="w-full h-full rounded-full bg-white scale-50 transition-transform duration-200"></div>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      {errors.registrationType && (
-        <p className="text-red-400 text-sm mt-4 text-center">
-          {errors.registrationType}
-        </p>
-      )}
-    </div>
-  );
+        {errors.registrationType && (
+          <p className="text-red-400 text-sm mt-4 text-center">
+            {errors.registrationType}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   // Renderizar paso de información básica
   const renderBasicInfoStep = () => (
@@ -1333,7 +1657,9 @@ export default function RegisterForm() {
         <h2 className="text-3xl font-bold text-white mb-3">
           {t("auth.register_form.step_content.basic_info.title")}
         </h2>
-        <p className="text-white/70 text-lg">{t("auth.register_form.step_content.basic_info.description")}</p>
+        <p className="text-white/70 text-lg">
+          {t("auth.register_form.step_content.basic_info.description")}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -1488,7 +1814,8 @@ export default function RegisterForm() {
               ? t("auth.register_form.form_labels.company_name")
               : formData.registrationType === RegistrationType.BANK
                 ? t("auth.register_form.form_labels.bank_name")
-                : t("auth.register_form.form_labels.fund_name")} *
+                : t("auth.register_form.form_labels.fund_name")}{" "}
+            *
           </label>
           <input
             type="text"

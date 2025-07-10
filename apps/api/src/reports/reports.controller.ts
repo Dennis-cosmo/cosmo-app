@@ -3,6 +3,7 @@ import {
   Post,
   Get,
   Param,
+  Delete,
   UseGuards,
   Request,
   Res,
@@ -233,6 +234,88 @@ export class ReportsController {
       res.send(pdfBuffer);
     } catch (error: any) {
       this.logger.error(`Error descargando reporte: ${error.message}`);
+      throw error;
+    }
+  }
+
+  @Delete(":reportId")
+  @ApiOperation({
+    summary: "Elimina un reporte específico",
+    description:
+      "Elimina un reporte y su archivo PDF asociado de S3 y almacenamiento local",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Reporte eliminado exitosamente",
+    schema: {
+      type: "object",
+      properties: {
+        message: { type: "string" },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Reporte no encontrado",
+  })
+  async deleteReport(@Param("reportId") reportId: string, @Request() req: any) {
+    try {
+      const userId = req.user.id;
+
+      this.logger.log(`Eliminando reporte ${reportId} para usuario ${userId}`);
+
+      await this.reportsService.deleteReport(reportId, userId);
+
+      return {
+        message: "Reporte eliminado exitosamente",
+      };
+    } catch (error: any) {
+      this.logger.error(`Error eliminando reporte: ${error.message}`);
+      throw error;
+    }
+  }
+
+  @Get(":reportId/download-url")
+  @ApiOperation({
+    summary: "Obtiene URL firmada para descarga desde S3",
+    description:
+      "Genera una URL temporal firmada para descargar el PDF desde S3",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "URL firmada generada",
+    schema: {
+      type: "object",
+      properties: {
+        downloadUrl: { type: "string" },
+        expiresIn: { type: "number" },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Reporte no encontrado o no disponible en S3",
+  })
+  async getSignedDownloadUrl(
+    @Param("reportId") reportId: string,
+    @Request() req: any
+  ) {
+    try {
+      const userId = req.user.id;
+
+      this.logger.log(`Generando URL firmada para reporte ${reportId}`);
+
+      const downloadUrl = await this.reportsService.getSignedDownloadUrl(
+        reportId,
+        userId
+      );
+
+      return {
+        downloadUrl,
+        expiresIn: 3600, // 1 hora
+      };
+    } catch (error: any) {
+      this.logger.error(`Error generando URL firmada: ${error.message}`);
       throw error;
     }
   }

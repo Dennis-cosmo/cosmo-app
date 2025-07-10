@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import SearchBar from "@cosmo/web/components/investors/SearchBar";
 import Filters from "@cosmo/web/components/investors/Filters";
 import CompanyCard from "@cosmo/web/components/investors/CompanyCard";
+import { CompanyProfilesGrid } from "@cosmo/web/components/investors/CompanyProfilesGrid";
 
 // Datos de ejemplo de empresas
 const companies = [
@@ -97,6 +98,9 @@ export default function InvestorsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("all");
   const [selectedSector, setSelectedSector] = useState("all");
+  const [selectedMinScore, setSelectedMinScore] = useState("all");
+  const [selectedFundingStage, setSelectedFundingStage] = useState("all");
+  const [selectedRevenueRange, setSelectedRevenueRange] = useState("all");
 
   const userType = session?.user?.registrationType;
   const organizationName = session?.user?.organizationName;
@@ -259,42 +263,51 @@ export default function InvestorsPage() {
         <Filters
           selectedCountry={selectedCountry}
           selectedSector={selectedSector}
+          selectedMinScore={selectedMinScore}
+          selectedFundingStage={selectedFundingStage}
+          selectedRevenueRange={selectedRevenueRange}
           onCountryChange={setSelectedCountry}
           onSectorChange={setSelectedSector}
+          onMinScoreChange={setSelectedMinScore}
+          onFundingStageChange={setSelectedFundingStage}
+          onRevenueRangeChange={setSelectedRevenueRange}
         />
       </div>
 
-      {/* Lista vertical de compañías */}
+      {/* Lista de empresas reales */}
       <motion.div
         variants={container}
         initial="hidden"
         animate="show"
-        className="space-y-4"
+        className="bg-[#1A1A1A] p-6 rounded-2xl border border-[#3E9D0A]/20"
       >
-        {filteredCompanies.length > 0 ? (
-          filteredCompanies.map((company, index) => (
-            <motion.div
-              key={company.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 100,
-                damping: 15,
-                mass: 1,
-              }}
-            >
-              <CompanyCard company={company} ranking={index + 1} />
-            </motion.div>
-          ))
-        ) : (
-          <div className="text-center py-12 bg-[#1A1A1A] rounded-2xl border border-[#3E9D0A]/20">
-            <p className="text-[#E1E1E1] text-lg">
-              No se encontraron compañías que coincidan con los criterios de
-              búsqueda.
-            </p>
-          </div>
-        )}
+        <div className="mb-6">
+          <h3 className="text-xl font-bold text-[#C6FF00] mb-2">
+            Empresas Sostenibles Disponibles
+          </h3>
+          <p className="text-[#E1E1E1]/60">
+            Empresas que han compartido su perfil de sostenibilidad con
+            inversionistas
+          </p>
+        </div>
+        <CompanyProfilesGrid
+          filters={{
+            search: searchTerm,
+            country: selectedCountry !== "all" ? selectedCountry : undefined,
+            industry: selectedSector !== "all" ? selectedSector : undefined,
+            sustainabilityScoreMin:
+              selectedMinScore !== "all"
+                ? parseInt(selectedMinScore)
+                : undefined,
+            fundingStage:
+              selectedFundingStage !== "all" ? selectedFundingStage : undefined,
+            revenueRange:
+              selectedRevenueRange !== "all" ? selectedRevenueRange : undefined,
+            limit: 20,
+            sortBy: "sustainability_score",
+            sortOrder: "DESC",
+          }}
+        />
       </motion.div>
 
       {/* Sección de estadísticas personalizada */}

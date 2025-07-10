@@ -13,7 +13,8 @@
     "test": "jest",
     "clean": "rm -rf dist && rm -rf node_modules",
     "taxonomy:populate": "ts-node -r tsconfig-paths/register src/taxonomy/scripts/populate-taxonomy.ts",
-    "taxonomy:sync": "curl -X POST http://localhost:3001/taxonomy/sync"
+    "taxonomy:sync": "curl -X POST http://localhost:3001/taxonomy/sync",
+    "test:s3": "ts-node -r tsconfig-paths/register src/scripts/test-s3-connection.ts"
   },
   "dependencies": {
     "@cosmo/database": "*",
@@ -30,6 +31,7 @@
     "@nestjs/typeorm": "^10.0.2",
     "@types/pdfkit": "^0.14.0",
     "argon2": "^0.43.0",
+    "aws-sdk": "^2.1692.0",
     "axios": "^1.9.0",
     "bcryptjs": "^3.0.2",
     "bull": "^4.12.2",

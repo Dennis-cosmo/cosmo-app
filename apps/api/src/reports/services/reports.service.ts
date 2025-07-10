@@ -4,6 +4,7 @@ import { Repository } from "typeorm";
 import { Report, User } from "@cosmo/database";
 import { PdfGeneratorService, ReportData } from "./pdf-generator.service";
 import { SustainabilityResultsService } from "../../ai/services/sustainability-results.service";
+import { S3Service } from "../../common/services/s3.service";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -15,7 +16,8 @@ export class ReportsService {
     @InjectRepository(Report)
     private readonly reportsRepository: Repository<Report>,
     private readonly pdfGeneratorService: PdfGeneratorService,
-    private readonly sustainabilityResultsService: SustainabilityResultsService
+    private readonly sustainabilityResultsService: SustainabilityResultsService,
+    private readonly s3Service: S3Service
   ) {}
 
   /**
@@ -67,7 +69,37 @@ export class ReportsService {
         latestAnalysis
       );
 
-      // 5. Guardar archivo PDF si se requiere (opcional)
+      // 5. Subir PDF a S3 y guardar localmente como backup
+      const fileName = `sustainability_report_${report.id}.pdf`;
+
+      try {
+        // Intentar subir a S3
+        if (this.s3Service.isConfigured()) {
+          const s3Url = await this.s3Service.uploadPdf(
+            pdfBuffer,
+            fileName,
+            userId,
+            report.id
+          );
+
+          // Actualizar el reporte con la URL de S3
+          report.pdfUrl = s3Url;
+          report.metadata = {
+            ...report.metadata,
+            s3Key: `reports/${userId}/${report.id}/${fileName}`,
+            uploadedToS3: true,
+          };
+          await this.reportsRepository.save(report);
+
+          this.logger.log(`PDF subido a S3: ${s3Url}`);
+        } else {
+          this.logger.warn("S3 no configurado, guardando solo localmente");
+        }
+      } catch (error: any) {
+        this.logger.error(`Error subiendo a S3: ${error.message}`);
+      }
+
+      // Guardar archivo PDF localmente como backup
       await this.savePdfFile(report.id, pdfBuffer);
 
       this.logger.log(`Reporte generado exitosamente: ${report.id}`);
@@ -79,55 +111,6 @@ export class ReportsService {
         error.stack
       );
       throw error;
-    }
-  }
-
-  /**
-   * Obtiene todos los reportes de un usuario
-   */
-  async getUserReports(userId: string): Promise<Report[]> {
-    return this.reportsRepository.find({
-      where: { userId },
-      order: { createdAt: "DESC" },
-    });
-  }
-
-  /**
-   * Obtiene un reporte específico por ID
-   */
-  async getReportById(reportId: string, userId: string): Promise<Report> {
-    const report = await this.reportsRepository.findOne({
-      where: { id: reportId, userId },
-    });
-
-    if (!report) {
-      throw new NotFoundException("Reporte no encontrado");
-    }
-
-    return report;
-  }
-
-  /**
-   * Descarga el PDF de un reporte
-   */
-  async downloadReportPdf(reportId: string, userId: string): Promise<Buffer> {
-    const report = await this.getReportById(reportId, userId);
-
-    if (!report.pdfUrl) {
-      throw new NotFoundException("PDF no disponible para este reporte");
-    }
-
-    try {
-      const pdfPath = path.join(
-        process.cwd(),
-        "uploads",
-        "reports",
-        `${reportId}.pdf`
-      );
-      return fs.readFileSync(pdfPath);
-    } catch (error: any) {
-      this.logger.error(`Error leyendo PDF: ${error.message}`);
-      throw new NotFoundException("Archivo PDF no encontrado");
     }
   }
 
@@ -260,5 +243,174 @@ export class ReportsService {
       (sum: number, a: any) => sum + (a.nonSustainableTotal || 0),
       0
     );
+  }
+
+  /**
+   * Obtiene todos los reportes de un usuario
+   */
+  async getUserReports(userId: string): Promise<Report[]> {
+    try {
+      const reports = await this.reportsRepository.find({
+        where: { userId },
+        order: { createdAt: "DESC" },
+      });
+
+      this.logger.log(
+        `Obtenidos ${reports.length} reportes para usuario ${userId}`
+      );
+      return reports;
+    } catch (error: any) {
+      this.logger.error(
+        `Error obteniendo reportes del usuario: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Obtiene un reporte específico por ID
+   */
+  async getReportById(reportId: string, userId: string): Promise<Report> {
+    try {
+      const report = await this.reportsRepository.findOne({
+        where: { id: reportId, userId },
+      });
+
+      if (!report) {
+        throw new NotFoundException(`Reporte ${reportId} no encontrado`);
+      }
+
+      return report;
+    } catch (error: any) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      this.logger.error(`Error obteniendo reporte: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Elimina un reporte y su archivo asociado
+   */
+  async deleteReport(reportId: string, userId: string): Promise<void> {
+    try {
+      const report = await this.getReportById(reportId, userId);
+
+      // Eliminar de S3 si existe
+      if (report.metadata?.uploadedToS3 && this.s3Service.isConfigured()) {
+        try {
+          const fileName = `sustainability_report_${reportId}.pdf`;
+          await this.s3Service.deletePdf(userId, reportId, fileName);
+          this.logger.log(`PDF eliminado de S3 para reporte ${reportId}`);
+        } catch (error: any) {
+          this.logger.warn(`Error eliminando PDF de S3: ${error.message}`);
+        }
+      }
+
+      // Eliminar archivo local si existe
+      try {
+        const localPath = path.join(
+          process.cwd(),
+          "uploads",
+          "reports",
+          `${reportId}.pdf`
+        );
+        if (fs.existsSync(localPath)) {
+          fs.unlinkSync(localPath);
+          this.logger.log(`Archivo local eliminado: ${localPath}`);
+        }
+      } catch (error: any) {
+        this.logger.warn(`Error eliminando archivo local: ${error.message}`);
+      }
+
+      // Eliminar registro de la base de datos
+      await this.reportsRepository.delete(reportId);
+
+      this.logger.log(`Reporte ${reportId} eliminado exitosamente`);
+    } catch (error: any) {
+      this.logger.error(`Error eliminando reporte: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Descarga un PDF desde S3 o archivo local
+   */
+  async downloadReportPdf(reportId: string, userId: string): Promise<Buffer> {
+    try {
+      const report = await this.getReportById(reportId, userId);
+
+      // Intentar descargar desde S3 primero
+      if (report.metadata?.uploadedToS3 && this.s3Service.isConfigured()) {
+        try {
+          const fileName = `sustainability_report_${reportId}.pdf`;
+          const buffer = await this.s3Service.downloadPdf(
+            userId,
+            reportId,
+            fileName
+          );
+          this.logger.log(`PDF descargado desde S3 para reporte ${reportId}`);
+          return buffer;
+        } catch (error: any) {
+          this.logger.warn(
+            `Error descargando desde S3: ${error.message}, intentando archivo local`
+          );
+        }
+      }
+
+      // Fallback: descargar desde archivo local
+      const localPath = path.join(
+        process.cwd(),
+        "uploads",
+        "reports",
+        `${reportId}.pdf`
+      );
+
+      if (!fs.existsSync(localPath)) {
+        throw new NotFoundException(
+          `Archivo PDF no encontrado para el reporte ${reportId}`
+        );
+      }
+
+      const buffer = fs.readFileSync(localPath);
+      this.logger.log(
+        `PDF descargado desde archivo local para reporte ${reportId}`
+      );
+      return buffer;
+    } catch (error: any) {
+      this.logger.error(`Error descargando PDF: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Genera URL firmada para descarga desde S3
+   */
+  async getSignedDownloadUrl(
+    reportId: string,
+    userId: string
+  ): Promise<string> {
+    try {
+      const report = await this.getReportById(reportId, userId);
+
+      if (!report.metadata?.uploadedToS3 || !this.s3Service.isConfigured()) {
+        throw new Error("Reporte no disponible en S3");
+      }
+
+      const fileName = `sustainability_report_${reportId}.pdf`;
+      const signedUrl = await this.s3Service.getSignedDownloadUrl(
+        userId,
+        reportId,
+        fileName,
+        3600 // 1 hora
+      );
+
+      this.logger.log(`URL firmada generada para reporte ${reportId}`);
+      return signedUrl;
+    } catch (error: any) {
+      this.logger.error(`Error generando URL firmada: ${error.message}`);
+      throw error;
+    }
   }
 }

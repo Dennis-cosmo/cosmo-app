@@ -39,30 +39,63 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: "postgres",
-        host: configService.get<string>("DATABASE_HOST") || "localhost",
-        port: parseInt(configService.get<string>("DATABASE_PORT") || "5432"),
-        username: configService.get<string>("DATABASE_USERNAME") || "postgres",
-        password:
-          configService.get<string>("DATABASE_PASSWORD") || "postgres123",
-        database: configService.get<string>("DATABASE_NAME") || "cosmo_dev",
-        entities: [
-          User,
-          Expense,
-          Report,
-          CompanyLead,
-          SyncLog,
-          TaxonomySector,
-          TaxonomyActivity,
-          SustainabilityAnalysisResult,
-          AiCache,
-          CompanyProfile,
-          InvestorInteraction,
-        ],
-        synchronize: configService.get<string>("NODE_ENV") === "development",
-        logging: configService.get<string>("NODE_ENV") === "development",
-      }),
+      useFactory: (configService: ConfigService) => {
+        const databaseUrl = configService.get<string>("DATABASE_URL");
+
+        if (databaseUrl) {
+          // Usar DATABASE_URL si está disponible (recomendado para Docker)
+          return {
+            type: "postgres",
+            url: databaseUrl,
+            entities: [
+              User,
+              Expense,
+              Report,
+              CompanyLead,
+              SyncLog,
+              TaxonomySector,
+              TaxonomyActivity,
+              SustainabilityAnalysisResult,
+              AiCache,
+              CompanyProfile,
+              InvestorInteraction,
+            ],
+            synchronize:
+              configService.get<string>("NODE_ENV") === "development",
+            logging: configService.get<string>("NODE_ENV") === "development",
+          };
+        } else {
+          // Fallback a variables individuales
+          return {
+            type: "postgres",
+            host: configService.get<string>("DATABASE_HOST") || "localhost",
+            port: parseInt(
+              configService.get<string>("DATABASE_PORT") || "5432"
+            ),
+            username:
+              configService.get<string>("DATABASE_USERNAME") || "postgres",
+            password:
+              configService.get<string>("DATABASE_PASSWORD") || "postgres123",
+            database: configService.get<string>("DATABASE_NAME") || "cosmo_dev",
+            entities: [
+              User,
+              Expense,
+              Report,
+              CompanyLead,
+              SyncLog,
+              TaxonomySector,
+              TaxonomyActivity,
+              SustainabilityAnalysisResult,
+              AiCache,
+              CompanyProfile,
+              InvestorInteraction,
+            ],
+            synchronize:
+              configService.get<string>("NODE_ENV") === "development",
+            logging: configService.get<string>("NODE_ENV") === "development",
+          };
+        }
+      },
     }),
 
     // Limitador de tasa para evitar abusos

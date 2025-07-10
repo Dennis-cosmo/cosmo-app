@@ -20,6 +20,7 @@ import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
 import { AnalysisStatsCard } from "../../components/sustainability/AnalysisStatsCard";
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
+import { CompanyProfileVisibilityButton } from "../../components/sustainability/CompanyProfileVisibilityButton";
 
 // Datos estáticos para gráficos
 const pieData = [
@@ -46,6 +47,7 @@ export default function DashboardUpdated() {
   const [analysisStats, setAnalysisStats] = useState<any>(null);
   const [realSustainabilityData, setRealSustainabilityData] =
     useState<any>(null);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
   // Hook para análisis de sostenibilidad
   const {
@@ -109,6 +111,50 @@ export default function DashboardUpdated() {
     loadAnalysisStats,
     loadLatestAnalysis,
   ]);
+
+  // Función para generar reporte de sostenibilidad
+  const generateSustainabilityReport = async () => {
+    if (!session?.accessToken || !hasData) {
+      console.error("No hay sesión activa o datos disponibles");
+      return;
+    }
+
+    setIsGeneratingReport(true);
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/reports/sustainability/generate-and-download`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+
+      // Crear blob del PDF y descargarlo
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `cosmo_sustainability_report_${new Date().toISOString().split("T")[0]}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      console.log("✅ Reporte PDF descargado exitosamente");
+    } catch (error) {
+      console.error("❌ Error generando reporte:", error);
+      // Aquí podrías mostrar un toast o notificación de error
+    } finally {
+      setIsGeneratingReport(false);
+    }
+  };
 
   // Renderizar empty state si no hay datos
   const renderEmptyState = () => (
@@ -202,11 +248,22 @@ export default function DashboardUpdated() {
               Upload Document
             </a>
             <a
-              href="/reports"
-              className="px-5 py-2 rounded-md bg-lime-accent hover:bg-eco-green text-cosmo-500 font-medium transition-all duration-200 shadow-sm hover:scale-105"
+              href="/company-profile"
+              className="px-5 py-2 rounded-md bg-purple-600 hover:bg-purple-500 text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
             >
-              Generate Report
+              Company Profile
             </a>
+            <button
+              onClick={() => generateSustainabilityReport()}
+              disabled={!hasData || isGeneratingReport}
+              className={`px-5 py-2 rounded-md font-medium transition-all duration-200 shadow-sm hover:scale-105 ${
+                hasData && !isGeneratingReport
+                  ? "bg-lime-accent hover:bg-eco-green text-cosmo-500"
+                  : "bg-gray-600 text-gray-400 cursor-not-allowed"
+              }`}
+            >
+              {isGeneratingReport ? "Generando..." : "Generate Report"}
+            </button>
           </div>
         </div>
       </header>
@@ -250,6 +307,24 @@ export default function DashboardUpdated() {
                   stats={analysisStats}
                   isLoading={!session?.accessToken || isLoadingSaved}
                 />
+              </div>
+
+              {/* Company Profile Visibility Button */}
+              <div className="mb-8 text-center">
+                <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
+                  <h3 className="text-xl font-semibold text-white mb-3">
+                    Visibilidad para Inversionistas
+                  </h3>
+                  <p className="text-gray-400 text-sm mb-4">
+                    Comparte tu perfil de sostenibilidad con bancos e
+                    inversionistas interesados en empresas comprometidas con la
+                    sostenibilidad
+                  </p>
+                  <CompanyProfileVisibilityButton
+                    hasAnalysisData={hasData}
+                    className="inline-flex"
+                  />
+                </div>
               </div>
 
               {/* Real Sustainability Data from Latest Analysis */}

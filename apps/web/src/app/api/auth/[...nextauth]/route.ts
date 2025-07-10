@@ -3,14 +3,10 @@ import { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import z from "zod";
 
-// En el servidor (para NextAuth) usamos la URL interna para comunicación server-side
-const API_URL =
-  process.env.SERVER_API_URL ||
-  process.env.API_INTERNAL_URL ||
-  "http://api:4000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
-console.log("URL de la API configurada para autenticación:", API_URL);
-console.log("NODE_ENV:", process.env.NODE_ENV);
+console.log(`URL de la API configurada para autenticación: ${API_URL}`);
+console.log(`NODE_ENV: ${process.env.NODE_ENV}`);
 console.log("NEXTAUTH_URL:", process.env.NEXTAUTH_URL);
 console.log(
   "NEXTAUTH_SECRET:",
@@ -33,60 +29,47 @@ const authOptions: AuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Contraseña", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, _req) {
         console.log("Inicio de authorize en [...nextauth]/route.ts");
+        console.log(`Intentando autenticar usuario: ${credentials?.email}`);
+        const fullUrl = `${API_URL}/auth/login`;
+        console.log(`URL completa para autenticación: ${fullUrl}`);
 
         try {
-          // Validamos las credenciales con zod
-          const parsedCredentials = credentialsSchema.safeParse(credentials);
-
-          if (!parsedCredentials.success) {
-            console.error(
-              "Error de validación de credenciales:",
-              parsedCredentials.error
-            );
-            throw new Error("Credenciales inválidas");
-          }
-
-          const { email, password } = parsedCredentials.data;
-          console.log(`Intentando autenticar usuario: ${email}`);
-          console.log(`URL completa para autenticación: ${API_URL}/auth/login`);
-
-          // Usamos global.fetch en lugar de importar node-fetch
           console.log(
-            `Enviando credenciales a ${API_URL}/auth/login: email=${email}, password=${password.substring(0, 1)}***`
+            `Enviando credenciales a ${fullUrl}: email=${credentials?.email}, password=...`
           );
-          const response = await fetch(`${API_URL}/auth/login`, {
+          const res = await fetch(fullUrl, {
             method: "POST",
+            body: JSON.stringify({
+              email: credentials?.email,
+              password: credentials?.password,
+            }),
             headers: {
               "Content-Type": "application/json",
               Accept: "application/json",
             },
-            body: JSON.stringify({
-              email,
-              password,
-            }),
           });
 
-          if (!response.ok) {
+          if (!res.ok) {
             // Intentamos obtener el detalle del error
-            let errorMessage = `Error ${response.status}: ${response.statusText}`;
+            let errorMessage = `Error ${res.status}: ${res.statusText}`;
             try {
-              const errorData = await response.json();
+              const errorData = await res.json();
               errorMessage = errorData.message || errorMessage;
             } catch (e) {
               console.error("No se pudo parsear la respuesta de error:", e);
             }
 
             console.error("Error en la respuesta:", {
-              status: response.status,
-              statusText: response.statusText,
+              status: res.status,
+              statusText: res.statusText,
               message: errorMessage,
             });
             throw new Error(errorMessage);
           }
 
-          const data = await response.json();
+          const data = await res.json();
 
           if (!data || !data.accessToken || !data.user) {
             console.error("Datos de respuesta incompletos:", data);

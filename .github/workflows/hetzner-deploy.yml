@@ -37,7 +37,7 @@ jobs:
       - name: 📋 Create env file for deployment
         run: |
           echo "Creating production environment file..."
-          cat > env.hetzner.production << EOF
+          cat > .env.hetzner.production << EOF
           ${{ secrets.HETZNER_ENV_CONTENT }}
           EOF
 
@@ -52,7 +52,7 @@ jobs:
 
           # Copiar configuración de producción
           echo "⚙️ Copying production config..."
-          scp env.hetzner.production root@116.203.234.222:/app/.env
+          scp .env.hetzner.production root@116.203.234.222:/app/.env
 
           # Ejecutar deployment en servidor
           echo "🔧 Executing deployment on server..."
@@ -74,10 +74,20 @@ jobs:
             # Limpiar imágenes antiguas
             echo "🧹 Cleaning up old images..."
             docker system prune -f
+            docker rmi -f $(docker images -aq) || true
+
+            # Cargar variables de entorno y exportarlas
+            set -a  # Export all variables
+            source .env
+            set +a  # Stop exporting
+
+            # Rebuild completo sin caché
+            echo "🔨 Building containers without cache..."
+            docker compose -f docker-compose.hetzner.yml build --no-cache
             
-            # Construir e iniciar servicios
-            echo "🏗️ Building and starting services..."
-            docker compose -f docker-compose.hetzner.yml up -d --build
+            # Iniciar servicios
+            echo "🚀 Starting services..."
+            docker compose -f docker-compose.hetzner.yml up -d
             
             # Esperar a que los servicios estén listos
             echo "⏳ Waiting for services to be ready..."

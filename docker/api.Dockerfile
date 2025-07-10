@@ -3,6 +3,9 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+# Install TypeScript globally for building packages
+RUN npm install -g typescript
+
 # Copiamos primero los archivos de config al root
 COPY package.json yarn.lock babel.config.js ./
 
@@ -11,6 +14,10 @@ COPY . .
 
 # Instalamos todas las dependencias con workspaces habilitados
 RUN yarn install --frozen-lockfile
+
+# Construimos primero los packages dependientes
+RUN yarn workspace @cosmo/shared run build
+RUN yarn workspace @cosmo/database run build
 
 # Ejecutamos el build de la API desde el root
 RUN yarn workspace @cosmo/api run build

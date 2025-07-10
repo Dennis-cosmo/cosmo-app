@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
-import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
+import IconPrincipal from "../../../components/logos/IconPrincipal";
+import LogoPrincipal from "../../../components/logos/LogoPrincipal";
+import { Button } from "../../../components/ui/Button";
 
 export const metadata: Metadata = {
   title: "Error de autenticación | Cosmo",
@@ -46,15 +47,18 @@ export default function AuthErrorPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
-            <Link
+            <Button
+              asChild
               href="/auth/login"
-              className="btn-primary flex-1 block py-3 text-center"
+              variant="primary"
+              size="md"
+              className="flex-1"
             >
               Intentar nuevamente
-            </Link>
-            <Link href="/" className="btn-outline block py-3 text-center">
+            </Button>
+            <Button asChild href="/" variant="secondary" size="md">
               Volver al inicio
-            </Link>
+            </Button>
           </div>
         </div>
 

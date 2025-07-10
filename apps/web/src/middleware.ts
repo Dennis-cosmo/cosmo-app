@@ -51,6 +51,7 @@ export default withAuth(
           pathname.startsWith("/api/auth/") ||
           pathname.startsWith("/_next/") ||
           pathname.startsWith("/static/") ||
+          pathname.startsWith("/assets/") ||
           pathname === "/favicon.ico" ||
           pathname === "/robots.txt" ||
           pathname.startsWith("/terms") ||
@@ -76,6 +77,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - public folder
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|public).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|assets|public).*)",
   ],
 };

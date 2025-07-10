@@ -44,7 +44,7 @@ Internet → Nginx (Puerto 80) → Next.js (3000) + NestJS (4000)
 ### **Configuración**
 
 - `docker-compose.hetzner.yml` - Orquestación principal
-- `env.hetzner.production` - Variables de entorno
+- `.env.hetzner.production` - Variables de entorno
 - `nginx.hetzner.temp.conf` - Proxy reverso
 
 ### **Docker**

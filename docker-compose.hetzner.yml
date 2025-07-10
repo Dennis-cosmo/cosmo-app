@@ -7,7 +7,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx.hetzner.temp.conf:/etc/nginx/nginx.conf
+      - ./nginx.hetzner.ssl.conf:/etc/nginx/nginx.conf
       # CAMBIO: Usar volúmenes externos para SSL y logs
       - /mnt/hetzner-volume/ssl:/etc/ssl/certs
       - /mnt/hetzner-volume/nginx/logs:/var/log/nginx
@@ -21,7 +21,6 @@ services:
     labels:
       - "gdpr.service=proxy"
       - "gdpr.data-location=EU"
-    # Healthcheck para Nginx
     healthcheck:
       test:
         [
@@ -44,12 +43,8 @@ services:
       dockerfile: ./docker/web.Dockerfile
       args:
         - NODE_ENV=production
-        - GDPR_ENABLED=${GDPR_ENABLED}
-        - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
-        - NEXTAUTH_URL=${NEXTAUTH_URL}
-        - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}
-        - QUICKBOOKS_CLIENT_SECRET=${QUICKBOOKS_CLIENT_SECRET}
-        - QUICKBOOKS_REDIRECT_URI=${QUICKBOOKS_REDIRECT_URI}
+    env_file:
+      - .env
     environment:
       # Core Next.js
       - NODE_ENV=${NODE_ENV}
@@ -77,8 +72,8 @@ services:
       - cosmo-network
     expose:
       - "3000"
-    volumes:
-      - web-logs:/app/.next/cache
+    volumes: []
+    # Removido: web-logs volume - se reconstruye cada vez
     labels:
       - "gdpr.service=frontend"
       - "gdpr.cookies=session-only"
@@ -92,7 +87,8 @@ services:
       dockerfile: ./docker/api.Dockerfile
       args:
         - NODE_ENV=production
-        - GDPR_ENABLED=${GDPR_ENABLED}
+    env_file:
+      - .env
     environment:
       # Core API
       - NODE_ENV=${NODE_ENV}
@@ -100,10 +96,16 @@ services:
       - FRONTEND_URL=${FRONTEND_URL}
 
       # Database
-      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_DB=${DATABASE_DB}
 
       # Redis
-      - REDIS_URL=${REDIS_URL}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
 
       # Authentication
       - JWT_SECRET=${JWT_SECRET}
@@ -138,8 +140,8 @@ services:
       - cosmo-network
     expose:
       - "4000"
-    volumes:
-      - api-logs:/app/logs
+    volumes: []
+    # Removido: api-logs volume - se reconstruye cada vez
     labels:
       - "gdpr.service=api"
       - "gdpr.data-processing=EU-only"
@@ -148,11 +150,11 @@ services:
   # PostgreSQL Database - GDPR Compliant
   postgres:
     container_name: ${COMPOSE_PROJECT_NAME}-postgres
-    image: postgres:15-alpine
+    image: postgres:16-alpine
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_DB: ${DATABASE_DB}
       # GDPR Compliance settings
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
     volumes:
@@ -165,10 +167,11 @@ services:
     networks:
       - cosmo-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-      interval: 30s
-      timeout: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER}"]
+      interval: 10s
+      timeout: 5s
       retries: 5
+      start_period: 30s
     expose:
       - "5432"
     labels:
@@ -199,10 +202,11 @@ services:
     networks:
       - cosmo-network
     healthcheck:
-      test: ["CMD", "redis-cli", "auth", "${REDIS_PASSWORD}", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 15s
     expose:
       - "6379"
     labels:
@@ -213,11 +217,11 @@ services:
   # Backup Service
   backup:
     container_name: ${COMPOSE_PROJECT_NAME}-backup
-    image: postgres:15-alpine
+    image: postgres:16-alpine
     environment:
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_DB=${POSTGRES_DB}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_DB=${DATABASE_DB}
       - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS}
     volumes:
       - /mnt/hetzner-volume/postgres:/var/lib/postgresql/data:ro
@@ -239,11 +243,9 @@ services:
       - "gdpr.data-location=EU"
 
 volumes:
-  # Volúmenes para logs - no persistentes
-  nginx-logs:
-  api-logs:
-  web-logs:
-  redis-logs:
+  # Los volúmenes se manejan externamente en /mnt/hetzner-volume/
+  # Solo se mantienen datos de postgres y redis
+  {} # Necesario para sintaxis válida cuando no hay volúmenes definidos
 
 networks:
   cosmo-network:

@@ -314,19 +314,37 @@
                     "other": "Otro"
                 },
                 "countries": {
-                    "spain": "España",
+                    "austria": "Austria",
+                    "belgium": "Bélgica",
+                    "bulgaria": "Bulgaria",
+                    "croatia": "Croacia",
+                    "cyprus": "Chipre",
+                    "czech_republic": "República Checa",
+                    "denmark": "Dinamarca",
+                    "estonia": "Estonia",
+                    "finland": "Finlandia",
                     "france": "Francia",
                     "germany": "Alemania",
+                    "greece": "Grecia",
+                    "hungary": "Hungría",
+                    "ireland": "Irlanda",
                     "italy": "Italia",
-                    "portugal": "Portugal",
+                    "latvia": "Letonia",
+                    "lithuania": "Lituania",
+                    "luxembourg": "Luxemburgo",
+                    "malta": "Malta",
                     "netherlands": "Países Bajos",
-                    "belgium": "Bélgica",
-                    "austria": "Austria",
                     "poland": "Polonia",
+                    "portugal": "Portugal",
+                    "romania": "Rumania",
+                    "slovakia": "Eslovaquia",
+                    "slovenia": "Eslovenia",
+                    "spain": "España",
+                    "sweden": "Suecia",
                     "colombia": "Colombia",
                     "costa_rica": "Costa Rica",
-                    "panama": "Panamá",
                     "mexico": "México",
+                    "panama": "Panamá",
                     "other": "Otro"
                 },
                 "structured_products": {
@@ -404,7 +422,41 @@
                     "title": "Taxonomía de la UE",
                     "description": "Clasifica las actividades de tu empresa según la taxonomía de la UE",
                     "info_title": "Información sobre la taxonomía",
-                    "info_description": "Puedes seleccionar hasta 3 actividades que mejor describan las operaciones principales de tu empresa. Esto nos ayudará a proporcionarte informes más precisos."
+                    "info_description": "Puedes seleccionar hasta 3 actividades que mejor describan las operaciones principales de tu empresa. Esto nos ayudará a proporcionarte informes más precisos.",
+                    "main_title": "Actividades Económicas según Taxonomía UE",
+                    "sectors": {
+                        "title": "Sectores económicos",
+                        "selected_count": "seleccionados",
+                        "help_text": "Selecciona los sectores económicos que aplican a tu empresa según la Taxonomía de Finanzas Sostenibles de la UE."
+                    },
+                    "activities": {
+                        "title": "Actividades económicas",
+                        "subtitle": "Selecciona hasta 3 actividades de los sectores elegidos",
+                        "sectors_label": "Sectores",
+                        "selected_label": "seleccionadas",
+                        "search_placeholder": "Buscar actividades económicas...",
+                        "help_text": "Selecciona hasta {count} actividades económicas que mejor representan a tu empresa.",
+                        "loading": "Cargando actividades...",
+                        "searching": "Buscando actividades...",
+                        "no_results": "No se encontraron actividades con esta búsqueda.",
+                        "no_activities_for_sectors": "No hay actividades disponibles para los sectores seleccionados.",
+                        "select_sectors_first": "Selecciona al menos un sector para ver actividades.",
+                        "results_found": "resultados encontrados",
+                        "results_in_sectors": "resultados en sectores seleccionados",
+                        "max_reached_alert": "Ya has seleccionado el número máximo de {count} actividades. Por favor, deselecciona una actividad existente antes de seleccionar una nueva."
+                    },
+                    "empty_state": {
+                        "title": "No hay sectores seleccionados",
+                        "description": "Selecciona uno o más sectores económicos para ver las actividades disponibles."
+                    },
+                    "nace_codes": {
+                        "label": "Códigos NACE",
+                        "none": "Sin códigos NACE",
+                        "sector_label": "Sector"
+                    },
+                    "loading": {
+                        "sectors": "Cargando sectores..."
+                    }
                 },
                 "structured_products": {
                     "title": "Productos estructurados",

@@ -12,11 +12,13 @@ import { DeepSeekProvider } from "./providers/deepseek.provider";
 import { AiProviderFactory } from "./services/ai-provider.factory";
 import { SustainabilityAnalyzerService } from "./services/sustainability-analyzer.service";
 import { SustainabilityResultsService } from "./services/sustainability-results.service";
+import { CompanyProfilesModule } from "../company-profiles/company-profiles.module";
 
 @Module({
   imports: [
     ConfigModule,
     TypeOrmModule.forFeature([AiCache, SustainabilityAnalysisResult]),
+    CompanyProfilesModule,
   ],
   controllers: [AiController],
   providers: [

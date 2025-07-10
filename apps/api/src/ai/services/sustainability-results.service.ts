@@ -29,6 +29,45 @@ export class SustainabilityResultsService {
     }
   ): Promise<SustainabilityAnalysisResult> {
     try {
+      // Calcular el score global de sostenibilidad a partir del summary
+      let overallSustainabilityScore: number | undefined;
+
+      if (analysisData.summary?.overallSustainablePercentage !== undefined) {
+        overallSustainabilityScore = Number(
+          analysisData.summary.overallSustainablePercentage
+        );
+        this.logger.log(
+          `📊 Score de sostenibilidad detectado en summary: ${overallSustainabilityScore}%`
+        );
+      } else {
+        // Calcular manualmente si no viene en el summary
+        if (
+          analysisData.activitiesResults &&
+          Array.isArray(analysisData.activitiesResults)
+        ) {
+          const totalSustainable = analysisData.activitiesResults.reduce(
+            (sum: number, activity: any) =>
+              sum + (Number(activity.sustainableTotal) || 0),
+            0
+          );
+          const totalAmount = analysisData.activitiesResults.reduce(
+            (sum: number, activity: any) =>
+              sum +
+              (Number(activity.sustainableTotal) || 0) +
+              (Number(activity.nonSustainableTotal) || 0),
+            0
+          );
+
+          if (totalAmount > 0) {
+            overallSustainabilityScore =
+              Math.round((totalSustainable / totalAmount) * 100 * 100) / 100;
+            this.logger.log(
+              `🧮 Score calculado manualmente: ${overallSustainabilityScore}% (${totalSustainable}/${totalAmount})`
+            );
+          }
+        }
+      }
+
       const analysisResult = this.sustainabilityResultsRepository.create({
         userId,
         analysisDate: new Date(),
@@ -43,16 +82,25 @@ export class SustainabilityResultsService {
         aiModel: metadata.aiModel,
         processingTimeMs: metadata.processingTimeMs,
         tokensUsed: metadata.tokensUsed,
-      });
+      } as any);
+
+      // Asignar el score después de crear la instancia
+      if (overallSustainabilityScore !== undefined) {
+        (analysisResult as any).overallSustainabilityScore =
+          overallSustainabilityScore;
+      }
 
       const savedResult =
         await this.sustainabilityResultsRepository.save(analysisResult);
 
+      // Asegurar que savedResult sea un objeto individual
+      const result = Array.isArray(savedResult) ? savedResult[0] : savedResult;
+
       this.logger.log(
-        `Guardado análisis de sostenibilidad ID ${savedResult.id} para usuario ${userId} con ${analysisData.activitiesResults.length} actividades`
+        `✅ Guardado análisis de sostenibilidad ID ${result.id} para usuario ${userId} con ${analysisData.activitiesResults.length} actividades y score ${(result as any).overallSustainabilityScore}%`
       );
 
-      return savedResult;
+      return result;
     } catch (error: any) {
       this.logger.error(
         `Error al guardar análisis: ${error.message}`,

@@ -2,14 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { useSession, signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import React from "react";
 import LogoPrincipal from "./logos/LogoPrincipal";
 import { Button } from "./ui/Button";
+import { LanguageSelector } from "./ui/LanguageSelector";
+import { useTranslation } from "../hooks/useTranslation";
 
 export default function Header() {
+  const { t } = useTranslation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -97,7 +99,7 @@ export default function Header() {
 
   return (
     <header
-      className={`relative bg-gradient-to-r from-cosmo-900 via-cosmo-800 to-cosmo-900 text-pure-white border-b border-eco-green/20 sticky top-0 z-50 transition-all duration-300 ${
+      className={`bg-gradient-to-r from-cosmo-900 via-cosmo-800 to-cosmo-900 text-pure-white border-b border-eco-green/20 sticky top-0 z-50 transition-all duration-300 ${
         scrolled
           ? "shadow-lg shadow-eco-green/15 border-eco-green/25 after:opacity-100"
           : "after:opacity-0"
@@ -136,7 +138,7 @@ export default function Header() {
                     : "text-white/90 hover:text-eco-green"
                 }`}
             >
-              Home
+              {t("navigation.home")}
             </Link>
 
             {isAuthenticated && (
@@ -156,7 +158,7 @@ export default function Header() {
                             : "text-white/90 hover:text-eco-green"
                         }`}
                     >
-                      Dashboard
+                      {t("navigation.dashboard")}
                     </Link>
                     <Link
                       href="/expenses"
@@ -170,7 +172,7 @@ export default function Header() {
                             : "text-white/90 hover:text-eco-green"
                         }`}
                     >
-                      Expenses
+                      {t("navigation.expenses")}
                     </Link>
                     <Link
                       href="/reports"
@@ -184,7 +186,7 @@ export default function Header() {
                             : "text-white/90 hover:text-eco-green"
                         }`}
                     >
-                      Reports
+                      {t("navigation.reports")}
                     </Link>
                     <Link
                       href="/integrations"
@@ -198,7 +200,7 @@ export default function Header() {
                             : "text-white/90 hover:text-eco-green"
                         }`}
                     >
-                      Integrations
+                      {t("navigation.integrations")}
                     </Link>
                   </>
                 )}
@@ -218,8 +220,8 @@ export default function Header() {
                       }`}
                   >
                     {session?.user?.registrationType === "bank"
-                      ? "Portfolio Bancario"
-                      : "Portfolio de Inversión"}
+                      ? t("navigation.bank_portfolio")
+                      : t("navigation.investment_portfolio")}
                   </Link>
                 )}
               </>
@@ -228,6 +230,9 @@ export default function Header() {
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center space-x-3">
+            {/* Language Selector */}
+            <LanguageSelector compact className="mr-2" />
+
             {!mounted || isLoading ? (
               // Mostrar placeholder durante loading/hydration
               <div className="flex items-center space-x-3">
@@ -237,7 +242,7 @@ export default function Header() {
             ) : isAuthenticated ? (
               <div className="flex items-center space-x-3">
                 <span className="text-sm text-white/90">
-                  Hola, {getWelcomeText()}
+                  {t("header.hello")}, {getWelcomeText()}
                 </span>
                 <div className="relative profile-menu-container">
                   <button
@@ -280,7 +285,9 @@ export default function Header() {
                             : ""
                         }`}
                       >
-                        {isCompany ? "Dashboard" : "Portfolio"}
+                        {isCompany
+                          ? t("navigation.dashboard")
+                          : t("navigation.portfolio")}
                       </Link>
                       <Link
                         href="/settings"
@@ -288,13 +295,13 @@ export default function Header() {
                           isActive("/settings") ? "bg-cosmo-300" : ""
                         }`}
                       >
-                        Configuración
+                        {t("navigation.settings")}
                       </Link>
                       <button
                         onClick={() => signOut({ callbackUrl: "/" })}
                         className="block w-full text-left px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6"
                       >
-                        Cerrar sesión
+                        {t("auth.logout")}
                       </button>
                     </div>
                   )}
@@ -308,7 +315,7 @@ export default function Header() {
                   variant="secondary"
                   size="sm"
                 >
-                  Login
+                  {t("auth.login")}
                 </Button>
                 <Button
                   asChild
@@ -316,7 +323,7 @@ export default function Header() {
                   variant="primary"
                   size="sm"
                 >
-                  Register
+                  {t("auth.register")}
                 </Button>
               </>
             )}
@@ -367,7 +374,7 @@ export default function Header() {
                   : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
               }`}
             >
-              Home
+              {t("navigation.home")}
             </Link>
 
             {isAuthenticated ? (
@@ -383,7 +390,7 @@ export default function Header() {
                           : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                       }`}
                     >
-                      Dashboard
+                      {t("navigation.dashboard")}
                     </Link>
                     <Link
                       href="/expenses"
@@ -393,7 +400,7 @@ export default function Header() {
                           : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                       }`}
                     >
-                      Expenses
+                      {t("navigation.expenses")}
                     </Link>
                     <Link
                       href="/reports"
@@ -403,7 +410,7 @@ export default function Header() {
                           : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                       }`}
                     >
-                      Reports
+                      {t("navigation.reports")}
                     </Link>
                     <Link
                       href="/integrations"
@@ -413,7 +420,7 @@ export default function Header() {
                           : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                       }`}
                     >
-                      Integrations
+                      {t("navigation.integrations")}
                     </Link>
                   </>
                 )}
@@ -429,14 +436,16 @@ export default function Header() {
                     }`}
                   >
                     {session?.user?.registrationType === "bank"
-                      ? "Portfolio Bancario"
-                      : "Portfolio de Inversión"}
+                      ? t("navigation.bank_portfolio")
+                      : t("navigation.investment_portfolio")}
                   </Link>
                 )}
 
                 <div className="pt-4 border-t border-white/10 mt-2">
                   <div className="block px-3 py-2 text-white/90">
-                    <span>Hola, {getWelcomeText()}</span>
+                    <span>
+                      {t("header.hello")}, {getWelcomeText()}
+                    </span>
                   </div>
                   <Link
                     href={isCompany ? "/dashboard" : "/investors"}
@@ -446,7 +455,9 @@ export default function Header() {
                         : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                     }`}
                   >
-                    {isCompany ? "Dashboard" : "Portfolio"}
+                    {isCompany
+                      ? t("navigation.dashboard")
+                      : t("navigation.portfolio")}
                   </Link>
                   <Link
                     href="/settings"
@@ -456,13 +467,13 @@ export default function Header() {
                         : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                     }`}
                   >
-                    Configuración
+                    {t("navigation.settings")}
                   </Link>
                   <button
                     onClick={() => signOut({ callbackUrl: "/" })}
                     className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-eco-green hover:bg-cosmo-300 transition-all duration-200"
                   >
-                    Cerrar sesión
+                    {t("auth.logout")}
                   </button>
                 </div>
               </>
@@ -475,7 +486,7 @@ export default function Header() {
                   size="sm"
                   className="w-full"
                 >
-                  Login
+                  {t("auth.login")}
                 </Button>
                 <Button
                   asChild
@@ -484,7 +495,7 @@ export default function Header() {
                   size="sm"
                   className="w-full"
                 >
-                  Register
+                  {t("auth.register")}
                 </Button>
               </div>
             )}

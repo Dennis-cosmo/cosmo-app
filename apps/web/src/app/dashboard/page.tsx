@@ -15,13 +15,14 @@ import {
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
 
-import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
-import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
 // Nuevos imports para análisis de sostenibilidad
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
 import { AnalysisStatsCard } from "../../components/sustainability/AnalysisStatsCard";
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
 import { CompanyProfileVisibilityButton } from "../../components/sustainability/CompanyProfileVisibilityButton";
+import LogoPrincipal from "../../components/logos/LogoPrincipal";
+import IconPrincipal from "../../components/logos/IconPrincipal";
+import { Button } from "../../components/ui/Button";
 
 // Datos estáticos para gráficos
 const pieData = [
@@ -236,7 +237,6 @@ export default function DashboardUpdated() {
             </span>
           </div>
           <div className="flex gap-3 mt-4 md:mt-0">
-
             <a
               href="/integrations"
               className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
@@ -505,9 +505,7 @@ export default function DashboardUpdated() {
                                     </div>
                                     <div className="w-full bg-gray-700 rounded-full h-2">
                                       <div
-
                                         className="bg-gradient-to-r from-[#3E9D0A] to-lime-accent h-2 rounded-full transition-all duration-500"
-
                                         style={{
                                           width: `${Math.min(activity.sustainablePercentage || 0, 100)}%`,
                                         }}
@@ -673,7 +671,6 @@ export default function DashboardUpdated() {
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
-
               </div>
             </div>
 
@@ -707,12 +704,61 @@ export default function DashboardUpdated() {
                   <Bar dataKey="Impact" fill="#FCD34D" />
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+          </div>
+        </section>
 
-             
-{/* Social Data Section */} <section className="mb-10"> <h3 className="text-2xl font-bold mb-4 text-white/90">Social Data</h3> <div className="grid grid-cols-1 md:grid-cols-2 gap-8"> <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn"> <h4 className="text-lg font-semibold mb-2 text-white/90"> Employee Diversity, Equity & Inclusion (DEI) </h4> <ul className="list-disc list-inside text-white/80 text-sm"> <li>Diversity metrics</li> <li>Equity & inclusion programs</li> <li>Employee turnover</li> <li>Health & safety</li> <li>Fair wages</li> </ul> </div> <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn"> <h4 className="text-lg font-semibold mb-2 text-white/90"> Community & Stakeholder Engagement </h4> <ul className="list-disc list-inside text-white/80 text-sm"> <li>Community impact</li> <li>Stakeholder engagement</li> </ul> </div> </div> </section>
-{/* Governance Data Section */} <section className="mb-10"> <h3 className="text-2xl font-bold mb-4 text-white/90"> Governance Data </h3> <div className="grid grid-cols-1 md:grid-cols-2 gap-8"> <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn"> <h4 className="text-lg font-semibold mb-2 text-white/90"> Board & Executive </h4> <ul className="list-disc list-inside text-white/80 text-sm"> <li>Board composition (diversity, independence)</li> <li>Executive compensation linked to sustainability</li> </ul> </div> <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn"> <h4 className="text-lg font-semibold mb-2 text-white/90"> Ethics & Rights </h4> <ul className="list-disc list-inside text-white/80 text-sm"> <li>Anti-corruption & ethical business practices</li> <li>Shareholder rights & voting policies</li> </ul>
-      
+        {/* Social Data Section */}
+        <section className="mb-10">
+          <h3 className="text-2xl font-bold mb-4 text-white/90">Social Data</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
+              <h4 className="text-lg font-semibold mb-2 text-white/90">
+                Employee Diversity, Equity & Inclusion (DEI)
+              </h4>
+              <ul className="list-disc list-inside text-white/80 text-sm">
+                <li>Diversity metrics</li>
+                <li>Equity & inclusion programs</li>
+                <li>Employee turnover</li>
+                <li>Health & safety</li>
+                <li>Fair wages</li>
+              </ul>
+            </div>
+            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
+              <h4 className="text-lg font-semibold mb-2 text-white/90">
+                Community & Stakeholder Engagement
+              </h4>
+              <ul className="list-disc list-inside text-white/80 text-sm">
+                <li>Community impact</li>
+                <li>Stakeholder engagement</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
+        {/* Governance Data Section */}
+        <section className="mb-10">
+          <h3 className="text-2xl font-bold mb-4 text-white/90">
+            Governance Data
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
+              <h4 className="text-lg font-semibold mb-2 text-white/90">
+                Board & Executive
+              </h4>
+              <ul className="list-disc list-inside text-white/80 text-sm">
+                <li>Board composition (diversity, independence)</li>
+                <li>Executive compensation linked to sustainability</li>
+              </ul>
+            </div>
+            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
+              <h4 className="text-lg font-semibold mb-2 text-white/90">
+                Ethics & Rights
+              </h4>
+              <ul className="list-disc list-inside text-white/80 text-sm">
+                <li>Anti-corruption & ethical business practices</li>
+                <li>Shareholder rights & voting policies</li>
+              </ul>
             </div>
           </div>
         </section>

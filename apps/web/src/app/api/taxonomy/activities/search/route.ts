@@ -64,7 +64,8 @@ export async function GET(request: Request) {
     console.log(`Buscando actividades con término: "${query}"`);
 
     // En Docker, usamos la variable API_INTERNAL_URL para contenedor api en entornos Docker
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    const apiUrl =
+      process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
     console.log("API URL para búsqueda:", apiUrl);
 
     try {

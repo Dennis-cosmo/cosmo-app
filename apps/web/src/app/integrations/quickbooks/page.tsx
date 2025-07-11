@@ -178,8 +178,8 @@ export default async function QuickBooksIntegrationPage({
                 <div className="mt-2 text-sm text-white">
                   <p className="text-white">
                     This integration uses OAuth 2.0 to securely connect with
-                    your QuickBooks Online account. You'll need to authorize our
-                    application to access your financial data.
+                    your QuickBooks Online account. You&apos;ll need to
+                    authorize our application to access your financial data.
                   </p>
                 </div>
               </div>
@@ -405,15 +405,15 @@ export default async function QuickBooksIntegrationPage({
                         </h5>
                         <ul className="text-sm text-gray-400 list-disc pl-5 space-y-1">
                           <li>
-                            We'll import your data according to the selected
-                            configuration
+                            We&apos;ll import your data according to the
+                            selected configuration
                           </li>
                           <li>
-                            We'll automatically classify expenses according to
-                            our knowledge base
+                            We&apos;ll automatically classify expenses according
+                            to our knowledge base
                           </li>
                           <li>
-                            We'll calculate sustainability metrics for each
+                            We&apos;ll calculate sustainability metrics for each
                             transaction
                           </li>
                           <li>

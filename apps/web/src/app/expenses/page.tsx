@@ -48,20 +48,7 @@ export default function ExpensesPage() {
   } = useSustainabilityAnalysisByActivities();
 
   // Hook para toasts
-  const { toasts, removeToast, showSuccess, showError, showInfo } = useToast();
-
-  // Verificar autenticación
-  if (status === "loading") {
-    return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#3E9D0A]"></div>
-      </div>
-    );
-  }
-
-  if (!session) {
-    redirect("/auth/login");
-  }
+  const { toasts, removeToast, addToast } = useToast();
 
   // Cargar datos desde sessionStorage al iniciar
   useEffect(() => {
@@ -91,7 +78,21 @@ export default function ExpensesPage() {
     };
 
     loadStoredData();
-  }, []);
+  }, [session]);
+
+  // Verificar autenticación
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#3E9D0A]"></div>
+      </div>
+    );
+  }
+
+  // Redirección temprana si no hay sesión
+  if (!session) {
+    redirect("/auth/login");
+  }
 
   // Función para cargar gastos de QuickBooks
   const loadQuickBooksData = async () => {
@@ -150,10 +151,9 @@ export default function ExpensesPage() {
       (sum, expense) => sum + expense.amount,
       0
     );
-    showSuccess(
-      "Datos CSV cargados exitosamente 📊",
-      `${normalizedData.length} gastos por un total de €${totalAmount.toFixed(2)} listos para analizar`,
-      4000
+    addToast(
+      "success",
+      `Datos CSV cargados exitosamente 📊: ${normalizedData.length} gastos por un total de €${totalAmount.toFixed(2)} listos para analizar`
     );
   };
 
@@ -161,15 +161,18 @@ export default function ExpensesPage() {
   const handleNewAnalysisByActivities = async () => {
     if (!expenses.length) {
       console.error("❌ No hay gastos para analizar");
-      showError("No hay datos", "Primero debes cargar gastos para analizar");
+      addToast(
+        "error",
+        "No hay datos. Primero debes cargar gastos para analizar"
+      );
       return;
     }
 
     if (!profile?.euTaxonomyActivities?.length) {
       console.error("❌ No hay actividades económicas configuradas");
-      showError(
-        "Configuración requerida",
-        "Necesitas configurar tus actividades económicas primero"
+      addToast(
+        "error",
+        "Configuración requerida: Necesitas configurar tus actividades económicas primero"
       );
       return;
     }
@@ -183,10 +186,9 @@ export default function ExpensesPage() {
     });
 
     // Mostrar toast de inicio de análisis
-    showInfo(
-      "Iniciando análisis de sostenibilidad 🌱",
-      `Analizando ${expenses.length} gastos con ${profile.euTaxonomyActivities.length} actividades económicas según la taxonomía de la UE...`,
-      4000
+    addToast(
+      "info",
+      `Iniciando análisis de sostenibilidad 🌱: Analizando ${expenses.length} gastos con ${profile.euTaxonomyActivities.length} actividades económicas según la taxonomía de la UE...`
     );
 
     const userContext = {
@@ -199,9 +201,9 @@ export default function ExpensesPage() {
 
       // Toast de éxito se mostrará automáticamente cuando analysisResult se actualice
     } catch (error: any) {
-      showError(
-        "Error en el análisis",
-        error.message || "No se pudo completar el análisis de sostenibilidad"
+      addToast(
+        "error",
+        `Error en el análisis: ${error.message || "No se pudo completar el análisis de sostenibilidad"}`
       );
     }
   };
@@ -210,7 +212,7 @@ export default function ExpensesPage() {
   const handleSaveAnalysis = async () => {
     if (!analysisResult) {
       console.error("❌ No hay resultado de análisis para guardar");
-      showError("Error", "No hay resultado de análisis para guardar");
+      addToast("error", "No hay resultado de análisis para guardar");
       return;
     }
 
@@ -219,10 +221,9 @@ export default function ExpensesPage() {
 
       if (savedId) {
         // Mostrar toast de éxito
-        showSuccess(
-          "¡Análisis guardado exitosamente! 🎉",
-          `El análisis de sostenibilidad con score de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`,
-          6000 // 6 segundos
+        addToast(
+          "success",
+          `¡Análisis guardado exitosamente! 🎉 El análisis de sostenibilidad con score de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`
         );
 
         // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
@@ -230,23 +231,22 @@ export default function ExpensesPage() {
 
         // Mostrar información adicional
         setTimeout(() => {
-          showInfo(
-            "Perfil actualizado 🔄",
-            "Tu score de sostenibilidad se ha sincronizado con tu perfil de empresa y estará visible para inversionistas.",
-            4000
+          addToast(
+            "info",
+            "Perfil actualizado 🔄: Tu score de sostenibilidad se ha sincronizado con tu perfil de empresa y estará visible para inversionistas."
           );
         }, 1500);
       } else {
-        showError(
-          "Error al guardar",
-          "No se pudo guardar el análisis. Inténtalo de nuevo."
+        addToast(
+          "error",
+          "Error al guardar: No se pudo guardar el análisis. Inténtalo de nuevo."
         );
       }
     } catch (error: any) {
       console.error("Error saving analysis:", error);
-      showError(
-        "Error al guardar análisis",
-        error.message || "Ocurrió un error inesperado. Inténtalo de nuevo."
+      addToast(
+        "error",
+        `Error al guardar análisis: ${error.message || "Ocurrió un error inesperado. Inténtalo de nuevo."}`
       );
     }
   };
@@ -254,10 +254,9 @@ export default function ExpensesPage() {
   // Mostrar toast cuando el análisis se complete exitosamente
   useEffect(() => {
     if (analysisResult && !isAnalyzing && !analysisError) {
-      showSuccess(
-        "¡Análisis completado! ✨",
-        `Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`,
-        5000
+      addToast(
+        "success",
+        `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
       );
     }
   }, [analysisResult, isAnalyzing, analysisError]);
@@ -280,10 +279,9 @@ export default function ExpensesPage() {
     sessionStorage.removeItem("currentExpenses");
     sessionStorage.removeItem("currentDataSource");
 
-    showInfo(
-      "Datos limpiados 🧹",
-      "Todos los gastos han sido eliminados. Puedes cargar nuevos datos.",
-      3000
+    addToast(
+      "info",
+      "Datos limpiados 🧹: Todos los gastos han sido eliminados. Puedes cargar nuevos datos."
     );
   };
 

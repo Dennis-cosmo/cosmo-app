@@ -185,9 +185,14 @@ jobs:
             echo "⏳ Waiting for services to be ready..."
             sleep 30
             
-            # Ejecutar migraciones de base de datos
+            # Compilar migraciones TypeScript a JavaScript antes de correrlas
+            echo "🛠️ Building database package (migrations)..."
+            cd /app/packages/database && yarn build
+            cd /app
+            
+            # Ejecutar migraciones de base de datos usando archivos JS compilados
             echo "🗄️ Running database migrations..."
-            if bash scripts/run-migrations.sh; then
+            if node /app/packages/database/node_modules/typeorm/cli.js migration:run -d dist/config/typeorm.js; then
               echo "✅ Database migrations completed successfully"
             else
               echo "⚠️ Migration script failed, manual intervention required."
@@ -210,6 +215,8 @@ jobs:
             docker compose -f docker-compose.hetzner.yml logs --tail=5 web
             echo "=== API logs ==="
             docker compose -f docker-compose.hetzner.yml logs --tail=5 api
+            echo "=== Nginx logs ==="
+            docker compose -f docker-compose.hetzner.yml logs --tail=5 nginx
           EOF
 
       - name: 🏥 Health Check

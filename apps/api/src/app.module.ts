@@ -47,12 +47,54 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
         if (databaseUrl) {
           // Use DATABASE_URL if available (includes SSL configuration)
-          return {
+          const isAwsRds = databaseUrl.includes("rds.amazonaws.com");
+
+          console.log("🔍 Database configuration:", {
+            isProduction,
+            isAwsRds,
+            databaseUrl: databaseUrl.replace(/:[^:]*@/, ":***@"), // Hide password
+            willUseSSL: isProduction || isAwsRds,
+          });
+
+          // For AWS RDS, use individual parameters instead of URL to ensure SSL config works
+          if (isAwsRds) {
+            // Parse the DATABASE_URL to extract components
+            const url = new URL(databaseUrl);
+            const config: any = {
+              type: "postgres",
+              host: url.hostname,
+              port: parseInt(url.port) || 5432,
+              username: url.username,
+              password: url.password,
+              database: url.pathname.slice(1), // Remove leading slash
+              ssl: {
+                rejectUnauthorized: false, // Accept self-signed certificates for AWS RDS
+                ca: undefined, // Don't use CA verification
+              },
+              entities: [
+                User,
+                Expense,
+                Report,
+                CompanyLead,
+                SyncLog,
+                TaxonomySector,
+                TaxonomyActivity,
+                SustainabilityAnalysisResult,
+                AiCache,
+              ],
+              synchronize:
+                configService.get<string>("ENABLE_DB_SYNC") === "true" ||
+                configService.get<string>("NODE_ENV") === "development",
+              logging: configService.get<string>("NODE_ENV") === "development",
+            };
+
+            console.log("🔐 AWS RDS SSL configuration applied:", config.ssl);
+            return config;
+          }
+
+          const baseConfig: any = {
             type: "postgres",
             url: databaseUrl,
-            ssl: isProduction ? {
-              rejectUnauthorized: false, // Accept self-signed certificates for AWS RDS
-            } : false,
             entities: [
               User,
               Expense,
@@ -69,11 +111,29 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               configService.get<string>("NODE_ENV") === "development",
             logging: configService.get<string>("NODE_ENV") === "development",
           };
+
+          // Add SSL configuration for production (non-AWS RDS)
+          if (isProduction) {
+            baseConfig.ssl = {
+              rejectUnauthorized: false,
+              ca: undefined,
+            };
+            console.log(
+              "🔐 Production SSL configuration applied:",
+              baseConfig.ssl
+            );
+          }
+
+          return baseConfig;
         } else {
           // Fallback to individual connection parameters
+          const dbHost =
+            configService.get<string>("DATABASE_HOST") || "localhost";
+          const isAwsRds = dbHost.includes("rds.amazonaws.com");
+
           return {
             type: "postgres",
-            host: configService.get<string>("DATABASE_HOST") || "localhost",
+            host: dbHost,
             port: parseInt(
               configService.get<string>("DATABASE_PORT") || "5432"
             ),
@@ -81,12 +141,13 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
             password:
               configService.get<string>("DATABASE_PASSWORD") || "postgres123",
             database: configService.get<string>("DATABASE_DB") || "cosmo_dev",
-            // SSL configuration for production (AWS RDS requires SSL)
-            ssl: isProduction
-              ? {
-                  rejectUnauthorized: false, // For AWS RDS
-                }
-              : false,
+            // SSL configuration for AWS RDS (both production and development connecting to RDS)
+            ssl:
+              isProduction || isAwsRds
+                ? {
+                    rejectUnauthorized: false, // For AWS RDS
+                  }
+                : false,
             entities: [
               User,
               Expense,

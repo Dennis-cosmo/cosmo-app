@@ -26,24 +26,33 @@ class MonorepoEnvLoader {
 
     // Encontrar la raíz del monorepo
     const monorepoRoot = this.findMonorepoRoot(workspacePath);
+    console.log(`🏠 Raíz del monorepo: ${monorepoRoot}`);
 
     // 1. Cargar variables globales por defecto
     this.loadEnvFile(path.join(monorepoRoot, ".env"));
 
     // 2. Cargar variables globales del ambiente
-    for (const env of environments) {
-      this.loadEnvFile(path.join(monorepoRoot, `.env.${env}`));
+    if (this.env === "production") {
+      // En producción, usar específicamente el archivo de Hetzner
+      this.loadEnvFile(path.join(monorepoRoot, ".env.hetzner.production"));
+    } else {
+      // En desarrollo, usar los archivos estándar
+      for (const env of environments) {
+        this.loadEnvFile(path.join(monorepoRoot, `.env.${env}`));
+      }
     }
 
     // 3. Determinar si estamos en un workspace específico
     const workspaceDir = this.findWorkspaceDir(workspacePath);
     if (workspaceDir) {
+      console.log(`📦 Workspace detectado: ${workspaceDir}`);
       // 4. Cargar variables específicas del workspace
       for (const env of environments) {
         this.loadEnvFile(path.join(workspaceDir, `.env.${env}`));
       }
     }
 
+    // Validar después de cargar todas las variables
     this.validateCriticalVars();
     return this.loadedFiles;
   }
@@ -87,10 +96,17 @@ class MonorepoEnvLoader {
   }
 
   validateCriticalVars() {
-    const webRequiredVars = ["NEXTAUTH_SECRET", "NEXTAUTH_URL"];
+    // Variables críticas para web
+    const webRequiredVars = [
+      "NEXTAUTH_SECRET",
+      "NEXTAUTH_URL",
+      "NEXT_PUBLIC_API_URL",
+    ];
 
+    // Variables críticas para API
     const apiRequiredVars = ["DATABASE_URL", "JWT_SECRET"];
 
+    // Variables de QuickBooks (solo para producción)
     const quickbooksVars = [
       "QUICKBOOKS_CLIENT_ID",
       "QUICKBOOKS_CLIENT_SECRET",
@@ -101,7 +117,14 @@ class MonorepoEnvLoader {
     let requiredVars = [];
 
     if (process.cwd().includes("apps/web")) {
-      requiredVars = [...webRequiredVars, ...quickbooksVars];
+      requiredVars = [...webRequiredVars];
+      // Solo requerir QuickBooks en producción REAL (no en Docker builds de desarrollo)
+      if (
+        this.env === "production" &&
+        process.env.DEPLOYMENT_ENV === "production"
+      ) {
+        requiredVars = [...requiredVars, ...quickbooksVars];
+      }
     } else if (process.cwd().includes("apps/api")) {
       requiredVars = apiRequiredVars;
     }
@@ -114,12 +137,30 @@ class MonorepoEnvLoader {
         `💡 Asegúrate de configurar estas variables en el archivo .env apropiado`
       );
 
-      if (this.env !== "development") {
+      // En Docker builds de desarrollo, permitir continuar
+      // En producción (Docker o no), las variables son críticas
+      if (
+        this.env === "production" &&
+        process.env.DEPLOYMENT_ENV === "production"
+      ) {
+        console.error("🚨 Build de producción fallido por variables faltantes");
         process.exit(1);
+      } else {
+        console.warn(
+          `⚠️  Continuando en modo ${this.env} con variables faltantes`
+        );
       }
     }
 
     console.log(`✅ Variables de entorno validadas para: ${this.env}`);
+
+    // Mostrar variables importantes cargadas para debugging
+    if (this.env === "development") {
+      console.log(
+        `🔧 NEXT_PUBLIC_API_URL: ${process.env.NEXT_PUBLIC_API_URL || "undefined"}`
+      );
+      console.log(`🔧 NODE_ENV: ${process.env.NODE_ENV || "undefined"}`);
+    }
   }
 }
 

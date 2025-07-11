@@ -22,15 +22,7 @@ services:
       - "gdpr.service=proxy"
       - "gdpr.data-location=EU"
     healthcheck:
-      test:
-        [
-          "CMD",
-          "wget",
-          "--quiet",
-          "--tries=1",
-          "--spider",
-          "http://localhost/health",
-        ]
+      test: ["CMD", "nginx", "-t"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -39,18 +31,26 @@ services:
   web:
     container_name: ${COMPOSE_PROJECT_NAME}-web
     build:
-      context: /app
+      context: .
       dockerfile: ./docker/web.Dockerfile
       args:
         - NODE_ENV=production
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+        - NEXTAUTH_URL=${NEXTAUTH_URL}
+        - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}
+        - QUICKBOOKS_CLIENT_SECRET=${QUICKBOOKS_CLIENT_SECRET}
+        - QUICKBOOKS_REDIRECT_URI=${QUICKBOOKS_REDIRECT_URI}
     env_file:
       - .env
     environment:
       # Core Next.js
       - NODE_ENV=${NODE_ENV}
+      - PORT=3000
       - NEXTAUTH_URL=${NEXTAUTH_URL}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+      - API_INTERNAL_URL=http://api:4000
 
       # GDPR Compliance
       - GDPR_ENABLED=${GDPR_ENABLED}
@@ -73,7 +73,7 @@ services:
     expose:
       - "3000"
     volumes: []
-    # Removido: web-logs volume - se reconstruye cada vez
+    # NO volumes for web - rebuilds completely each deployment
     labels:
       - "gdpr.service=frontend"
       - "gdpr.cookies=session-only"
@@ -83,7 +83,7 @@ services:
   api:
     container_name: ${COMPOSE_PROJECT_NAME}-api
     build:
-      context: /app
+      context: .
       dockerfile: ./docker/api.Dockerfile
       args:
         - NODE_ENV=production
@@ -131,8 +131,6 @@ services:
       - LOG_LEVEL=${LOG_LEVEL}
       - ENABLE_LOGGING=${ENABLE_LOGGING}
     depends_on:
-      postgres:
-        condition: service_healthy
       redis:
         condition: service_healthy
     restart: always
@@ -141,44 +139,11 @@ services:
     expose:
       - "4000"
     volumes: []
-    # Removido: api-logs volume - se reconstruye cada vez
+    # NO volumes for api - rebuilds completely each deployment
     labels:
       - "gdpr.service=api"
       - "gdpr.data-processing=EU-only"
       - "gdpr.data-location=EU"
-
-  # PostgreSQL Database - GDPR Compliant
-  postgres:
-    container_name: ${COMPOSE_PROJECT_NAME}-postgres
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_DB: ${DATABASE_DB}
-      # GDPR Compliance settings
-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
-    volumes:
-      # CAMBIO: Usar volumen externo para persistencia garantizada
-      - /mnt/hetzner-volume/postgres:/var/lib/postgresql/data
-      - /mnt/hetzner-volume/postgres-backup:/backup
-      - ./docker/postgres-init:/docker-entrypoint-initdb.d
-      - ./docker/postgres-gdpr-config:/etc/postgresql/conf.d
-    restart: always
-    networks:
-      - cosmo-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    expose:
-      - "5432"
-    labels:
-      - "gdpr.service=database"
-      - "gdpr.data-storage=EU"
-      - "gdpr.encryption=required"
-      - "backup.enabled=true"
 
   # Redis Cache - GDPR Compliant
   redis:
@@ -214,37 +179,9 @@ services:
       - "gdpr.session-storage=EU"
       - "gdpr.data-location=EU"
 
-  # Backup Service
-  backup:
-    container_name: ${COMPOSE_PROJECT_NAME}-backup
-    image: postgres:16-alpine
-    environment:
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
-      - DATABASE_USER=${DATABASE_USER}
-      - DATABASE_DB=${DATABASE_DB}
-      - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS}
-    volumes:
-      - /mnt/hetzner-volume/postgres:/var/lib/postgresql/data:ro
-      - /mnt/hetzner-volume/postgres-backup:/backup
-      - ./scripts/backup.sh:/backup.sh
-    command: >
-      sh -c "
-        apk add --no-cache dcron &&
-        echo '${BACKUP_SCHEDULE} /backup.sh' | crontab - &&
-        crond -f
-      "
-    depends_on:
-      - postgres
-    restart: always
-    networks:
-      - cosmo-network
-    labels:
-      - "gdpr.service=backup"
-      - "gdpr.data-location=EU"
-
 volumes:
   # Los volúmenes se manejan externamente en /mnt/hetzner-volume/
-  # Solo se mantienen datos de postgres y redis
+  # Solo se mantienen datos de redis (postgres ahora en AWS RDS)
   {} # Necesario para sintaxis válida cuando no hay volúmenes definidos
 
 networks:

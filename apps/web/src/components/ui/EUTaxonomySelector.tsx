@@ -7,12 +7,14 @@ import {
   useSearchTaxonomyActivities,
 } from "../../hooks/useTaxonomy";
 import { TaxonomySector, TaxonomyActivity } from "../../data/taxonomyData";
+import { useI18n } from "../../providers";
 
 interface EUTaxonomyActivityProps {
   activity: TaxonomyActivity;
   selected: boolean;
   onSelect: (activity: TaxonomyActivity, selected: boolean) => void;
   disabled?: boolean;
+  t: (key: string, params?: Record<string, any>) => string;
 }
 
 // Componente para mostrar un sector con checkbox
@@ -28,7 +30,7 @@ const SectorCheckbox = ({
   disabled?: boolean;
 }) => {
   return (
-    <div className="flex items-center px-3 sm:px-4 py-2 hover:bg-gray-50 rounded-md transition-colors">
+    <div className="flex items-center px-3 sm:px-4 py-2 hover:bg-cosmo-800/30 rounded-md transition-colors">
       <input
         type="checkbox"
         id={`sector-${sector.id}`}
@@ -39,7 +41,7 @@ const SectorCheckbox = ({
       />
       <label
         htmlFor={`sector-${sector.id}`}
-        className="ml-2 sm:ml-3 text-xs sm:text-sm font-medium text-gray-700 cursor-pointer flex-1 truncate"
+        className="ml-2 sm:ml-3 text-xs sm:text-sm font-medium text-white cursor-pointer flex-1 truncate"
       >
         {sector.name}
       </label>
@@ -53,6 +55,7 @@ const EUTaxonomyActivityItem = ({
   selected,
   onSelect,
   disabled,
+  t,
 }: EUTaxonomyActivityProps) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSelect(activity, e.target.checked);
@@ -61,14 +64,14 @@ const EUTaxonomyActivityItem = ({
   // Formatear códigos NACE para mostrarlos
   const naceCodesText =
     activity.naceCodes && activity.naceCodes.length > 0
-      ? `Códigos NACE: ${activity.naceCodes.join(", ")}`
-      : "Sin códigos NACE";
+      ? `${t("auth.register_form.step_content.taxonomy.nace_codes.label")}: ${activity.naceCodes.join(", ")}`
+      : t("auth.register_form.step_content.taxonomy.nace_codes.none");
 
   return (
-    <div className="flex items-center px-3 sm:px-4 py-2 hover:bg-gray-50 rounded-md transition-colors">
+    <div className="flex items-center px-3 sm:px-4 py-2 hover:bg-cosmo-800/30 rounded-md transition-colors">
       <input
         type="checkbox"
-        className="h-4 w-4 text-eco-green border-gray-300 rounded focus:ring-eco-green"
+        className="h-4 w-4 text-eco-green border-emerald-900/20 rounded focus:ring-eco-green"
         checked={selected}
         onChange={handleChange}
         id={`activity-${activity.id}`}
@@ -77,15 +80,16 @@ const EUTaxonomyActivityItem = ({
       <label
         htmlFor={`activity-${activity.id}`}
         className={`ml-3 block text-sm ${
-          disabled && !selected ? "text-gray-400" : "text-gray-700"
+          disabled && !selected ? "text-white/40" : "text-white"
         } ${selected ? "font-medium" : ""}`}
       >
         <div className="flex flex-col">
           <span className="block">{activity.name}</span>
-          <span className="text-xs text-gray-500 mt-1">{naceCodesText}</span>
+          <span className="text-xs text-white/60 mt-1">{naceCodesText}</span>
           {activity.sectorName && (
-            <span className="text-xs text-gray-500">
-              Sector: {activity.sectorName}
+            <span className="text-xs text-white/60">
+              {t("auth.register_form.step_content.taxonomy.nace_codes.sector_label")}:{" "}
+              {activity.sectorName}
             </span>
           )}
         </div>
@@ -105,7 +109,7 @@ interface EUTaxonomySelectorProps {
   error?: string;
 }
 
-export default function EUTaxonomySelector({
+export function EUTaxonomySelector({
   selectedSectorIds = [],
   selectedSectorNames = [],
   selectedActivities = [],
@@ -115,6 +119,7 @@ export default function EUTaxonomySelector({
   disabled = false,
   error,
 }: EUTaxonomySelectorProps) {
+  const { t } = useI18n();
   const { sectors, loading: loadingSectors } = useTaxonomySectors();
   const {
     allActivities,
@@ -220,7 +225,9 @@ export default function EUTaxonomySelector({
       if (selectedActivities.length >= maxActivities) {
         // Mostrar mensaje más visible y descriptivo
         alert(
-          `Ya has seleccionado el número máximo de ${maxActivities} actividades. Por favor, deselecciona una actividad existente antes de seleccionar una nueva.`
+          t("auth.register_form.step_content.taxonomy.activities.max_reached_alert", {
+            count: maxActivities,
+          })
         );
         return;
       }
@@ -247,26 +254,27 @@ export default function EUTaxonomySelector({
   return (
     <div className="w-full">
       {/* Título principal */}
-      <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-4 sm:mb-6">
-        Actividades Económicas según Taxonomía UE
+      <h3 className="text-base sm:text-lg font-medium text-white mb-4 sm:mb-6">
+        {t("auth.register_form.step_content.taxonomy.title")}
       </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
         {/* Columna de sectores */}
         <div className="md:col-span-1">
           <div className="sticky top-4">
-            <div className="mb-2 sm:mb-3 flex justify-between items-center">
-              <h4 className="font-medium text-sm text-gray-700">
-                Sectores económicos
+            <div className="mb-2 sm:mb-3">
+              <h4 className="font-medium text-sm text-white">
+                {t("auth.register_form.step_content.taxonomy.sectors.title")}
               </h4>
-              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
-                {selectedSectorIds.length} seleccionados
+              <span className="text-xs bg-eco-green/20 text-eco-green px-2 py-1 rounded-full font-medium">
+                {selectedSectorIds.length}{" "}
+                {t("auth.register_form.step_content.taxonomy.sectors.selected_count")}
               </span>
             </div>
 
             {loadingSectors ? (
-              <div className="h-[180px] sm:h-[250px] md:h-[400px] flex items-center justify-center bg-gray-50 rounded-lg border border-gray-200">
-                <div className="text-gray-500 flex flex-col items-center">
+              <div className="h-[180px] sm:h-[250px] md:h-[400px] flex items-center justify-center bg-cosmo-800/30 rounded-lg border border-emerald-900/20">
+                <div className="text-white/80 flex flex-col items-center">
                   <svg
                     className="animate-spin h-5 w-5 text-eco-green mb-2"
                     xmlns="http://www.w3.org/2000/svg"
@@ -288,12 +296,12 @@ export default function EUTaxonomySelector({
                     ></path>
                   </svg>
                   <span className="text-xs sm:text-sm">
-                    Cargando sectores...
+                    {t("auth.register_form.step_content.taxonomy.loading.sectors")}
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="h-[180px] sm:h-[250px] md:h-[400px] overflow-y-auto rounded-lg border border-gray-200 bg-white divide-y divide-gray-100">
+              <div className="h-[180px] sm:h-[250px] md:h-[400px] overflow-y-auto rounded-lg border border-emerald-900/20 bg-cosmo-900/30 divide-y divide-emerald-900/10">
                 {sectors.map((sector) => (
                   <SectorCheckbox
                     key={sector.id}
@@ -306,9 +314,8 @@ export default function EUTaxonomySelector({
               </div>
             )}
 
-            <p className="text-xs mt-2 text-gray-500">
-              Selecciona los sectores económicos que aplican a tu empresa según
-              la Taxonomía de Finanzas Sostenibles de la UE.
+            <p className="text-xs mt-2 text-white/60">
+              {t("auth.register_form.step_content.taxonomy.sectors.help_text")}
             </p>
           </div>
         </div>
@@ -319,37 +326,45 @@ export default function EUTaxonomySelector({
             <>
               <div className="mb-2 sm:mb-3 flex justify-between items-center">
                 <div>
-                  <h4 className="font-medium text-sm text-gray-700">
-                    Actividades económicas
+                  <h4 className="font-medium text-sm text-white">
+                    {t("auth.register_form.step_content.taxonomy.activities.title")}
                   </h4>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Selecciona hasta 3 actividades de los sectores elegidos
+                  <p className="text-xs text-white/60 mt-1">
+                    {t("auth.register_form.step_content.taxonomy.activities.subtitle")}
                   </p>
                   {selectedSectorNames.length > 0 && (
-                    <p className="text-xs text-gray-500 mt-1">
-                      Sectores: {selectedSectorNames.join(", ")}
+                    <p className="text-xs text-white/60 mt-1">
+                      {t(
+                        "auth.register_form.step_content.taxonomy.activities.sectors_label"
+                      )}
+                      : {selectedSectorNames.join(", ")}
                     </p>
                   )}
                 </div>
                 <span
                   className={`text-xs font-medium px-2 py-1 rounded-full ${selectedActivities.length >= maxActivities ? "bg-amber-100 text-amber-700" : "bg-eco-green/10 text-eco-green"}`}
                 >
-                  {selectedActivities.length}/{maxActivities} seleccionadas
+                  {selectedActivities.length}/{maxActivities}{" "}
+                  {t("auth.register_form.step_content.taxonomy.activities.selected_label", {
+                    count: selectedActivities.length,
+                  })}
                 </span>
               </div>
 
               <div className="relative mb-3 sm:mb-4">
                 <input
                   type="text"
-                  placeholder="Buscar actividades económicas..."
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 pl-9 sm:pl-11 rounded-lg border border-gray-300 focus:border-eco-green focus:ring focus:ring-eco-green/20 focus:ring-opacity-50 text-sm text-gray-900"
+                  placeholder={t(
+                    "auth.register_form.step_content.taxonomy.activities.search_placeholder"
+                  )}
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 pl-9 sm:pl-11 rounded-lg border border-emerald-900/20 focus:border-eco-green focus:ring focus:ring-eco-green/20 focus:ring-opacity-50 text-sm text-white bg-cosmo-900/30 placeholder:text-white/40"
                   value={searchQuery}
                   onChange={handleSearchInputChange}
                   disabled={disabled || loadingActivities}
                 />
                 <div className="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none">
                   <svg
-                    className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400"
+                    className="h-4 w-4 sm:h-5 sm:w-5 text-white/40"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
                     fill="currentColor"
@@ -364,7 +379,7 @@ export default function EUTaxonomySelector({
                 {searchQuery && (
                   <button
                     onClick={resetSearch}
-                    className="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center text-gray-400 hover:text-gray-600"
+                    className="absolute inset-y-0 right-0 pr-3 sm:pr-4 flex items-center text-white/40 hover:text-white/80"
                     type="button"
                   >
                     <svg
@@ -383,10 +398,10 @@ export default function EUTaxonomySelector({
                 )}
               </div>
 
-              <div className="h-[200px] sm:h-[250px] md:h-[400px] overflow-y-auto rounded-lg border border-gray-200 bg-white p-3 sm:p-4">
+              <div className="h-[200px] sm:h-[250px] md:h-[400px] overflow-y-auto rounded-lg border border-emerald-900/20 bg-cosmo-900/30 p-3 sm:p-4">
                 {loadingActivities ? (
                   <div className="h-full flex items-center justify-center">
-                    <div className="text-gray-500 flex flex-col items-center">
+                    <div className="text-white/80 flex flex-col items-center">
                       <svg
                         className="animate-spin h-5 w-5 text-eco-green mb-2"
                         xmlns="http://www.w3.org/2000/svg"
@@ -408,7 +423,7 @@ export default function EUTaxonomySelector({
                         ></path>
                       </svg>
                       <span className="text-xs sm:text-sm">
-                        Cargando actividades...
+                        {t("auth.register_form.step_content.taxonomy.activities.loading")}
                       </span>
                     </div>
                   </div>
@@ -416,7 +431,7 @@ export default function EUTaxonomySelector({
                   // Mostrar resultados de búsqueda global
                   loadingSearch ? (
                     <div className="h-full flex items-center justify-center">
-                      <div className="text-gray-500 flex flex-col items-center">
+                      <div className="text-white/80 flex flex-col items-center">
                         <svg
                           className="animate-spin h-5 w-5 text-eco-green mb-2"
                           xmlns="http://www.w3.org/2000/svg"
@@ -438,14 +453,19 @@ export default function EUTaxonomySelector({
                           ></path>
                         </svg>
                         <span className="text-xs sm:text-sm">
-                          Buscando actividades...
+                          {t(
+                            "auth.register_form.step_content.taxonomy.activities.searching"
+                          )}
                         </span>
                       </div>
                     </div>
                   ) : searchResults.length > 0 ? (
                     <div>
-                      <div className="mb-2 sm:mb-3 pb-2 border-b text-xs sm:text-sm text-gray-500">
-                        {searchResults.length} resultados encontrados
+                      <div className="mb-2 sm:mb-3 pb-2 border-b border-emerald-900/20 text-xs sm:text-sm text-white/80">
+                        {searchResults.length}{" "}
+                        {t(
+                          "auth.register_form.step_content.taxonomy.activities.results_found"
+                        )}
                       </div>
                       {searchResults.map((activity) => (
                         <EUTaxonomyActivityItem
@@ -462,14 +482,15 @@ export default function EUTaxonomySelector({
                                 (a) => a.id === activity.id
                               ))
                           }
+                          t={t}
                         />
                       ))}
                     </div>
                   ) : (
                     <div className="h-full flex items-center justify-center">
-                      <div className="text-gray-500 text-center">
+                      <div className="text-white/80 text-center">
                         <svg
-                          className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-gray-300"
+                          className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-white/30"
                           xmlns="http://www.w3.org/2000/svg"
                           fill="none"
                           viewBox="0 0 24 24"
@@ -483,7 +504,9 @@ export default function EUTaxonomySelector({
                           />
                         </svg>
                         <p className="mt-2 text-xs sm:text-sm">
-                          No se encontraron actividades con esta búsqueda.
+                          {t(
+                            "auth.register_form.step_content.taxonomy.activities.no_results"
+                          )}
                         </p>
                       </div>
                     </div>
@@ -492,9 +515,11 @@ export default function EUTaxonomySelector({
                   // Mostrar actividades de los sectores seleccionados
                   <>
                     {searchQuery.trim().length > 0 && (
-                      <div className="mb-2 sm:mb-3 pb-2 border-b text-xs sm:text-sm text-gray-500">
-                        {filteredActivities.length} resultados en sectores
-                        seleccionados
+                      <div className="mb-2 sm:mb-3 pb-2 border-b border-emerald-900/20 text-xs sm:text-sm text-white/80">
+                        {filteredActivities.length}{" "}
+                        {t(
+                          "auth.register_form.step_content.taxonomy.activities.results_in_sectors"
+                        )}
                       </div>
                     )}
                     {filteredActivities.map((activity) => {
@@ -511,15 +536,16 @@ export default function EUTaxonomySelector({
                           selected={isSelected}
                           onSelect={handleActivitySelect}
                           disabled={disabled || (maxReached && !isSelected)}
+                          t={t}
                         />
                       );
                     })}
                   </>
                 ) : (
                   <div className="h-full flex items-center justify-center">
-                    <div className="text-gray-500 text-center">
+                    <div className="text-white/80 text-center">
                       <svg
-                        className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-gray-300"
+                        className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-white/30"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
@@ -534,25 +560,32 @@ export default function EUTaxonomySelector({
                       </svg>
                       <p className="mt-2 text-xs sm:text-sm">
                         {searchQuery.trim().length > 0
-                          ? "No se encontraron actividades con esta búsqueda."
+                          ? t(
+                              "auth.register_form.step_content.taxonomy.activities.no_results"
+                            )
                           : selectedSectorIds.length > 0
-                            ? "No hay actividades disponibles para los sectores seleccionados."
-                            : "Selecciona al menos un sector para ver actividades."}
+                            ? t(
+                                "auth.register_form.step_content.taxonomy.activities.no_activities_for_sectors"
+                              )
+                            : t(
+                                "auth.register_form.step_content.taxonomy.activities.select_sectors_first"
+                              )}
                       </p>
                     </div>
                   </div>
                 )}
               </div>
-              <p className="text-xs mt-2 text-gray-500">
-                Selecciona hasta {maxActivities} actividades económicas que
-                mejor representan a tu empresa.
+              <p className="text-xs mt-2 text-white/60">
+                {t("auth.register_form.step_content.taxonomy.activities.help_text", {
+                  count: maxActivities,
+                })}
               </p>
             </>
           ) : (
-            <div className="h-[200px] sm:h-[250px] md:h-[400px] flex items-center justify-center bg-gray-50 rounded-lg border border-gray-200 p-4 sm:p-8">
+            <div className="h-[200px] sm:h-[250px] md:h-[400px] flex items-center justify-center bg-cosmo-800/30 rounded-lg border border-emerald-900/20 p-4 sm:p-8">
               <div className="text-center max-w-sm">
                 <svg
-                  className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-gray-300"
+                  className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-white/30"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -565,12 +598,11 @@ export default function EUTaxonomySelector({
                     d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
                   />
                 </svg>
-                <h3 className="mt-3 text-sm font-medium text-gray-900">
-                  No hay sectores seleccionados
+                <h3 className="mt-3 text-sm font-medium text-white">
+                  {t("auth.register_form.step_content.taxonomy.empty_state.title")}
                 </h3>
-                <p className="mt-2 text-xs sm:text-sm text-gray-500">
-                  Selecciona uno o más sectores económicos para ver las
-                  actividades disponibles.
+                <p className="mt-2 text-xs sm:text-sm text-white/60">
+                  {t("auth.register_form.step_content.taxonomy.empty_state.description")}
                 </p>
               </div>
             </div>

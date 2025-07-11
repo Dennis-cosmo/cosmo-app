@@ -15,13 +15,14 @@ import {
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
 
-import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
-import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
 // Nuevos imports para análisis de sostenibilidad
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
 import { AnalysisStatsCard } from "../../components/sustainability/AnalysisStatsCard";
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
 import { CompanyProfileVisibilityButton } from "../../components/sustainability/CompanyProfileVisibilityButton";
+import LogoPrincipal from "../../components/logos/LogoPrincipal";
+import IconPrincipal from "../../components/logos/IconPrincipal";
+import { Button } from "../../components/ui/Button";
 
 // Datos estáticos para gráficos
 const pieData = [

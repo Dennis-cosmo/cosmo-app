@@ -50,6 +50,9 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
           return {
             type: "postgres",
             url: databaseUrl,
+            ssl: isProduction ? {
+              rejectUnauthorized: false, // Accept self-signed certificates for AWS RDS
+            } : false,
             entities: [
               User,
               Expense,

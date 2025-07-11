@@ -66,7 +66,7 @@ export function useUserProfile() {
 
           // Verificar que tenemos un token de acceso
           if (!session.accessToken) {
-            console.error("No hay token de acceso en la sesión");
+            console.error("❌ No hay token de acceso en la sesión");
             setError(
               "No hay token de acceso, intente iniciar sesión nuevamente"
             );
@@ -79,12 +79,19 @@ export function useUserProfile() {
           }
 
           console.log(
-            "Obteniendo perfil de usuario con token:",
+            "🔑 Obteniendo perfil de usuario con token:",
             session.accessToken ? "Presente" : "Ausente"
           );
 
+          console.log("📡 Realizando llamada a users/dashboard-profile...");
+
           // Intentar obtener el perfil
           const userData = await get<UserProfile>("users/dashboard-profile");
+
+          console.log(
+            "✅ Respuesta recibida del endpoint dashboard-profile:",
+            userData
+          );
 
           if (userData) {
             // Verificar que las actividades de taxonomía estén presentes

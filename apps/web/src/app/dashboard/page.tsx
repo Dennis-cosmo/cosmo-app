@@ -158,6 +158,11 @@ export default function DashboardUpdated() {
     }
   };
 
+  // Verificar si tenemos datos para mostrar
+  const hasData = analysisStats && analysisStats.totalAnalyses > 0;
+  const hasRealData =
+    realSustainabilityData && realSustainabilityData.activitiesResults;
+
   // Renderizar empty state si no hay datos
   const renderEmptyState = () => (
     <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-12 rounded-lg border border-[#3E9D0A]/20 text-center">
@@ -212,11 +217,6 @@ export default function DashboardUpdated() {
       </div>
     </div>
   );
-
-  // Verificar si tenemos datos para mostrar
-  const hasData = analysisStats && analysisStats.totalAnalyses > 0;
-  const hasRealData =
-    realSustainabilityData && realSustainabilityData.activitiesResults;
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -787,9 +787,9 @@ export default function DashboardUpdated() {
 
       {/* Virtual Assistant */}
       <div className="fixed bottom-8 right-8 z-50 animate-fadeIn">
-        <Button variant="primary" size="lg" className="rounded-full shadow-lg">
+        <button className="bg-eco-green hover:bg-lime-accent text-cosmo-500 font-semibold px-6 py-3 rounded-full shadow-lg transition-all duration-200 hover:scale-105">
           Virtual Assistant
-        </Button>
+        </button>
       </div>
     </div>
   );

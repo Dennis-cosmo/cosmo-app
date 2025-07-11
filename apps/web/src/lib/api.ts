@@ -1,13 +1,28 @@
 import { getSession, useSession } from "next-auth/react";
 
-// Unificar la obtención de la URL de la API
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+// Configurar URLs de API correctamente para ambos entornos
+const getApiUrl = () => {
+  // En el navegador (client-side): usar ruta relativa que se reescribe
+  if (typeof window !== "undefined") {
+    console.log("🌐 Ejecutándose en el navegador, usando URL relativa: /api");
+    return "/api";
+  }
+
+  // En el servidor (server-side): usar la URL correcta según el entorno
+  // En Docker usa SERVER_API_URL, en local usa NEXT_PUBLIC_API_URL
+  const serverUrl =
+    process.env.SERVER_API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:4000";
+  console.log("🖥️ Ejecutándose en el servidor, usando URL:", serverUrl);
+  return serverUrl;
+};
 
 const API_CONFIG = {
   // Para peticiones del navegador, usamos una URL relativa que será
   // redirigida por los `rewrites` de Next.js. Esto evita problemas de CORS.
   // Para peticiones del servidor, usamos la URL absoluta de la API.
-  baseUrl: typeof window !== "undefined" ? "/api" : API_URL,
+  baseUrl: getApiUrl(),
   defaultTimeout: 30000,
   retryCount: 1,
 };

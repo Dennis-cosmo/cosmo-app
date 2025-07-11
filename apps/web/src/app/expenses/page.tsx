@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
@@ -21,7 +20,7 @@ type UnifiedExpense = QuickBooksExpense | CSVExpense;
 
 export default function ExpensesPage() {
   const { data: session, status } = useSession();
-  const router = useRouter();
+
   const [expenses, setExpenses] = useState<UnifiedExpense[]>([]);
   const [dataSource, setDataSource] = useState<"quickbooks" | "csv" | null>(
     null
@@ -43,8 +42,6 @@ export default function ExpensesPage() {
     analyzeByActivities,
     saveAnalysis,
     loadSavedAnalyses,
-    loadLatestAnalysis,
-    clearState,
   } = useSustainabilityAnalysisByActivities();
 
   // Hook para toasts
@@ -80,7 +77,24 @@ export default function ExpensesPage() {
     loadStoredData();
   }, [session]);
 
-  // Verificar autenticación
+  // Verificar autenticación y redirección temprana
+  // Hooks deben ir antes de cualquier return
+  useEffect(() => {
+    if (status !== "loading" && !session) {
+      redirect("/auth/login");
+    }
+  }, [status, session]);
+
+  // Mostrar toast cuando el análisis se complete exitosamente
+  useEffect(() => {
+    if (session && analysisResult && !isAnalyzing && !analysisError) {
+      addToast(
+        "success",
+        `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
+      );
+    }
+  }, [session, analysisResult, isAnalyzing, analysisError, addToast]);
+
   if (status === "loading") {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
@@ -89,9 +103,8 @@ export default function ExpensesPage() {
     );
   }
 
-  // Redirección temprana si no hay sesión
   if (!session) {
-    redirect("/auth/login");
+    return null;
   }
 
   // Función para cargar gastos de QuickBooks
@@ -250,16 +263,6 @@ export default function ExpensesPage() {
       );
     }
   };
-
-  // Mostrar toast cuando el análisis se complete exitosamente
-  useEffect(() => {
-    if (analysisResult && !isAnalyzing && !analysisError) {
-      addToast(
-        "success",
-        `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
-      );
-    }
-  }, [analysisResult, isAnalyzing, analysisError]);
 
   // NO CARGAR ANÁLISIS AUTOMÁTICAMENTE - Solo cuando el usuario lo solicite
   // Los análisis se cargan solo después de hacer un nuevo análisis o al hacer click en "Ver Guardados"

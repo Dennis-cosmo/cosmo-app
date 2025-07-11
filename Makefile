@@ -182,7 +182,7 @@ docker_reset_dev: ## Reset Docker with volume removal and rebuild
 
 db-migrate: ## Run database migrations
 	@echo "🔄 Running database migrations..."
-	cd packages/database && yarn db:migrate
+	cd packages/database && yarn build && npx typeorm migration:run -d dist/config/typeorm.js
 
 db-generate: ## Generate new migration from entity changes
 	@echo "📝 Generating new migration..."

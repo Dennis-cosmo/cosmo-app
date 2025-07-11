@@ -18,34 +18,44 @@ export class TaxonomyArrayFields1747864238150 implements MigrationInterface {
         `);
 
     if (hasOldColumns.length > 0) {
-        // Solo migrar datos si las columnas antiguas existen
-        const hasEuTaxonomySectorId = hasOldColumns.some(col => col.column_name === 'euTaxonomySectorId');
-        const hasEuTaxonomySectorName = hasOldColumns.some(col => col.column_name === 'euTaxonomySectorName');
+      // Solo migrar datos si las columnas antiguas existen
+      const hasEuTaxonomySectorId = hasOldColumns.some(
+        (col: { column_name: string }) =>
+          col.column_name === "euTaxonomySectorId"
+      );
+      interface ColumnInfo {
+        column_name: string;
+      }
+      const hasEuTaxonomySectorName: boolean = hasOldColumns.some(
+        (col: ColumnInfo) => col.column_name === "euTaxonomySectorName"
+      );
 
-        if (hasEuTaxonomySectorId) {
-            await queryRunner.query(`
+      if (hasEuTaxonomySectorId) {
+        await queryRunner.query(`
                 UPDATE users 
                 SET "euTaxonomySectorIds" = ARRAY["euTaxonomySectorId"]::text
                 WHERE "euTaxonomySectorId" IS NOT NULL
             `);
-        }
+      }
 
-        if (hasEuTaxonomySectorName) {
-            await queryRunner.query(`
+      if (hasEuTaxonomySectorName) {
+        await queryRunner.query(`
                 UPDATE users 
                 SET "euTaxonomySectorNames" = ARRAY["euTaxonomySectorName"]::text
                 WHERE "euTaxonomySectorName" IS NOT NULL
             `);
-        }
+      }
 
-        // 3. Eliminar las columnas antiguas
-        await queryRunner.query(`
+      // 3. Eliminar las columnas antiguas
+      await queryRunner.query(`
                 ALTER TABLE users 
                 DROP COLUMN IF EXISTS "euTaxonomySectorId",
                 DROP COLUMN IF EXISTS "euTaxonomySectorName"
             `);
     } else {
-        console.log("⚠️  Old taxonomy columns do not exist, skipping data migration");
+      console.log(
+        "⚠️  Old taxonomy columns do not exist, skipping data migration"
+      );
     }
   }
 

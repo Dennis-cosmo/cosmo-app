@@ -44,6 +44,16 @@ export class SustainabilityAnalysisResult {
   @Column({ name: "activities_analysis", type: "jsonb" })
   activitiesAnalysis!: ActivityAnalysisResult[];
 
+  // Score global de sostenibilidad calculado para este análisis
+  @Column({
+    name: "overall_sustainability_score",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  overallSustainabilityScore?: number;
+
   @Column({ name: "ai_model", length: 100, nullable: true })
   aiModel?: string;
 

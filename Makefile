@@ -186,7 +186,7 @@ db-migrate: ## Run database migrations
 
 db-generate: ## Generate new migration from entity changes
 	@echo "📝 Generating new migration..."
-	cd packages/database && yarn db:generate
+	cd packages/database && yarn db:generate src/migrations/$(name)
 
 db-revert: ## Revert last migration
 	@echo "⏪ Reverting last migration..."

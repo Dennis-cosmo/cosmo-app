@@ -62,7 +62,6 @@ const nextConfig = {
     if (!apiUrl) {
       console.error(
         "Error: No se encontró URL de la API. Los rewrites no funcionarán."
-
       );
       return [];
     }
@@ -76,7 +75,7 @@ const nextConfig = {
       // Redirigimos el resto de las peticiones /api a la API real
       {
         source: "/api/:path*",
-        destination: `${internalApiUrl}/:path*`,
+        destination: `${apiUrl}/:path*`,
       },
     ];
   },

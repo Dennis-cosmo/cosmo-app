@@ -114,10 +114,35 @@ export const useToast = () => {
     setToasts([]);
   };
 
+  // Funciones helper para cada tipo de toast
+  const showSuccess = (title: string, message?: string, duration?: number) => {
+    const fullMessage = message ? `${title}: ${message}` : title;
+    addToast("success", fullMessage);
+  };
+
+  const showError = (title: string, message?: string, duration?: number) => {
+    const fullMessage = message ? `${title}: ${message}` : title;
+    addToast("error", fullMessage);
+  };
+
+  const showInfo = (title: string, message?: string, duration?: number) => {
+    const fullMessage = message ? `${title}: ${message}` : title;
+    addToast("info", fullMessage);
+  };
+
+  const showWarning = (title: string, message?: string, duration?: number) => {
+    const fullMessage = message ? `${title}: ${message}` : title;
+    addToast("warning", fullMessage);
+  };
+
   return {
     toasts,
     addToast,
     removeToast,
     clearToasts,
+    showSuccess,
+    showError,
+    showInfo,
+    showWarning,
   };
 };

@@ -84,6 +84,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
                 TaxonomyActivity,
                 SustainabilityAnalysisResult,
                 AiCache,
+                CompanyProfile,
+                InvestorInteraction,
               ],
               synchronize:
                 configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -108,6 +110,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               TaxonomyActivity,
               SustainabilityAnalysisResult,
               AiCache,
+              CompanyProfile,
+              InvestorInteraction,
             ],
             synchronize:
               configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -161,6 +165,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               TaxonomyActivity,
               SustainabilityAnalysisResult,
               AiCache,
+              CompanyProfile,
+              InvestorInteraction,
             ],
             synchronize:
               configService.get<string>("ENABLE_DB_SYNC") === "true" ||

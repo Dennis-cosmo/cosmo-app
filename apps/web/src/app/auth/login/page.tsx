@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description: "Inicia sesión en tu cuenta de Cosmo",
 };
 
+// Force dynamic rendering to avoid SSR issues with NextAuth
+export const dynamic = "force-dynamic";
+
 export default function LoginPage() {
   return <LoginPageContent />;
 }

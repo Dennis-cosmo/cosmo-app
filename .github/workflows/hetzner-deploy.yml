@@ -19,7 +19,7 @@ jobs:
 
     environment:
       name: hetzner-production
-      url: http://116.203.234.222
+      url: https://simplycosmo.com
 
     steps:
       - name: 📥 Checkout code
@@ -41,7 +41,24 @@ jobs:
           ${{ secrets.HETZNER_ENV_CONTENT }}
           EOF
 
-      - name: 🚀 Deploy to Hetzner
+      - name: � Setup SSL certificates
+        run: |
+          echo "🔒 Setting up SSL certificates on Hetzner server..."
+          ssh root@116.203.234.222 << 'SSL_EOF'
+            cd /app
+            
+            # Verificar si ya existen certificados SSL
+            if [ -d "/mnt/hetzner-volume/ssl/letsencrypt/live/simplycosmo.com" ]; then
+              echo "✅ SSL certificates already exist"
+              ls -la /mnt/hetzner-volume/ssl/letsencrypt/live/simplycosmo.com/
+            else
+              echo "📋 SSL certificates not found, will be set up after file copy"
+              # Crear directorio para SSL si no existe
+              mkdir -p /mnt/hetzner-volume/ssl
+            fi
+          SSL_EOF
+
+      - name: �🚀 Deploy to Hetzner
         run: |
           echo "🚀 Starting deployment to Hetzner..."
 
@@ -54,6 +71,47 @@ jobs:
           echo "⚙️ Copying production config..."
           scp .env.hetzner.production root@116.203.234.222:/app/.env
 
+          # Verificar que los archivos se copiaron correctamente
+          echo "🔍 Verifying file copy..."
+          ssh root@116.203.234.222 << 'VERIFY_EOF'
+            cd /app
+            echo "=== Verificando archivos copiados ==="
+            echo "📁 Contenido de /app:"
+            ls -la
+            echo "📄 Archivos de configuración Docker:"
+            ls -la docker/
+            echo "📦 package.json existe:"
+            [ -f package.json ] && echo "✅ package.json OK" || echo "❌ package.json missing"
+            echo "🐳 docker-compose.hetzner.yml existe:"
+            [ -f docker-compose.hetzner.yml ] && echo "✅ docker-compose.hetzner.yml OK" || echo "❌ docker-compose.hetzner.yml missing"
+            echo "⚙️ .env existe:"
+            [ -f .env ] && echo "✅ .env OK" || echo "❌ .env missing"
+            
+            echo "🔍 Verificando contenido del .env (primeras 10 líneas, sin valores sensibles):"
+            if [ -f .env ]; then
+              echo "Variables encontradas:"
+              grep -E "^[A-Z_]+" .env | cut -d'=' -f1 | head -20
+            else
+              echo "❌ .env file not found"
+            fi
+            
+            # Configurar SSL si es necesario
+            echo "🔒 Checking and setting up SSL certificates..."
+            if [ ! -d "/mnt/hetzner-volume/ssl/letsencrypt/live/simplycosmo.com" ]; then
+              echo "📋 SSL certificates not found, setting up..."
+              if [ -f "scripts/setup-ssl.sh" ]; then
+                cd /app/scripts
+                chmod +x setup-ssl.sh
+                ./setup-ssl.sh
+                cd /app
+              else
+                echo "⚠️ SSL setup script not found, SSL certificates may need manual setup"
+              fi
+            else
+              echo "✅ SSL certificates already configured"
+            fi
+          VERIFY_EOF
+
           # Ejecutar deployment en servidor
           echo "🔧 Executing deployment on server..."
           ssh root@116.203.234.222 << 'EOF'
@@ -65,37 +123,100 @@ jobs:
             
             # Backup actual (por seguridad)
             echo "💾 Creating backup before deployment..."
-            docker compose -f docker-compose.hetzner.yml exec -T postgres pg_dump -U cosmo_prod_user cosmo_production > backup_pre_deploy_$(date +%Y%m%d_%H%M%S).sql 2>/dev/null || echo "⚠️ Backup failed or DB not ready"
+            if docker compose -f docker-compose.hetzner.yml ps postgres | grep -q "running"; then
+              docker compose -f docker-compose.hetzner.yml exec -T postgres pg_dump -U ${DATABASE_USER} ${DATABASE_DB} > backup_pre_deploy_$(date +%Y%m%d_%H%M%S).sql || echo "⚠️ Backup failed"
+            else
+              echo "ℹ️ PostgreSQL not running, skipping backup"
+            fi
             
-            # Detener servicios actuales
-            echo "🛑 Stopping current services..."
-            docker compose -f docker-compose.hetzner.yml down
-            
-            # Limpiar imágenes antiguas
-            echo "🧹 Cleaning up old images..."
-            docker system prune -f
-            docker rmi -f $(docker images -aq) || true
-
-            # Cargar variables de entorno y exportarlas
+            # Cargar variables de entorno PRIMERO
+            echo "📋 Loading environment variables..."
             set -a  # Export all variables
             source .env
             set +a  # Stop exporting
-
-            # Rebuild completo sin caché
-            echo "🔨 Building containers without cache..."
-            docker compose -f docker-compose.hetzner.yml build --no-cache
             
-            # Iniciar servicios
-            echo "🚀 Starting services..."
-            docker compose -f docker-compose.hetzner.yml up -d
+            # Verificar que el .env se cargó correctamente
+            echo "🔍 Verifying .env file was loaded..."
+            echo "COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-NOT_SET}"
+            echo "DATABASE_USER: ${DATABASE_USER:-NOT_SET}"
+            echo "NODE_ENV: ${NODE_ENV:-NOT_SET}"
+            
+            # Verificar variables críticas
+            echo "🔍 Verifying critical environment variables..."
+            if [ -z "$COMPOSE_PROJECT_NAME" ]; then
+              echo "❌ COMPOSE_PROJECT_NAME not set"
+              exit 1
+            fi
+            if [ -z "$DATABASE_USER" ]; then
+              echo "❌ DATABASE_USER not set"
+              exit 1
+            fi
+            echo "✅ Environment variables verified"
+
+            # Usar script de limpieza específico
+            echo "🧹 Running specific cleanup for web and api..."
+            bash scripts/cleanup-app-containers.sh
+
+            # Limpiar específicamente las imágenes de web y api por nombre
+            echo "🧹 Force cleaning web and api images..."
+            docker images --filter "reference=*web*" --filter "reference=*api*" -q | xargs -r docker rmi -f || echo "ℹ️ No web/api images to remove"
+            
+            # Eliminar volúmenes anónimos no utilizados (preservando los nombrados de Redis)
+            echo "🗑️ Cleaning unused anonymous volumes..."
+            docker volume prune -f
+
+            # Rebuild completo sin caché SOLO para web y api
+            echo "🔨 Building web and api containers without cache..."
+            docker compose -f docker-compose.hetzner.yml build --no-cache web api
+            
+            # Iniciar servicios con recreación forzada de web y api
+            echo "🚀 Starting services with forced recreation..."
+            docker compose -f docker-compose.hetzner.yml up -d --force-recreate web api
+            
+            # Iniciar solo Redis si es necesario (ya no postgres)
+            echo "🟢 Ensuring Redis service is running..."
+            docker compose -f docker-compose.hetzner.yml up -d redis
+            
+            # Finalmente asegurar que nginx está corriendo
+            echo "🌐 Starting nginx..."
+            docker compose -f docker-compose.hetzner.yml up -d nginx
             
             # Esperar a que los servicios estén listos
             echo "⏳ Waiting for services to be ready..."
             sleep 30
             
-            # Verificar estado
-            echo "📊 Checking services status..."
+            # Compilar migraciones TypeScript a JavaScript antes de correrlas
+            echo "🛠️ Building database package (migrations)..."
+            cd /app/packages/database && yarn build
+            cd /app
+            
+            # Ejecutar migraciones de base de datos usando archivos JS compilados
+            echo "🗄️ Running database migrations..."
+            if node /app/packages/database/node_modules/typeorm/cli.js migration:run -d dist/config/typeorm.js; then
+              echo "✅ Database migrations completed successfully"
+            else
+              echo "⚠️ Migration script failed, manual intervention required."
+              exit 1
+            fi
+            sed -i '/ENABLE_DB_SYNC=true/d' .env
+            docker compose -f docker-compose.hetzner.yml restart api
+            
+            # Verificar estado final
+            echo "📊 Final services status:"
             docker compose -f docker-compose.hetzner.yml ps
+            
+            # Verificar que las nuevas imágenes se construyeron
+            echo "🔍 Checking new images:"
+            docker images | grep -E "(${COMPOSE_PROJECT_NAME}|cosmo)" || echo "No project images found"
+            
+            # Verificar logs para debugging
+            echo "📝 Checking service logs (last 5 lines each):"
+            echo "=== Web logs ==="
+            docker compose -f docker-compose.hetzner.yml logs --tail=5 web
+            echo "=== API logs ==="
+            docker compose -f docker-compose.hetzner.yml logs --tail=5 api
+            echo "=== Nginx logs ==="
+            docker compose -f docker-compose.hetzner.yml logs --tail=5 nginx
           EOF
 
       - name: 🏥 Health Check
@@ -103,17 +224,57 @@ jobs:
           echo "🏥 Performing health check..."
 
           # Esperar un poco más para que todo esté listo
-          sleep 15
+          sleep 30
 
-          # Verificar que el sitio responde
-          if curl -f -s --max-time 30 http://116.203.234.222 > /dev/null; then
-            echo "✅ Health check passed - Site is responding"
-          else
-            echo "❌ Health check failed - Site not responding"
+          # Función para verificar un endpoint
+          check_endpoint() {
+            local url=$1
+            local name=$2
+            local max_attempts=5
+            local attempt=1
             
-            # Obtener logs para debugging
-            echo "🔍 Getting logs for debugging..."
-            ssh root@116.203.234.222 "cd /app && docker compose -f docker-compose.hetzner.yml logs --tail=50"
+            while [ $attempt -le $max_attempts ]; do
+              echo "Checking $name (attempt $attempt/$max_attempts)..."
+              if curl -f -s --max-time 30 "$url" > /dev/null; then
+                echo "✅ $name is responding"
+                return 0
+              fi
+              echo "⏳ $name not ready, waiting..."
+              sleep 10
+              attempt=$((attempt + 1))
+            done
+            
+            echo "❌ $name failed health check after $max_attempts attempts"
+            return 1
+          }
+
+          # Verificar endpoints
+          check_endpoint "https://simplycosmo.com" "Frontend (HTTPS)"
+          check_endpoint "https://simplycosmo.com/health" "API Health (HTTPS)"
+
+          # Fallback a IP si el dominio falla
+          if [ $? -ne 0 ]; then
+            echo "⚠️ Domain failed, trying IP with SSL bypass..."
+            check_endpoint "http://116.203.234.222" "Frontend (HTTP via IP)"
+            check_endpoint "http://116.203.234.222/health" "API Health (HTTP via IP)"
+          fi
+
+          if [ $? -eq 0 ]; then
+            echo "✅ All health checks passed"
+          else
+            echo "❌ Health check failed - Getting logs for debugging..."
+            
+            ssh root@116.203.234.222 << 'EOF'
+              cd /app
+              echo "=== Container Status ==="
+              docker compose -f docker-compose.hetzner.yml ps
+              echo "=== API Logs ==="
+              docker compose -f docker-compose.hetzner.yml logs --tail=20 api
+              echo "=== Web Logs ==="
+              docker compose -f docker-compose.hetzner.yml logs --tail=20 web
+              echo "=== Nginx Logs ==="
+              docker compose -f docker-compose.hetzner.yml logs --tail=20 nginx
+          EOF
             
             exit 1
           fi
@@ -122,7 +283,7 @@ jobs:
         if: success()
         run: |
           echo "📊 Deployment Summary:"
-          echo "✅ Deployed to: http://116.203.234.222"
+          echo "✅ Deployed to: https://simplycosmo.com"
           echo "📅 Deployment time: $(date)"
           echo "🔗 Commit: ${{ github.sha }}"
           echo "👤 Triggered by: ${{ github.actor }}"
@@ -141,7 +302,7 @@ jobs:
       - name: 🎉 Deployment Success
         run: |
           echo "🎉 Deployment to Hetzner completed successfully!"
-          echo "🌐 Site: http://116.203.234.222"
+          echo "🌐 Site: https://simplycosmo.com"
           echo "📅 Time: $(date)"
           echo "🔗 Commit: ${{ github.sha }}"
 

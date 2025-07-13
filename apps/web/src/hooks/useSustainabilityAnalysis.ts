@@ -98,7 +98,7 @@ export function useSustainabilityAnalysis() {
       setResult(pollingResult);
       return pollingResult;
     } catch (err: any) {
-      let errorMessage =
+      const errorMessage =
         err.name === "AbortError"
           ? "El análisis tardó demasiado. Intenta de nuevo o reduce la cantidad de gastos."
           : err.response?.data?.message ||

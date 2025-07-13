@@ -9,7 +9,12 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   return (
-    <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
+    <SessionProvider
+      refetchInterval={0}
+      refetchOnWindowFocus={false}
+      // Avoid hydration errors in SSR
+      session={null}
+    >
       {children}
     </SessionProvider>
   );

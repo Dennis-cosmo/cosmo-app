@@ -1,6 +1,30 @@
 /** @type {import('next').NextConfig} */
+
+const path = require("path");
+
+// Determinar qué archivo .env usar según el entorno
+// Solo usar el archivo de producción si estamos en un deployment real (Hetzner)
+const envFile =
+  process.env.DEPLOYMENT_ENV === "production"
+    ? "../../.env.hetzner.production"
+    : "../../.env";
+
+const envPath = path.join(__dirname, envFile);
+
+// Cargar el archivo .env correspondiente
+require("dotenv").config({ path: envPath });
+
+console.log(`🔧 Cargando variables de entorno desde: ${envFile}`);
+
 const nextConfig = {
   reactStrictMode: true,
+
+  // Internacionalización
+  i18n: {
+    locales: ["es", "en"],
+    defaultLocale: "en",
+    localeDetection: false,
+  },
 
   // Las variables de entorno públicas (con prefijo NEXT_PUBLIC_)
   // y las privadas (sin prefijo) son accesibles automáticamente
@@ -38,6 +62,7 @@ const nextConfig = {
     if (!apiUrl) {
       console.error(
         "Error: No se encontró URL de la API. Los rewrites no funcionarán."
+
       );
       return [];
     }
@@ -51,7 +76,7 @@ const nextConfig = {
       // Redirigimos el resto de las peticiones /api a la API real
       {
         source: "/api/:path*",
-        destination: `${apiUrl}/:path*`,
+        destination: `${internalApiUrl}/:path*`,
       },
     ];
   },
@@ -85,19 +110,36 @@ const nextConfig = {
     unoptimized: process.env.NODE_ENV === "development",
   },
 
-  // Configuración experimental para desarrollo
+  // Configuración de optimización mejorada
+  swcMinify: true, // Usar SWC minifier (más rápido y estable)
+  poweredByHeader: false,
+
+  // Configuración para evitar errores de SSR en Docker
   experimental: {
     // Mejorar hot reload en desarrollo
-    ...(process.env.NODE_ENV === "development" && {
-      optimizePackageImports: ["@cosmo/shared"],
-    }),
+    ...(process.env.NODE_ENV === "development" &&
+      !process.env.DOCKER_BUILD && {
+        optimizePackageImports: ["@cosmo/shared"],
+      }),
   },
 
-  // Configuración específica para desarrollo que previene problemas SSR
-  ...(process.env.NODE_ENV === "development" && {
-    swcMinify: false,
-    poweredByHeader: false,
-  }),
+  // Configuración de webpack optimizada
+  webpack: (config, { dev, isServer }) => {
+    // Solo deshabilitar minificación en desarrollo si hay problemas
+    if (dev && !isServer) {
+      config.optimization.minimize = false;
+    }
+
+    // Configuración mejorada para manejar módulos
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      fs: false,
+      net: false,
+      tls: false,
+    };
+
+    return config;
+  },
 };
 
 module.exports = nextConfig;

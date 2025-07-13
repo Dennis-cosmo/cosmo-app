@@ -1,17 +1,35 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["**/.env.*local", "**/.env", ".env*"],
-  "globalEnv": ["NODE_ENV", "TURBO_TOKEN", "TURBO_TEAM"],
+  "globalDependencies": [
+    "**/.env.*local",
+    "**/.env",
+    ".env*"
+  ],
+  "globalEnv": [
+    "NODE_ENV",
+    "TURBO_TOKEN",
+    "TURBO_TEAM"
+  ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
-      "env": ["NODE_ENV"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**"
+      ],
+      "env": [
+        "NODE_ENV"
+      ]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "dependsOn": ["^build"],
+      "dependsOn": [
+        "^build"
+      ],
       "env": [
         "DATABASE_URL",
         "REDIS_URL",
@@ -26,7 +44,9 @@
       ]
     },
     "start": {
-      "dependsOn": ["build"],
+      "dependsOn": [
+        "build"
+      ],
       "env": [
         "DATABASE_URL",
         "REDIS_URL",
@@ -47,9 +67,40 @@
       "cache": false
     },
     "test": {
-      "dependsOn": ["build"],
-      "outputs": ["coverage/**"],
-      "inputs": ["src/**/*.tsx", "src/**/*.ts", "test/**/*.ts", "test/**/*.tsx"]
+      "dependsOn": [
+        "build"
+      ],
+      "outputs": [
+        "coverage/**"
+      ],
+      "inputs": [
+        "src/**/*.tsx",
+        "src/**/*.ts",
+        "test/**/*.ts",
+        "test/**/*.tsx"
+      ]
+    },
+    "i18n:extract": {
+      "cache": false,
+      "inputs": [
+        "src/**/*.tsx",
+        "src/**/*.ts"
+      ]
+    },
+    "i18n:validate": {
+      "cache": false,
+      "inputs": [
+        "src/locales/**/*.json"
+      ]
+    },
+    "i18n:merge": {
+      "cache": false,
+      "dependsOn": [
+        "i18n:extract"
+      ],
+      "outputs": [
+        "src/locales/**/*.json"
+      ]
     }
   }
 }

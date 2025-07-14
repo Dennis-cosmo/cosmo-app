@@ -3,11 +3,8 @@ import { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import z from "zod";
 
-// Marcar como ruta dinámica para evitar pre-renderizado estático
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
+// Para NextAuth (servidor), usar SERVER_API_URL, para desarrollo usar localhost
+const API_URL = process.env.SERVER_API_URL || process.env.NEXT_PUBLIC_API_URL;
 
 console.log(`URL de la API configurada para autenticación: ${API_URL}`);
 console.log(`NODE_ENV: ${process.env.NODE_ENV}`);

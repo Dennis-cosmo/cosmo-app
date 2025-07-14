@@ -11,6 +11,8 @@ import {
   SustainabilityAnalysisResult,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
+import { CompanyProfile } from "./company-profiles/entities/company-profile.entity";
+import { InvestorInteraction } from "./investor-interactions/entities/investor-interaction.entity";
 import { AppController } from "./app.controller";
 import { AuthModule } from "./auth/auth.module";
 import { UsersModule } from "./users/users.module";
@@ -23,6 +25,7 @@ import { CompanyLead } from "./leads/entities/company-lead.entity";
 import { ScheduleModule } from "@nestjs/schedule";
 import { IntegrationsModule } from "./integrations/integrations.module";
 import { SyncModule } from "./sync/sync.module";
+import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
 import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
 
 @Module({
@@ -81,6 +84,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
                 TaxonomyActivity,
                 SustainabilityAnalysisResult,
                 AiCache,
+                CompanyProfile,
+                InvestorInteraction,
               ],
               synchronize:
                 configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -105,6 +110,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               TaxonomyActivity,
               SustainabilityAnalysisResult,
               AiCache,
+              CompanyProfile,
+              InvestorInteraction,
             ],
             synchronize:
               configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -158,6 +165,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               TaxonomyActivity,
               SustainabilityAnalysisResult,
               AiCache,
+              CompanyProfile,
+              InvestorInteraction,
             ],
             synchronize:
               configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -187,6 +196,7 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
     ScheduleModule.forRoot(),
     IntegrationsModule,
     SyncModule,
+    CompanyProfilesModule,
   ],
   controllers: [AppController],
   providers: [

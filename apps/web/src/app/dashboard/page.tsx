@@ -404,32 +404,55 @@ export default function DashboardUpdated() {
                               (activity: any, index: number) => (
                                 <div
                                   key={index}
-                                  className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] animate-fadeIn"
+                                  className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.05] hover:bg-cosmo-800/90 hover:border-[#3E9D0A]/30 hover:-translate-y-2 animate-fadeIn cursor-pointer group relative overflow-hidden"
                                   style={{ animationDelay: `${index * 100}ms` }}
+                                  onClick={() => {
+                                    // Usar el índice como ID de actividad para la navegación
+                                    window.location.href = `/dashboard/activity/${index}`;
+                                  }}
                                 >
+                                  {/* Efecto de brillo al hover */}
+                                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#3E9D0A]/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
+
+                                  {/* Indicador visual de que es clickeable */}
+                                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <svg
+                                      className="w-5 h-5 text-[#3E9D0A] animate-pulse"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      viewBox="0 0 24 24"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M13 7l5 5m0 0l-5 5m5-5H6"
+                                      />
+                                    </svg>
+                                  </div>
                                   {/* Header con nombre y score */}
-                                  <div className="flex items-start justify-between mb-4">
+                                  <div className="flex items-start justify-between mb-4 relative z-10">
                                     <div className="flex-1">
-                                      <h5 className="font-semibold text-white text-lg leading-tight pr-4">
+                                      <h5 className="font-semibold text-white text-lg leading-tight pr-4 group-hover:text-[#C6FF00] transition-colors duration-300">
                                         {activity.activityName ||
                                           "Actividad sin nombre"}
                                       </h5>
                                       {activity.activityCode && (
-                                        <span className="text-xs text-gray-400 mt-1 block">
+                                        <span className="text-xs text-gray-400 mt-1 block group-hover:text-gray-300 transition-colors duration-300">
                                           Código: {activity.activityCode}
                                         </span>
                                       )}
                                     </div>
                                     <div className="flex flex-col items-end">
                                       <div
-                                        className={`text-2xl font-bold ${
+                                        className={`text-2xl font-bold transition-all duration-300 group-hover:scale-110 ${
                                           (activity.sustainablePercentage ||
                                             0) >= 70
-                                            ? "text-[#3E9D0A]"
+                                            ? "text-[#3E9D0A] group-hover:text-[#4BAE0C]"
                                             : (activity.sustainablePercentage ||
                                                   0) >= 50
-                                              ? "text-yellow-400"
-                                              : "text-red-400"
+                                              ? "text-yellow-400 group-hover:text-yellow-300"
+                                              : "text-red-400 group-hover:text-red-300"
                                         }`}
                                       >
                                         {(
@@ -437,55 +460,55 @@ export default function DashboardUpdated() {
                                         ).toFixed(1)}
                                         %
                                       </div>
-                                      <span className="text-xs text-gray-400">
+                                      <span className="text-xs text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
                                         Sostenibilidad
                                       </span>
                                     </div>
                                   </div>
 
                                   {/* Métricas principales */}
-                                  <div className="grid grid-cols-3 gap-4 mb-4">
-                                    <div className="text-center bg-black/20 rounded-lg py-3">
-                                      <div className="text-lg font-bold text-blue-400">
+                                  <div className="grid grid-cols-3 gap-4 mb-4 relative z-10">
+                                    <div className="text-center bg-black/20 rounded-lg py-3 group-hover:bg-black/40 transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
+                                      <div className="text-lg font-bold text-blue-400 group-hover:text-blue-300 transition-colors duration-300">
                                         €
                                         {((activity.opex || 0) / 1000).toFixed(
                                           0
                                         )}
                                         K
                                       </div>
-                                      <div className="text-xs text-gray-400">
+                                      <div className="text-xs text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
                                         OpEx
                                       </div>
                                     </div>
-                                    <div className="text-center bg-black/20 rounded-lg py-3">
-                                      <div className="text-lg font-bold text-[#3E9D0A]">
+                                    <div className="text-center bg-black/20 rounded-lg py-3 group-hover:bg-black/40 transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
+                                      <div className="text-lg font-bold text-[#3E9D0A] group-hover:text-[#4BAE0C] transition-colors duration-300">
                                         €
                                         {((activity.capex || 0) / 1000).toFixed(
                                           0
                                         )}
                                         K
                                       </div>
-                                      <div className="text-xs text-gray-400">
+                                      <div className="text-xs text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
                                         CapEx
                                       </div>
                                     </div>
-                                    <div className="text-center bg-black/20 rounded-lg py-3">
-                                      <div className="text-lg font-bold text-purple-400">
+                                    <div className="text-center bg-black/20 rounded-lg py-3 group-hover:bg-black/40 transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
+                                      <div className="text-lg font-bold text-purple-400 group-hover:text-purple-300 transition-colors duration-300">
                                         €
                                         {(
                                           (activity.turnover || 0) / 1000
                                         ).toFixed(0)}
                                         K
                                       </div>
-                                      <div className="text-xs text-gray-400">
+                                      <div className="text-xs text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
                                         Turnover
                                       </div>
                                     </div>
                                   </div>
 
                                   {/* Barras de sostenibilidad */}
-                                  <div className="mb-4">
-                                    <div className="flex justify-between text-xs text-gray-400 mb-1">
+                                  <div className="mb-4 relative z-10">
+                                    <div className="flex justify-between text-xs text-gray-400 mb-1 group-hover:text-gray-300 transition-colors duration-300">
                                       <span>Distribución Sostenible</span>
                                       <span>
                                         €
@@ -503,9 +526,9 @@ export default function DashboardUpdated() {
                                         K
                                       </span>
                                     </div>
-                                    <div className="w-full bg-gray-700 rounded-full h-2">
+                                    <div className="w-full bg-gray-700 rounded-full h-2 group-hover:bg-gray-600 transition-colors duration-300 group-hover:h-3">
                                       <div
-                                        className="bg-gradient-to-r from-[#3E9D0A] to-lime-accent h-2 rounded-full transition-all duration-500"
+                                        className="bg-gradient-to-r from-[#3E9D0A] to-lime-accent h-2 rounded-full transition-all duration-500 group-hover:h-3 group-hover:shadow-[0_0_10px_#3E9D0A]"
                                         style={{
                                           width: `${Math.min(activity.sustainablePercentage || 0, 100)}%`,
                                         }}
@@ -515,86 +538,350 @@ export default function DashboardUpdated() {
 
                                   {/* Indicadores DNSH */}
                                   {activity.dnshIndicators && (
-                                    <div className="border-t border-gray-600 pt-4">
-                                      <div className="text-xs text-gray-400 mb-3 flex items-center gap-1">
-                                        🛡️ Indicadores DNSH
+                                    <div className="border-t border-gray-600 pt-5">
+                                      <div className="text-sm text-gray-200 mb-4 flex items-center gap-2">
+                                        🛡️{" "}
+                                        <span className="font-medium">
+                                          Indicadores DNSH
+                                        </span>
+                                        <span className="text-xs text-gray-400 ml-auto">
+                                          (Do No Significant Harm)
+                                        </span>
                                       </div>
-                                      <div className="grid grid-cols-3 gap-3">
-                                        <div className="text-center">
-                                          <div
-                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
-                                            style={{
-                                              backgroundColor:
+
+                                      <div className="space-y-4">
+                                        {/* Mitigación Climática */}
+                                        <div className="space-y-2">
+                                          <div className="flex justify-between items-center">
+                                            <span className="text-xs font-medium text-gray-300 flex items-center gap-1">
+                                              🌡️ Mitigación Climática
+                                            </span>
+                                            <span
+                                              className={`text-xs font-bold ${
                                                 (activity.dnshIndicators
                                                   .climateChangeMitigation ||
                                                   0) >= 80
-                                                  ? "#3E9D0A"
+                                                  ? "text-[#3E9D0A]"
                                                   : (activity.dnshIndicators
                                                         .climateChangeMitigation ||
                                                         0) >= 60
-                                                    ? "#EAB308"
-                                                    : "#EF4444",
-                                              color: "white",
-                                            }}
-                                          >
-                                            {(
-                                              activity.dnshIndicators
-                                                .climateChangeMitigation || 0
-                                            ).toFixed(0)}
+                                                    ? "text-yellow-400"
+                                                    : "text-red-400"
+                                              }`}
+                                            >
+                                              {(
+                                                activity.dnshIndicators
+                                                  .climateChangeMitigation || 0
+                                              ).toFixed(0)}
+                                              %
+                                            </span>
                                           </div>
-                                          <div className="text-xs text-gray-400">
-                                            Clima
+                                          <div className="w-full bg-gray-700 rounded-full h-2">
+                                            <div
+                                              className={`h-2 rounded-full transition-all duration-700 ${
+                                                (activity.dnshIndicators
+                                                  .climateChangeMitigation ||
+                                                  0) >= 80
+                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  : (activity.dnshIndicators
+                                                        .climateChangeMitigation ||
+                                                        0) >= 60
+                                                    ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
+                                                    : "bg-gradient-to-r from-red-500 to-red-400"
+                                              }`}
+                                              style={{
+                                                width: `${Math.min(activity.dnshIndicators.climateChangeMitigation || 0, 100)}%`,
+                                              }}
+                                            ></div>
                                           </div>
                                         </div>
-                                        <div className="text-center">
-                                          <div
-                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
-                                            style={{
-                                              backgroundColor:
+
+                                        {/* Adaptación Climática */}
+                                        <div className="space-y-2">
+                                          <div className="flex justify-between items-center">
+                                            <span className="text-xs font-medium text-gray-300 flex items-center gap-1">
+                                              🌪️ Adaptación Climática
+                                            </span>
+                                            <span
+                                              className={`text-xs font-bold ${
+                                                (activity.dnshIndicators
+                                                  .climateChangeAdaptation ||
+                                                  0) >= 80
+                                                  ? "text-[#3E9D0A]"
+                                                  : (activity.dnshIndicators
+                                                        .climateChangeAdaptation ||
+                                                        0) >= 60
+                                                    ? "text-yellow-400"
+                                                    : "text-red-400"
+                                              }`}
+                                            >
+                                              {(
+                                                activity.dnshIndicators
+                                                  .climateChangeAdaptation || 0
+                                              ).toFixed(0)}
+                                              %
+                                            </span>
+                                          </div>
+                                          <div className="w-full bg-gray-700 rounded-full h-2">
+                                            <div
+                                              className={`h-2 rounded-full transition-all duration-700 ${
+                                                (activity.dnshIndicators
+                                                  .climateChangeAdaptation ||
+                                                  0) >= 80
+                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  : (activity.dnshIndicators
+                                                        .climateChangeAdaptation ||
+                                                        0) >= 60
+                                                    ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
+                                                    : "bg-gradient-to-r from-red-500 to-red-400"
+                                              }`}
+                                              style={{
+                                                width: `${Math.min(activity.dnshIndicators.climateChangeAdaptation || 0, 100)}%`,
+                                              }}
+                                            ></div>
+                                          </div>
+                                        </div>
+
+                                        {/* Recursos Hídricos */}
+                                        <div className="space-y-2">
+                                          <div className="flex justify-between items-center">
+                                            <span className="text-xs font-medium text-gray-300 flex items-center gap-1">
+                                              💧 Recursos Hídricos
+                                            </span>
+                                            <span
+                                              className={`text-xs font-bold ${
+                                                (activity.dnshIndicators
+                                                  .waterResources || 0) >= 80
+                                                  ? "text-[#3E9D0A]"
+                                                  : (activity.dnshIndicators
+                                                        .waterResources || 0) >=
+                                                      60
+                                                    ? "text-yellow-400"
+                                                    : "text-red-400"
+                                              }`}
+                                            >
+                                              {(
+                                                activity.dnshIndicators
+                                                  .waterResources || 0
+                                              ).toFixed(0)}
+                                              %
+                                            </span>
+                                          </div>
+                                          <div className="w-full bg-gray-700 rounded-full h-2">
+                                            <div
+                                              className={`h-2 rounded-full transition-all duration-700 ${
+                                                (activity.dnshIndicators
+                                                  .waterResources || 0) >= 80
+                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  : (activity.dnshIndicators
+                                                        .waterResources || 0) >=
+                                                      60
+                                                    ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
+                                                    : "bg-gradient-to-r from-red-500 to-red-400"
+                                              }`}
+                                              style={{
+                                                width: `${Math.min(activity.dnshIndicators.waterResources || 0, 100)}%`,
+                                              }}
+                                            ></div>
+                                          </div>
+                                        </div>
+
+                                        {/* Economía Circular */}
+                                        <div className="space-y-2">
+                                          <div className="flex justify-between items-center">
+                                            <span className="text-xs font-medium text-gray-300 flex items-center gap-1">
+                                              ♻️ Economía Circular
+                                            </span>
+                                            <span
+                                              className={`text-xs font-bold ${
                                                 (activity.dnshIndicators
                                                   .circularEconomy || 0) >= 80
-                                                  ? "#3E9D0A"
+                                                  ? "text-[#3E9D0A]"
                                                   : (activity.dnshIndicators
                                                         .circularEconomy ||
                                                         0) >= 60
-                                                    ? "#EAB308"
-                                                    : "#EF4444",
-                                              color: "white",
-                                            }}
-                                          >
-                                            {(
-                                              activity.dnshIndicators
-                                                .circularEconomy || 0
-                                            ).toFixed(0)}
+                                                    ? "text-yellow-400"
+                                                    : "text-red-400"
+                                              }`}
+                                            >
+                                              {(
+                                                activity.dnshIndicators
+                                                  .circularEconomy || 0
+                                              ).toFixed(0)}
+                                              %
+                                            </span>
                                           </div>
-                                          <div className="text-xs text-gray-400">
-                                            Circular
+                                          <div className="w-full bg-gray-700 rounded-full h-2">
+                                            <div
+                                              className={`h-2 rounded-full transition-all duration-700 ${
+                                                (activity.dnshIndicators
+                                                  .circularEconomy || 0) >= 80
+                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  : (activity.dnshIndicators
+                                                        .circularEconomy ||
+                                                        0) >= 60
+                                                    ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
+                                                    : "bg-gradient-to-r from-red-500 to-red-400"
+                                              }`}
+                                              style={{
+                                                width: `${Math.min(activity.dnshIndicators.circularEconomy || 0, 100)}%`,
+                                              }}
+                                            ></div>
                                           </div>
                                         </div>
-                                        <div className="text-center">
-                                          <div
-                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
-                                            style={{
-                                              backgroundColor:
+
+                                        {/* Control de Contaminación */}
+                                        <div className="space-y-2">
+                                          <div className="flex justify-between items-center">
+                                            <span className="text-xs font-medium text-gray-300 flex items-center gap-1">
+                                              🏭 Control Contaminación
+                                            </span>
+                                            <span
+                                              className={`text-xs font-bold ${
+                                                (activity.dnshIndicators
+                                                  .pollutionControl || 0) >= 80
+                                                  ? "text-[#3E9D0A]"
+                                                  : (activity.dnshIndicators
+                                                        .pollutionControl ||
+                                                        0) >= 60
+                                                    ? "text-yellow-400"
+                                                    : "text-red-400"
+                                              }`}
+                                            >
+                                              {(
+                                                activity.dnshIndicators
+                                                  .pollutionControl || 0
+                                              ).toFixed(0)}
+                                              %
+                                            </span>
+                                          </div>
+                                          <div className="w-full bg-gray-700 rounded-full h-2">
+                                            <div
+                                              className={`h-2 rounded-full transition-all duration-700 ${
+                                                (activity.dnshIndicators
+                                                  .pollutionControl || 0) >= 80
+                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  : (activity.dnshIndicators
+                                                        .pollutionControl ||
+                                                        0) >= 60
+                                                    ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
+                                                    : "bg-gradient-to-r from-red-500 to-red-400"
+                                              }`}
+                                              style={{
+                                                width: `${Math.min(activity.dnshIndicators.pollutionControl || 0, 100)}%`,
+                                              }}
+                                            ></div>
+                                          </div>
+                                        </div>
+
+                                        {/* Biodiversidad */}
+                                        <div className="space-y-2">
+                                          <div className="flex justify-between items-center">
+                                            <span className="text-xs font-medium text-gray-300 flex items-center gap-1">
+                                              🌿 Biodiversidad
+                                            </span>
+                                            <span
+                                              className={`text-xs font-bold ${
                                                 (activity.dnshIndicators
                                                   .biodiversity || 0) >= 80
-                                                  ? "#3E9D0A"
+                                                  ? "text-[#3E9D0A]"
                                                   : (activity.dnshIndicators
                                                         .biodiversity || 0) >=
                                                       60
-                                                    ? "#EAB308"
-                                                    : "#EF4444",
-                                              color: "white",
-                                            }}
+                                                    ? "text-yellow-400"
+                                                    : "text-red-400"
+                                              }`}
+                                            >
+                                              {(
+                                                activity.dnshIndicators
+                                                  .biodiversity || 0
+                                              ).toFixed(0)}
+                                              %
+                                            </span>
+                                          </div>
+                                          <div className="w-full bg-gray-700 rounded-full h-2">
+                                            <div
+                                              className={`h-2 rounded-full transition-all duration-700 ${
+                                                (activity.dnshIndicators
+                                                  .biodiversity || 0) >= 80
+                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  : (activity.dnshIndicators
+                                                        .biodiversity || 0) >=
+                                                      60
+                                                    ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
+                                                    : "bg-gradient-to-r from-red-500 to-red-400"
+                                              }`}
+                                              style={{
+                                                width: `${Math.min(activity.dnshIndicators.biodiversity || 0, 100)}%`,
+                                              }}
+                                            ></div>
+                                          </div>
+                                        </div>
+                                      </div>
+
+                                      {/* Resumen DNSH */}
+                                      <div className="mt-4 pt-3 border-t border-gray-700">
+                                        <div className="flex justify-between items-center">
+                                          <span className="text-xs text-gray-400">
+                                            Puntuación DNSH Global
+                                          </span>
+                                          <span
+                                            className={`text-sm font-bold ${
+                                              ((activity.dnshIndicators
+                                                .climateChangeMitigation || 0) +
+                                                (activity.dnshIndicators
+                                                  .climateChangeAdaptation ||
+                                                  0) +
+                                                (activity.dnshIndicators
+                                                  .waterResources || 0) +
+                                                (activity.dnshIndicators
+                                                  .circularEconomy || 0) +
+                                                (activity.dnshIndicators
+                                                  .pollutionControl || 0) +
+                                                (activity.dnshIndicators
+                                                  .biodiversity || 0)) /
+                                                6 >=
+                                              80
+                                                ? "text-[#3E9D0A]"
+                                                : ((activity.dnshIndicators
+                                                      .climateChangeMitigation ||
+                                                      0) +
+                                                      (activity.dnshIndicators
+                                                        .climateChangeAdaptation ||
+                                                        0) +
+                                                      (activity.dnshIndicators
+                                                        .waterResources || 0) +
+                                                      (activity.dnshIndicators
+                                                        .circularEconomy || 0) +
+                                                      (activity.dnshIndicators
+                                                        .pollutionControl ||
+                                                        0) +
+                                                      (activity.dnshIndicators
+                                                        .biodiversity || 0)) /
+                                                      6 >=
+                                                    60
+                                                  ? "text-yellow-400"
+                                                  : "text-red-400"
+                                            }`}
                                           >
                                             {(
-                                              activity.dnshIndicators
-                                                .biodiversity || 0
-                                            ).toFixed(0)}
-                                          </div>
-                                          <div className="text-xs text-gray-400">
-                                            Bio
-                                          </div>
+                                              ((activity.dnshIndicators
+                                                .climateChangeMitigation || 0) +
+                                                (activity.dnshIndicators
+                                                  .climateChangeAdaptation ||
+                                                  0) +
+                                                (activity.dnshIndicators
+                                                  .waterResources || 0) +
+                                                (activity.dnshIndicators
+                                                  .circularEconomy || 0) +
+                                                (activity.dnshIndicators
+                                                  .pollutionControl || 0) +
+                                                (activity.dnshIndicators
+                                                  .biodiversity || 0)) /
+                                              6
+                                            ).toFixed(1)}
+                                            %
+                                          </span>
                                         </div>
                                       </div>
                                     </div>
@@ -603,11 +890,11 @@ export default function DashboardUpdated() {
                                   {/* Recomendaciones */}
                                   {activity.recommendations &&
                                     activity.recommendations.length > 0 && (
-                                      <div className="border-t border-gray-600 pt-4 mt-4">
-                                        <div className="text-xs text-gray-400 mb-2">
+                                      <div className="border-t border-gray-600 pt-4 mt-4 relative z-10 group-hover:border-gray-500 transition-colors duration-300">
+                                        <div className="text-xs text-gray-400 mb-2 group-hover:text-gray-300 transition-colors duration-300">
                                           💡 Recomendación principal:
                                         </div>
-                                        <p className="text-sm text-gray-300 italic">
+                                        <p className="text-sm text-gray-300 italic group-hover:text-gray-200 transition-colors duration-300">
                                           {activity.recommendations[0]}
                                         </p>
                                       </div>

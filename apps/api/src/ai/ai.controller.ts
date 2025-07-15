@@ -25,6 +25,7 @@ import {
 } from "./dto/sustainability-analysis.dto";
 import { SustainabilityJobRedisService } from "./services/sustainability-job-redis.service";
 import { SustainabilityResultsService } from "./services/sustainability-results.service";
+import { BatchAnalyzerService } from "./services/batch-analyzer.service";
 import { CompanyProfilesService } from "../company-profiles/company-profiles.service";
 
 @ApiTags("ai")
@@ -37,6 +38,7 @@ export class AiController {
     private readonly aiService: AiService,
     private readonly sustainabilityAnalyzer: SustainabilityAnalyzerService,
     private readonly sustainabilityResultsService: SustainabilityResultsService,
+    private readonly batchAnalyzer: BatchAnalyzerService,
     private readonly companyProfilesService: CompanyProfilesService
   ) {}
 
@@ -79,7 +81,8 @@ export class AiController {
   @Post("analyze-sustainability")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Analiza la sostenibilidad de un conjunto de gastos (asíncrono)",
+    summary:
+      "Analiza la sostenibilidad de un conjunto de gastos (asíncrono con procesamiento por lotes para grandes volúmenes)",
   })
   @ApiResponse({
     status: 200,
@@ -88,40 +91,90 @@ export class AiController {
   })
   async analyzeSustainability(
     @Body() analysisDto: SustainabilityAnalysisDto
-  ): Promise<{ jobId: string }> {
+  ): Promise<{
+    jobId: string;
+    processingMethod: string;
+    estimatedBatches?: number;
+  }> {
+    const expensesCount = analysisDto.expenses.length;
+    const BATCH_THRESHOLD = 30; // Umbral para usar procesamiento por lotes
+
     this.logger.log(
-      `Recibida solicitud para análisis de sostenibilidad de ${analysisDto.expenses.length} gastos (modo job)`
+      `Recibida solicitud para análisis de sostenibilidad de ${expensesCount} gastos`
     );
+
     // Crear job
     const job = await SustainabilityJobRedisService.createJob();
+
+    // Determinar método de procesamiento
+    const useBatchProcessing = expensesCount > BATCH_THRESHOLD;
+    const processingMethod = useBatchProcessing ? "batch" : "standard";
+
+    this.logger.log(
+      `📊 Método seleccionado: ${processingMethod} (umbral: ${BATCH_THRESHOLD} gastos)`
+    );
+
     // Procesar en background
     (async () => {
       try {
-        const result = await this.sustainabilityAnalyzer.analyzeSustainability(
-          analysisDto.expenses,
-          analysisDto.userContext,
-          analysisDto.options
-        );
+        let result;
+
+        if (useBatchProcessing) {
+          this.logger.log(`🔄 Procesando ${expensesCount} gastos por lotes...`);
+          result = await this.batchAnalyzer.analyzeSustainabilityInBatches(
+            job.id,
+            analysisDto.expenses,
+            {
+              userContext: analysisDto.userContext,
+              options: analysisDto.options,
+              batchSize: 25, // Tamaño optimizado para análisis estándar
+              maxRetries: 3,
+            }
+          );
+        } else {
+          this.logger.log(
+            `⚡ Procesamiento estándar para ${expensesCount} gastos...`
+          );
+          result = await this.sustainabilityAnalyzer.analyzeSustainability(
+            analysisDto.expenses,
+            analysisDto.userContext,
+            analysisDto.options
+          );
+        }
+
         await SustainabilityJobRedisService.setJobResult(job.id, result);
       } catch (err: any) {
+        this.logger.error(`❌ Error en análisis: ${err.message}`);
         await SustainabilityJobRedisService.setJobError(
           job.id,
-          err.message || "Error desconocido"
+          err.message || "Error desconocido en análisis de sostenibilidad"
         );
       }
     })();
-    return { jobId: job.id };
+
+    const response: any = {
+      jobId: job.id,
+      processingMethod,
+    };
+
+    if (useBatchProcessing) {
+      const estimatedBatches = Math.ceil(expensesCount / 25);
+      response.estimatedBatches = estimatedBatches;
+      response.batchSize = 25;
+    }
+
+    return response;
   }
 
   @Get("analyze-sustainability-result")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary:
-      "Consulta el estado y resultado de un análisis de sostenibilidad por jobId",
+      "Consulta el estado y resultado de un análisis de sostenibilidad por jobId (incluye progreso para procesamiento por lotes)",
   })
   @ApiResponse({
     status: 200,
-    description: "Estado y resultado del análisis",
+    description: "Estado y resultado del análisis con información de progreso",
     type: Object,
   })
   async getSustainabilityAnalysisResult(
@@ -131,19 +184,118 @@ export class AiController {
     if (!job) {
       return { status: "not_found" };
     }
+
     if (job.status === "done") {
-      return { status: "done", result: job.result };
+      return {
+        status: "done",
+        result: job.result,
+        progress: job.progress, // Incluir progreso final si existe
+      };
     }
+
     if (job.status === "error") {
-      return { status: "error", error: job.error };
+      return {
+        status: "error",
+        error: job.error,
+        progress: job.progress, // Incluir progreso hasta el punto de error
+      };
     }
-    return { status: job.status };
+
+    // Job pendiente - incluir progreso si está disponible
+    const response: any = { status: job.status };
+
+    if (job.progress) {
+      response.progress = job.progress;
+
+      // Calcular porcentaje de progreso para el frontend
+      if (
+        job.progress.totalBatches &&
+        job.progress.completedBatches !== undefined
+      ) {
+        response.progressPercentage = Math.round(
+          (job.progress.completedBatches / job.progress.totalBatches) * 100
+        );
+      }
+    }
+
+    return response;
+  }
+
+  @Post("analyze-sustainability-batch")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      "Procesa un lote individual de gastos para análisis de sostenibilidad por actividades",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lote procesado exitosamente",
+    type: Object,
+  })
+  async analyzeSustainabilityBatch(
+    @Body()
+    batchDto: {
+      batchId: string;
+      expenses: any[];
+      userContext: any;
+      batchInfo: {
+        batchNumber: number;
+        totalBatches: number;
+        batchSize: number;
+      };
+      options?: any;
+    },
+    @Request() req: any
+  ): Promise<any> {
+    const userId = req.user.id;
+    const { batchId, expenses, userContext, batchInfo, options } = batchDto;
+
+    this.logger.log(
+      `🔄 Procesando lote ${batchInfo.batchNumber}/${batchInfo.totalBatches} (${expenses.length} gastos) para usuario ${userId}`
+    );
+
+    try {
+      // Procesar este lote específico
+      const batchResult =
+        await this.sustainabilityAnalyzer.analyzeSustainabilityByActivities(
+          expenses,
+          userContext,
+          {
+            ...options,
+            // Configuración optimizada para lotes desde frontend
+            maxTokens: Math.min(options?.maxTokens || 4000, 5000),
+            temperature: 0.2, // Más determinístico para consistencia entre lotes
+          }
+        );
+
+      // Añadir metadatos del lote al resultado
+      return {
+        batchId,
+        batchInfo,
+        result: batchResult,
+        processingTime: Date.now(),
+        status: "completed",
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error procesando lote ${batchInfo.batchNumber}: ${error.message}`
+      );
+
+      return {
+        batchId,
+        batchInfo,
+        result: null,
+        error: error.message,
+        status: "error",
+      };
+    }
   }
 
   @Post("analyze-sustainability-by-activities")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Analiza sostenibilidad por actividades económicas (asíncrono)",
+    summary:
+      "Analiza sostenibilidad por actividades económicas (asíncrono con procesamiento por lotes para grandes volúmenes)",
   })
   @ApiResponse({
     status: 200,
@@ -153,31 +305,82 @@ export class AiController {
   async analyzeSustainabilityByActivities(
     @Body() analysisDto: SustainabilityAnalysisDto,
     @Request() req: any
-  ): Promise<{ jobId: string }> {
+  ): Promise<{
+    jobId: string;
+    processingMethod: string;
+    estimatedBatches?: number;
+  }> {
     const userId = req.user.id;
+    const expensesCount = analysisDto.expenses.length;
+    const BATCH_THRESHOLD_ACTIVITIES = 25; // Umbral más bajo para análisis por actividades (más complejo)
 
     this.logger.log(
-      `Análisis por actividades para ${analysisDto.expenses.length} gastos, usuario ${userId}`
+      `Análisis por actividades para ${expensesCount} gastos, usuario ${userId}`
     );
 
     const job = await SustainabilityJobRedisService.createJob();
 
+    // Determinar método de procesamiento
+    const useBatchProcessing = expensesCount > BATCH_THRESHOLD_ACTIVITIES;
+    const processingMethod = useBatchProcessing ? "batch" : "standard";
+
+    this.logger.log(
+      `📊 Método seleccionado para actividades: ${processingMethod} (umbral: ${BATCH_THRESHOLD_ACTIVITIES} gastos)`
+    );
+
     // Procesar en background
     (async () => {
       try {
-        const result =
-          await this.sustainabilityAnalyzer.analyzeSustainabilityByActivities(
-            analysisDto.expenses,
-            analysisDto.userContext,
-            analysisDto.options
+        let result;
+
+        if (useBatchProcessing) {
+          this.logger.log(
+            `🔄 Procesando ${expensesCount} gastos por lotes (actividades)...`
           );
+          result =
+            await this.batchAnalyzer.analyzeSustainabilityByActivitiesInBatches(
+              job.id,
+              analysisDto.expenses,
+              {
+                userContext: analysisDto.userContext,
+                options: analysisDto.options,
+                batchSize: 20, // Tamaño optimizado para análisis por actividades
+                maxRetries: 3,
+              }
+            );
+        } else {
+          this.logger.log(
+            `⚡ Procesamiento estándar para ${expensesCount} gastos (actividades)...`
+          );
+          result =
+            await this.sustainabilityAnalyzer.analyzeSustainabilityByActivities(
+              analysisDto.expenses,
+              analysisDto.userContext,
+              analysisDto.options
+            );
+        }
+
         await SustainabilityJobRedisService.setJobResult(job.id, result);
       } catch (err: any) {
+        this.logger.error(
+          `❌ Error en análisis por actividades: ${err.message}`
+        );
         await SustainabilityJobRedisService.setJobError(job.id, err.message);
       }
     })();
 
-    return { jobId: job.id };
+    const response: any = {
+      jobId: job.id,
+      processingMethod,
+    };
+
+    if (useBatchProcessing) {
+      const estimatedBatches = Math.ceil(expensesCount / 20);
+      response.estimatedBatches = estimatedBatches;
+      response.batchSize = 20;
+    }
+
+    return response;
   }
 
   @Post("save-sustainability-analysis")

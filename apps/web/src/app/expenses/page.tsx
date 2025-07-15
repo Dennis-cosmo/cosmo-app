@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { CSVExpense } from "../../lib/csv/types";
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
 import { ActivitiesAnalysisResults } from "../../components/sustainability/ActivitiesAnalysisResults";
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
+import { BatchProgressBar } from "../../components/ui/BatchProgressBar";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
 import CSVUploadButton from "../../components/expenses/CSVUploadButton";
@@ -39,13 +40,20 @@ export default function ExpensesPage() {
     isSaving,
     savedAnalyses,
     isLoadingSaved,
+    batchProgress,
+    jobInfo,
+    isNewAnalysis, // Nuevo estado para distinguir análisis nuevos vs cargados
     analyzeByActivities,
     saveAnalysis,
     loadSavedAnalyses,
+    resetNewAnalysisFlag, // Función para resetear el flag
   } = useSustainabilityAnalysisByActivities();
 
   // Hook para toasts
   const { toasts, removeToast, addToast } = useToast();
+
+  // Ref para rastrear si ya se mostró el toast para este análisis
+  const toastShownRef = useRef<string | null>(null);
 
   // Cargar datos desde sessionStorage al iniciar
   useEffect(() => {
@@ -85,15 +93,41 @@ export default function ExpensesPage() {
     }
   }, [status, session]);
 
-  // Mostrar toast cuando el análisis se complete exitosamente
+  // Mostrar toast cuando el análisis se complete exitosamente (solo para análisis nuevos)
   useEffect(() => {
-    if (session && analysisResult && !isAnalyzing && !analysisError) {
-      addToast(
-        "success",
-        `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
-      );
+    if (
+      session &&
+      analysisResult &&
+      !isAnalyzing &&
+      !analysisError &&
+      isNewAnalysis
+    ) {
+      // Crear un ID único para este análisis basado en el resultado
+      const analysisId = `${analysisResult.summary.totalExpensesAnalyzed}-${analysisResult.summary.overallSustainablePercentage}-${Date.now()}`;
+
+      // Solo mostrar toast si no se ha mostrado ya para este análisis
+      if (toastShownRef.current !== analysisId) {
+        addToast(
+          "success",
+          `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
+        );
+
+        // Marcar este análisis como mostrado
+        toastShownRef.current = analysisId;
+
+        // Resetear el flag para análisis futuros
+        resetNewAnalysisFlag();
+      }
     }
-  }, [session, analysisResult, isAnalyzing, analysisError, addToast]);
+  }, [
+    session,
+    analysisResult,
+    isAnalyzing,
+    analysisError,
+    isNewAnalysis,
+    addToast,
+    resetNewAnalysisFlag,
+  ]);
 
   if (status === "loading") {
     return (
@@ -210,6 +244,9 @@ export default function ExpensesPage() {
     };
 
     try {
+      // Limpiar la ref al iniciar un nuevo análisis
+      toastShownRef.current = null;
+
       await analyzeByActivities(expenses, userContext);
 
       // Toast de éxito se mostrará automáticamente cuando analysisResult se actualice
@@ -490,6 +527,17 @@ export default function ExpensesPage() {
                 </p>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Barra de Progreso para Procesamiento por Lotes */}
+        {isAnalyzing && (
+          <div className="mb-8">
+            <BatchProgressBar
+              batchProgress={batchProgress}
+              jobInfo={jobInfo}
+              className="border-[#3E9D0A]/20 bg-[#1A1A1A]"
+            />
           </div>
         )}
 

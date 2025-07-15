@@ -12,6 +12,7 @@ import { DeepSeekProvider } from "./providers/deepseek.provider";
 import { AiProviderFactory } from "./services/ai-provider.factory";
 import { SustainabilityAnalyzerService } from "./services/sustainability-analyzer.service";
 import { SustainabilityResultsService } from "./services/sustainability-results.service";
+import { BatchAnalyzerService } from "./services/batch-analyzer.service";
 import { CompanyProfilesModule } from "../company-profiles/company-profiles.module";
 
 @Module({
@@ -30,6 +31,7 @@ import { CompanyProfilesModule } from "../company-profiles/company-profiles.modu
     AiProviderFactory,
     SustainabilityAnalyzerService,
     SustainabilityResultsService,
+    BatchAnalyzerService,
   ],
   exports: [
     AiService,
@@ -38,6 +40,7 @@ import { CompanyProfilesModule } from "../company-profiles/company-profiles.modu
     AiProviderFactory,
     SustainabilityAnalyzerService,
     SustainabilityResultsService,
+    BatchAnalyzerService,
   ],
 })
 export class AiModule {}

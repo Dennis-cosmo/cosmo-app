@@ -11,20 +11,38 @@ export default withAuth(
       const userType = token.registrationType as string;
 
       // Redirigir usuarios de banco/inversión que intenten acceder al dashboard de empresas
+      // EXCEPCIÓN: Permitir acceso temporal a company-profile para debugging
       if (
         (userType === "bank" || userType === "investment") &&
         (pathname.startsWith("/dashboard") ||
           pathname.startsWith("/expenses") ||
           pathname.startsWith("/reports") ||
-          pathname.startsWith("/integrations") ||
-          pathname.startsWith("/company-profile"))
+          pathname.startsWith("/integrations"))
       ) {
-        return NextResponse.redirect(new URL("/investors", req.url));
+        // Solo redirigir si no viene de una redirección reciente para evitar loops
+        const referer = req.headers.get("referer");
+        if (!referer || !referer.includes("/investors")) {
+          return NextResponse.redirect(new URL("/investors", req.url));
+        }
+      }
+
+      // Manejo especial para company-profile: permitir acceso pero con warning
+      if (
+        (userType === "bank" || userType === "investment") &&
+        pathname.startsWith("/company-profile")
+      ) {
+        // Por ahora permitir acceso para debugging - se puede quitar después
+        console.warn(`Usuario tipo ${userType} accediendo a company-profile`);
+        return NextResponse.next();
       }
 
       // Redirigir empresas que intenten acceder a la página de investors
       if (userType === "company" && pathname.startsWith("/investors")) {
-        return NextResponse.redirect(new URL("/dashboard", req.url));
+        // Solo redirigir si no viene de una redirección reciente para evitar loops
+        const referer = req.headers.get("referer");
+        if (!referer || !referer.includes("/dashboard")) {
+          return NextResponse.redirect(new URL("/dashboard", req.url));
+        }
       }
 
       // Redirección automática al login si se accede a rutas protegidas sin tipo específico

@@ -370,7 +370,7 @@ export default function ExpensesPage() {
               <button
                 onClick={handleNewAnalysisByActivities}
                 disabled={isAnalyzing || profileLoading}
-                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
+                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
               >
                 {isAnalyzing ? (
                   <>
@@ -398,7 +398,7 @@ export default function ExpensesPage() {
             )}
             <Link
               href="/integrations/quickbooks"
-              className="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-cosmo-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-white bg-white dark:bg-cosmo-800 hover:bg-gray-50 dark:hover:bg-cosmo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green dark:focus:ring-offset-cosmo-800"
+              className="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-brand-tertiary shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-white bg-white dark:bg-brand-tertiary hover:bg-gray-50 dark:hover:bg-lime-accent/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green dark:focus:ring-offset-black"
             >
               <svg
                 className="-ml-1 mr-2 h-5 w-5 text-gray-500 dark:text-gray-400"
@@ -421,11 +421,11 @@ export default function ExpensesPage() {
         {dataSource && (
           <div className="mb-6">
             {dataSource === "csv" ? (
-              <div className="bg-[#3E9D0A]/10 border border-[#3E9D0A] rounded-lg p-4">
+              <div className="bg-eco-green/10 border border-eco-green rounded-lg p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <svg
-                      className="h-5 w-5 text-[#3E9D0A] mr-2"
+                      className="h-5 w-5 text-eco-green mr-2"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -435,7 +435,7 @@ export default function ExpensesPage() {
                         clipRule="evenodd"
                       />
                     </svg>
-                    <span className="text-[#3E9D0A] font-medium">
+                    <span className="text-eco-green font-medium">
                       Mostrando datos cargados desde CSV ({expenses.length}{" "}
                       gastos)
                     </span>
@@ -517,12 +517,12 @@ export default function ExpensesPage() {
             {expenseStats.map((stat, index) => (
               <div
                 key={index}
-                className="bg-[#1A1A1A] p-4 rounded-lg border border-[#3E9D0A]/20"
+                className="bg-brand-tertiary p-4 rounded-lg border border-eco-green/20"
               >
                 <h3 className="text-sm font-medium text-[#E1E1E1]/60">
                   {stat.label}
                 </h3>
-                <p className="text-2xl font-bold text-[#3E9D0A] mt-1">
+                <p className="text-2xl font-bold text-eco-green mt-1">
                   {stat.value}
                 </p>
               </div>
@@ -636,7 +636,7 @@ export default function ExpensesPage() {
               <CSVUploadButton onDataLoaded={handleCSVDataLoaded} />
               <button
                 onClick={loadQuickBooksData}
-                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
               >
                 Cargar desde QuickBooks
               </button>

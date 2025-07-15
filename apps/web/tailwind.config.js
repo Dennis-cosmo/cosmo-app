@@ -16,9 +16,10 @@ module.exports = {
           500: "#0A0A0A",
           800: "#1A1A1A",
         },
-        // Colores actualizados para mejor contraste
-        "eco-green": "#c5ff00", // Verde neón principal
-        "lime-accent": "#57D9A3", // Verde secundario más apagado
+        // Nueva paleta de colores corporativa
+        "eco-green": "#a5ce3a", // Verde primario
+        "lime-accent": "#65bc46", // Verde secundario
+        "brand-tertiary": "#063d3e", // Verde oscuro/azulado
         "pure-white": "#FFFFFF",
 
         // Escala de negro para fondos y elementos oscuros
@@ -51,34 +52,49 @@ module.exports = {
           900: "#171717",
         },
 
-        // Escala de verde para elementos primarios actualizada
+        // Escala de verde primario corporativo
         primary: {
-          DEFAULT: "#c5ff00", // Verde neón principal
-          50: "#faffd6",
-          100: "#f4ffad",
-          200: "#eaff6b",
-          300: "#e0ff29",
-          400: "#d6ff00",
-          500: "#c5ff00", // Verde neón principal
-          600: "#a0cc00",
-          700: "#7a9900",
-          800: "#546600",
-          900: "#2d3300",
+          DEFAULT: "#a5ce3a", // Verde primario
+          50: "#f4f7e8",
+          100: "#e8f0d1",
+          200: "#d1e1a3",
+          300: "#bad274",
+          400: "#a5ce3a", // Base - Verde primario
+          500: "#8bb02e",
+          600: "#719225",
+          700: "#57741c",
+          800: "#3d5613",
+          900: "#233809",
         },
 
-        // Escala de lima para elementos secundarios actualizada
+        // Escala de verde secundario corporativo
         secondary: {
-          DEFAULT: "#57D9A3", // Base - Lima actualizado
-          50: "#EAFBF3",
-          100: "#D5F7E7",
-          200: "#ABF0CF",
-          300: "#81E8B7",
-          400: "#57D9A3", // Base - Lime Accent
-          500: "#33C087",
-          600: "#29A070",
-          700: "#218059",
-          800: "#186042",
-          900: "#0F402C",
+          DEFAULT: "#65bc46", // Verde secundario
+          50: "#eef6ea",
+          100: "#ddecd4",
+          200: "#bbd9a9",
+          300: "#99c67e",
+          400: "#77b353",
+          500: "#65bc46", // Base - Verde secundario
+          600: "#519537",
+          700: "#3d6e29",
+          800: "#29471a",
+          900: "#15200c",
+        },
+
+        // Escala de verde terciario corporativo
+        tertiary: {
+          DEFAULT: "#063d3e", // Verde oscuro/azulado
+          50: "#e6f0f0",
+          100: "#cce0e1",
+          200: "#99c1c3",
+          300: "#66a2a5",
+          400: "#338387",
+          500: "#063d3e", // Base - Verde terciario
+          600: "#053132",
+          700: "#042526",
+          800: "#03191a",
+          900: "#020d0e",
         },
       },
       fontFamily: {

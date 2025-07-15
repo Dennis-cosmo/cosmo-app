@@ -53,9 +53,9 @@ export default function Home() {
 
         {/* Floating elements */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-eco-green/10 rounded-full blur-3xl animate-pulse"></div>
           <div
-            className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl animate-pulse"
+            className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-lime-accent/10 rounded-full blur-3xl animate-pulse"
             style={{ animationDelay: "1s" }}
           ></div>
         </div>
@@ -66,16 +66,16 @@ export default function Home() {
               <LogoPrincipal
                 width={450}
                 height={100}
-                className="drop-shadow-[0_0_30px_rgba(52,211,153,0.5)]"
+                className="drop-shadow-[0_0_30px_rgba(165,206,58,0.5)]"
               />
             </div>
             <h1 className="text-6xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.3s_forwards]">
               <span className="text-white">{t("landing.hero.title")} </span>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500 animate-gradient-x">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-eco-green via-lime-accent to-eco-green animate-gradient-x">
                 {t("landing.hero.title_highlight")}
               </span>
             </h1>
-            <p className="text-2xl mb-12 text-emerald-200/90 max-w-4xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_0.6s_forwards] leading-relaxed">
+            <p className="text-2xl mb-12 text-eco-green/90 max-w-4xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_0.6s_forwards] leading-relaxed">
               {t("landing.hero.subtitle")}
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-6 opacity-0 animate-[fadeIn_1s_ease-out_0.9s_forwards]">
@@ -95,24 +95,24 @@ export default function Home() {
                 title: t("landing.metrics.esg_reports.title"),
                 value: t("landing.metrics.esg_reports.value"),
                 subtitle: t("landing.metrics.esg_reports.subtitle"),
-                gradient: "from-emerald-500 to-lime-400",
+                gradient: "from-eco-green to-lime-accent",
               },
               {
                 title: t("landing.metrics.green_capital.title"),
                 value: t("landing.metrics.green_capital.value"),
                 subtitle: t("landing.metrics.green_capital.subtitle"),
-                gradient: "from-lime-400 to-emerald-500",
+                gradient: "from-lime-accent to-eco-green",
               },
               {
                 title: t("landing.metrics.companies.title"),
                 value: t("landing.metrics.companies.value"),
                 subtitle: t("landing.metrics.companies.subtitle"),
-                gradient: "from-emerald-400 to-teal-400",
+                gradient: "from-eco-green to-brand-tertiary",
               },
             ].map((metric, index) => (
               <div
                 key={index}
-                className={`bg-cosmo-800/40 backdrop-blur-sm border border-emerald-900/30 rounded-2xl p-8 hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/10 group animate-[slideUp_0.8s_ease-out_${1.4 + index * 0.2}s_forwards] opacity-0`}
+                className={`bg-brand-tertiary/40 backdrop-blur-sm border border-eco-green/30 rounded-2xl p-8 hover:border-eco-green/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-eco-green/10 group animate-[slideUp_0.8s_ease-out_${1.4 + index * 0.2}s_forwards] opacity-0`}
               >
                 <div className="text-center">
                   <div
@@ -120,12 +120,10 @@ export default function Home() {
                   >
                     {metric.value}
                   </div>
-                  <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-emerald-300 transition-colors">
+                  <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-eco-green transition-colors">
                     {metric.title}
                   </h3>
-                  <p className="text-emerald-200/60 text-sm">
-                    {metric.subtitle}
-                  </p>
+                  <p className="text-eco-green/60 text-sm">{metric.subtitle}</p>
                 </div>
               </div>
             ))}
@@ -134,26 +132,26 @@ export default function Home() {
       </section>
 
       {/* Core Solutions Section */}
-      <section className="py-24 bg-gradient-to-b from-black to-cosmo-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-lime-500/5"></div>
+      <section className="py-24 bg-gradient-to-b from-black to-brand-tertiary relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-eco-green/5 via-transparent to-lime-accent/5"></div>
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
-            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-eco-green to-white">
               {t("landing.solutions.title")}
             </h2>
-            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+            <p className="text-xl text-eco-green/80 max-w-3xl mx-auto">
               {t("landing.solutions.subtitle")}
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-7xl mx-auto">
             {/* ESG Reporting */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+            <div className="group p-8 bg-gradient-to-br from-brand-tertiary/60 to-black/40 backdrop-blur-sm border border-eco-green/30 rounded-3xl hover:border-eco-green/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-eco-green/10">
               <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+                <div className="w-20 h-20 bg-gradient-to-br from-eco-green/20 to-lime-accent/10 rounded-2xl flex items-center justify-center mr-4">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -166,11 +164,11 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-2xl font-bold text-white group-hover:text-eco-green transition-colors">
                   {t("landing.solutions.esg_reporting.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-eco-green/80 text-lg mb-6 leading-relaxed">
                 {t("landing.solutions.esg_reporting.description")}
               </p>
               <div className="grid grid-cols-2 gap-4 mb-6">
@@ -178,10 +176,10 @@ export default function Home() {
                   (feature: string) => (
                     <div
                       key={feature}
-                      className="flex items-center text-emerald-300"
+                      className="flex items-center text-eco-green"
                     >
                       <svg
-                        className="w-5 h-5 mr-2 text-lime-400"
+                        className="w-5 h-5 mr-2 text-lime-accent"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -198,9 +196,9 @@ export default function Home() {
                   )
                 )}
               </div>
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4">
-                <p className="text-emerald-200 text-sm">
-                  <strong className="text-emerald-300">
+              <div className="bg-eco-green/10 border border-eco-green/30 rounded-xl p-4">
+                <p className="text-eco-green/80 text-sm">
+                  <strong className="text-eco-green">
                     {t("landing.solutions.esg_reporting.automated_features")}
                   </strong>{" "}
                   {t("landing.solutions.esg_reporting.automated_description")}
@@ -209,11 +207,11 @@ export default function Home() {
             </div>
 
             {/* Green Financing */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+            <div className="group p-8 bg-gradient-to-br from-brand-tertiary/60 to-black/40 backdrop-blur-sm border border-eco-green/30 rounded-3xl hover:border-eco-green/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-eco-green/10">
               <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+                <div className="w-20 h-20 bg-gradient-to-br from-eco-green/20 to-lime-accent/10 rounded-2xl flex items-center justify-center mr-4">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -226,11 +224,11 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-2xl font-bold text-white group-hover:text-eco-green transition-colors">
                   {t("landing.solutions.green_financing.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-eco-green/80 text-lg mb-6 leading-relaxed">
                 {t("landing.solutions.green_financing.description")}
               </p>
               <div className="space-y-3 mb-6">
@@ -238,10 +236,10 @@ export default function Home() {
                   (benefit: string) => (
                     <div
                       key={benefit}
-                      className="flex items-start text-emerald-200"
+                      className="flex items-start text-eco-green/80"
                     >
                       <svg
-                        className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
+                        className="w-5 h-5 mr-3 mt-0.5 text-lime-accent flex-shrink-0"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -261,11 +259,11 @@ export default function Home() {
             </div>
 
             {/* Portfolio Builder */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+            <div className="group p-8 bg-gradient-to-br from-brand-tertiary/60 to-black/40 backdrop-blur-sm border border-eco-green/30 rounded-3xl hover:border-eco-green/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-eco-green/10">
               <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+                <div className="w-20 h-20 bg-gradient-to-br from-eco-green/20 to-lime-accent/10 rounded-2xl flex items-center justify-center mr-4">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -278,11 +276,11 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-2xl font-bold text-white group-hover:text-eco-green transition-colors">
                   {t("landing.solutions.portfolio_builder.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-eco-green/80 text-lg mb-6 leading-relaxed">
                 {t("landing.solutions.portfolio_builder.description")}
               </p>
               <div className="grid grid-cols-1 gap-3 mb-6">
@@ -290,10 +288,10 @@ export default function Home() {
                   (feature: string) => (
                     <div
                       key={feature}
-                      className="flex items-center text-emerald-200 bg-emerald-500/5 rounded-lg p-3"
+                      className="flex items-center text-eco-green/80 bg-eco-green/5 rounded-lg p-3"
                     >
                       <svg
-                        className="w-4 h-4 mr-3 text-teal-400"
+                        className="w-4 h-4 mr-3 text-lime-accent"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -313,11 +311,11 @@ export default function Home() {
             </div>
 
             {/* Risk Analysis */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
+            <div className="group p-8 bg-gradient-to-br from-brand-tertiary/60 to-black/40 backdrop-blur-sm border border-eco-green/30 rounded-3xl hover:border-eco-green/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-eco-green/10">
               <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+                <div className="w-20 h-20 bg-gradient-to-br from-eco-green/20 to-lime-accent/10 rounded-2xl flex items-center justify-center mr-4">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -330,11 +328,11 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-2xl font-bold text-white group-hover:text-eco-green transition-colors">
                   {t("landing.solutions.risk_analysis.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-eco-green/80 text-lg mb-6 leading-relaxed">
                 {t("landing.solutions.risk_analysis.description")}
               </p>
               <div className="space-y-4">
@@ -444,23 +442,23 @@ export default function Home() {
       </section>
 
       {/* CAPEX/OPEX Tracking Section */}
-      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/5 via-transparent to-emerald-500/5"></div>
+      <section className="py-24 bg-gradient-to-b from-brand-tertiary to-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-lime-accent/5 via-transparent to-eco-green/5"></div>
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
-              <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-400">
+              <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-lime-accent via-eco-green to-brand-tertiary">
                 {t("landing.green_tracking.title")}
               </h2>
-              <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+              <p className="text-xl text-eco-green/80 max-w-3xl mx-auto">
                 {t("landing.green_tracking.subtitle")}
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="space-y-8">
-                <div className="bg-gradient-to-r from-emerald-500/10 to-lime-500/10 rounded-2xl p-8 border border-emerald-500/20">
+                <div className="bg-gradient-to-r from-eco-green/10 to-lime-accent/10 rounded-2xl p-8 border border-eco-green/20">
                   <h3 className="text-2xl font-bold text-white mb-4">
                     {t("landing.green_tracking.transparency_title")}
                   </h3>
@@ -468,7 +466,7 @@ export default function Home() {
                     {tArray("landing.green_tracking.features").map(
                       (feature: string, index: number) => (
                         <div key={index} className="flex items-start">
-                          <div className="w-6 h-6 bg-gradient-to-r from-emerald-400 to-lime-400 rounded-full flex items-center justify-center mr-3 mt-1 flex-shrink-0">
+                          <div className="w-6 h-6 bg-gradient-to-r from-eco-green to-lime-accent rounded-full flex items-center justify-center mr-3 mt-1 flex-shrink-0">
                             <svg
                               className="w-3 h-3 text-black"
                               fill="none"
@@ -483,7 +481,7 @@ export default function Home() {
                               />
                             </svg>
                           </div>
-                          <p className="text-emerald-200/80">{feature}</p>
+                          <p className="text-eco-green/80">{feature}</p>
                         </div>
                       )
                     )}
@@ -499,7 +497,7 @@ export default function Home() {
                       value: t(
                         "landing.green_tracking.stats.companies_tracking.value"
                       ),
-                      color: "from-emerald-400 to-lime-400",
+                      color: "from-eco-green to-lime-accent",
                     },
                     {
                       label: t(
@@ -508,7 +506,7 @@ export default function Home() {
                       value: t(
                         "landing.green_tracking.stats.green_capex.value"
                       ),
-                      color: "from-lime-400 to-teal-400",
+                      color: "from-lime-accent to-brand-tertiary",
                     },
                     {
                       label: t(
@@ -517,19 +515,19 @@ export default function Home() {
                       value: t(
                         "landing.green_tracking.stats.compliance_rate.value"
                       ),
-                      color: "from-teal-400 to-emerald-400",
+                      color: "from-brand-tertiary to-eco-green",
                     },
                   ].map((stat, index) => (
                     <div
                       key={index}
-                      className="text-center bg-cosmo-800/40 rounded-xl p-4"
+                      className="text-center bg-brand-tertiary/40 rounded-xl p-4"
                     >
                       <div
                         className={`text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${stat.color} mb-1`}
                       >
                         {stat.value}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-eco-green/60 text-sm">
                         {stat.label}
                       </div>
                     </div>
@@ -537,7 +535,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 rounded-3xl p-8 border border-emerald-500/20">
+              <div className="bg-gradient-to-br from-brand-tertiary/60 to-black/40 rounded-3xl p-8 border border-eco-green/20">
                 <div className="mb-6">
                   <h4 className="text-xl font-bold text-white mb-4">
                     {t("landing.green_tracking.dashboard.title")}
@@ -545,26 +543,26 @@ export default function Home() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center bg-emerald-500/10 rounded-lg p-4">
+                  <div className="flex justify-between items-center bg-eco-green/10 rounded-lg p-4">
                     <div>
                       <div className="text-white font-semibold">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.title"
                         )}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-eco-green/60 text-sm">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.description"
                         )}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-emerald-400 font-bold text-lg">
+                      <div className="text-eco-green font-bold text-lg">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.value"
                         )}
                       </div>
-                      <div className="text-emerald-300 text-sm">
+                      <div className="text-eco-green/80 text-sm">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.change"
                         )}
@@ -572,26 +570,26 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center bg-lime-500/10 rounded-lg p-4">
+                  <div className="flex justify-between items-center bg-lime-accent/10 rounded-lg p-4">
                     <div>
                       <div className="text-white font-semibold">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.title"
                         )}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-eco-green/60 text-sm">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.description"
                         )}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-lime-400 font-bold text-lg">
+                      <div className="text-lime-accent font-bold text-lg">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.value"
                         )}
                       </div>
-                      <div className="text-lime-300 text-sm">
+                      <div className="text-lime-accent/80 text-sm">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.change"
                         )}
@@ -599,26 +597,26 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center bg-teal-500/10 rounded-lg p-4">
+                  <div className="flex justify-between items-center bg-brand-tertiary/10 rounded-lg p-4">
                     <div>
                       <div className="text-white font-semibold">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.title"
                         )}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-eco-green/60 text-sm">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.description"
                         )}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-teal-400 font-bold text-lg">
+                      <div className="text-brand-tertiary font-bold text-lg">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.value"
                         )}
                       </div>
-                      <div className="text-teal-300 text-sm">
+                      <div className="text-brand-tertiary/80 text-sm">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.status"
                         )}
@@ -633,15 +631,15 @@ export default function Home() {
       </section>
 
       {/* Values Section */}
-      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/5 via-transparent to-emerald-500/5"></div>
+      <section className="py-24 bg-gradient-to-b from-brand-tertiary to-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-lime-accent/5 via-transparent to-eco-green/5"></div>
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
-            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-eco-green to-white">
               {t("landing.values.title")}
             </h2>
-            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+            <p className="text-xl text-eco-green/80 max-w-3xl mx-auto">
               {t("landing.values.subtitle")}
             </p>
           </div>
@@ -651,7 +649,7 @@ export default function Home() {
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-emerald-400"
+                    className="w-12 h-12 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -670,7 +668,7 @@ export default function Home() {
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-lime-400"
+                    className="w-12 h-12 text-lime-accent"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -689,7 +687,7 @@ export default function Home() {
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-teal-400"
+                    className="w-12 h-12 text-brand-tertiary"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -708,7 +706,7 @@ export default function Home() {
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-emerald-300"
+                    className="w-12 h-12 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -727,15 +725,15 @@ export default function Home() {
             ].map((value, index) => (
               <div
                 key={index}
-                className="group bg-gradient-to-br from-cosmo-800/40 to-cosmo-900/30 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8 text-center hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/10"
+                className="group bg-gradient-to-br from-brand-tertiary/40 to-black/30 backdrop-blur-sm border border-eco-green/30 rounded-3xl p-8 text-center hover:border-eco-green/50 transition-all duration-500 hover:transform hover:-translate-y-2 hover:shadow-2xl hover:shadow-eco-green/10"
               >
-                <div className="w-24 h-24 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
+                <div className="w-24 h-24 bg-gradient-to-br from-eco-green/20 to-lime-accent/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
                   {value.icon}
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-eco-green transition-colors">
                   {value.title}
                 </h3>
-                <p className="text-emerald-200/70 leading-relaxed">
+                <p className="text-eco-green/70 leading-relaxed">
                   {value.description}
                 </p>
               </div>
@@ -746,14 +744,14 @@ export default function Home() {
 
       {/* Who We Serve Section */}
       <section className="py-24 bg-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-lime-500/5 animate-gradient-x"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-eco-green/5 via-transparent to-lime-accent/5 animate-gradient-x"></div>
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
-            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-eco-green to-white">
               {t("landing.segments.title")}
             </h2>
-            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+            <p className="text-xl text-eco-green/80 max-w-3xl mx-auto">
               {t("landing.segments.subtitle")}
             </p>
           </div>
@@ -764,7 +762,7 @@ export default function Home() {
                 title: t("landing.segments.companies.title"),
                 icon: (
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -785,7 +783,7 @@ export default function Home() {
                 title: t("landing.segments.investors.title"),
                 icon: (
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -806,7 +804,7 @@ export default function Home() {
                 title: t("landing.segments.banks.title"),
                 icon: (
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 text-eco-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -826,23 +824,23 @@ export default function Home() {
             ].map((segment, index) => (
               <div
                 key={index}
-                className="group bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8 hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/10"
+                className="group bg-gradient-to-br from-brand-tertiary/60 to-black/40 backdrop-blur-sm border border-eco-green/30 rounded-3xl p-8 hover:border-eco-green/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-eco-green/10"
               >
                 <div className="text-center mb-6">
-                  <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <div className="w-20 h-20 bg-gradient-to-br from-eco-green/20 to-lime-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     {segment.icon}
                   </div>
-                  <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors mb-2">
+                  <h3 className="text-2xl font-bold text-white group-hover:text-eco-green transition-colors mb-2">
                     {segment.title}
                   </h3>
-                  <p className="text-emerald-200/60">{segment.subtitle}</p>
+                  <p className="text-eco-green/60">{segment.subtitle}</p>
                 </div>
 
                 <div className="space-y-3 mb-8">
                   {segment.benefits.map((benefit: string, idx: number) => (
                     <div key={idx} className="flex items-start">
                       <svg
-                        className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
+                        className="w-5 h-5 mr-3 mt-0.5 text-lime-accent flex-shrink-0"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -854,7 +852,7 @@ export default function Home() {
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
-                      <span className="text-emerald-200/80 text-sm">
+                      <span className="text-eco-green/80 text-sm">
                         {benefit}
                       </span>
                     </div>
@@ -875,29 +873,29 @@ export default function Home() {
       </section>
 
       {/* About Us Section */}
-      <section className="py-24 bg-gradient-to-b from-black to-cosmo-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-lime-500/5"></div>
+      <section className="py-24 bg-gradient-to-b from-black to-brand-tertiary relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-eco-green/5 via-transparent to-lime-accent/5"></div>
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-6xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               <div>
-                <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
+                <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-eco-green via-lime-accent to-eco-green">
                   {t("landing.about.title")}
                 </h2>
-                <p className="text-xl text-emerald-200/90 mb-8 leading-relaxed">
+                <p className="text-xl text-eco-green/90 mb-8 leading-relaxed">
                   {t("landing.about.description")}
                 </p>
 
                 <div className="space-y-8 mb-8">
                   <div className="relative group">
-                    <div className="absolute -inset-2 bg-gradient-to-r from-emerald-400/20 via-lime-400/20 to-emerald-400/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100"></div>
-                    <div className="relative bg-gradient-to-br from-slate-900/80 to-slate-800/60 backdrop-blur-sm border border-emerald-400/20 rounded-2xl p-6 hover:border-emerald-400/40 transition-all duration-500">
+                    <div className="absolute -inset-2 bg-gradient-to-r from-eco-green/20 via-lime-accent/20 to-eco-green/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100"></div>
+                    <div className="relative bg-gradient-to-br from-brand-tertiary/80 to-black/60 backdrop-blur-sm border border-eco-green/20 rounded-2xl p-6 hover:border-eco-green/40 transition-all duration-500">
                       <div className="flex items-start space-x-4">
                         <div className="relative">
-                          <div className="w-16 h-16 bg-gradient-to-br from-emerald-400/10 to-lime-400/10 rounded-full border border-emerald-400/30 flex items-center justify-center backdrop-blur-sm">
+                          <div className="w-16 h-16 bg-gradient-to-br from-eco-green/10 to-lime-accent/10 rounded-full border border-eco-green/30 flex items-center justify-center backdrop-blur-sm">
                             <svg
-                              className="w-8 h-8 text-emerald-300"
+                              className="w-8 h-8 text-eco-green"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -910,7 +908,7 @@ export default function Home() {
                               />
                             </svg>
                           </div>
-                          <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-lime-400 to-emerald-400 rounded-full flex items-center justify-center">
+                          <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-lime-accent to-eco-green rounded-full flex items-center justify-center">
                             <svg
                               className="w-3 h-3 text-black"
                               fill="currentColor"
@@ -925,10 +923,10 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
+                          <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-eco-green transition-colors">
                             {t("landing.about.mission.title")}
                           </h3>
-                          <p className="text-slate-300 leading-relaxed">
+                          <p className="text-white/80 leading-relaxed">
                             {t("landing.about.mission.description")}
                           </p>
                         </div>
@@ -937,13 +935,13 @@ export default function Home() {
                   </div>
 
                   <div className="relative group">
-                    <div className="absolute -inset-2 bg-gradient-to-r from-lime-400/20 via-teal-400/20 to-lime-400/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100"></div>
-                    <div className="relative bg-gradient-to-br from-slate-900/80 to-slate-800/60 backdrop-blur-sm border border-lime-400/20 rounded-2xl p-6 hover:border-lime-400/40 transition-all duration-500">
+                    <div className="absolute -inset-2 bg-gradient-to-r from-lime-accent/20 via-brand-tertiary/20 to-lime-accent/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100"></div>
+                    <div className="relative bg-gradient-to-br from-brand-tertiary/80 to-black/60 backdrop-blur-sm border border-lime-accent/20 rounded-2xl p-6 hover:border-lime-accent/40 transition-all duration-500">
                       <div className="flex items-start space-x-4">
                         <div className="relative">
-                          <div className="w-16 h-16 bg-gradient-to-br from-lime-400/10 to-teal-400/10 rounded-full border border-lime-400/30 flex items-center justify-center backdrop-blur-sm">
+                          <div className="w-16 h-16 bg-gradient-to-br from-lime-accent/10 to-brand-tertiary/10 rounded-full border border-lime-accent/30 flex items-center justify-center backdrop-blur-sm">
                             <svg
-                              className="w-8 h-8 text-lime-300"
+                              className="w-8 h-8 text-lime-accent"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -962,7 +960,7 @@ export default function Home() {
                               />
                             </svg>
                           </div>
-                          <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-teal-400 to-lime-400 rounded-full flex items-center justify-center">
+                          <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-brand-tertiary to-lime-accent rounded-full flex items-center justify-center">
                             <svg
                               className="w-3 h-3 text-black"
                               fill="currentColor"
@@ -973,10 +971,10 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-lime-300 transition-colors">
+                          <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-lime-accent transition-colors">
                             {t("landing.about.vision.title")}
                           </h3>
-                          <p className="text-slate-300 leading-relaxed">
+                          <p className="text-white/80 leading-relaxed">
                             {t("landing.about.vision.description")}
                           </p>
                         </div>
@@ -1123,15 +1121,15 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 via-lime-500/5 to-emerald-500/10 animate-gradient-x"></div>
+      <section className="py-24 bg-gradient-to-b from-brand-tertiary to-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-eco-green/10 via-lime-accent/5 to-eco-green/10 animate-gradient-x"></div>
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
+            <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-eco-green via-lime-accent to-eco-green">
               {t("landing.cta_section.title")}
             </h2>
-            <p className="text-xl text-emerald-200/90 mb-12 leading-relaxed">
+            <p className="text-xl text-eco-green/90 mb-12 leading-relaxed">
               {t("landing.cta_section.subtitle")}
             </p>
 
@@ -1163,12 +1161,12 @@ export default function Home() {
               ].map((offer, index) => (
                 <div
                   key={index}
-                  className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-6"
+                  className="bg-eco-green/10 border border-eco-green/30 rounded-2xl p-6"
                 >
-                  <div className="text-2xl font-bold text-emerald-400 mb-2">
+                  <div className="text-2xl font-bold text-eco-green mb-2">
                     {offer.value}
                   </div>
-                  <div className="text-emerald-200/70">{offer.desc}</div>
+                  <div className="text-eco-green/70">{offer.desc}</div>
                 </div>
               ))}
             </div>
@@ -1189,7 +1187,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8">
+            <div className="bg-gradient-to-br from-brand-tertiary/60 to-black/40 backdrop-blur-sm border border-eco-green/30 rounded-3xl p-8">
               <form
                 ref={formRef}
                 onSubmit={handleLeadSubmit}
@@ -1197,7 +1195,7 @@ export default function Home() {
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                    <label className="block text-eco-green/80 text-sm font-medium mb-2">
                       {t("landing.contact.organization_name")}{" "}
                       {t("landing.contact.required")}
                     </label>
@@ -1205,14 +1203,14 @@ export default function Home() {
                       type="text"
                       name="organizationName"
                       required
-                      className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                      className="w-full bg-brand-tertiary/30 border border-eco-green/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-eco-green/30 focus:border-eco-green/50 transition-all duration-200"
                       placeholder={t(
                         "landing.contact.placeholder.organization"
                       )}
                     />
                   </div>
                   <div>
-                    <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                    <label className="block text-eco-green/80 text-sm font-medium mb-2">
                       {t("landing.contact.contact_name")}{" "}
                       {t("landing.contact.required")}
                     </label>
@@ -1220,14 +1218,14 @@ export default function Home() {
                       type="text"
                       name="contactName"
                       required
-                      className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                      className="w-full bg-brand-tertiary/30 border border-eco-green/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-eco-green/30 focus:border-eco-green/50 transition-all duration-200"
                       placeholder={t("landing.contact.placeholder.name")}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                  <label className="block text-eco-green/80 text-sm font-medium mb-2">
                     {t("landing.contact.contact_email")}{" "}
                     {t("landing.contact.required")}
                   </label>
@@ -1235,19 +1233,19 @@ export default function Home() {
                     type="email"
                     name="contactEmail"
                     required
-                    className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                    className="w-full bg-brand-tertiary/30 border border-eco-green/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-eco-green/30 focus:border-eco-green/50 transition-all duration-200"
                     placeholder={t("landing.contact.placeholder.email")}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                  <label className="block text-eco-green/80 text-sm font-medium mb-2">
                     {t("landing.contact.message")}
                   </label>
                   <textarea
                     name="message"
                     rows={4}
-                    className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 resize-none"
+                    className="w-full bg-brand-tertiary/30 border border-eco-green/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-eco-green/30 focus:border-eco-green/50 transition-all duration-200 resize-none"
                     placeholder={t("landing.contact.placeholder.message")}
                   />
                 </div>
@@ -1276,7 +1274,7 @@ export default function Home() {
 
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-8 right-8 bg-gradient-to-r from-emerald-500 to-lime-400 text-black px-6 py-4 rounded-xl shadow-lg animate-slide-up z-50">
+        <div className="fixed bottom-8 right-8 bg-gradient-to-r from-eco-green to-lime-accent text-black px-6 py-4 rounded-xl shadow-lg animate-slide-up z-50">
           <div className="flex items-center">
             <svg
               className="w-5 h-5 mr-2"

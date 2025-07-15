@@ -45,9 +45,15 @@ export default function CompanyDetailPage() {
   const [showInquiryForm, setShowInquiryForm] = useState(false);
   const [inquiryMessage, setInquiryMessage] = useState("");
 
+  // Estados para el reporte ESG
+  const [reportInfo, setReportInfo] = useState<any>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+
   useEffect(() => {
     if (session?.accessToken && companyId) {
       loadCompanyDetail();
+      loadReportInfo();
     }
   }, [session?.accessToken, companyId]);
 
@@ -85,6 +91,81 @@ export default function CompanyDetailPage() {
       console.error("Error loading company detail:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadReportInfo = async () => {
+    setReportLoading(true);
+    setReportError(null);
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "/api";
+
+      const response = await fetch(
+        `${apiUrl}/company-profiles/${companyId}/latest-report/info`,
+        {
+          headers: { Authorization: `Bearer ${session?.accessToken}` },
+        }
+      );
+
+      if (response.ok) {
+        const reportData = await response.json();
+        setReportInfo(reportData);
+      } else if (response.status === 404) {
+        // No hay reportes disponibles
+        setReportInfo(null);
+      } else {
+        throw new Error("Error al cargar información del reporte");
+      }
+    } catch (error) {
+      console.error("Error loading report info:", error);
+      setReportError("No se pudo cargar la información del reporte");
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
+  const downloadESGReport = async () => {
+    if (!reportInfo) return;
+
+    setReportLoading(true);
+    setReportError(null);
+
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "/api";
+
+      const response = await fetch(
+        `${apiUrl}/company-profiles/${companyId}/latest-report/download-url`,
+        {
+          headers: { Authorization: `Bearer ${session?.accessToken}` },
+        }
+      );
+
+      if (response.ok) {
+        const { downloadUrl, reportInfo: updatedReportInfo } =
+          await response.json();
+
+        // Actualizar información del reporte
+        setReportInfo(updatedReportInfo);
+
+        // Crear enlace temporal para descargar
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = `reporte-esg-${updatedReportInfo.companyName || "empresa"}.pdf`;
+        link.target = "_blank";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        const errorData = await response.json();
+        throw new Error(
+          errorData.message || "Error al generar URL de descarga"
+        );
+      }
+    } catch (error) {
+      console.error("Error downloading report:", error);
+      setReportError("No se pudo descargar el reporte. Inténtalo de nuevo.");
+    } finally {
+      setReportLoading(false);
     }
   };
 
@@ -668,10 +749,85 @@ export default function CompanyDetailPage() {
             📄 Solicitar Due Diligence
           </button>
 
-          <button className="px-6 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
-            📊 Descargar Reporte ESG
+          <button
+            onClick={downloadESGReport}
+            disabled={reportLoading || !reportInfo?.hasReport}
+            className={`px-6 py-4 bg-[#C6FF00] text-black rounded-xl hover:bg-[#A3E635] transition-colors font-medium flex items-center justify-center gap-2 ${
+              reportInfo?.hasReport && !reportLoading
+                ? "bg-[#C6FF00] hover:bg-[#A3E635] text-black"
+                : "bg-gray-600 text-gray-400 cursor-not-allowed"
+            }`}
+          >
+            {reportLoading ? (
+              <>
+                <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+                Cargando...
+              </>
+            ) : reportInfo?.hasReport ? (
+              <>
+                <span>📊</span>
+                Descargar Reporte ESG
+              </>
+            ) : (
+              <>
+                <span>📊</span>
+                Sin Reporte Disponible
+              </>
+            )}
           </button>
         </motion.div>
+
+        {/* Información del reporte disponible */}
+        {reportInfo?.hasReport && (
+          <div className="mt-4 p-4 bg-[#1A1A1A] rounded-lg border border-gray-600">
+            <h4 className="text-lg font-medium text-[#C6FF00] mb-2">
+              📊 Último Reporte ESG Disponible
+            </h4>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+              <div>
+                <span className="text-gray-400">Score de Sostenibilidad:</span>
+                <div className="text-[#3E9D0A] font-bold">
+                  {reportInfo.reportInfo.sustainabilityScore?.toFixed(1) || 0}%
+                </div>
+              </div>
+              <div>
+                <span className="text-gray-400">Fecha de Análisis:</span>
+                <div className="text-white">
+                  {new Date(
+                    reportInfo.reportInfo.analysisDate
+                  ).toLocaleDateString("es-ES")}
+                </div>
+              </div>
+              <div>
+                <span className="text-gray-400">Gastos Verdes:</span>
+                <div className="text-green-400">
+                  €
+                  {reportInfo.reportInfo.totalGreenExpenses?.toLocaleString() ||
+                    "0"}
+                </div>
+              </div>
+              <div>
+                <span className="text-gray-400">Actividades:</span>
+                <div className="text-blue-400">
+                  {reportInfo.reportInfo.totalActivities || 0}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Error en caso de no poder cargar info del reporte */}
+        {reportError && (
+          <div className="mt-4 p-4 bg-red-950/20 border border-red-500/30 rounded-lg">
+            <p className="text-red-400 text-sm">⚠️ {reportError}</p>
+            <button
+              onClick={loadReportInfo}
+              className="mt-2 text-xs text-blue-400 hover:text-blue-300 underline"
+            >
+              Reintentar cargar información del reporte
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Modal de consulta */}

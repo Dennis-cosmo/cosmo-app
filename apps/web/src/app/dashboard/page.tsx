@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 // Nuevos imports para análisis de sostenibilidad
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
@@ -40,6 +41,7 @@ const barData = [
 
 export default function DashboardUpdated() {
   const { data: session } = useSession();
+  const router = useRouter();
   const { profile, loading, error } = useUserProfile();
   const [companyInfo, setCompanyInfo] = useState({
     organizationName: "Cargando...",
@@ -239,28 +241,28 @@ export default function DashboardUpdated() {
           <div className="flex gap-3 mt-4 md:mt-0">
             <a
               href="/integrations"
-              className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
+              className="px-5 py-2 rounded-md bg-brand-tertiary hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
             >
               Connect
             </a>
             <a
               href="/expenses"
-              className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
+              className="px-5 py-2 rounded-md bg-brand-tertiary hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
             >
               Upload Document
             </a>
-            <a
-              href="/company-profile"
-              className="px-5 py-2 rounded-md bg-purple-600 hover:bg-purple-500 text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
+            <button
+              onClick={() => router.push("/company-profile")}
+              className="px-5 py-2 rounded-md bg-lime-accent hover:bg-eco-green text-black font-medium transition-all duration-200 shadow-sm hover:scale-105"
             >
               Company Profile
-            </a>
+            </button>
             <button
               onClick={() => generateSustainabilityReport()}
               disabled={!hasData || isGeneratingReport}
               className={`px-5 py-2 rounded-md font-medium transition-all duration-200 shadow-sm hover:scale-105 ${
                 hasData && !isGeneratingReport
-                  ? "bg-lime-accent hover:bg-eco-green text-cosmo-500"
+                  ? "bg-eco-green hover:bg-lime-accent text-black"
                   : "bg-gray-600 text-gray-400 cursor-not-allowed"
               }`}
             >
@@ -278,7 +280,7 @@ export default function DashboardUpdated() {
             <span className="uppercase text-white/60 text-xs tracking-widest">
               Sustainability Score
             </span>
-            <span className="text-2xl font-bold text-lime-accent animate-fadeIn">
+            <span className="text-2xl font-bold text-eco-green animate-fadeIn">
               {companyInfo.sustainabilityScore}
             </span>
           </div>
@@ -294,7 +296,7 @@ export default function DashboardUpdated() {
 
         {/* Sustainability Analysis Dashboard Section */}
         <div className="mb-16">
-          <div className="bg-gradient-to-r from-eco-green to-lime-accent text-cosmo-500 text-center py-3.5 rounded-md mb-10 font-semibold text-lg border border-eco-green/20 transition-all duration-300 hover:shadow-md hover:scale-[1.01] cursor-pointer">
+          <div className="bg-gradient-to-r from-eco-green to-lime-accent text-black text-center py-3.5 rounded-md mb-10 font-semibold text-lg border border-eco-green/20 transition-all duration-300 hover:shadow-md hover:scale-[1.01] cursor-pointer">
             Análisis de Sostenibilidad por Actividades
           </div>
 
@@ -404,7 +406,7 @@ export default function DashboardUpdated() {
                               (activity: any, index: number) => (
                                 <div
                                   key={index}
-                                  className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.05] hover:bg-cosmo-800/90 hover:border-[#3E9D0A]/30 hover:-translate-y-2 animate-fadeIn cursor-pointer group relative overflow-hidden"
+                                  className="bg-brand-tertiary/70 rounded-2xl p-6 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.05] hover:bg-brand-tertiary/90 hover:border-eco-green/30 hover:-translate-y-2 animate-fadeIn cursor-pointer group relative overflow-hidden"
                                   style={{ animationDelay: `${index * 100}ms` }}
                                   onClick={() => {
                                     // Usar el índice como ID de actividad para la navegación
@@ -412,12 +414,12 @@ export default function DashboardUpdated() {
                                   }}
                                 >
                                   {/* Efecto de brillo al hover */}
-                                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#3E9D0A]/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
+                                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-eco-green/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
 
                                   {/* Indicador visual de que es clickeable */}
                                   <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                     <svg
-                                      className="w-5 h-5 text-[#3E9D0A] animate-pulse"
+                                      className="w-5 h-5 text-eco-green animate-pulse"
                                       fill="none"
                                       stroke="currentColor"
                                       viewBox="0 0 24 24"
@@ -433,7 +435,7 @@ export default function DashboardUpdated() {
                                   {/* Header con nombre y score */}
                                   <div className="flex items-start justify-between mb-4 relative z-10">
                                     <div className="flex-1">
-                                      <h5 className="font-semibold text-white text-lg leading-tight pr-4 group-hover:text-[#C6FF00] transition-colors duration-300">
+                                      <h5 className="font-semibold text-white text-lg leading-tight pr-4 group-hover:text-lime-accent transition-colors duration-300">
                                         {activity.activityName ||
                                           "Actividad sin nombre"}
                                       </h5>
@@ -448,7 +450,7 @@ export default function DashboardUpdated() {
                                         className={`text-2xl font-bold transition-all duration-300 group-hover:scale-110 ${
                                           (activity.sustainablePercentage ||
                                             0) >= 70
-                                            ? "text-[#3E9D0A] group-hover:text-[#4BAE0C]"
+                                            ? "text-eco-green group-hover:text-lime-accent"
                                             : (activity.sustainablePercentage ||
                                                   0) >= 50
                                               ? "text-yellow-400 group-hover:text-yellow-300"
@@ -481,7 +483,7 @@ export default function DashboardUpdated() {
                                       </div>
                                     </div>
                                     <div className="text-center bg-black/20 rounded-lg py-3 group-hover:bg-black/40 transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
-                                      <div className="text-lg font-bold text-[#3E9D0A] group-hover:text-[#4BAE0C] transition-colors duration-300">
+                                      <div className="text-lg font-bold text-eco-green group-hover:text-lime-accent transition-colors duration-300">
                                         €
                                         {((activity.capex || 0) / 1000).toFixed(
                                           0
@@ -528,7 +530,7 @@ export default function DashboardUpdated() {
                                     </div>
                                     <div className="w-full bg-gray-700 rounded-full h-2 group-hover:bg-gray-600 transition-colors duration-300 group-hover:h-3">
                                       <div
-                                        className="bg-gradient-to-r from-[#3E9D0A] to-lime-accent h-2 rounded-full transition-all duration-500 group-hover:h-3 group-hover:shadow-[0_0_10px_#3E9D0A]"
+                                        className="bg-gradient-to-r from-eco-green to-lime-accent h-2 rounded-full transition-all duration-500 group-hover:h-3 group-hover:shadow-[0_0_10px_rgba(165,206,58,0.6)]"
                                         style={{
                                           width: `${Math.min(activity.sustainablePercentage || 0, 100)}%`,
                                         }}
@@ -561,7 +563,7 @@ export default function DashboardUpdated() {
                                                 (activity.dnshIndicators
                                                   .climateChangeMitigation ||
                                                   0) >= 80
-                                                  ? "text-[#3E9D0A]"
+                                                  ? "text-eco-green"
                                                   : (activity.dnshIndicators
                                                         .climateChangeMitigation ||
                                                         0) >= 60
@@ -582,7 +584,7 @@ export default function DashboardUpdated() {
                                                 (activity.dnshIndicators
                                                   .climateChangeMitigation ||
                                                   0) >= 80
-                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  ? "bg-gradient-to-r from-eco-green to-lime-accent"
                                                   : (activity.dnshIndicators
                                                         .climateChangeMitigation ||
                                                         0) >= 60
@@ -607,7 +609,7 @@ export default function DashboardUpdated() {
                                                 (activity.dnshIndicators
                                                   .climateChangeAdaptation ||
                                                   0) >= 80
-                                                  ? "text-[#3E9D0A]"
+                                                  ? "text-eco-green"
                                                   : (activity.dnshIndicators
                                                         .climateChangeAdaptation ||
                                                         0) >= 60
@@ -628,7 +630,7 @@ export default function DashboardUpdated() {
                                                 (activity.dnshIndicators
                                                   .climateChangeAdaptation ||
                                                   0) >= 80
-                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  ? "bg-gradient-to-r from-eco-green to-lime-accent"
                                                   : (activity.dnshIndicators
                                                         .climateChangeAdaptation ||
                                                         0) >= 60
@@ -652,7 +654,7 @@ export default function DashboardUpdated() {
                                               className={`text-xs font-bold ${
                                                 (activity.dnshIndicators
                                                   .waterResources || 0) >= 80
-                                                  ? "text-[#3E9D0A]"
+                                                  ? "text-eco-green"
                                                   : (activity.dnshIndicators
                                                         .waterResources || 0) >=
                                                       60
@@ -672,7 +674,7 @@ export default function DashboardUpdated() {
                                               className={`h-2 rounded-full transition-all duration-700 ${
                                                 (activity.dnshIndicators
                                                   .waterResources || 0) >= 80
-                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  ? "bg-gradient-to-r from-eco-green to-lime-accent"
                                                   : (activity.dnshIndicators
                                                         .waterResources || 0) >=
                                                       60
@@ -696,7 +698,7 @@ export default function DashboardUpdated() {
                                               className={`text-xs font-bold ${
                                                 (activity.dnshIndicators
                                                   .circularEconomy || 0) >= 80
-                                                  ? "text-[#3E9D0A]"
+                                                  ? "text-eco-green"
                                                   : (activity.dnshIndicators
                                                         .circularEconomy ||
                                                         0) >= 60
@@ -716,7 +718,7 @@ export default function DashboardUpdated() {
                                               className={`h-2 rounded-full transition-all duration-700 ${
                                                 (activity.dnshIndicators
                                                   .circularEconomy || 0) >= 80
-                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  ? "bg-gradient-to-r from-eco-green to-lime-accent"
                                                   : (activity.dnshIndicators
                                                         .circularEconomy ||
                                                         0) >= 60
@@ -740,7 +742,7 @@ export default function DashboardUpdated() {
                                               className={`text-xs font-bold ${
                                                 (activity.dnshIndicators
                                                   .pollutionControl || 0) >= 80
-                                                  ? "text-[#3E9D0A]"
+                                                  ? "text-eco-green"
                                                   : (activity.dnshIndicators
                                                         .pollutionControl ||
                                                         0) >= 60
@@ -760,7 +762,7 @@ export default function DashboardUpdated() {
                                               className={`h-2 rounded-full transition-all duration-700 ${
                                                 (activity.dnshIndicators
                                                   .pollutionControl || 0) >= 80
-                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  ? "bg-gradient-to-r from-eco-green to-lime-accent"
                                                   : (activity.dnshIndicators
                                                         .pollutionControl ||
                                                         0) >= 60
@@ -784,7 +786,7 @@ export default function DashboardUpdated() {
                                               className={`text-xs font-bold ${
                                                 (activity.dnshIndicators
                                                   .biodiversity || 0) >= 80
-                                                  ? "text-[#3E9D0A]"
+                                                  ? "text-eco-green"
                                                   : (activity.dnshIndicators
                                                         .biodiversity || 0) >=
                                                       60
@@ -804,7 +806,7 @@ export default function DashboardUpdated() {
                                               className={`h-2 rounded-full transition-all duration-700 ${
                                                 (activity.dnshIndicators
                                                   .biodiversity || 0) >= 80
-                                                  ? "bg-gradient-to-r from-[#3E9D0A] to-green-400"
+                                                  ? "bg-gradient-to-r from-eco-green to-lime-accent"
                                                   : (activity.dnshIndicators
                                                         .biodiversity || 0) >=
                                                       60
@@ -842,7 +844,7 @@ export default function DashboardUpdated() {
                                                   .biodiversity || 0)) /
                                                 6 >=
                                               80
-                                                ? "text-[#3E9D0A]"
+                                                ? "text-eco-green"
                                                 : ((activity.dnshIndicators
                                                       .climateChangeMitigation ||
                                                       0) +

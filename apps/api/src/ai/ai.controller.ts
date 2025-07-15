@@ -27,6 +27,8 @@ import { SustainabilityJobRedisService } from "./services/sustainability-job-red
 import { SustainabilityResultsService } from "./services/sustainability-results.service";
 import { BatchAnalyzerService } from "./services/batch-analyzer.service";
 import { CompanyProfilesService } from "../company-profiles/company-profiles.service";
+import { ProfileSyncService } from "./services/profile-sync.service";
+import { ProfileSyncValidatorService } from "./services/profile-sync-validator.service";
 
 @ApiTags("ai")
 @Controller("ai")
@@ -39,7 +41,9 @@ export class AiController {
     private readonly sustainabilityAnalyzer: SustainabilityAnalyzerService,
     private readonly sustainabilityResultsService: SustainabilityResultsService,
     private readonly batchAnalyzer: BatchAnalyzerService,
-    private readonly companyProfilesService: CompanyProfilesService
+    private readonly companyProfilesService: CompanyProfilesService,
+    private readonly profileSyncService: ProfileSyncService,
+    private readonly profileSyncValidator: ProfileSyncValidatorService // Nueva dependencia
   ) {}
 
   @Post("classify-expense")
@@ -396,7 +400,7 @@ export class AiController {
   async saveSustainabilityAnalysis(
     @Body() data: { analysisResult: any; metadata?: any },
     @Request() req: any
-  ): Promise<{ success: boolean; analysisId: string }> {
+  ): Promise<{ success: boolean; analysisId: string; syncResult?: any }> {
     const userId = req.user.id;
 
     try {
@@ -423,6 +427,7 @@ export class AiController {
         }
       );
 
+      // 1. Guardar el análisis en la base de datos
       const saved = await this.sustainabilityResultsService.saveAnalysisResult(
         userId,
         data.analysisResult,
@@ -433,34 +438,50 @@ export class AiController {
         `✅ Análisis guardado exitosamente: ${saved.id} para usuario ${userId}`
       );
 
-      // Actualizar perfil de empresa con métricas del nuevo análisis
+      // 2. Sincronizar automáticamente el perfil de empresa usando el nuevo servicio
+      let syncResult;
       try {
-        // Pasar el ID del análisis guardado
-        const analysisResultWithId = {
-          ...data.analysisResult,
-          id: saved.id,
+        syncResult =
+          await this.profileSyncService.syncProfileWithLatestAnalysis(
+            userId,
+            saved.id
+          );
+
+        if (syncResult.success) {
+          this.logger.log(
+            `🔄 Perfil sincronizado exitosamente para usuario ${userId}`,
+            {
+              action: syncResult.action,
+              profileId: syncResult.profileId,
+              newScore: syncResult.metrics?.overallSustainabilityScore,
+            }
+          );
+        } else {
+          this.logger.warn(
+            `⚠️ Falló la sincronización del perfil para usuario ${userId}: ${syncResult.message}`
+          );
+          // No fallar el guardado del análisis si falla la sincronización
+        }
+      } catch (syncError: any) {
+        this.logger.error(
+          `❌ Error en sincronización del perfil para usuario ${userId}: ${syncError.message}`,
+          syncError.stack
+        );
+        syncResult = {
+          success: false,
+          action: "failed",
+          message: `Error en sincronización: ${syncError.message}`,
         };
-
-        await this.updateCompanyProfileMetrics(userId, analysisResultWithId);
-
-        // Actualizar el latestAnalysisId con el ID real del análisis guardado
-        await this.companyProfilesService.updateSustainabilityMetrics(userId, {
-          latestAnalysisId: saved.id,
-        });
-
-        this.logger.log(
-          `📊 Perfil de empresa actualizado para usuario ${userId} con análisis ID ${saved.id}`
-        );
-      } catch (profileError: any) {
-        this.logger.warn(
-          `⚠️ No se pudo actualizar el perfil de empresa: ${profileError.message}`
-        );
-        // No fallar el guardado del análisis si falla la actualización del perfil
+        // No fallar el guardado del análisis si falla la sincronización
       }
 
       return {
         success: true,
         analysisId: saved.id,
+        syncResult: syncResult || {
+          success: false,
+          message: "No se ejecutó sincronización",
+        },
       };
     } catch (error: any) {
       this.logger.error(
@@ -697,175 +718,691 @@ export class AiController {
   }
 
   /**
-   * Actualiza las métricas del perfil de empresa basado en el análisis de sostenibilidad
+   * MÉTODO DEPRECADO - Reemplazado por ProfileSyncService
+   * Mantenido para compatibilidad, pero ahora solo llama al servicio de sincronización
    */
   private async updateCompanyProfileMetrics(
     userId: string,
     analysisResult: any
   ): Promise<void> {
+    this.logger.warn(
+      `⚠️ updateCompanyProfileMetrics está deprecado. Usando ProfileSyncService en su lugar para usuario ${userId}`
+    );
+
     try {
-      this.logger.log(
-        `🔄 Iniciando actualización de métricas de perfil para usuario ${userId}`,
-        {
-          hasAnalysisId: !!analysisResult.id,
-          analysisId: analysisResult.id,
-          hasActivitiesResults: !!analysisResult.activitiesResults,
-          activitiesCount: analysisResult.activitiesResults?.length || 0,
-          hasSummary: !!analysisResult.summary,
-        }
-      );
-
-      // Si tenemos un análisis guardado, obtener el score desde ahí
-      let overallSustainabilityScore = 0;
-
-      if (analysisResult.id) {
-        // Obtener el análisis guardado para obtener el score real
-        const savedAnalysis =
-          await this.sustainabilityResultsService.getAnalysisById(
-            analysisResult.id,
-            userId
-          );
-
-        if (
-          savedAnalysis &&
-          (savedAnalysis as any).overallSustainabilityScore !== undefined
-        ) {
-          overallSustainabilityScore = Number(
-            (savedAnalysis as any).overallSustainabilityScore
-          );
-          this.logger.log(
-            `📊 Score obtenido del análisis guardado: ${overallSustainabilityScore}%`
-          );
-        } else {
-          this.logger.warn(
-            `⚠️ No se pudo obtener el score del análisis guardado ${analysisResult.id}`
-          );
-        }
-      }
-
-      // Fallback: calcular desde el summary si no tenemos el análisis guardado
-      if (
-        overallSustainabilityScore === 0 &&
-        analysisResult.summary?.overallSustainablePercentage !== undefined
-      ) {
-        overallSustainabilityScore = Number(
-          analysisResult.summary.overallSustainablePercentage
-        );
-        this.logger.log(
-          `📊 Score obtenido del summary: ${overallSustainabilityScore}%`
-        );
-      }
-
-      // Extraer actividades y calcular métricas adicionales
-      const activitiesResults = analysisResult.activitiesResults || [];
-
-      // Calcular alineación con taxonomía EU
-      const totalActivities = activitiesResults.length;
-      const activitiesWithGastos = activitiesResults.filter(
-        (activity: any) => (activity.opex || 0) + (activity.capex || 0) > 0
-      ).length;
-
-      const taxonomyAlignmentPercentage =
-        totalActivities > 0
-          ? (activitiesWithGastos / totalActivities) * 100
-          : 0;
-
-      // Calcular métricas de huella de carbono, energía y agua
-      const carbonFootprint =
-        activitiesResults.reduce((sum: number, activity: any) => {
-          const dnsh = activity.dnshIndicators || {};
-          return sum + (Number(dnsh.climateChangeMitigation) || 0);
-        }, 0) / Math.max(activitiesResults.length, 1);
-
-      const energyConsumption =
-        activitiesResults.reduce(
-          (sum: number, activity: any) => sum + (activity.opex || 0),
-          0
-        ) * 0.0001; // Estimación rough
-
-      const waterConsumption =
-        activitiesResults.reduce(
-          (sum: number, activity: any) => sum + (activity.capex || 0),
-          0
-        ) * 0.00001; // Estimación rough
-
-      // Extraer sectores y actividades EU
-      const euTaxonomySectorIds: number[] = Array.from(
-        new Set(
-          activitiesResults
-            .map((activity: any) => activity.sectorId)
-            .filter(Boolean)
-            .map(Number)
-            .filter((id: number) => !isNaN(id))
-        )
-      );
-
-      const euTaxonomySectorNames: string[] = Array.from(
-        new Set(
-          activitiesResults
-            .map((activity: any) => activity.sectorName)
-            .filter(Boolean)
-            .filter((name: any) => typeof name === "string")
-        )
-      );
-
-      // Preparar métricas para actualización
-      const metrics = {
-        overallSustainabilityScore:
-          Math.round(overallSustainabilityScore * 100) / 100,
-        taxonomyAlignmentPercentage:
-          Math.round(taxonomyAlignmentPercentage * 100) / 100,
-        latestAnalysisId: analysisResult.id || null, // Usar el ID real del análisis
-        totalAnalysesCompleted: 1, // Incrementar en el servicio
-        carbonFootprint: Math.round(carbonFootprint),
-        energyConsumption: Math.round(energyConsumption),
-        waterConsumption: Math.round(waterConsumption),
-        euTaxonomySectorIds,
-        euTaxonomySectorNames,
-        euTaxonomyActivities: activitiesResults.map((activity: any) => ({
-          activityName: activity.activityName,
-          sustainablePercentage: Number(activity.sustainablePercentage) || 0,
-          sustainableTotal: Number(activity.sustainableTotal) || 0,
-          nonSustainableTotal: Number(activity.nonSustainableTotal) || 0,
-        })),
-      };
-
-      this.logger.log(`📊 Métricas calculadas para actualización:`, {
-        overallSustainabilityScore: metrics.overallSustainabilityScore,
-        taxonomyAlignmentPercentage: metrics.taxonomyAlignmentPercentage,
-        latestAnalysisId: metrics.latestAnalysisId,
-        activitiesCount: metrics.euTaxonomyActivities.length,
-        sectorsCount: euTaxonomySectorIds.length,
-      });
-
-      // Actualizar perfil de empresa
-      const updatedProfile =
-        await this.companyProfilesService.updateSustainabilityMetrics(
-          userId,
-          metrics
-        );
-
-      if (updatedProfile) {
-        this.logger.log(
-          `✅ Perfil actualizado exitosamente para usuario ${userId}`,
-          {
-            newScore: updatedProfile.overallSustainabilityScore,
-            profileId: updatedProfile.id,
-            analysisId: updatedProfile.latestAnalysisId,
-            completionPercentage: updatedProfile.profileCompletionPercentage,
-          }
-        );
-      } else {
-        this.logger.warn(
-          `⚠️ No se encontró perfil para usuario ${userId}, se debe crear antes de hacer análisis`
-        );
+      const syncResult =
+        await this.profileSyncService.syncProfileWithLatestAnalysis(userId);
+      if (!syncResult.success) {
+        throw new Error(syncResult.message);
       }
     } catch (error: any) {
       this.logger.error(
-        `❌ Error actualizando métricas de perfil para usuario ${userId}: ${error.message}`,
-        error.stack
+        `❌ Error en método deprecado updateCompanyProfileMetrics: ${error.message}`
       );
       throw error;
+    }
+  }
+
+  /**
+   * Endpoint para sincronizar manualmente un perfil de empresa específico
+   * Útil para corregir desincronizaciones
+   */
+  @Post("sync-profile")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      "Sincroniza manualmente el perfil de empresa con el último análisis",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Sincronización completada",
+    type: Object,
+  })
+  async syncProfileManually(
+    @Request() req: any,
+    @Body() body?: { analysisId?: string }
+  ): Promise<any> {
+    const userId = req.user.id;
+
+    try {
+      this.logger.log(
+        `🔄 Sincronización manual solicitada para usuario ${userId}`
+      );
+
+      const syncResult =
+        await this.profileSyncService.syncProfileWithLatestAnalysis(
+          userId,
+          body?.analysisId
+        );
+
+      if (syncResult.success) {
+        this.logger.log(
+          `✅ Sincronización manual exitosa para usuario ${userId}`
+        );
+      } else {
+        this.logger.warn(
+          `⚠️ Sincronización manual falló para usuario ${userId}: ${syncResult.message}`
+        );
+      }
+
+      return {
+        success: syncResult.success,
+        message: syncResult.message,
+        action: syncResult.action,
+        profileId: syncResult.profileId,
+        analysisId: syncResult.analysisId,
+        metrics: syncResult.metrics,
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error en sincronización manual para usuario ${userId}: ${error.message}`
+      );
+      throw new Error(`Error en sincronización manual: ${error.message}`);
+    }
+  }
+
+  /**
+   * Endpoint administrativo para sincronizar masivamente perfiles desactualizados
+   * Solo para administradores
+   */
+  @Post("sync-all-profiles")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      "Sincroniza masivamente todos los perfiles desactualizados (Admin)",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Sincronización masiva completada",
+    type: Object,
+  })
+  async syncAllProfilesMassively(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    // TODO: Agregar verificación de rol de administrador
+    this.logger.log(
+      `🔄 Sincronización masiva solicitada por usuario ${userId}`
+    );
+
+    try {
+      const result = await this.profileSyncService.syncAllOutdatedProfiles();
+
+      this.logger.log(
+        `✅ Sincronización masiva completada: ${result.success}/${result.total} perfiles sincronizados`
+      );
+
+      return {
+        success: true,
+        message: `Sincronización masiva completada: ${result.success} éxitos, ${result.failed} fallos de ${result.total} perfiles`,
+        statistics: result,
+      };
+    } catch (error: any) {
+      this.logger.error(`❌ Error en sincronización masiva: ${error.message}`);
+      throw new Error(`Error en sincronización masiva: ${error.message}`);
+    }
+  }
+
+  /**
+   * Endpoint para verificar el estado de sincronización de un perfil
+   */
+  @Get("sync-status")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Verifica el estado de sincronización del perfil de empresa",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Estado de sincronización",
+    type: Object,
+  })
+  async getSyncStatus(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    try {
+      // Obtener el último análisis
+      const latestAnalysis =
+        await this.sustainabilityResultsService.getLatestAnalysisForUser(
+          userId
+        );
+
+      if (!latestAnalysis) {
+        return {
+          isSynced: false,
+          message: "No hay análisis de sostenibilidad disponibles",
+          hasAnalysis: false,
+          hasProfile: false,
+        };
+      }
+
+      // Obtener el perfil
+      let profile;
+      try {
+        profile = await this.companyProfilesService.getProfileByUserId(userId);
+      } catch (error) {
+        return {
+          isSynced: false,
+          message: "Perfil de empresa no encontrado",
+          hasAnalysis: true,
+          hasProfile: false,
+          latestAnalysisId: latestAnalysis.id,
+          latestAnalysisDate: latestAnalysis.analysisDate,
+        };
+      }
+
+      // Verificar sincronización
+      const isSynced =
+        profile.latestAnalysisId === latestAnalysis.id &&
+        profile.latestAnalysisDate !== null &&
+        profile.latestAnalysisDate !== undefined &&
+        profile.latestAnalysisDate >= latestAnalysis.analysisDate;
+
+      return {
+        isSynced,
+        message: isSynced
+          ? "Perfil sincronizado correctamente"
+          : "Perfil desincronizado",
+        hasAnalysis: true,
+        hasProfile: true,
+        profileInfo: {
+          id: profile.id,
+          latestAnalysisId: profile.latestAnalysisId,
+          latestAnalysisDate: profile.latestAnalysisDate,
+          overallSustainabilityScore: profile.overallSustainabilityScore,
+          totalAnalysesCompleted: profile.totalAnalysesCompleted,
+        },
+        latestAnalysisInfo: {
+          id: latestAnalysis.id,
+          analysisDate: latestAnalysis.analysisDate,
+          overallSustainabilityScore: (latestAnalysis as any)
+            .overallSustainabilityScore,
+        },
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error verificando estado de sincronización para usuario ${userId}: ${error.message}`
+      );
+      throw new Error(`Error verificando sincronización: ${error.message}`);
+    }
+  }
+
+  /**
+   * Endpoint para validar la sincronización de un perfil específico
+   */
+  @Get("validate-sync")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      "Valida la sincronización entre perfil y análisis de sostenibilidad",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Reporte de validación",
+    type: Object,
+  })
+  async validateProfileSync(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    try {
+      this.logger.log(
+        `🔍 Validación de sincronización solicitada para usuario ${userId}`
+      );
+
+      const validationReport =
+        await this.profileSyncValidator.validateProfileSync(userId);
+
+      this.logger.log(
+        `✅ Validación completada para usuario ${userId}: ${validationReport.validationResult.isValid ? "VÁLIDO" : "INVÁLIDO"}`
+      );
+
+      return {
+        success: true,
+        validation: validationReport,
+        summary: {
+          isValid: validationReport.validationResult.isValid,
+          severity: validationReport.severity,
+          issuesCount: validationReport.validationResult.inconsistencies.length,
+          warningsCount: validationReport.validationResult.warnings.length,
+          recommendationsCount:
+            validationReport.validationResult.recommendations.length,
+        },
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error en validación para usuario ${userId}: ${error.message}`
+      );
+      throw new Error(`Error en validación: ${error.message}`);
+    }
+  }
+
+  /**
+   * Endpoint administrativo para generar reporte de salud del sistema
+   */
+  @Get("system-health")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Genera reporte de salud del sistema de sincronización (Admin)",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Reporte de salud del sistema",
+    type: Object,
+  })
+  async getSystemHealth(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    // TODO: Agregar verificación de rol de administrador
+    this.logger.log(
+      `📊 Reporte de salud del sistema solicitado por usuario ${userId}`
+    );
+
+    try {
+      const healthReport =
+        await this.profileSyncValidator.generateHealthReport();
+
+      this.logger.log(
+        `✅ Reporte de salud generado: ${healthReport.validProfiles}/${healthReport.totalProfiles} perfiles válidos`
+      );
+
+      return {
+        success: true,
+        health: healthReport,
+        status:
+          healthReport.criticalIssues === 0 ? "healthy" : "needs_attention",
+        lastChecked: new Date().toISOString(),
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error generando reporte de salud: ${error.message}`
+      );
+      throw new Error(`Error en reporte de salud: ${error.message}`);
+    }
+  }
+
+  /**
+   * Endpoint para encontrar y corregir automáticamente inconsistencias
+   */
+  @Post("fix-inconsistencies")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      "Encuentra y corrige automáticamente inconsistencias de sincronización (Admin)",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Resultado de corrección de inconsistencias",
+    type: Object,
+  })
+  async fixInconsistencies(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    // TODO: Agregar verificación de rol de administrador
+    this.logger.log(
+      `🔧 Corrección de inconsistencias solicitada por usuario ${userId}`
+    );
+
+    try {
+      // 1. Encontrar perfiles inconsistentes
+      const inconsistentReports =
+        await this.profileSyncValidator.findInconsistentProfiles();
+
+      if (inconsistentReports.length === 0) {
+        return {
+          success: true,
+          message: "No se encontraron inconsistencias en el sistema",
+          fixed: 0,
+          total: 0,
+        };
+      }
+
+      this.logger.log(
+        `🔧 Encontradas ${inconsistentReports.length} inconsistencias, iniciando corrección...`
+      );
+
+      // 2. Intentar corregir cada inconsistencia
+      let fixedCount = 0;
+      let failedCount = 0;
+      const fixResults: any[] = [];
+
+      for (const report of inconsistentReports) {
+        try {
+          // Intentar sincronizar cada perfil inconsistente
+          const syncResult =
+            await this.profileSyncService.syncProfileWithLatestAnalysis(
+              report.userId
+            );
+
+          if (syncResult.success) {
+            fixedCount++;
+            fixResults.push({
+              userId: report.userId,
+              status: "fixed",
+              action: syncResult.action,
+              message: syncResult.message,
+            });
+          } else {
+            failedCount++;
+            fixResults.push({
+              userId: report.userId,
+              status: "failed",
+              message: syncResult.message,
+            });
+          }
+        } catch (error: any) {
+          failedCount++;
+          fixResults.push({
+            userId: report.userId,
+            status: "error",
+            message: error.message,
+          });
+        }
+
+        // Pausa para no sobrecargar el sistema
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+
+      this.logger.log(
+        `✅ Corrección completada: ${fixedCount} corregidas, ${failedCount} fallaron`
+      );
+
+      return {
+        success: true,
+        message: `Corrección completada: ${fixedCount} perfiles corregidos, ${failedCount} fallaron`,
+        fixed: fixedCount,
+        failed: failedCount,
+        total: inconsistentReports.length,
+        details: fixResults,
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error en corrección de inconsistencias: ${error.message}`
+      );
+      throw new Error(`Error en corrección: ${error.message}`);
+    }
+  }
+
+  @Get("data-consistency-check")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary:
+      "Verifica la consistencia entre datos del dashboard y perfil de inversionistas",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Reporte detallado de consistencia de datos",
+    type: Object,
+  })
+  async checkDataConsistency(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    try {
+      this.logger.log(
+        `🔍 Verificando consistencia de datos para usuario ${userId}`
+      );
+
+      // 1. Obtener estadísticas del dashboard (datos dinámicos)
+      const dashboardStats =
+        await this.sustainabilityResultsService.getAnalysisStats(userId);
+
+      // 2. Obtener perfil de empresa (datos estáticos)
+      let investorProfile;
+      try {
+        investorProfile =
+          await this.companyProfilesService.getProfileByUserId(userId);
+      } catch (error) {
+        investorProfile = null;
+      }
+
+      // 3. Obtener último análisis
+      const latestAnalysis =
+        await this.sustainabilityResultsService.getLatestAnalysisForUser(
+          userId
+        );
+
+      // 4. Obtener todos los análisis para cálculo manual
+      const allAnalyses =
+        await this.sustainabilityResultsService.getAllAnalysesForUser(
+          userId,
+          100
+        );
+
+      // 5. Calcular datos para comparación
+      const dashboardData = {
+        source: "Dashboard (datos dinámicos)",
+        totalAnalyses: dashboardStats.totalAnalyses,
+        averageSustainabilityScore: dashboardStats.averageSustainabilityScore,
+        latestAnalysisDate: dashboardStats.latestAnalysisDate,
+        totalExpensesAnalyzed: dashboardStats.totalExpensesAnalyzed,
+        totalAmountAnalyzed: dashboardStats.totalAmountAnalyzed,
+      };
+
+      const investorData = investorProfile
+        ? {
+            source: "Perfil de inversionistas (datos estáticos)",
+            totalAnalyses: investorProfile.totalAnalysesCompleted,
+            overallSustainabilityScore:
+              investorProfile.overallSustainabilityScore,
+            latestAnalysisId: investorProfile.latestAnalysisId,
+            latestAnalysisDate: investorProfile.latestAnalysisDate,
+            taxonomyAlignmentPercentage:
+              investorProfile.taxonomyAlignmentPercentage,
+            profileCompletionPercentage:
+              investorProfile.profileCompletionPercentage,
+          }
+        : {
+            source: "Perfil de inversionistas (NO EXISTE)",
+            message: "El perfil de empresa no ha sido creado",
+          };
+
+      const latestAnalysisData = latestAnalysis
+        ? {
+            source: "Último análisis (fuente de verdad)",
+            id: latestAnalysis.id,
+            analysisDate: latestAnalysis.analysisDate,
+            overallSustainabilityScore: (latestAnalysis as any)
+              .overallSustainabilityScore,
+            totalExpensesAnalyzed: latestAnalysis.totalExpensesAnalyzed,
+            totalAmountAnalyzed: latestAnalysis.totalAmountAnalyzed,
+            activitiesCount: latestAnalysis.activitiesAnalysis?.length || 0,
+          }
+        : {
+            source: "Último análisis (NO EXISTE)",
+            message: "No hay análisis de sostenibilidad",
+          };
+
+      // 6. Detectar inconsistencias
+      const inconsistencies = [];
+      const recommendations = [];
+
+      if (!investorProfile) {
+        inconsistencies.push(
+          "CRÍTICO: No existe perfil de empresa - los inversionistas no pueden ver la empresa"
+        );
+        recommendations.push(
+          "Ejecutar sincronización automática para crear el perfil"
+        );
+      }
+
+      if (!latestAnalysis) {
+        inconsistencies.push(
+          "INFO: No hay análisis de sostenibilidad disponibles"
+        );
+        recommendations.push(
+          "Realizar un análisis de sostenibilidad para generar datos"
+        );
+      }
+
+      if (investorProfile && latestAnalysis) {
+        // Comparar scores
+        const profileScore = investorProfile.overallSustainabilityScore || 0;
+        const analysisScore =
+          (latestAnalysis as any).overallSustainabilityScore || 0;
+        const scoreDifference = Math.abs(profileScore - analysisScore);
+
+        if (scoreDifference > 1) {
+          inconsistencies.push(
+            `INCONSISTENCIA: Score de sostenibilidad difiere - Perfil: ${profileScore}% vs Último análisis: ${analysisScore}%`
+          );
+          recommendations.push("Sincronizar perfil con último análisis");
+        }
+
+        // Comparar contadores de análisis
+        if (
+          investorProfile.totalAnalysesCompleted !==
+          dashboardStats.totalAnalyses
+        ) {
+          inconsistencies.push(
+            `INCONSISTENCIA: Contador de análisis - Perfil: ${investorProfile.totalAnalysesCompleted} vs Dashboard: ${dashboardStats.totalAnalyses}`
+          );
+          recommendations.push("Recalcular contador de análisis completados");
+        }
+
+        // Comparar referencia al último análisis
+        if (investorProfile.latestAnalysisId !== latestAnalysis.id) {
+          inconsistencies.push(
+            `INCONSISTENCIA: Referencia a último análisis - Perfil: ${investorProfile.latestAnalysisId} vs Real: ${latestAnalysis.id}`
+          );
+          recommendations.push(
+            "Actualizar referencia del último análisis en el perfil"
+          );
+        }
+      }
+
+      // 7. Determinar diferencia entre promedio (dashboard) y último análisis
+      if (latestAnalysis && dashboardStats.totalAnalyses > 1) {
+        const avgScore = dashboardStats.averageSustainabilityScore;
+        const lastScore =
+          (latestAnalysis as any).overallSustainabilityScore || 0;
+        const difference = Math.abs(avgScore - lastScore);
+
+        if (difference > 5) {
+          inconsistencies.push(
+            `DIFERENCIA NOTABLE: Dashboard muestra promedio (${avgScore.toFixed(1)}%) vs Inversionistas último análisis (${lastScore.toFixed(1)}%) - diferencia de ${difference.toFixed(1)}%`
+          );
+          recommendations.push(
+            "Esta diferencia es normal si hay múltiples análisis con scores diferentes"
+          );
+        }
+      }
+
+      // 8. Estado de sincronización
+      const syncStatus =
+        investorProfile && latestAnalysis
+          ? {
+              isSynced:
+                investorProfile.latestAnalysisId === latestAnalysis.id &&
+                investorProfile.latestAnalysisDate !== null &&
+                investorProfile.latestAnalysisDate !== undefined &&
+                investorProfile.latestAnalysisDate >=
+                  latestAnalysis.analysisDate,
+              profileLastSync: investorProfile.latestAnalysisDate,
+              analysisDate: latestAnalysis.analysisDate,
+            }
+          : {
+              isSynced: false,
+              reason: !investorProfile ? "Sin perfil" : "Sin análisis",
+            };
+
+      const result = {
+        userId,
+        timestamp: new Date(),
+        summary: {
+          hasProfile: !!investorProfile,
+          hasAnalyses: !!latestAnalysis,
+          totalInconsistencies: inconsistencies.length,
+          isSynced: syncStatus.isSynced,
+        },
+        data: {
+          dashboard: dashboardData,
+          investor: investorData,
+          latestAnalysis: latestAnalysisData,
+        },
+        syncStatus,
+        inconsistencies,
+        recommendations,
+        actions: {
+          canSyncProfile: !!latestAnalysis,
+          canCreateProfile: !investorProfile && !!latestAnalysis,
+          needsAnalysis: !latestAnalysis,
+        },
+      };
+
+      this.logger.log(
+        `✅ Verificación de consistencia completada para usuario ${userId}: ${inconsistencies.length} inconsistencias encontradas`
+      );
+
+      return result;
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error verificando consistencia para usuario ${userId}: ${error.message}`
+      );
+      throw new Error(
+        `Error en verificación de consistencia: ${error.message}`
+      );
+    }
+  }
+
+  @Post("fix-data-inconsistencies")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: "Corrige automáticamente las inconsistencias de datos detectadas",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Inconsistencias corregidas",
+    type: Object,
+  })
+  async fixDataInconsistencies(@Request() req: any): Promise<any> {
+    const userId = req.user.id;
+
+    try {
+      this.logger.log(
+        `🔧 Iniciando corrección de inconsistencias para usuario ${userId}`
+      );
+
+      // 1. Ejecutar sincronización automática
+      const syncResult =
+        await this.profileSyncService.syncProfileWithLatestAnalysis(userId);
+
+      // 2. Verificar resultado de la sincronización
+      const verification = await this.checkDataConsistency(req);
+
+      const result = {
+        userId,
+        timestamp: new Date(),
+        syncResult,
+        afterFix: {
+          inconsistenciesRemaining: verification.inconsistencies.length,
+          isSynced: verification.summary.isSynced,
+          hasProfile: verification.summary.hasProfile,
+        },
+        actions: [
+          syncResult.success
+            ? "✅ Sincronización ejecutada"
+            : "❌ Sincronización falló",
+          verification.summary.hasProfile
+            ? "✅ Perfil existe"
+            : "❌ Perfil faltante",
+          verification.summary.isSynced
+            ? "✅ Datos sincronizados"
+            : "⚠️ Datos aún inconsistentes",
+        ],
+        remainingIssues: verification.inconsistencies,
+        recommendations: verification.recommendations,
+      };
+
+      this.logger.log(`✅ Corrección completada para usuario ${userId}`, {
+        syncSuccess: syncResult.success,
+        remainingInconsistencies: verification.inconsistencies.length,
+      });
+
+      return result;
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error corrigiendo inconsistencias para usuario ${userId}: ${error.message}`
+      );
+      throw new Error(
+        `Error en corrección de inconsistencias: ${error.message}`
+      );
     }
   }
 }

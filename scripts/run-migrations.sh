@@ -52,37 +52,68 @@ wait_for_postgres
 # Intentar ejecutar migraciones
 echo "🔄 Attempting to run migrations..."
 
-# Método 1: Intentar con el comando de migraciones normal
+# Método 1: Usar el script personalizado de migraciones (NUEVO)
+echo "🔧 Method 1: Using custom migration script..."
+if docker compose -f docker-compose.hetzner.yml exec -T api sh -c "cd packages/database && node migrate-script.js"; then
+    echo "✅ Migrations executed successfully using custom script"
+    exit 0
+fi
+
+echo "⚠️ Custom migration script failed, trying TypeORM CLI..."
+
+# Método 2: Intentar con el comando de migraciones normal
+echo "🔧 Method 2: Using TypeORM CLI..."
 if docker compose -f docker-compose.hetzner.yml exec -T api yarn workspace @cosmo/database run db:migrate; then
     echo "✅ Migrations executed successfully using TypeORM CLI"
     exit 0
 fi
 
-echo "⚠️ TypeORM CLI migrations failed, trying alternative method..."
+echo "⚠️ TypeORM CLI migrations failed, trying with ts-node..."
 
-# Método 2: Intentar compilar y ejecutar migraciones manualmente
-echo "🔧 Compiling TypeScript migrations..."
-if docker compose -f docker-compose.hetzner.yml exec -T api sh -c "cd packages/database && npx tsc src/migrations/*.ts --outDir dist/migrations --target es2020 --module commonjs"; then
-    echo "✅ Migrations compiled successfully"
-    
-    # Intentar ejecutar las migraciones compiladas
-    if docker compose -f docker-compose.hetzner.yml exec -T api sh -c "cd packages/database && npx typeorm migration:run -d src/config/typeorm.js"; then
-        echo "✅ Compiled migrations executed successfully"
-        exit 0
-    fi
+# Método 3: Usar ts-node directamente
+echo "🔧 Method 3: Using ts-node with TypeScript support..."
+if docker compose -f docker-compose.hetzner.yml exec -T api sh -c "cd packages/database && NODE_OPTIONS='--loader ts-node/esm' npx typeorm migration:run -d src/config/typeorm.js"; then
+    echo "✅ Migrations executed successfully using ts-node"
+    exit 0
 fi
 
-echo "⚠️ Compiled migrations also failed, using synchronization fallback..."
+echo "⚠️ All migration methods failed, using synchronization fallback..."
 
-# Método 3: Fallback - usar synchronize temporalmente
-echo "🔄 Enabling database synchronization temporarily..."
-# Esto requiere que el código tenga una bandera para habilitar synchronize
-echo "💡 To enable synchronization, set ENABLE_DB_SYNC=true in your environment variables"
-echo "   and restart the API container"
+# Método 4: Fallback - usar synchronize temporalmente
+echo "🔄 Method 4: Enabling database synchronization temporarily..."
+echo "💡 Setting ENABLE_DB_SYNC=true temporarily..."
 
-echo "🔧 Manual steps required:"
-echo "   1. Add ENABLE_DB_SYNC=true to your .env file"
-echo "   2. Restart the API: docker compose -f docker-compose.hetzner.yml restart api"
-echo "   3. Remove ENABLE_DB_SYNC=true after tables are created"
+# Hacer backup del .env actual
+cp .env .env.backup
 
-exit 1
+# Agregar ENABLE_DB_SYNC=true
+echo "ENABLE_DB_SYNC=true" >> .env
+
+# Reiniciar API para aplicar cambios
+echo "� Restarting API to apply synchronization..."
+docker compose -f docker-compose.hetzner.yml restart api
+
+# Esperar a que se inicialice
+echo "⏳ Waiting for API to initialize with table auto-creation..."
+sleep 30
+
+# Verificar que las tablas se crearon
+echo "🔍 Verifying table creation..."
+if docker compose -f docker-compose.hetzner.yml exec -T postgres psql -U ${DATABASE_USER} -d ${DATABASE_DB} -c "\dt" | grep -q "users\|expenses\|reports"; then
+    echo "✅ Tables created successfully via synchronization"
+    
+    # Restaurar .env sin ENABLE_DB_SYNC
+    mv .env.backup .env
+    
+    # Reiniciar API para deshabilitar sync
+    echo "🔄 Restarting API to disable synchronization..."
+    docker compose -f docker-compose.hetzner.yml restart api
+    
+    echo "✅ Database setup completed via synchronization fallback"
+    exit 0
+else
+    echo "❌ Table creation failed even with synchronization"
+    # Restaurar .env
+    mv .env.backup .env
+    exit 1
+fi

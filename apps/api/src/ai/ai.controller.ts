@@ -25,6 +25,7 @@ import {
 } from "./dto/sustainability-analysis.dto";
 import { SustainabilityJobRedisService } from "./services/sustainability-job-redis.service";
 import { SustainabilityResultsService } from "./services/sustainability-results.service";
+import { CompanyProfilesService } from "../company-profiles/company-profiles.service";
 
 @ApiTags("ai")
 @Controller("ai")
@@ -35,7 +36,8 @@ export class AiController {
     private readonly expenseClassifierService: ExpenseClassifierService,
     private readonly aiService: AiService,
     private readonly sustainabilityAnalyzer: SustainabilityAnalyzerService,
-    private readonly sustainabilityResultsService: SustainabilityResultsService
+    private readonly sustainabilityResultsService: SustainabilityResultsService,
+    private readonly companyProfilesService: CompanyProfilesService
   ) {}
 
   @Post("classify-expense")
@@ -227,6 +229,31 @@ export class AiController {
       this.logger.log(
         `✅ Análisis guardado exitosamente: ${saved.id} para usuario ${userId}`
       );
+
+      // Actualizar perfil de empresa con métricas del nuevo análisis
+      try {
+        // Pasar el ID del análisis guardado
+        const analysisResultWithId = {
+          ...data.analysisResult,
+          id: saved.id,
+        };
+
+        await this.updateCompanyProfileMetrics(userId, analysisResultWithId);
+
+        // Actualizar el latestAnalysisId con el ID real del análisis guardado
+        await this.companyProfilesService.updateSustainabilityMetrics(userId, {
+          latestAnalysisId: saved.id,
+        });
+
+        this.logger.log(
+          `📊 Perfil de empresa actualizado para usuario ${userId} con análisis ID ${saved.id}`
+        );
+      } catch (profileError: any) {
+        this.logger.warn(
+          `⚠️ No se pudo actualizar el perfil de empresa: ${profileError.message}`
+        );
+        // No fallar el guardado del análisis si falla la actualización del perfil
+      }
 
       return {
         success: true,
@@ -464,5 +491,178 @@ export class AiController {
   getAvailableProviders(): { providers: string[] } {
     const providers = this.aiService.getAvailableProviders();
     return { providers };
+  }
+
+  /**
+   * Actualiza las métricas del perfil de empresa basado en el análisis de sostenibilidad
+   */
+  private async updateCompanyProfileMetrics(
+    userId: string,
+    analysisResult: any
+  ): Promise<void> {
+    try {
+      this.logger.log(
+        `🔄 Iniciando actualización de métricas de perfil para usuario ${userId}`,
+        {
+          hasAnalysisId: !!analysisResult.id,
+          analysisId: analysisResult.id,
+          hasActivitiesResults: !!analysisResult.activitiesResults,
+          activitiesCount: analysisResult.activitiesResults?.length || 0,
+          hasSummary: !!analysisResult.summary,
+        }
+      );
+
+      // Si tenemos un análisis guardado, obtener el score desde ahí
+      let overallSustainabilityScore = 0;
+
+      if (analysisResult.id) {
+        // Obtener el análisis guardado para obtener el score real
+        const savedAnalysis =
+          await this.sustainabilityResultsService.getAnalysisById(
+            analysisResult.id,
+            userId
+          );
+
+        if (
+          savedAnalysis &&
+          (savedAnalysis as any).overallSustainabilityScore !== undefined
+        ) {
+          overallSustainabilityScore = Number(
+            (savedAnalysis as any).overallSustainabilityScore
+          );
+          this.logger.log(
+            `📊 Score obtenido del análisis guardado: ${overallSustainabilityScore}%`
+          );
+        } else {
+          this.logger.warn(
+            `⚠️ No se pudo obtener el score del análisis guardado ${analysisResult.id}`
+          );
+        }
+      }
+
+      // Fallback: calcular desde el summary si no tenemos el análisis guardado
+      if (
+        overallSustainabilityScore === 0 &&
+        analysisResult.summary?.overallSustainablePercentage !== undefined
+      ) {
+        overallSustainabilityScore = Number(
+          analysisResult.summary.overallSustainablePercentage
+        );
+        this.logger.log(
+          `📊 Score obtenido del summary: ${overallSustainabilityScore}%`
+        );
+      }
+
+      // Extraer actividades y calcular métricas adicionales
+      const activitiesResults = analysisResult.activitiesResults || [];
+
+      // Calcular alineación con taxonomía EU
+      const totalActivities = activitiesResults.length;
+      const activitiesWithGastos = activitiesResults.filter(
+        (activity: any) => (activity.opex || 0) + (activity.capex || 0) > 0
+      ).length;
+
+      const taxonomyAlignmentPercentage =
+        totalActivities > 0
+          ? (activitiesWithGastos / totalActivities) * 100
+          : 0;
+
+      // Calcular métricas de huella de carbono, energía y agua
+      const carbonFootprint =
+        activitiesResults.reduce((sum: number, activity: any) => {
+          const dnsh = activity.dnshIndicators || {};
+          return sum + (Number(dnsh.climateChangeMitigation) || 0);
+        }, 0) / Math.max(activitiesResults.length, 1);
+
+      const energyConsumption =
+        activitiesResults.reduce(
+          (sum: number, activity: any) => sum + (activity.opex || 0),
+          0
+        ) * 0.0001; // Estimación rough
+
+      const waterConsumption =
+        activitiesResults.reduce(
+          (sum: number, activity: any) => sum + (activity.capex || 0),
+          0
+        ) * 0.00001; // Estimación rough
+
+      // Extraer sectores y actividades EU
+      const euTaxonomySectorIds: number[] = Array.from(
+        new Set(
+          activitiesResults
+            .map((activity: any) => activity.sectorId)
+            .filter(Boolean)
+            .map(Number)
+            .filter((id: number) => !isNaN(id))
+        )
+      );
+
+      const euTaxonomySectorNames: string[] = Array.from(
+        new Set(
+          activitiesResults
+            .map((activity: any) => activity.sectorName)
+            .filter(Boolean)
+            .filter((name: any) => typeof name === "string")
+        )
+      );
+
+      // Preparar métricas para actualización
+      const metrics = {
+        overallSustainabilityScore:
+          Math.round(overallSustainabilityScore * 100) / 100,
+        taxonomyAlignmentPercentage:
+          Math.round(taxonomyAlignmentPercentage * 100) / 100,
+        latestAnalysisId: analysisResult.id || null, // Usar el ID real del análisis
+        totalAnalysesCompleted: 1, // Incrementar en el servicio
+        carbonFootprint: Math.round(carbonFootprint),
+        energyConsumption: Math.round(energyConsumption),
+        waterConsumption: Math.round(waterConsumption),
+        euTaxonomySectorIds,
+        euTaxonomySectorNames,
+        euTaxonomyActivities: activitiesResults.map((activity: any) => ({
+          activityName: activity.activityName,
+          sustainablePercentage: Number(activity.sustainablePercentage) || 0,
+          sustainableTotal: Number(activity.sustainableTotal) || 0,
+          nonSustainableTotal: Number(activity.nonSustainableTotal) || 0,
+        })),
+      };
+
+      this.logger.log(`📊 Métricas calculadas para actualización:`, {
+        overallSustainabilityScore: metrics.overallSustainabilityScore,
+        taxonomyAlignmentPercentage: metrics.taxonomyAlignmentPercentage,
+        latestAnalysisId: metrics.latestAnalysisId,
+        activitiesCount: metrics.euTaxonomyActivities.length,
+        sectorsCount: euTaxonomySectorIds.length,
+      });
+
+      // Actualizar perfil de empresa
+      const updatedProfile =
+        await this.companyProfilesService.updateSustainabilityMetrics(
+          userId,
+          metrics
+        );
+
+      if (updatedProfile) {
+        this.logger.log(
+          `✅ Perfil actualizado exitosamente para usuario ${userId}`,
+          {
+            newScore: updatedProfile.overallSustainabilityScore,
+            profileId: updatedProfile.id,
+            analysisId: updatedProfile.latestAnalysisId,
+            completionPercentage: updatedProfile.profileCompletionPercentage,
+          }
+        );
+      } else {
+        this.logger.warn(
+          `⚠️ No se encontró perfil para usuario ${userId}, se debe crear antes de hacer análisis`
+        );
+      }
+    } catch (error: any) {
+      this.logger.error(
+        `❌ Error actualizando métricas de perfil para usuario ${userId}: ${error.message}`,
+        error.stack
+      );
+      throw error;
+    }
   }
 }

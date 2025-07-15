@@ -16,7 +16,8 @@ export default withAuth(
         (pathname.startsWith("/dashboard") ||
           pathname.startsWith("/expenses") ||
           pathname.startsWith("/reports") ||
-          pathname.startsWith("/integrations"))
+          pathname.startsWith("/integrations") ||
+          pathname.startsWith("/company-profile"))
       ) {
         return NextResponse.redirect(new URL("/investors", req.url));
       }

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
@@ -14,13 +13,14 @@ import { useUserProfile } from "../../hooks/useUserProfile";
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
 import CSVUploadButton from "../../components/expenses/CSVUploadButton";
 import QuickBooksSyncStatus from "../../components/expenses/QuickBooksSyncStatus";
+import { useToast, ToastContainer } from "../../components/ui/Toast";
 
 // Tipo unificado para gastos
 type UnifiedExpense = QuickBooksExpense | CSVExpense;
 
 export default function ExpensesPage() {
   const { data: session, status } = useSession();
-  const router = useRouter();
+
   const [expenses, setExpenses] = useState<UnifiedExpense[]>([]);
   const [dataSource, setDataSource] = useState<"quickbooks" | "csv" | null>(
     null
@@ -42,14 +42,10 @@ export default function ExpensesPage() {
     analyzeByActivities,
     saveAnalysis,
     loadSavedAnalyses,
-    loadLatestAnalysis,
-    clearState,
   } = useSustainabilityAnalysisByActivities();
 
-  // Redirección temprana si no hay sesión
-  if (!session) {
-    redirect("/auth/login");
-  }
+  // Hook para toasts
+  const { toasts, removeToast, addToast } = useToast();
 
   // Cargar datos desde sessionStorage al iniciar
   useEffect(() => {
@@ -80,6 +76,36 @@ export default function ExpensesPage() {
 
     loadStoredData();
   }, [session]);
+
+  // Verificar autenticación y redirección temprana
+  // Hooks deben ir antes de cualquier return
+  useEffect(() => {
+    if (status !== "loading" && !session) {
+      redirect("/auth/login");
+    }
+  }, [status, session]);
+
+  // Mostrar toast cuando el análisis se complete exitosamente
+  useEffect(() => {
+    if (session && analysisResult && !isAnalyzing && !analysisError) {
+      addToast(
+        "success",
+        `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
+      );
+    }
+  }, [session, analysisResult, isAnalyzing, analysisError, addToast]);
+
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#3E9D0A]"></div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return null;
+  }
 
   // Función para cargar gastos de QuickBooks
   const loadQuickBooksData = async () => {
@@ -132,17 +158,35 @@ export default function ExpensesPage() {
     // Guardar en sessionStorage para persistencia
     sessionStorage.setItem("currentExpenses", JSON.stringify(normalizedData));
     sessionStorage.setItem("currentDataSource", "csv");
+
+    // Mostrar toast de éxito
+    const totalAmount = normalizedData.reduce(
+      (sum, expense) => sum + expense.amount,
+      0
+    );
+    addToast(
+      "success",
+      `Datos CSV cargados exitosamente 📊: ${normalizedData.length} gastos por un total de €${totalAmount.toFixed(2)} listos para analizar`
+    );
   };
 
   // Función para manejar nuevo análisis por actividades
   const handleNewAnalysisByActivities = async () => {
     if (!expenses.length) {
       console.error("❌ No hay gastos para analizar");
+      addToast(
+        "error",
+        "No hay datos. Primero debes cargar gastos para analizar"
+      );
       return;
     }
 
     if (!profile?.euTaxonomyActivities?.length) {
       console.error("❌ No hay actividades económicas configuradas");
+      addToast(
+        "error",
+        "Configuración requerida: Necesitas configurar tus actividades económicas primero"
+      );
       return;
     }
 
@@ -154,26 +198,69 @@ export default function ExpensesPage() {
       totalAmount: expenses.reduce((sum, exp) => sum + exp.amount, 0),
     });
 
+    // Mostrar toast de inicio de análisis
+    addToast(
+      "info",
+      `Iniciando análisis de sostenibilidad 🌱: Analizando ${expenses.length} gastos con ${profile.euTaxonomyActivities.length} actividades económicas según la taxonomía de la UE...`
+    );
+
     const userContext = {
       organizationName: profile.organizationName || "Mi Empresa",
       euTaxonomyActivities: profile.euTaxonomyActivities,
     };
 
-    await analyzeByActivities(expenses, userContext);
+    try {
+      await analyzeByActivities(expenses, userContext);
+
+      // Toast de éxito se mostrará automáticamente cuando analysisResult se actualice
+    } catch (error: any) {
+      addToast(
+        "error",
+        `Error en el análisis: ${error.message || "No se pudo completar el análisis de sostenibilidad"}`
+      );
+    }
   };
 
   // Función para guardar análisis
   const handleSaveAnalysis = async () => {
     if (!analysisResult) {
       console.error("❌ No hay resultado de análisis para guardar");
+      addToast("error", "No hay resultado de análisis para guardar");
       return;
     }
 
-    const savedId = await saveAnalysis(analysisResult);
+    try {
+      const savedId = await saveAnalysis(analysisResult);
 
-    // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
-    if (savedId) {
-      await loadSavedAnalyses(5); // Cargar solo los últimos 5
+      if (savedId) {
+        // Mostrar toast de éxito
+        addToast(
+          "success",
+          `¡Análisis guardado exitosamente! 🎉 El análisis de sostenibilidad con score de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`
+        );
+
+        // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
+        await loadSavedAnalyses(5); // Cargar solo los últimos 5
+
+        // Mostrar información adicional
+        setTimeout(() => {
+          addToast(
+            "info",
+            "Perfil actualizado 🔄: Tu score de sostenibilidad se ha sincronizado con tu perfil de empresa y estará visible para inversionistas."
+          );
+        }, 1500);
+      } else {
+        addToast(
+          "error",
+          "Error al guardar: No se pudo guardar el análisis. Inténtalo de nuevo."
+        );
+      }
+    } catch (error: any) {
+      console.error("Error saving analysis:", error);
+      addToast(
+        "error",
+        `Error al guardar análisis: ${error.message || "Ocurrió un error inesperado. Inténtalo de nuevo."}`
+      );
     }
   };
 
@@ -194,6 +281,11 @@ export default function ExpensesPage() {
     setDataSource(null);
     sessionStorage.removeItem("currentExpenses");
     sessionStorage.removeItem("currentDataSource");
+
+    addToast(
+      "info",
+      "Datos limpiados 🧹: Todos los gastos han sido eliminados. Puedes cargar nuevos datos."
+    );
   };
 
   // Calcular estadísticas básicas
@@ -504,6 +596,9 @@ export default function ExpensesPage() {
           </div>
         )}
       </main>
+
+      {/* Toast Container */}
+      <ToastContainer toasts={toasts} onRemove={removeToast} />
     </div>
   );
 }

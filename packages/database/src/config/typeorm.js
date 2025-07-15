@@ -36,10 +36,25 @@ const {
 let connectionBaseOptions = {};
 
 if (DATABASE_URL) {
-  console.log(`🔗 Using DATABASE_URL connection`);
-  connectionBaseOptions = {
-    url: DATABASE_URL,
-  };
+  const isAwsRds = DATABASE_URL.includes("rds.amazonaws.com");
+
+  if (isAwsRds) {
+    // For AWS RDS, parse URL and use individual parameters to ensure SSL config works
+    console.log(`🔗 AWS RDS detected, using individual connection parameters`);
+    const url = new URL(DATABASE_URL);
+    connectionBaseOptions = {
+      host: url.hostname,
+      port: parseInt(url.port) || 5432,
+      username: url.username,
+      password: url.password,
+      database: url.pathname.slice(1), // Remove leading slash
+    };
+  } else {
+    console.log(`🔗 Using DATABASE_URL connection`);
+    connectionBaseOptions = {
+      url: DATABASE_URL,
+    };
+  }
 } else {
   // Usar variables homologadas
   const host = DB_HOST;
@@ -68,18 +83,21 @@ const config = {
   migrations: [path.join(__dirname, "../migrations/**/*.{ts,js}")],
   synchronize: false, // Should be false for a migration-based workflow
   logging: NODE_ENV === "development" ? ["query", "error"] : ["error"],
-  // Ensure proper SSL configuration for production
-  // Use this if the database requires SSL and you are connecting over the internet
-  // ssl: NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
 
-  // SSL disabled for internal Docker network connections
-  ssl: false,
+  // SSL configuration for AWS RDS
+  ssl:
+    NODE_ENV === "production" ||
+    DATABASE_URL?.includes("rds.amazonaws.com") ||
+    DB_HOST?.includes("rds.amazonaws.com")
+      ? { rejectUnauthorized: false }
+      : false,
 };
 
 console.log(
   `🗄️ TypeORM config loaded for environment: ${NODE_ENV || "development"}`
 );
 console.log(`🔗 Database config: ${DB_USER}@${DB_HOST}:${DB_PORT}/${DB_NAME}`);
+console.log(`🔐 SSL config: ${JSON.stringify(config.ssl)}`);
 
 const AppDataSource = new DataSource(config);
 module.exports = AppDataSource;

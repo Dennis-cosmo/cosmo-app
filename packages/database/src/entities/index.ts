@@ -5,3 +5,5 @@ export * from "./sync-log.entity";
 export * from "./taxonomy-sector.entity";
 export * from "./taxonomy-activity.entity";
 export * from "./sustainability-analysis-result.entity";
+export * from "./company-profile.entity";
+export * from "./investor-interaction.entity";

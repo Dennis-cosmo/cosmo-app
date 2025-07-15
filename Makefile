@@ -182,11 +182,31 @@ docker_reset_dev: ## Reset Docker with volume removal and rebuild
 
 db-migrate: ## Run database migrations
 	@echo "🔄 Running database migrations..."
-	cd packages/database && yarn db:migrate
+	@if docker ps | grep -q "cosmo.*api.*Up"; then \
+		echo "🐳 Using Docker container..."; \
+		docker exec $$(docker ps --filter "name=cosmo.*api" --format "{{.Names}}" | head -1) \
+			sh -c "cd /app/packages/database && yarn build && npx typeorm migration:run -d dist/config/typeorm.js"; \
+	else \
+		echo "🏠 Using local environment..."; \
+		cd packages/database && yarn build && DATABASE_HOST=localhost npx typeorm migration:run -d dist/config/typeorm.js; \
+	fi
+
+db-migrate-local: ## Run database migrations on local environment (requires local postgres)
+	@echo "🔄 Running database migrations on local environment..."
+	cd packages/database && yarn build && DATABASE_HOST=localhost npx typeorm migration:run -d dist/config/typeorm.js
+
+db-migrate-docker: ## Run database migrations in Docker container
+	@echo "🔄 Running database migrations in Docker container..."
+	@if docker ps | grep -q "cosmo.*api.*Up"; then \
+		docker exec $$(docker ps --filter "name=cosmo.*api" --format "{{.Names}}" | head -1) \
+			sh -c "cd /app/packages/database && yarn build && npx typeorm migration:run -d dist/config/typeorm.js"; \
+	else \
+		echo "❌ Docker container not running. Start with: make docker_up_dev"; \
+	fi
 
 db-generate: ## Generate new migration from entity changes
 	@echo "📝 Generating new migration..."
-	cd packages/database && yarn db:generate
+	cd packages/database && yarn db:generate src/migrations/$(name)
 
 db-revert: ## Revert last migration
 	@echo "⏪ Reverting last migration..."

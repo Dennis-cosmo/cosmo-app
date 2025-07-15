@@ -161,7 +161,7 @@ jobs:
             echo "🧹 Force cleaning web and api images..."
             docker images --filter "reference=*web*" --filter "reference=*api*" -q | xargs -r docker rmi -f || echo "ℹ️ No web/api images to remove"
             
-            # Eliminar volúmenes anónimos no utilizados (preservando los nombrados de DB/Redis)
+            # Eliminar volúmenes anónimos no utilizados (preservando los nombrados de Redis)
             echo "🗑️ Cleaning unused anonymous volumes..."
             docker volume prune -f
 
@@ -173,9 +173,9 @@ jobs:
             echo "🚀 Starting services with forced recreation..."
             docker compose -f docker-compose.hetzner.yml up -d --force-recreate web api
             
-            # Asegurar que postgres y redis están corriendo
-            echo "� Ensuring database and cache services are running..."
-            docker compose -f docker-compose.hetzner.yml up -d postgres redis
+            # Iniciar solo Redis si es necesario (ya no postgres)
+            echo "🟢 Ensuring Redis service is running..."
+            docker compose -f docker-compose.hetzner.yml up -d redis
             
             # Finalmente asegurar que nginx está corriendo
             echo "🌐 Starting nginx..."
@@ -185,22 +185,21 @@ jobs:
             echo "⏳ Waiting for services to be ready..."
             sleep 30
             
-            # Ejecutar migraciones de base de datos
+            # Compilar migraciones TypeScript a JavaScript antes de correrlas
+            echo "🛠️ Building database package (migrations)..."
+            cd /app/packages/database && yarn build
+            cd /app
+            
+            # Ejecutar migraciones de base de datos usando archivos JS compilados
             echo "🗄️ Running database migrations..."
-            # Usar el script de migraciones que maneja múltiples métodos
-            if bash scripts/run-migrations.sh; then
+            if node /app/packages/database/node_modules/typeorm/cli.js migration:run -d dist/config/typeorm.js; then
               echo "✅ Database migrations completed successfully"
             else
-              echo "⚠️ Migration script failed, trying synchronize fallback..."
-              # Como último recurso, habilitar synchronize temporalmente
-              echo "ENABLE_DB_SYNC=true" >> .env
-              docker compose -f docker-compose.hetzner.yml restart api
-              sleep 20
-              echo "✅ API restarted with table auto-creation"
-              # Limpiar la variable después de que las tablas se hayan creado
-              sed -i '/ENABLE_DB_SYNC=true/d' .env
-              docker compose -f docker-compose.hetzner.yml restart api
+              echo "⚠️ Migration script failed, manual intervention required."
+              exit 1
             fi
+            sed -i '/ENABLE_DB_SYNC=true/d' .env
+            docker compose -f docker-compose.hetzner.yml restart api
             
             # Verificar estado final
             echo "📊 Final services status:"
@@ -216,6 +215,8 @@ jobs:
             docker compose -f docker-compose.hetzner.yml logs --tail=5 web
             echo "=== API logs ==="
             docker compose -f docker-compose.hetzner.yml logs --tail=5 api
+            echo "=== Nginx logs ==="
+            docker compose -f docker-compose.hetzner.yml logs --tail=5 nginx
           EOF
 
       - name: 🏥 Health Check

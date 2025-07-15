@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useCompanyProfile } from "../../hooks/useCompanyProfile";
+import { Lock, Star } from "lucide-react";
 
 interface CompanyProfileVisibilityButtonProps {
   hasAnalysisData: boolean;
@@ -50,7 +51,9 @@ export const CompanyProfileVisibilityButton: React.FC<
           className={`px-6 py-3 bg-gray-600 text-gray-400 rounded-lg cursor-not-allowed ${className}`}
         >
           <span className="flex items-center gap-2">
-            <span>🔒</span>
+            <span className="mr-2">
+              <Lock className="w-4 h-4 inline" />
+            </span>
             Primero realiza un análisis
           </span>
         </button>
@@ -115,7 +118,9 @@ export const CompanyProfileVisibilityButton: React.FC<
         }`}
       >
         <span className="flex items-center gap-2">
-          <span>🌟</span>
+          <span className="mr-2">
+            <Star className="w-4 h-4 inline" />
+          </span>
           {isToggling ? "Publicando..." : "Compartir con Inversionistas"}
         </span>
       </button>

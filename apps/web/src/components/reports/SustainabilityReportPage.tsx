@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import LogoPrincipal from "../logos/LogoPrincipal";
 import IconPrincipal from "../logos/IconPrincipal";
+import { FileText } from "lucide-react";
 
 interface Report {
   id: string;
@@ -363,7 +364,9 @@ export default function SustainabilityReportPage() {
             </div>
           ) : reports.length === 0 ? (
             <div className="p-8 text-center">
-              <div className="text-6xl mb-4">📄</div>
+              <div className="flex justify-center mb-4">
+                <FileText className="w-16 h-16 text-gray-500" />
+              </div>
               <h3 className="text-xl font-semibold text-white mb-2">
                 No hay reportes aún
               </h3>

@@ -7,6 +7,17 @@ import SearchBar from "@cosmo/web/components/investors/SearchBar";
 import Filters from "@cosmo/web/components/investors/Filters";
 import CompanyCard from "@cosmo/web/components/investors/CompanyCard";
 import { CompanyProfilesGrid } from "@cosmo/web/components/investors/CompanyProfilesGrid";
+import {
+  DollarSign,
+  BarChart3,
+  Building,
+  ClipboardList,
+  TrendingUp,
+  Globe,
+  Zap,
+  Building2,
+  Leaf,
+} from "lucide-react";
 
 // Datos de ejemplo de empresas
 const companies = [
@@ -129,7 +140,7 @@ export default function InvestorsPage() {
           subtitle: `${organizationName} - Dashboard Bancario`,
           description:
             "Explora oportunidades de financiación verde y productos estructurados sostenibles para tu cartera bancaria.",
-          icon: "🏦",
+          icon: <Building2 className="w-8 h-8 text-accent-blue" />,
         };
       case "investment":
         return {
@@ -137,14 +148,14 @@ export default function InvestorsPage() {
           subtitle: `${organizationName} - Portfolio de Inversión`,
           description:
             "Descubre empresas alineadas con los objetivos ESG para construir un portfolio de inversión sostenible.",
-          icon: "📈",
+          icon: <TrendingUp className="w-8 h-8 text-primary-green" />,
         };
       default:
         return {
           title: "Portfolio de Inversión",
           subtitle: "Dashboard de Sostenibilidad",
           description: "Explora oportunidades de inversión sostenible",
-          icon: "🌱",
+          icon: <Leaf className="w-4 h-4" />,
         };
     }
   };
@@ -212,28 +223,28 @@ export default function InvestorsPage() {
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-[#1A1A1A] via-[#2A2A2A] to-[#1A1A1A] p-8 rounded-2xl border border-[#3E9D0A]/20"
+        className="bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 p-8 rounded-2xl border border-border-subtle backdrop-blur-sm"
       >
         <div className="flex items-center gap-4 mb-4">
           <div className="text-4xl">{welcomeData.icon}</div>
           <div>
-            <h1 className="text-3xl font-bold text-[#C6FF00] mb-2">
+            <h1 className="text-3xl font-bold text-primary-green mb-2">
               {welcomeData.title}
             </h1>
-            <h2 className="text-xl text-[#E1E1E1]/80 mb-2">
+            <h2 className="text-xl text-gray-300 mb-2">
               {welcomeData.subtitle}
             </h2>
-            <p className="text-[#E1E1E1]/60">{welcomeData.description}</p>
+            <p className="text-gray-400">{welcomeData.description}</p>
           </div>
         </div>
 
         {/* Información específica del tipo de usuario */}
         {userType === "bank" && (
-          <div className="mt-6 p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
-            <h3 className="text-lg font-semibold text-blue-400 mb-2">
+          <div className="mt-6 p-4 bg-accent-blue-glow rounded-lg border border-accent-blue/30 backdrop-blur-sm">
+            <h3 className="text-lg font-semibold text-accent-blue mb-2">
               Herramientas Bancarias Especializadas
             </h3>
-            <ul className="text-[#E1E1E1]/70 text-sm space-y-1">
+            <ul className="text-gray-300 text-sm space-y-1">
               <li>• Evaluación de riesgo crediticio ESG</li>
               <li>• Productos de financiación verde</li>
               <li>• Cumplimiento regulatorio EU Taxonomy</li>
@@ -243,11 +254,11 @@ export default function InvestorsPage() {
         )}
 
         {userType === "investment" && (
-          <div className="mt-6 p-4 bg-green-500/10 rounded-lg border border-green-500/20">
-            <h3 className="text-lg font-semibold text-green-400 mb-2">
+          <div className="mt-6 p-4 bg-primary-green-glow rounded-lg border border-primary-green/30 backdrop-blur-sm">
+            <h3 className="text-lg font-semibold text-primary-green mb-2">
               Herramientas de Inversión ESG
             </h3>
-            <ul className="text-[#E1E1E1]/70 text-sm space-y-1">
+            <ul className="text-gray-300 text-sm space-y-1">
               <li>• Análisis de impacto ambiental</li>
               <li>• Métricas de sostenibilidad en tiempo real</li>
               <li>• Portfolio de transición energética</li>
@@ -258,7 +269,7 @@ export default function InvestorsPage() {
       </motion.div>
 
       {/* Sección de búsqueda y filtros */}
-      <div className="space-y-4 bg-[#1A1A1A] p-6 rounded-2xl border border-[#3E9D0A]/20">
+      <div className="space-y-4 bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
         <SearchBar value={searchTerm} onChange={setSearchTerm} />
         <Filters
           selectedCountry={selectedCountry}
@@ -279,13 +290,13 @@ export default function InvestorsPage() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="bg-[#1A1A1A] p-6 rounded-2xl border border-[#3E9D0A]/20"
+        className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm"
       >
         <div className="mb-6">
-          <h3 className="text-xl font-bold text-[#C6FF00] mb-2">
+          <h3 className="text-xl font-bold text-primary-green mb-2">
             Empresas Sostenibles Disponibles
           </h3>
-          <p className="text-[#E1E1E1]/60">
+          <p className="text-gray-400">
             Empresas que han compartido su perfil de sostenibilidad con
             inversionistas
           </p>
@@ -321,18 +332,18 @@ export default function InvestorsPage() {
           <motion.div
             key={index}
             whileHover={{ scale: 1.02 }}
-            className="bg-[#1A1A1A] rounded-2xl p-6 text-center border border-[#3E9D0A]/20"
+            className="bg-gray-950 rounded-2xl p-6 text-center border border-border-subtle backdrop-blur-sm hover:border-primary-green/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary-green-glow"
           >
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.7 + index * 0.1 }}
-              className="text-3xl font-bold text-[#C6FF00] mb-2"
+              className="text-3xl font-bold text-primary-green mb-2"
             >
               {stat.value}
             </motion.div>
-            <div className="text-[#E1E1E1] font-medium mb-1">{stat.label}</div>
-            <div className="text-[#E1E1E1]/60 text-sm">{stat.description}</div>
+            <div className="text-white font-medium mb-1">{stat.label}</div>
+            <div className="text-gray-400 text-sm">{stat.description}</div>
           </motion.div>
         ))}
       </motion.div>
@@ -342,9 +353,9 @@ export default function InvestorsPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
-        className="bg-[#1A1A1A] rounded-2xl p-6 border border-[#3E9D0A]/20"
+        className="bg-gray-950 rounded-2xl p-6 border border-border-subtle backdrop-blur-sm"
       >
-        <h3 className="text-xl font-bold text-[#C6FF00] mb-4">
+        <h3 className="text-xl font-bold text-primary-green mb-4">
           {userType === "bank"
             ? "Herramientas Bancarias"
             : "Herramientas de Inversión"}
@@ -352,39 +363,55 @@ export default function InvestorsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {userType === "bank" ? (
             <>
-              <button className="bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 text-blue-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">💰</div>
+              <button className="bg-accent-blue-glow hover:bg-accent-blue/30 border border-accent-blue/30 text-accent-blue p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-accent-blue-glow">
+                <div className="flex justify-center mb-2">
+                  <DollarSign className="w-6 h-6" />
+                </div>
                 <div className="font-medium">Préstamos Verdes</div>
               </button>
-              <button className="bg-green-500/20 hover:bg-green-500/30 border border-green-500/30 text-green-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">📊</div>
+              <button className="bg-primary-green-glow hover:bg-primary-green/30 border border-primary-green/30 text-primary-green p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-primary-green-glow">
+                <div className="flex justify-center mb-2">
+                  <BarChart3 className="w-6 h-6" />
+                </div>
                 <div className="font-medium">Risk Assessment</div>
               </button>
-              <button className="bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-purple-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">🏛️</div>
+              <button className="bg-warning-yellow/20 hover:bg-warning-yellow/30 border border-warning-yellow/30 text-warning-yellow p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-warning-yellow/50">
+                <div className="flex justify-center mb-2">
+                  <Building className="w-6 h-6" />
+                </div>
                 <div className="font-medium">Bonos Sostenibles</div>
               </button>
-              <button className="bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/30 text-orange-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">📋</div>
+              <button className="bg-accent-blue-glow hover:bg-accent-blue/30 border border-accent-blue/30 text-accent-blue-light p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-accent-blue-glow">
+                <div className="flex justify-center mb-2">
+                  <ClipboardList className="w-6 h-6" />
+                </div>
                 <div className="font-medium">Compliance EU</div>
               </button>
             </>
           ) : (
             <>
-              <button className="bg-green-500/20 hover:bg-green-500/30 border border-green-500/30 text-green-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">📈</div>
+              <button className="bg-primary-green-glow hover:bg-primary-green/30 border border-primary-green/30 text-primary-green p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-primary-green-glow">
+                <div className="flex justify-center mb-2">
+                  <TrendingUp className="w-6 h-6" />
+                </div>
                 <div className="font-medium">Portfolio Builder</div>
               </button>
-              <button className="bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 text-blue-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">🌍</div>
+              <button className="bg-accent-blue-glow hover:bg-accent-blue/30 border border-accent-blue/30 text-accent-blue p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-accent-blue-glow">
+                <div className="flex justify-center mb-2">
+                  <Globe className="w-6 h-6" />
+                </div>
                 <div className="font-medium">Impact Analysis</div>
               </button>
-              <button className="bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-purple-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">⚡</div>
+              <button className="bg-warning-yellow/20 hover:bg-warning-yellow/30 border border-warning-yellow/30 text-warning-yellow p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-warning-yellow/50">
+                <div className="flex justify-center mb-2">
+                  <Zap className="w-6 h-6" />
+                </div>
                 <div className="font-medium">ESG Screening</div>
               </button>
-              <button className="bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/30 text-orange-400 p-4 rounded-lg transition-all duration-200">
-                <div className="text-2xl mb-2">📊</div>
+              <button className="bg-accent-blue-glow hover:bg-accent-blue/30 border border-accent-blue/30 text-accent-blue-light p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-accent-blue-glow">
+                <div className="flex justify-center mb-2">
+                  <BarChart3 className="w-6 h-6" />
+                </div>
                 <div className="font-medium">Risk Monitor</div>
               </button>
             </>

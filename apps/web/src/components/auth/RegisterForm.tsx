@@ -24,6 +24,8 @@ import {
   createRegisterSchema,
   urlValidator,
 } from "./validations/register-schema";
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle, XCircle, Search, Eye, EyeOff } from "lucide-react";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -2235,7 +2237,7 @@ export default function RegisterForm() {
                       "✅ Validación completa exitosa:",
                       validatedData
                     );
-                    alert("✅ Formulario válido - sin errores");
+                    alert("✓ Formulario válido - sin errores");
                   } catch (error) {
                     if (error instanceof z.ZodError) {
                       console.error("❌ Errores encontrados:");
@@ -2253,7 +2255,8 @@ export default function RegisterForm() {
                 }}
                 className="px-3 py-1 text-xs bg-purple-900/20 text-purple-300 border border-purple-700/30 rounded hover:bg-purple-800/30 transition-colors duration-200"
               >
-                🔍 Validar formulario completo (Debug)
+                <Search className="w-4 h-4 inline mr-2" />
+                Validar formulario completo (Debug)
               </button>
             </div>
           )}
@@ -2325,8 +2328,9 @@ export default function RegisterForm() {
           {process.env.NODE_ENV === "development" && (
             <div className="mt-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg backdrop-blur-sm">
               <details className="text-xs">
-                <summary className="text-blue-300 font-medium cursor-pointer">
-                  🔍 Información de depuración (solo en desarrollo)
+                <summary className="cursor-pointer text-blue-400 hover:text-blue-300 select-none">
+                  <Search className="w-4 h-4 inline mr-2" />
+                  Información de depuración (solo en desarrollo)
                 </summary>
                 <div className="mt-2 space-y-2 text-blue-200">
                   <div>
@@ -2347,11 +2351,19 @@ export default function RegisterForm() {
                   </div>
                   <div>
                     <strong className="text-blue-100">acceptTerms:</strong>
-                    {formData.acceptTerms ? "✅" : "❌"}
+                    {formData.acceptTerms ? (
+                      <CheckCircle className="w-4 h-4 text-green-500 inline" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-red-500 inline" />
+                    )}
                   </div>
                   <div>
                     <strong className="text-blue-100">acceptPrivacy:</strong>
-                    {formData.acceptPrivacy ? "✅" : "❌"}
+                    {formData.acceptPrivacy ? (
+                      <CheckCircle className="w-4 h-4 text-green-500 inline" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-red-500 inline" />
+                    )}
                   </div>
                   <div>
                     <strong className="text-blue-100">organizationName:</strong>

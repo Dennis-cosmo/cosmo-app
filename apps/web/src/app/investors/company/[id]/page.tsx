@@ -4,6 +4,17 @@ import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useParams } from "next/navigation";
 import { motion } from "framer-motion";
+import {
+  Star,
+  TrendingUp,
+  Leaf,
+  Building2,
+  BarChart3,
+  Rocket,
+  Globe,
+  MessageCircle,
+  FileText,
+} from "lucide-react";
 
 interface CompanyProfile {
   id: string;
@@ -196,127 +207,186 @@ export default function CompanyDetailPage() {
       return {
         label: "Sin evaluar",
         color: "gray",
-        icon: "⚪",
+        icon: <Building2 className="w-4 h-4" />,
         bgColor: "bg-gray-500",
       };
     if (numericScore >= 85)
       return {
         label: "Líder ESG",
         color: "emerald",
-        icon: "🌟",
+        icon: <Star className="w-4 h-4" />,
         bgColor: "bg-emerald-500",
       };
     if (numericScore >= 70)
       return {
         label: "Excelente",
         color: "green",
-        icon: "🟢",
+        icon: <Leaf className="w-4 h-4" />,
         bgColor: "bg-green-500",
       };
     if (numericScore >= 55)
       return {
         label: "Bueno",
         color: "yellow",
-        icon: "🟡",
+        icon: <TrendingUp className="w-4 h-4" />,
         bgColor: "bg-yellow-500",
       };
     if (numericScore >= 40)
       return {
         label: "En desarrollo",
         color: "orange",
-        icon: "🟠",
+        icon: <BarChart3 className="w-4 h-4" />,
         bgColor: "bg-orange-500",
       };
     return {
       label: "Inicial",
       color: "red",
-      icon: "🔴",
+      icon: <Building2 className="w-4 h-4" />,
       bgColor: "bg-red-500",
+    };
+  };
+
+  const getESGBadge = (score: number) => {
+    if (score >= 80)
+      return {
+        label: "Líder ESG",
+        color: "emerald",
+        icon: <Star className="w-4 h-4" />,
+      };
+    if (score >= 70)
+      return {
+        label: "Fuerte ESG",
+        color: "green",
+        icon: <Leaf className="w-4 h-4" />,
+      };
+    if (score >= 60)
+      return {
+        label: "Moderado ESG",
+        color: "yellow",
+        icon: <TrendingUp className="w-4 h-4" />,
+      };
+    if (score >= 40)
+      return {
+        label: "Básico ESG",
+        color: "orange",
+        icon: <BarChart3 className="w-4 h-4" />,
+      };
+    return {
+      label: "Emergente ESG",
+      color: "red",
+      icon: <Building2 className="w-4 h-4" />,
     };
   };
 
   const getMaturityDisplay = (level: string) => {
     const maturityMap: Record<
       string,
-      { label: string; description: string; icon: string }
+      { label: string; description: string; icon: React.ReactNode }
     > = {
       leader: {
         label: "Líder del Sector",
-        description: "Referente en sostenibilidad con prácticas avanzadas",
-        icon: "👑",
+        description: "Referente en sostenibilidad",
+        icon: <Star className="w-4 h-4" />,
       },
       advanced: {
         label: "Avanzado",
-        description: "Prácticas consolidadas y procesos maduros",
-        icon: "⭐",
+        description: "Prácticas consolidadas",
+        icon: <TrendingUp className="w-4 h-4" />,
       },
       intermediate: {
         label: "En Crecimiento",
-        description: "Implementando mejoras y desarrollando capacidades",
-        icon: "📈",
+        description: "Implementando mejoras",
+        icon: <Leaf className="w-4 h-4" />,
       },
       developing: {
         label: "Emergente",
-        description: "Iniciando transformación hacia sostenibilidad",
-        icon: "🌱",
+        description: "Iniciando transformación",
+        icon: <Rocket className="w-4 h-4" />,
       },
       beginner: {
         label: "Potencial",
-        description: "Gran oportunidad de desarrollo sostenible",
-        icon: "💎",
+        description: "Oportunidad de desarrollo",
+        icon: <Building2 className="w-4 h-4" />,
       },
     };
-    return maturityMap[level.toLowerCase()] || maturityMap.beginner;
+    return maturityMap[level] || maturityMap.beginner;
   };
 
   const getInvestmentStageDisplay = (stage?: string) => {
     const stageMap: Record<
       string,
-      { label: string; description: string; badge: string; risk: string }
+      {
+        label: string;
+        badge: React.ReactNode;
+        description?: string;
+        risk?: string;
+      }
     > = {
       bootstrap: {
         label: "Autofinanciada",
-        description: "Empresa autosuficiente con crecimiento orgánico",
-        badge: "🏃‍♂️ Bootstrap",
-        risk: "Medio-Alto",
+        badge: (
+          <>
+            <Leaf className="w-4 h-4 inline mr-1" /> Bootstrap
+          </>
+        ),
       },
       seed: {
         label: "Semilla",
-        description: "Etapa inicial con producto validado",
-        badge: "🌱 Seed",
-        risk: "Alto",
+        badge: (
+          <>
+            <Leaf className="w-4 h-4 inline mr-1" /> Seed
+          </>
+        ),
       },
       "series-a": {
         label: "Serie A",
-        description: "Crecimiento acelerado y escalabilidad demostrada",
-        badge: "🚀 Serie A",
-        risk: "Medio",
+        badge: (
+          <>
+            <Rocket className="w-4 h-4 inline mr-1" /> Serie A
+          </>
+        ),
       },
       "series-b": {
         label: "Serie B",
-        description: "Expansión de mercado y optimización operacional",
-        badge: "📈 Serie B",
-        risk: "Medio-Bajo",
+        badge: (
+          <>
+            <TrendingUp className="w-4 h-4 inline mr-1" /> Serie B
+          </>
+        ),
       },
       "series-c": {
         label: "Serie C+",
-        description: "Madurez comercial y preparación para salida",
-        badge: "🔥 Serie C+",
-        risk: "Bajo",
+        badge: (
+          <>
+            <TrendingUp className="w-4 h-4 inline mr-1" /> Serie C+
+          </>
+        ),
       },
       ipo: {
         label: "Cotizada",
-        description: "Empresa pública con transparencia regulatoria",
-        badge: "📊 Público",
-        risk: "Bajo",
+        badge: (
+          <>
+            <BarChart3 className="w-4 h-4 inline mr-1" /> Público
+          </>
+        ),
+      },
+      acquired: {
+        label: "Adquirida",
+        badge: (
+          <>
+            <Building2 className="w-4 h-4 inline mr-1" /> M&A
+          </>
+        ),
       },
     };
     return (
       stageMap[stage || ""] || {
-        label: "Privada",
-        description: "Información de etapa no especificada",
-        badge: "💼 Privada",
-        risk: "Variable",
+        label: "No especificado",
+        badge: (
+          <>
+            <Building2 className="w-4 h-4 inline mr-1" /> Privada
+          </>
+        ),
       }
     );
   };
@@ -389,24 +459,49 @@ export default function CompanyDetailPage() {
   const getCountryInfo = (country?: string) => {
     const countryMap: Record<
       string,
-      { flag: string; name: string; market: string }
+      { name: string; flag: React.ReactNode; market?: string }
     > = {
-      spain: { flag: "🇪🇸", name: "España", market: "Mercado sólido EU" },
-      france: { flag: "🇫🇷", name: "Francia", market: "Hub financiero EU" },
-      germany: { flag: "🇩🇪", name: "Alemania", market: "Motor económico EU" },
-      italy: { flag: "🇮🇹", name: "Italia", market: "Innovación mediterránea" },
-      portugal: { flag: "🇵🇹", name: "Portugal", market: "Gateway atlántico" },
+      spain: {
+        name: "España",
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
+      },
+      france: {
+        name: "Francia",
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
+      },
+      germany: {
+        name: "Alemania",
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
+      },
+      italy: {
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
+        name: "Italia",
+        market: "Innovación mediterránea",
+      },
+      portugal: {
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
+        name: "Portugal",
+        market: "Gateway atlántico",
+      },
       netherlands: {
-        flag: "🇳🇱",
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
         name: "Países Bajos",
         market: "Hub logístico EU",
       },
-      colombia: { flag: "🇨🇴", name: "Colombia", market: "Gateway LATAM" },
-      mexico: { flag: "🇲🇽", name: "México", market: "Mercado NAFTA" },
+      colombia: {
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
+        name: "Colombia",
+        market: "Gateway LATAM",
+      },
+      mexico: {
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
+        name: "México",
+        market: "Mercado NAFTA",
+      },
     };
     return (
       countryMap[country || ""] || {
-        flag: "🌍",
+        flag: <Globe className="w-5 h-5 text-gray-400" />,
         name: country || "Global",
         market: "Mercado internacional",
       }
@@ -450,7 +545,9 @@ export default function CompanyDetailPage() {
     return (
       <div className="min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center">
         <div className="text-center">
-          <div className="text-6xl mb-4">🏢</div>
+          <div className="flex justify-center mb-4">
+            <Building2 className="w-16 h-16 text-gray-500" />
+          </div>
           <h2 className="text-2xl font-bold mb-2">Empresa no encontrada</h2>
           <p className="text-gray-400 mb-6">
             La empresa que buscas no está disponible
@@ -569,13 +666,19 @@ export default function CompanyDetailPage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-400">📊 Análisis</span>
+                <span className="text-gray-400 flex items-center gap-1">
+                  <BarChart3 className="w-4 h-4" />
+                  Análisis
+                </span>
                 <span className="text-white font-medium">
                   {profile.totalAnalysesCompleted || 0}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-400">💬 Consultas</span>
+                <span className="text-gray-400 flex items-center gap-1">
+                  <MessageCircle className="w-4 h-4" />
+                  Consultas
+                </span>
                 <span className="text-white font-medium">
                   {profile.inquiriesCount}
                 </span>
@@ -742,11 +845,13 @@ export default function CompanyDetailPage() {
             onClick={() => setShowInquiryForm(true)}
             className="flex-1 px-6 py-4 bg-[#3E9D0A] text-white rounded-xl hover:bg-[#4BAE0C] transition-colors font-medium"
           >
-            💬 Enviar Consulta de Inversión
+            <MessageCircle className="w-5 h-5 inline mr-2" />
+            Enviar Consulta de Inversión
           </button>
 
           <button className="px-6 py-4 bg-gray-700 text-white rounded-xl hover:bg-gray-600 transition-colors">
-            📄 Solicitar Due Diligence
+            <FileText className="w-5 h-5 inline mr-2" />
+            Solicitar Due Diligence
           </button>
 
           <button

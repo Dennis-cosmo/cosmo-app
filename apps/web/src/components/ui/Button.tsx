@@ -35,16 +35,16 @@ const getButtonClasses = (
   const baseClasses =
     "inline-flex items-center justify-center font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden";
 
-  // Variantes de estilo
+  // Variantes de estilo - Nueva paleta futurista
   const variantClasses = {
     primary:
-      "bg-eco-green hover:bg-emerald-400 text-black hover:text-black font-medium hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 focus:ring-emerald-500/30",
+      "bg-primary-green hover:bg-primary-green-hover text-black hover:text-black font-medium hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 focus:ring-primary-green/30 shadow-lg shadow-primary-green-glow hover:shadow-primary-green-glow",
     secondary:
-      "bg-transparent border-2 border-emerald-400/50 hover:border-emerald-400 hover:bg-emerald-400/10 text-emerald-400 hover:text-emerald-300 hover:shadow-lg hover:shadow-emerald-500/20 hover:scale-105 disabled:hover:scale-100 focus:ring-emerald-500/30",
+      "bg-transparent border-2 border-border-strong hover:border-primary-green hover:bg-primary-green-glow text-white hover:text-primary-green hover:shadow-lg hover:shadow-primary-green-glow hover:scale-105 disabled:hover:scale-100 focus:ring-primary-green/30 backdrop-blur-sm",
     ghost:
-      "bg-transparent hover:bg-emerald-500/10 text-emerald-400 hover:text-emerald-300 border-none focus:ring-emerald-500/30",
+      "bg-transparent hover:bg-glass-effect text-gray-300 hover:text-white border-none focus:ring-primary-green/30",
     destructive:
-      "bg-gradient-to-r from-red-500 to-red-400 hover:from-red-400 hover:to-red-300 text-white font-semibold shadow-lg hover:shadow-red-500/25 hover:scale-105 disabled:hover:scale-100 focus:ring-red-500/30",
+      "bg-gradient-to-r from-error-red to-error-red-dark hover:from-error-red-dark hover:to-error-red text-white font-semibold shadow-lg hover:shadow-error-red/25 hover:scale-105 disabled:hover:scale-100 focus:ring-error-red/30",
   };
 
   // Tamaños

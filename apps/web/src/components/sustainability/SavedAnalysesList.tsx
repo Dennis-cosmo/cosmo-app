@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { SavedAnalysisResult } from "../../hooks/useSustainabilityAnalysisByActivities";
+import { BarChart3 } from "lucide-react";
 
 interface SavedAnalysesListProps {
   analyses: SavedAnalysisResult[];
@@ -118,8 +119,9 @@ export const SavedAnalysesList: React.FC<SavedAnalysesListProps> = ({
   return (
     <div className="bg-[#1A1A1A] p-6 rounded-lg border border-[#3E9D0A]/20">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-xl font-semibold text-white">
-          📊 Análisis Guardados
+        <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+          <BarChart3 className="w-6 h-6 text-primary-green" />
+          Análisis Guardados
         </h3>
         <div className="flex items-center gap-3">
           <span className="text-sm text-gray-400">

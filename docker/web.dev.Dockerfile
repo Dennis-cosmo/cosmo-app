@@ -19,6 +19,9 @@ RUN mkdir -p apps/api/src apps/web/src packages/shared/src packages/database/src
 # Instalar todas las dependencias del monorepo
 RUN yarn install --frozen-lockfile
 
+# Copiar todo el código fuente después de instalar dependencias
+COPY . .
+
 # Puerto para Next.js
 EXPOSE 3000
 

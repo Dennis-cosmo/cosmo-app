@@ -18,6 +18,7 @@ import * as bcryptjs from "bcryptjs";
 import { ConfigService } from "@nestjs/config";
 import { createHash } from "crypto";
 import { RegistrationType } from "../common";
+import { EmailService } from "../common/services/email.service";
 
 // Definir tipo para los datos extendidos
 type ExtendedUser = any;
@@ -53,7 +54,8 @@ export class AuthService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
-    private configService: ConfigService
+    private configService: ConfigService,
+    private emailService: EmailService
   ) {}
 
   async validateUser(email: string, password: string): Promise<any> {
@@ -111,6 +113,16 @@ export class AuthService {
           user.status === "suspended"
             ? "Tu cuenta ha sido suspendida. Contacta con soporte."
             : "Tu cuenta no está activa."
+        );
+      }
+
+      // Verificar si el email está verificado
+      if (!user.emailVerified) {
+        this.logger.warn(
+          `Intento de login con email no verificado: ${normalizedEmail}`
+        );
+        throw new UnauthorizedException(
+          "Debes verificar tu email antes de iniciar sesión. Revisa tu bandeja de entrada o solicita un nuevo enlace de verificación."
         );
       }
 
@@ -375,7 +387,12 @@ export class AuthService {
         );
 
         // Enviar email de verificación
-        this.sendVerificationEmail(savedUser.email, verificationToken);
+        await this.sendVerificationEmail(
+          savedUser.email,
+          savedUser.firstName || "Usuario",
+          verificationToken,
+          savedUser.organizationName
+        );
 
         // Devolver el usuario creado (sin la contraseña)
         const { passwordHash: _, ...result } = savedUser;
@@ -613,6 +630,21 @@ export class AuthService {
         [user.id]
       );
 
+      // Enviar email de bienvenida tras verificar exitosamente
+      try {
+        await this.emailService.sendWelcomeEmail(
+          user.email,
+          user.firstName || "Usuario",
+          user.organizationName
+        );
+      } catch (emailError) {
+        this.logger.warn(
+          `No se pudo enviar email de bienvenida a ${user.email}:`,
+          emailError
+        );
+        // No fallar la verificación por un problema de email
+      }
+
       return { success: true, message: "Email verificado correctamente" };
     } catch (error) {
       if (error instanceof BadRequestException) {
@@ -622,6 +654,66 @@ export class AuthService {
         `Error al verificar email: ${error instanceof Error ? error.message : String(error)}`
       );
       throw new BadRequestException("Error al verificar email");
+    }
+  }
+
+  /**
+   * Reenvía el email de verificación para un usuario
+   */
+  async resendVerificationEmail(email: string) {
+    try {
+      // Buscar usuario por email
+      const user = await this.usersRepository.findOne({
+        where: { email: email.toLowerCase().trim() },
+      });
+
+      if (!user) {
+        // Por seguridad, no revelamos si el email existe o no
+        return {
+          success: true,
+          message:
+            "Si el email existe en nuestro sistema, se ha enviado un nuevo enlace de verificación",
+        };
+      }
+
+      // Verificar si ya está verificado
+      if (user.emailVerified) {
+        throw new BadRequestException("Este email ya ha sido verificado");
+      }
+
+      // Generar nuevo token de verificación
+      const verificationToken = crypto.randomBytes(32).toString("hex");
+      const verificationTokenExpiry = new Date();
+      verificationTokenExpiry.setHours(verificationTokenExpiry.getHours() + 24);
+
+      // Actualizar token en la base de datos
+      await this.usersRepository.query(
+        `UPDATE users SET "verificationToken" = $1, "verificationTokenExpiry" = $2 WHERE id = $3`,
+        [verificationToken, verificationTokenExpiry, user.id]
+      );
+
+      // Enviar nuevo email de verificación
+      await this.sendVerificationEmail(
+        user.email,
+        user.firstName || "Usuario",
+        verificationToken,
+        user.organizationName
+      );
+
+      this.logger.log(`✅ Email de verificación reenviado a ${email}`);
+
+      return {
+        success: true,
+        message: "Se ha enviado un nuevo enlace de verificación a tu email",
+      };
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      this.logger.error(
+        `Error al reenviar email de verificación: ${error instanceof Error ? error.message : String(error)}`
+      );
+      throw new BadRequestException("Error al reenviar email de verificación");
     }
   }
 
@@ -663,20 +755,35 @@ export class AuthService {
     }
   }
 
-  // Este método enviaría el email de verificación (implementación básica)
-  private async sendVerificationEmail(email: string, token: string) {
+  // Enviar email de verificación usando EmailService
+  private async sendVerificationEmail(
+    email: string,
+    firstName: string,
+    token: string,
+    organizationName?: string
+  ) {
     const verificationUrl = `${this.configService.get("FRONTEND_URL")}/auth/verify-email?token=${token}`;
 
-    this.logger.log(`
-      ==========================================
-      Email de verificación
-      ------------------------------------------
-      Para: ${email}
-      Enlace: ${verificationUrl}
-      ==========================================
-    `);
+    try {
+      const emailSent = await this.emailService.sendVerificationEmail({
+        to: email,
+        firstName,
+        verificationUrl,
+        organizationName,
+      });
 
-    // Aquí se implementaría el envío real de emails
-    // utilizando servicios como SendGrid, Mailgun, etc.
+      if (emailSent) {
+        this.logger.log(`✅ Email de verificación enviado a ${email}`);
+      } else {
+        this.logger.warn(
+          `⚠️ No se pudo enviar email de verificación a ${email}`
+        );
+      }
+    } catch (error) {
+      this.logger.error(
+        `❌ Error enviando email de verificación a ${email}:`,
+        error
+      );
+    }
   }
 }

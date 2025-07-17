@@ -70,11 +70,11 @@ export default function CachedExpensesList({
     <div>
       {/* Aviso de fuente de datos */}
       {isRealData ? (
-        <div className="bg-[#3E9D0A]/10 border border-[#3E9D0A] rounded-lg p-4 mb-8">
+        <div className="bg-primary-green-glow border border-primary-green/30 rounded-lg p-4 mb-8 backdrop-blur-sm">
           <div className="flex">
             <div className="flex-shrink-0">
               <svg
-                className="h-5 w-5 text-[#C6FF00]"
+                className="h-5 w-5 text-primary-green"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
@@ -87,10 +87,10 @@ export default function CachedExpensesList({
               </svg>
             </div>
             <div className="ml-3">
-              <h3 className="text-sm font-medium text-[#C6FF00]">
+              <h3 className="text-sm font-medium text-primary-green">
                 Datos sincronizados en memoria
               </h3>
-              <div className="mt-2 text-sm text-[#E1E1E1]">
+              <div className="mt-2 text-sm text-gray-300">
                 <p>
                   Mostrando datos cacheados desde QuickBooks. Estos datos se
                   mantienen en memoria mientras navegas por la aplicación, sin
@@ -101,11 +101,11 @@ export default function CachedExpensesList({
           </div>
         </div>
       ) : (
-        <div className="bg-[#3E9D0A]/5 border border-[#3E9D0A]/20 rounded-lg p-4 mb-8">
+        <div className="bg-primary-green-glow border border-primary-green/30 rounded-lg p-4 mb-8 backdrop-blur-sm">
           <div className="flex">
             <div className="flex-shrink-0">
               <svg
-                className="h-5 w-5 text-[#C6FF00]"
+                className="h-5 w-5 text-primary-green"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
@@ -118,23 +118,23 @@ export default function CachedExpensesList({
               </svg>
             </div>
             <div className="ml-3">
-              <h3 className="text-sm font-medium text-[#C6FF00]">
+              <h3 className="text-sm font-medium text-primary-green">
                 Datos Cargados desde QuickBooks
               </h3>
-              <div className="mt-2 text-sm text-[#E1E1E1]"></div>
+              <div className="mt-2 text-sm text-gray-300"></div>
             </div>
           </div>
         </div>
       )}
 
       {/* Filtros */}
-      <div className="mb-8 bg-[#1A1A1A] shadow overflow-hidden rounded-lg border border-[#3E9D0A]/20">
+      <div className="mb-8 bg-gray-950 shadow overflow-hidden rounded-lg border border-border-subtle backdrop-blur-sm">
         <div className="px-4 py-5 sm:p-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="search"
-                className="block text-sm font-medium text-[#E1E1E1]"
+                className="block text-sm font-medium text-gray-300"
               >
                 Buscar
               </label>
@@ -144,9 +144,9 @@ export default function CachedExpensesList({
                 id="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="mt-1 block w-full border border-[#3E9D0A]/20 rounded-md shadow-sm py-2 px-3 
-                         focus:outline-none focus:ring-[#3E9D0A] focus:border-[#3E9D0A] 
-                         bg-black/30 text-[#E1E1E1] placeholder-[#E1E1E1]/40"
+                className="mt-1 block w-full border border-border-subtle rounded-md shadow-sm py-2 px-3 
+                         focus:outline-none focus:ring-primary-green focus:border-primary-green 
+                         bg-gray-900/80 text-white placeholder-gray-400 backdrop-blur-sm transition-all duration-200"
                 placeholder="Buscar por descripción, proveedor..."
               />
             </div>
@@ -154,7 +154,7 @@ export default function CachedExpensesList({
             <div>
               <label
                 htmlFor="category"
-                className="block text-sm font-medium text-[#E1E1E1]"
+                className="block text-sm font-medium text-gray-300"
               >
                 Categoría
               </label>
@@ -163,9 +163,9 @@ export default function CachedExpensesList({
                 name="category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="mt-1 block w-full border border-[#3E9D0A]/20 rounded-md shadow-sm py-2 px-3 
-                         focus:outline-none focus:ring-[#3E9D0A] focus:border-[#3E9D0A] 
-                         bg-black/30 text-[#E1E1E1]"
+                className="mt-1 block w-full border border-border-subtle rounded-md shadow-sm py-2 px-3 
+                         focus:outline-none focus:ring-primary-green focus:border-primary-green 
+                         bg-gray-900/80 text-white backdrop-blur-sm transition-all duration-200"
               >
                 <option value="all">Todas las categorías</option>
                 {categories.map((category, index) => (
@@ -179,7 +179,7 @@ export default function CachedExpensesList({
             <div>
               <label
                 htmlFor="vendor"
-                className="block text-sm font-medium text-[#E1E1E1]"
+                className="block text-sm font-medium text-gray-300"
               >
                 Proveedor
               </label>
@@ -188,9 +188,9 @@ export default function CachedExpensesList({
                 name="vendor"
                 value={vendorFilter}
                 onChange={(e) => setVendorFilter(e.target.value)}
-                className="mt-1 block w-full border border-[#3E9D0A]/20 rounded-md shadow-sm py-2 px-3 
-                         focus:outline-none focus:ring-[#3E9D0A] focus:border-[#3E9D0A] 
-                         bg-black/30 text-[#E1E1E1]"
+                className="mt-1 block w-full border border-border-subtle rounded-md shadow-sm py-2 px-3 
+                         focus:outline-none focus:ring-primary-green focus:border-primary-green 
+                         bg-gray-900/80 text-white backdrop-blur-sm transition-all duration-200"
               >
                 <option value="all">Todos los proveedores</option>
                 {vendors.map((vendor, index) => (
@@ -208,68 +208,71 @@ export default function CachedExpensesList({
       <div className="flex flex-col">
         <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-            <div className="shadow overflow-hidden border border-[#3E9D0A]/20 sm:rounded-lg">
-              <table className="min-w-full divide-y divide-[#3E9D0A]/20">
-                <thead className="bg-[#1A1A1A]">
+            <div className="shadow overflow-hidden border border-border-subtle sm:rounded-lg backdrop-blur-sm">
+              <table className="min-w-full divide-y divide-border-subtle">
+                <thead className="bg-gray-950">
                   <tr>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-[#E1E1E1] uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
                     >
                       Fecha
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-[#E1E1E1] uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
                     >
                       Descripción
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-[#E1E1E1] uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
                     >
                       Importe
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-[#E1E1E1] uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
                     >
                       Categoría
                     </th>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-[#E1E1E1] uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider"
                     >
                       Proveedor
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-[#1A1A1A] divide-y divide-[#3E9D0A]/20">
+                <tbody className="bg-gray-900 divide-y divide-border-subtle">
                   {filteredExpenses.length === 0 ? (
                     <tr>
                       <td
                         colSpan={5}
-                        className="px-6 py-4 whitespace-nowrap text-sm text-[#E1E1E1]/60 text-center"
+                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-400 text-center"
                       >
                         No se encontraron gastos con los filtros aplicados
                       </td>
                     </tr>
                   ) : (
                     filteredExpenses.map((expense) => (
-                      <tr key={expense.id} className="hover:bg-[#3E9D0A]/5">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#E1E1E1]">
+                      <tr
+                        key={expense.id}
+                        className="hover:bg-primary-green-glow hover:border-primary-green/30 transition-all duration-200"
+                      >
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                           {new Date(expense.date).toLocaleDateString()}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#C6FF00]">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary-green">
                           {expense.description}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#E1E1E1]">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
                           {expense.currency} {expense.amount.toFixed(2)}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#E1E1E1]">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                           {expense.category || "Sin categoría"}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#E1E1E1]">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                           {expense.vendor || "No especificado"}
                         </td>
                       </tr>

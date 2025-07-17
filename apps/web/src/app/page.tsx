@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import LogoPrincipal from "../components/logos/LogoPrincipal";
 import { Button } from "../components/ui/Button";
 import { useTranslation } from "../hooks/useTranslation";
@@ -14,6 +14,76 @@ export default function Home() {
   const [leadError, setLeadError] = useState<string>("");
   const [showToast, setShowToast] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Scroll state for animations
+  const [scrollY, setScrollY] = useState(0);
+  const [activeSection, setActiveSection] = useState(0);
+
+  // Section refs for intersection observer
+  const heroRef = useRef<HTMLElement>(null);
+  const solutionsRef = useRef<HTMLElement>(null);
+  const trackingRef = useRef<HTMLElement>(null);
+  const valuesRef = useRef<HTMLElement>(null);
+  const segmentsRef = useRef<HTMLElement>(null);
+  const aboutRef = useRef<HTMLElement>(null);
+  const ctaRef = useRef<HTMLElement>(null);
+  const contactRef = useRef<HTMLElement>(null);
+
+  // Scroll event handler with throttling
+  useEffect(() => {
+    let ticking = false;
+
+    const updateScrollY = () => {
+      setScrollY(window.scrollY);
+      ticking = false;
+    };
+
+    const requestTick = () => {
+      if (!ticking) {
+        requestAnimationFrame(updateScrollY);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", requestTick);
+    return () => window.removeEventListener("scroll", requestTick);
+  }, []);
+
+  // Intersection Observer for section detection
+  useEffect(() => {
+    const sections = [
+      heroRef,
+      solutionsRef,
+      trackingRef,
+      valuesRef,
+      segmentsRef,
+      aboutRef,
+      ctaRef,
+      contactRef,
+    ];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = sections.findIndex(
+              (ref) => ref.current === entry.target
+            );
+            if (index !== -1) {
+              setActiveSection(index);
+            }
+          }
+        });
+      },
+      { threshold: 0.3, rootMargin: "-10% 0px -10% 0px" }
+    );
+
+    sections.forEach((ref) => {
+      if (ref.current) observer.observe(ref.current);
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   // Form submission handler
   const handleLeadSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -44,86 +114,203 @@ export default function Home() {
     }
   };
 
+  // Parallax and scroll effects (reduced for mobile)
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const parallaxOffset = isMobile ? 0 : scrollY * 0.5;
+  const heroOpacity = Math.max(
+    0,
+    1 -
+      (scrollY / (typeof window !== "undefined" ? window.innerHeight : 800)) *
+        1.5
+  );
+  const heroScale = isMobile
+    ? 1
+    : Math.max(
+        0.8,
+        1 -
+          (scrollY /
+            (typeof window !== "undefined" ? window.innerHeight : 800)) *
+            0.3
+      );
+
   return (
     <>
-      {/* Hero Section */}
-      <section className="bg-black text-white min-h-screen relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-eco-green/30 via-lime-accent/10 to-transparent"></div>
-        <div className="absolute inset-0 bg-[url('/assets/images/pattern-grid.svg')] opacity-5"></div>
+      {/* Scroll Progress Indicator */}
+      <div className="fixed top-0 left-0 w-full h-1 bg-gray-900 z-50">
+        <div
+          className="h-full bg-gradient-to-r from-primary-green via-primary-green-light to-accent-blue transition-all duration-300 ease-out"
+          style={{
+            width: `${Math.min(100, (scrollY / (typeof document !== "undefined" ? document.documentElement.scrollHeight - window.innerHeight : 1)) * 100)}%`,
+          }}
+        />
+      </div>
 
-        {/* Floating elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
+      {/* Floating Navigation Dots - Hidden on mobile */}
+      <div className="hidden lg:flex fixed right-4 xl:right-8 top-1/2 transform -translate-y-1/2 z-40 flex-col space-y-3">
+        {[...Array(8)].map((_, i) => (
+          <button
+            key={i}
+            className={`w-2.5 h-2.5 xl:w-3 xl:h-3 rounded-full border-2 transition-all duration-500 ${
+              activeSection === i
+                ? "bg-primary-green border-primary-green shadow-[0_0_15px_rgba(165,206,58,0.8)] scale-125"
+                : "border-gray-600 hover:border-primary-green/50 bg-transparent hover:scale-110"
+            }`}
+            onClick={() => {
+              const sections = [
+                heroRef,
+                solutionsRef,
+                trackingRef,
+                valuesRef,
+                segmentsRef,
+                aboutRef,
+                ctaRef,
+                contactRef,
+              ];
+              sections[i]?.current?.scrollIntoView({ behavior: "smooth" });
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Hero Section */}
+      <section
+        ref={heroRef}
+        className="bg-black text-white min-h-screen relative overflow-hidden flex items-center px-4 sm:px-6"
+        style={{
+          transform: `translateY(${parallaxOffset}px) scale(${heroScale})`,
+          opacity: heroOpacity,
+        }}
+      >
+        {/* Dynamic Background - Simplified for mobile */}
+        <div className="absolute inset-0">
           <div
-            className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl animate-pulse"
-            style={{ animationDelay: "1s" }}
-          ></div>
+            className="absolute inset-0 bg-gradient-to-br from-primary-green-glow via-accent-blue-glow to-transparent transition-all duration-1000 opacity-50 sm:opacity-100"
+            style={{
+              transform: isMobile
+                ? "none"
+                : `translateY(${scrollY * 0.3}px) rotate(${scrollY * 0.02}deg)`,
+            }}
+          />
+          <div className="absolute inset-0 bg-[url('/assets/images/pattern-grid.svg')] opacity-5" />
         </div>
 
-        <div className="container mx-auto px-4 relative z-10 pt-32 pb-20">
-          <div className="max-w-5xl mx-auto text-center mb-16">
-            <div className="mb-8 opacity-0 animate-[fadeIn_1s_ease-out_forwards] transform transition-all duration-700 hover:scale-105 flex items-center justify-center">
+        {/* Animated floating elements - Reduced on mobile */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div
+            className="absolute top-1/4 left-1/4 w-32 h-32 sm:w-48 sm:h-48 lg:w-64 lg:h-64 bg-primary-green-glow rounded-full blur-3xl animate-pulse opacity-70 sm:opacity-100"
+            style={{
+              transform: isMobile
+                ? "none"
+                : `translateX(${Math.sin(scrollY * 0.01) * 30}px) translateY(${Math.cos(scrollY * 0.008) * 20}px)`,
+            }}
+          />
+          <div
+            className="absolute bottom-1/3 right-1/3 w-48 h-48 sm:w-72 sm:h-72 lg:w-96 lg:h-96 bg-accent-blue-glow rounded-full blur-3xl animate-pulse opacity-70 sm:opacity-100"
+            style={{
+              animationDelay: "1s",
+              transform: isMobile
+                ? "none"
+                : `translateX(${Math.sin(scrollY * 0.008) * -40}px) translateY(${Math.cos(scrollY * 0.01) * 25}px)`,
+            }}
+          />
+          <div
+            className="absolute top-2/3 left-1/2 w-16 h-16 sm:w-24 sm:h-24 lg:w-32 lg:h-32 bg-primary-green-light/30 rounded-full blur-2xl"
+            style={{
+              transform: isMobile
+                ? "none"
+                : `translateX(${Math.sin(scrollY * 0.015) * 60}px) translateY(${Math.cos(scrollY * 0.012) * 30}px)`,
+            }}
+          />
+        </div>
+
+        <div className="container mx-auto relative z-10 w-full">
+          <div className="max-w-5xl mx-auto text-center">
+            <div className="mb-6 sm:mb-8 transform transition-all duration-1000 hover:scale-105 flex items-center justify-center">
               <LogoPrincipal
-                width={450}
-                height={100}
-                className="drop-shadow-[0_0_30px_rgba(52,211,153,0.5)]"
+                width={280}
+                height={62}
+                className="drop-shadow-[0_0_20px_rgba(165,206,58,0.8)] sm:w-[350px] sm:h-[78px] lg:w-[450px] lg:h-[100px]"
               />
             </div>
-            <h1 className="text-6xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.3s_forwards]">
-              <span className="text-white">{t("landing.hero.title")} </span>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500 animate-gradient-x">
+
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight mb-6 sm:mb-8 transform transition-all duration-1000">
+              <span className="text-white block mb-2 sm:mb-4 transform hover:scale-105 transition-transform duration-500">
+                {t("landing.hero.title")}
+              </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-green via-primary-green-light to-primary-green animate-gradient-x hover:animate-pulse transition-all duration-500">
                 {t("landing.hero.title_highlight")}
               </span>
             </h1>
-            <p className="text-2xl mb-12 text-emerald-200/90 max-w-4xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_0.6s_forwards] leading-relaxed">
+
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl mb-8 sm:mb-12 text-gray-300 max-w-4xl mx-auto leading-relaxed transform transition-all duration-1000 hover:text-gray-200 px-4 sm:px-0">
               {t("landing.hero.subtitle")}
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-6 opacity-0 animate-[fadeIn_1s_ease-out_0.9s_forwards]">
-              <Button asChild href="/auth/register" variant="primary" size="lg">
+
+            <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 transform transition-all duration-1000 px-4 sm:px-0">
+              <Button
+                asChild
+                href="/auth/register"
+                variant="primary"
+                size="lg"
+                className="transform hover:scale-110 hover:shadow-[0_0_20px_rgba(165,206,58,0.6)] transition-all duration-500 w-full sm:w-auto"
+              >
                 {t("landing.hero.cta_primary")}
               </Button>
-              <Button variant="secondary" size="lg">
+              <Button
+                variant="secondary"
+                size="lg"
+                className="transform hover:scale-105 hover:bg-glass-effect hover:backdrop-blur-md transition-all duration-500 w-full sm:w-auto"
+              >
                 {t("landing.hero.cta_secondary")}
               </Button>
             </div>
           </div>
 
-          {/* Key Metrics Dashboard Preview */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto opacity-0 animate-[fadeIn_1s_ease-out_1.2s_forwards]">
+          {/* Floating Metrics Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-6xl mx-auto mt-12 sm:mt-16 lg:mt-20 px-4 sm:px-0">
             {[
               {
                 title: t("landing.metrics.esg_reports.title"),
                 value: t("landing.metrics.esg_reports.value"),
                 subtitle: t("landing.metrics.esg_reports.subtitle"),
-                gradient: "from-emerald-500 to-lime-400",
+                gradient: "from-primary-green to-primary-green-light",
+                delay: 0,
               },
               {
                 title: t("landing.metrics.green_capital.title"),
                 value: t("landing.metrics.green_capital.value"),
                 subtitle: t("landing.metrics.green_capital.subtitle"),
-                gradient: "from-lime-400 to-emerald-500",
+                gradient: "from-accent-blue to-accent-blue-light",
+                delay: 200,
               },
               {
                 title: t("landing.metrics.companies.title"),
                 value: t("landing.metrics.companies.value"),
                 subtitle: t("landing.metrics.companies.subtitle"),
-                gradient: "from-emerald-400 to-teal-400",
+                gradient: "from-primary-green to-accent-blue",
+                delay: 400,
               },
             ].map((metric, index) => (
               <div
                 key={index}
-                className={`bg-cosmo-800/40 backdrop-blur-sm border border-emerald-900/30 rounded-2xl p-8 hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/10 group animate-[slideUp_0.8s_ease-out_${1.4 + index * 0.2}s_forwards] opacity-0`}
+                className="group bg-gray-950/80 backdrop-blur-sm border border-border-subtle rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 hover:border-primary-green/50 transition-all duration-700 hover:transform hover:scale-105 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green-glow hover:-translate-y-2 lg:hover:-translate-y-4"
+                style={{
+                  animationDelay: `${metric.delay}ms`,
+                  transform: isMobile
+                    ? "none"
+                    : `translateY(${Math.sin((scrollY + metric.delay) * 0.01) * 10}px)`,
+                }}
               >
                 <div className="text-center">
                   <div
-                    className={`text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r ${metric.gradient} group-hover:animate-pulse`}
+                    className={`text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r ${metric.gradient} group-hover:animate-pulse transition-all duration-500`}
                   >
                     {metric.value}
                   </div>
-                  <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-emerald-300 transition-colors">
+                  <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-white mb-2 group-hover:text-primary-green transition-colors duration-500">
                     {metric.title}
                   </h3>
-                  <p className="text-emerald-200/60 text-sm">
+                  <p className="text-gray-400 text-xs sm:text-sm group-hover:text-gray-300 transition-colors duration-500">
                     {metric.subtitle}
                   </p>
                 </div>
@@ -133,27 +320,40 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Core Solutions Section */}
-      <section className="py-24 bg-gradient-to-b from-black to-cosmo-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-lime-500/5"></div>
+      {/* Section Separator */}
+      <div className="h-16 sm:h-24 lg:h-32 bg-gradient-to-b from-black via-gray-950 to-gray-900 relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-primary-green-glow via-transparent to-accent-blue-glow opacity-30"
+          style={{
+            transform: isMobile ? "none" : `translateY(${scrollY * 0.1}px)`,
+          }}
+        />
+      </div>
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-20">
-            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+      {/* Core Solutions Section */}
+      <section
+        ref={solutionsRef}
+        className="py-16 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-900 to-gray-950 relative overflow-hidden px-4 sm:px-6"
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-primary-green-glow via-transparent to-accent-blue-glow opacity-20" />
+
+        <div className="container mx-auto relative z-10">
+          <div className="text-center mb-12 sm:mb-16 lg:mb-20 transform transition-all duration-1000">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-primary-green to-white hover:scale-105 transform transition-all duration-500">
               {t("landing.solutions.title")}
             </h2>
-            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto px-4 sm:px-0">
               {t("landing.solutions.subtitle")}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 max-w-7xl mx-auto">
             {/* ESG Reporting */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
-              <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+            <div className="group p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-gray-900/80 to-black/60 backdrop-blur-sm border border-border-subtle rounded-2xl sm:rounded-3xl hover:border-primary-green/50 transition-all duration-700 hover:transform hover:scale-105 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green-glow hover:-translate-y-2 lg:hover:-translate-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center mb-4 sm:mb-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-gradient-to-br from-primary-green-glow to-glass-effect rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-0 sm:mr-4 group-hover:rotate-6 group-hover:scale-110 transition-all duration-500 mx-auto sm:mx-0">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-primary-green group-hover:animate-pulse"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -166,22 +366,23 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-primary-green transition-colors duration-500 text-center sm:text-left">
                   {t("landing.solutions.esg_reporting.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-gray-300 text-sm sm:text-base lg:text-lg mb-4 sm:mb-6 leading-relaxed group-hover:text-gray-200 transition-colors duration-500">
                 {t("landing.solutions.esg_reporting.description")}
               </p>
-              <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
                 {tArray("landing.solutions.esg_reporting.features").map(
-                  (feature: string) => (
+                  (feature: string, idx: number) => (
                     <div
                       key={feature}
-                      className="flex items-center text-emerald-300"
+                      className="flex items-center text-primary-green transform transition-all duration-500 hover:scale-105"
+                      style={{ animationDelay: `${idx * 100}ms` }}
                     >
                       <svg
-                        className="w-5 h-5 mr-2 text-lime-400"
+                        className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-primary-green-light animate-pulse flex-shrink-0"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -193,14 +394,16 @@ export default function Home() {
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
-                      <span className="text-sm font-medium">{feature}</span>
+                      <span className="text-xs sm:text-sm font-medium">
+                        {feature}
+                      </span>
                     </div>
                   )
                 )}
               </div>
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4">
-                <p className="text-emerald-200 text-sm">
-                  <strong className="text-emerald-300">
+              <div className="bg-primary-green-glow border border-primary-green/30 rounded-lg sm:rounded-xl p-3 sm:p-4 group-hover:border-primary-green/60 transition-all duration-500">
+                <p className="text-gray-300 text-xs sm:text-sm group-hover:text-gray-200 transition-colors duration-500">
+                  <strong className="text-primary-green">
                     {t("landing.solutions.esg_reporting.automated_features")}
                   </strong>{" "}
                   {t("landing.solutions.esg_reporting.automated_description")}
@@ -208,12 +411,13 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Continue with other solution cards with mobile-first adjustments... */}
             {/* Green Financing */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
-              <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+            <div className="group p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-gray-900/80 to-black/60 backdrop-blur-sm border border-border-subtle rounded-2xl sm:rounded-3xl hover:border-accent-blue/50 transition-all duration-700 hover:transform hover:scale-105 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-accent-blue-glow hover:-translate-y-2 lg:hover:-translate-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center mb-4 sm:mb-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-gradient-to-br from-accent-blue-glow to-glass-effect rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-0 sm:mr-4 group-hover:rotate-6 group-hover:scale-110 transition-all duration-500 mx-auto sm:mx-0">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-accent-blue group-hover:animate-pulse"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -226,22 +430,23 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-accent-blue transition-colors duration-500 text-center sm:text-left">
                   {t("landing.solutions.green_financing.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-gray-300 text-sm sm:text-base lg:text-lg mb-4 sm:mb-6 leading-relaxed group-hover:text-gray-200 transition-colors duration-500">
                 {t("landing.solutions.green_financing.description")}
               </p>
-              <div className="space-y-3 mb-6">
+              <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
                 {tArray("landing.solutions.green_financing.benefits").map(
-                  (benefit: string) => (
+                  (benefit: string, idx: number) => (
                     <div
                       key={benefit}
-                      className="flex items-start text-emerald-200"
+                      className="flex items-start text-gray-300 transform transition-all duration-500 hover:translate-x-2"
+                      style={{ animationDelay: `${idx * 100}ms` }}
                     >
                       <svg
-                        className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
+                        className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 mt-0.5 text-accent-blue-light flex-shrink-0 animate-pulse"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -253,19 +458,24 @@ export default function Home() {
                           d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
                         />
                       </svg>
-                      <span className="text-sm">{benefit}</span>
+                      <span className="text-xs sm:text-sm group-hover:text-gray-200 transition-colors duration-500">
+                        {benefit}
+                      </span>
                     </div>
                   )
                 )}
               </div>
             </div>
 
+            {/* Continue with remaining cards... */}
+            {/* I'll continue with the remaining sections in the same mobile-first pattern */}
+
             {/* Portfolio Builder */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
-              <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+            <div className="group p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-gray-900/80 to-black/60 backdrop-blur-sm border border-border-subtle rounded-2xl sm:rounded-3xl hover:border-primary-green/50 transition-all duration-700 hover:transform hover:scale-105 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green-glow hover:-translate-y-2 lg:hover:-translate-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center mb-4 sm:mb-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-gradient-to-br from-primary-green-glow to-accent-blue-glow rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-0 sm:mr-4 group-hover:rotate-6 group-hover:scale-110 transition-all duration-500 mx-auto sm:mx-0">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-primary-green group-hover:animate-pulse"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -278,22 +488,23 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-primary-green transition-colors duration-500 text-center sm:text-left">
                   {t("landing.solutions.portfolio_builder.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-gray-300 text-sm sm:text-base lg:text-lg mb-4 sm:mb-6 leading-relaxed group-hover:text-gray-200 transition-colors duration-500">
                 {t("landing.solutions.portfolio_builder.description")}
               </p>
-              <div className="grid grid-cols-1 gap-3 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
                 {tArray("landing.solutions.portfolio_builder.features").map(
-                  (feature: string) => (
+                  (feature: string, idx: number) => (
                     <div
                       key={feature}
-                      className="flex items-center text-emerald-200 bg-emerald-500/5 rounded-lg p-3"
+                      className="flex items-center text-gray-300 bg-glass-effect rounded-lg p-3 border border-border-subtle hover:border-primary-green/30 transform transition-all duration-500 hover:scale-105"
+                      style={{ animationDelay: `${idx * 100}ms` }}
                     >
                       <svg
-                        className="w-4 h-4 mr-3 text-teal-400"
+                        className="w-4 h-4 sm:w-5 sm:h-5 mr-3 text-primary-green-light animate-pulse"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -305,7 +516,9 @@ export default function Home() {
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
-                      <span className="text-sm font-medium">{feature}</span>
+                      <span className="text-xs sm:text-sm font-medium group-hover:text-gray-200 transition-colors duration-500">
+                        {feature}
+                      </span>
                     </div>
                   )
                 )}
@@ -313,11 +526,11 @@ export default function Home() {
             </div>
 
             {/* Risk Analysis */}
-            <div className="group p-8 bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-102 hover:shadow-2xl hover:shadow-emerald-500/10">
-              <div className="flex items-center mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mr-4">
+            <div className="group p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-gray-900/80 to-black/60 backdrop-blur-sm border border-border-subtle rounded-2xl sm:rounded-3xl hover:border-accent-blue/50 transition-all duration-700 hover:transform hover:scale-105 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-accent-blue-glow hover:-translate-y-2 lg:hover:-translate-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center mb-4 sm:mb-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-gradient-to-br from-accent-blue-glow to-glass-effect rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-0 sm:mr-4 group-hover:rotate-6 group-hover:scale-110 transition-all duration-500 mx-auto sm:mx-0">
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-accent-blue group-hover:animate-pulse"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -330,19 +543,19 @@ export default function Home() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-accent-blue transition-colors duration-500 text-center sm:text-left">
                   {t("landing.solutions.risk_analysis.title")}
                 </h3>
               </div>
-              <p className="text-emerald-200/80 text-lg mb-6 leading-relaxed">
+              <p className="text-gray-300 text-sm sm:text-base lg:text-lg mb-4 sm:mb-6 leading-relaxed group-hover:text-gray-200 transition-colors duration-500">
                 {t("landing.solutions.risk_analysis.description")}
               </p>
-              <div className="space-y-4">
+              <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
                 {[
                   {
                     icon: (
                       <svg
-                        className="w-8 h-8 text-blue-400"
+                        className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-accent-blue"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -361,13 +574,13 @@ export default function Home() {
                     desc: t(
                       "landing.solutions.risk_analysis.ghg_emissions.description"
                     ),
-                    bgColor: "from-blue-500/20 to-cyan-500/10",
-                    borderColor: "border-blue-500/30",
+                    bgColor: "from-accent-blue-glow to-glass-effect",
+                    borderColor: "border-accent-blue/30",
                   },
                   {
                     icon: (
                       <svg
-                        className="w-8 h-8 text-purple-400"
+                        className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-primary-green"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -386,13 +599,13 @@ export default function Home() {
                     desc: t(
                       "landing.solutions.risk_analysis.social_impact.description"
                     ),
-                    bgColor: "from-purple-500/20 to-pink-500/10",
-                    borderColor: "border-purple-500/30",
+                    bgColor: "from-primary-green-glow to-glass-effect",
+                    borderColor: "border-primary-green/30",
                   },
                   {
                     icon: (
                       <svg
-                        className="w-8 h-8 text-amber-400"
+                        className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-warning-yellow"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -411,30 +624,26 @@ export default function Home() {
                     desc: t(
                       "landing.solutions.risk_analysis.governance.description"
                     ),
-                    bgColor: "from-amber-500/20 to-orange-500/10",
-                    borderColor: "border-amber-500/30",
+                    bgColor: "from-warning-yellow/20 to-glass-effect",
+                    borderColor: "border-warning-yellow/30",
                   },
-                ].map((risk) => (
+                ].map((risk, idx) => (
                   <div
                     key={risk.title}
-                    className={`group flex items-center bg-gradient-to-r ${risk.bgColor} rounded-xl p-4 border ${risk.borderColor} hover:border-opacity-60 transition-all duration-300 hover:transform hover:scale-[1.02] hover:shadow-lg`}
+                    className={`group/risk flex items-center bg-gradient-to-r ${risk.bgColor} rounded-xl sm:rounded-2xl p-3 sm:p-4 border ${risk.borderColor} hover:border-opacity-80 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-lg lg:hover:shadow-xl backdrop-blur-sm hover:-translate-y-2 lg:hover:-translate-y-4`}
+                    style={{ animationDelay: `${idx * 150}ms` }}
                   >
-                    <div className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center mr-4 group-hover:bg-white/15 transition-all duration-300">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 bg-glass-effect backdrop-blur-sm rounded-xl flex items-center justify-center mr-3 sm:mr-4 lg:mr-5 group-hover/risk:bg-border-strong group-hover/risk:scale-110 transition-all duration-500">
                       {risk.icon}
                     </div>
                     <div className="flex-1">
-                      <h4 className="text-white font-semibold text-lg group-hover:text-white/90 transition-colors">
+                      <h4 className="text-white font-semibold text-sm sm:text-base lg:text-lg group-hover/risk:text-gray-200 transition-colors duration-500">
                         {risk.title}
                       </h4>
-                      <p className="text-white/70 text-sm leading-relaxed">
+                      <p className="text-gray-300 text-xs sm:text-sm lg:text-lg leading-relaxed group-hover/risk:text-gray-200 transition-colors duration-500">
                         {risk.desc}
                       </p>
                     </div>
-                    {/* <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div> */}
                   </div>
                 ))}
               </div>
@@ -443,34 +652,53 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CAPEX/OPEX Tracking Section */}
-      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/5 via-transparent to-emerald-500/5"></div>
+      {/* Section Separator */}
+      <div className="h-16 sm:h-24 lg:h-32 bg-gradient-to-b from-gray-950 via-black to-gray-950 relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-accent-blue-glow via-transparent to-primary-green-glow opacity-30"
+          style={{
+            transform: isMobile
+              ? "none"
+              : `translateY(${scrollY * 0.1}px) rotate(180deg)`,
+          }}
+        />
+      </div>
 
-        <div className="container mx-auto px-4 relative z-10">
+      {/* CAPEX/OPEX Tracking Section */}
+      <section
+        ref={trackingRef}
+        className="py-16 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-950 to-black relative overflow-hidden px-4 sm:px-6"
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-green-glow via-transparent to-accent-blue-glow opacity-20" />
+
+        <div className="container mx-auto relative z-10">
           <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-400">
+            <div className="text-center mb-12 sm:mb-16 lg:mb-20 transform transition-all duration-1000">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 text-transparent bg-clip-text bg-gradient-to-r from-primary-green-light via-primary-green to-accent-blue hover:scale-105 transform transition-all duration-500">
                 {t("landing.green_tracking.title")}
               </h2>
-              <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+              <p className="text-base sm:text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto px-4 sm:px-0">
                 {t("landing.green_tracking.subtitle")}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div className="space-y-8">
-                <div className="bg-gradient-to-r from-emerald-500/10 to-lime-500/10 rounded-2xl p-8 border border-emerald-500/20">
-                  <h3 className="text-2xl font-bold text-white mb-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 max-w-7xl mx-auto">
+              <div className="space-y-4 sm:space-y-6 lg:space-y-8 transform transition-all duration-1000 hover:scale-105">
+                <div className="bg-gradient-to-r from-primary-green-glow to-accent-blue-glow rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-border-subtle backdrop-blur-sm hover:border-primary-green/50 transition-all duration-700 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green-glow">
+                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-4 sm:mb-6">
                     {t("landing.green_tracking.transparency_title")}
                   </h3>
-                  <div className="space-y-4">
+                  <div className="space-y-2 sm:space-y-3 lg:space-y-4">
                     {tArray("landing.green_tracking.features").map(
                       (feature: string, index: number) => (
-                        <div key={index} className="flex items-start">
-                          <div className="w-6 h-6 bg-gradient-to-r from-emerald-400 to-lime-400 rounded-full flex items-center justify-center mr-3 mt-1 flex-shrink-0">
+                        <div
+                          key={index}
+                          className="flex items-start transform transition-all duration-500 hover:translate-x-2"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 bg-gradient-to-r from-primary-green to-primary-green-light rounded-full flex items-center justify-center mr-3 sm:mr-4 lg:mr-5 mt-1 sm:mt-2 lg:mt-3 flex-shrink-0 hover:scale-110 transition-transform duration-300">
                             <svg
-                              className="w-3 h-3 text-black"
+                              className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-black"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -483,14 +711,16 @@ export default function Home() {
                               />
                             </svg>
                           </div>
-                          <p className="text-emerald-200/80">{feature}</p>
+                          <p className="text-gray-300 hover:text-gray-200 transition-colors duration-500">
+                            {feature}
+                          </p>
                         </div>
                       )
                     )}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 transform transition-all duration-1000 hover:scale-105">
                   {[
                     {
                       label: t(
@@ -499,7 +729,7 @@ export default function Home() {
                       value: t(
                         "landing.green_tracking.stats.companies_tracking.value"
                       ),
-                      color: "from-emerald-400 to-lime-400",
+                      color: "from-primary-green to-primary-green-light",
                     },
                     {
                       label: t(
@@ -508,7 +738,7 @@ export default function Home() {
                       value: t(
                         "landing.green_tracking.stats.green_capex.value"
                       ),
-                      color: "from-lime-400 to-teal-400",
+                      color: "from-accent-blue to-accent-blue-light",
                     },
                     {
                       label: t(
@@ -517,19 +747,20 @@ export default function Home() {
                       value: t(
                         "landing.green_tracking.stats.compliance_rate.value"
                       ),
-                      color: "from-teal-400 to-emerald-400",
+                      color: "from-primary-green to-accent-blue",
                     },
                   ].map((stat, index) => (
                     <div
                       key={index}
-                      className="text-center bg-cosmo-800/40 rounded-xl p-4"
+                      className="text-center bg-gray-900/60 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 border border-border-subtle hover:border-primary-green/30 transform transition-all duration-500 hover:scale-110 hover:shadow-lg lg:hover:shadow-xl hover:shadow-primary-green-glow"
+                      style={{ animationDelay: `${index * 200}ms` }}
                     >
                       <div
-                        className={`text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${stat.color} mb-1`}
+                        className={`text-xl sm:text-2xl lg:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${stat.color} mb-2 sm:mb-3 lg:mb-4 hover:animate-pulse`}
                       >
                         {stat.value}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-gray-400 text-xs sm:text-sm lg:text-lg hover:text-gray-300 transition-colors duration-500">
                         {stat.label}
                       </div>
                     </div>
@@ -537,34 +768,34 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 rounded-3xl p-8 border border-emerald-500/20">
-                <div className="mb-6">
-                  <h4 className="text-xl font-bold text-white mb-4">
+              <div className="bg-gradient-to-br from-gray-900/80 to-black/60 rounded-3xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-border-subtle backdrop-blur-sm transform transition-all duration-1000 hover:scale-105 hover:border-accent-blue/50 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-accent-blue-glow">
+                <div className="mb-4 sm:mb-6 lg:mb-8">
+                  <h4 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-2 sm:mb-3 lg:mb-4">
                     {t("landing.green_tracking.dashboard.title")}
                   </h4>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center bg-emerald-500/10 rounded-lg p-4">
+                <div className="space-y-2 sm:space-y-3 lg:space-y-4">
+                  <div className="flex justify-between items-center bg-primary-green-glow rounded-lg sm:rounded-xl p-3 sm:p-4 border border-primary-green/30 hover:border-primary-green/60 transform transition-all duration-500 hover:scale-105">
                     <div>
                       <div className="text-white font-semibold">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.title"
                         )}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-gray-300 text-xs sm:text-sm lg:text-lg">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.description"
                         )}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-emerald-400 font-bold text-lg">
+                      <div className="text-primary-green font-bold text-sm sm:text-base lg:text-lg hover:animate-pulse">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.value"
                         )}
                       </div>
-                      <div className="text-emerald-300 text-sm">
+                      <div className="text-primary-green-light text-xs sm:text-sm lg:text-lg">
                         {t(
                           "landing.green_tracking.dashboard.green_capex.change"
                         )}
@@ -572,26 +803,26 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center bg-lime-500/10 rounded-lg p-4">
+                  <div className="flex justify-between items-center bg-accent-blue-glow rounded-lg sm:rounded-xl p-3 sm:p-4 border border-accent-blue/30 hover:border-accent-blue/60 transform transition-all duration-500 hover:scale-105">
                     <div>
                       <div className="text-white font-semibold">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.title"
                         )}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-gray-300 text-xs sm:text-sm lg:text-lg">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.description"
                         )}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-lime-400 font-bold text-lg">
+                      <div className="text-accent-blue font-bold text-sm sm:text-base lg:text-lg hover:animate-pulse">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.value"
                         )}
                       </div>
-                      <div className="text-lime-300 text-sm">
+                      <div className="text-accent-blue-light text-xs sm:text-sm lg:text-lg">
                         {t(
                           "landing.green_tracking.dashboard.sustainable_opex.change"
                         )}
@@ -599,26 +830,26 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center bg-teal-500/10 rounded-lg p-4">
+                  <div className="flex justify-between items-center bg-glass-effect rounded-lg sm:rounded-xl p-3 sm:p-4 border border-border-strong hover:border-primary-green/30 transform transition-all duration-500 hover:scale-105">
                     <div>
                       <div className="text-white font-semibold">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.title"
                         )}
                       </div>
-                      <div className="text-emerald-200/60 text-sm">
+                      <div className="text-gray-300 text-xs sm:text-sm lg:text-lg">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.description"
                         )}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-teal-400 font-bold text-lg">
+                      <div className="text-white font-bold text-sm sm:text-base lg:text-lg hover:animate-pulse">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.value"
                         )}
                       </div>
-                      <div className="text-teal-300 text-sm">
+                      <div className="text-gray-400 text-xs sm:text-sm lg:text-lg">
                         {t(
                           "landing.green_tracking.dashboard.taxonomy_alignment.status"
                         )}
@@ -632,26 +863,40 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Values Section */}
-      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/5 via-transparent to-emerald-500/5"></div>
+      {/* Continue with remaining sections... */}
+      {/* Section Separator */}
+      <div className="h-16 sm:h-24 lg:h-32 bg-gradient-to-b from-black via-gray-950 to-gray-900 relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-primary-green-glow via-transparent to-accent-blue-glow opacity-30"
+          style={{
+            transform: isMobile ? "none" : `translateY(${scrollY * 0.1}px)`,
+          }}
+        />
+      </div>
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-20">
-            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+      {/* Values Section */}
+      <section
+        ref={valuesRef}
+        className="py-16 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-900 to-black relative overflow-hidden px-4 sm:px-6"
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-green/5 via-transparent to-accent-blue/5" />
+
+        <div className="container mx-auto relative z-10">
+          <div className="text-center mb-12 sm:mb-16 lg:mb-20 transform transition-all duration-1000">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-primary-green to-white hover:scale-105 transform transition-all duration-500">
               {t("landing.values.title")}
             </h2>
-            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-primary-green/80 max-w-3xl mx-auto px-4 sm:px-0">
               {t("landing.values.subtitle")}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 max-w-7xl mx-auto">
             {[
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-emerald-400"
+                    className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-primary-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -670,7 +915,7 @@ export default function Home() {
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-lime-400"
+                    className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-primary-green-light"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -689,7 +934,7 @@ export default function Home() {
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-teal-400"
+                    className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-accent-blue"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -708,7 +953,7 @@ export default function Home() {
               {
                 icon: (
                   <svg
-                    className="w-12 h-12 text-emerald-300"
+                    className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 text-primary-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -727,15 +972,16 @@ export default function Home() {
             ].map((value, index) => (
               <div
                 key={index}
-                className="group bg-gradient-to-br from-cosmo-800/40 to-cosmo-900/30 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8 text-center hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/10"
+                className="group bg-gradient-to-br from-gray-900/40 to-black/30 backdrop-blur-sm border border-primary-green/30 rounded-3xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 text-center hover:border-primary-green/50 transition-all duration-700 hover:transform hover:-translate-y-4 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green/10 hover:scale-105"
+                style={{ animationDelay: `${index * 200}ms` }}
               >
-                <div className="w-24 h-24 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
+                <div className="w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 bg-gradient-to-br from-primary-green/20 to-primary-green-light/10 rounded-full flex items-center justify-center mx-auto mb-6 sm:mb-8 lg:mb-10 group-hover:scale-110 transition-transform duration-300">
                   {value.icon}
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-3 sm:mb-4 lg:mb-5 group-hover:text-primary-green transition-colors duration-500">
                   {value.title}
                 </h3>
-                <p className="text-emerald-200/70 leading-relaxed">
+                <p className="text-primary-green/70 leading-relaxed sm:leading-relaxed lg:leading-relaxed group-hover:text-primary-green/90 transition-colors duration-500">
                   {value.description}
                 </p>
               </div>
@@ -744,27 +990,31 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Sections continúan... mantendré las secciones restantes con las mismas mejoras */}
       {/* Who We Serve Section */}
-      <section className="py-24 bg-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-lime-500/5 animate-gradient-x"></div>
+      <section
+        ref={segmentsRef}
+        className="py-16 sm:py-24 lg:py-32 bg-black relative overflow-hidden px-4 sm:px-6"
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-primary-green/5 via-transparent to-primary-green-light/5 animate-gradient-x" />
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-20">
-            <h2 className="text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-300 to-white">
+        <div className="container mx-auto relative z-10">
+          <div className="text-center mb-12 sm:mb-16 lg:mb-20 transform transition-all duration-1000">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-primary-green to-white hover:scale-105 transform transition-all duration-500">
               {t("landing.segments.title")}
             </h2>
-            <p className="text-xl text-emerald-200/80 max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-primary-green/80 max-w-3xl mx-auto px-4 sm:px-0">
               {t("landing.segments.subtitle")}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-7xl mx-auto">
             {[
               {
                 title: t("landing.segments.companies.title"),
                 icon: (
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 text-primary-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -785,7 +1035,7 @@ export default function Home() {
                 title: t("landing.segments.investors.title"),
                 icon: (
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 text-primary-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -806,7 +1056,7 @@ export default function Home() {
                 title: t("landing.segments.banks.title"),
                 icon: (
                   <svg
-                    className="w-16 h-16 text-emerald-400"
+                    className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 text-primary-green"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -826,23 +1076,30 @@ export default function Home() {
             ].map((segment, index) => (
               <div
                 key={index}
-                className="group bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8 hover:border-emerald-500/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/10"
+                className="group bg-gradient-to-br from-gray-900/60 to-black/40 backdrop-blur-sm border border-primary-green/30 rounded-3xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 hover:border-primary-green/50 transition-all duration-700 hover:transform hover:scale-105 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green/10 hover:-translate-y-4 lg:hover:-translate-y-6"
+                style={{ animationDelay: `${index * 200}ms` }}
               >
-                <div className="text-center mb-6">
-                  <div className="w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <div className="text-center mb-6 sm:mb-8 lg:mb-10">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-primary-green/20 to-primary-green-light/10 rounded-2xl sm:rounded-3xl flex items-center justify-center mx-auto mb-4 sm:mb-6 lg:mb-8 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
                     {segment.icon}
                   </div>
-                  <h3 className="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors mb-2">
+                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white group-hover:text-primary-green transition-colors duration-500 mb-2 sm:mb-3 lg:mb-4">
                     {segment.title}
                   </h3>
-                  <p className="text-emerald-200/60">{segment.subtitle}</p>
+                  <p className="text-primary-green/60 sm:text-primary-green/80 lg:text-primary-green/90 transition-colors duration-500">
+                    {segment.subtitle}
+                  </p>
                 </div>
 
-                <div className="space-y-3 mb-8">
+                <div className="space-y-2 sm:space-y-3 lg:space-y-4 mb-4 sm:mb-6 lg:mb-8">
                   {segment.benefits.map((benefit: string, idx: number) => (
-                    <div key={idx} className="flex items-start">
+                    <div
+                      key={idx}
+                      className="flex items-start transform transition-all duration-500 hover:translate-x-2"
+                      style={{ animationDelay: `${idx * 100}ms` }}
+                    >
                       <svg
-                        className="w-5 h-5 mr-3 mt-0.5 text-lime-400 flex-shrink-0"
+                        className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 mr-3 sm:mr-4 lg:mr-5 mt-0.5 sm:mt-1 lg:mt-2 text-primary-green-light flex-shrink-0 animate-pulse"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -854,7 +1111,7 @@ export default function Home() {
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
-                      <span className="text-emerald-200/80 text-sm">
+                      <span className="text-primary-green/80 sm:text-primary-green/90 lg:text-primary-green transition-colors duration-500">
                         {benefit}
                       </span>
                     </div>
@@ -863,7 +1120,7 @@ export default function Home() {
 
                 <Button
                   variant="primary"
-                  className="w-full"
+                  className="w-full sm:w-auto transform hover:scale-105 hover:shadow-[0_0_15px_rgba(165,206,58,0.5)] transition-all duration-500"
                   onClick={() => (window.location.href = "/auth/register")}
                 >
                   {segment.cta}
@@ -875,29 +1132,32 @@ export default function Home() {
       </section>
 
       {/* About Us Section */}
-      <section className="py-24 bg-gradient-to-b from-black to-cosmo-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-lime-500/5"></div>
+      <section
+        ref={aboutRef}
+        className="py-16 sm:py-24 lg:py-32 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden px-4 sm:px-6"
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-green/5 via-transparent to-primary-green-light/5" />
 
-        <div className="container mx-auto px-4 relative z-10">
+        <div className="container mx-auto relative z-10">
           <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div>
-                <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+              <div className="transform transition-all duration-1000 hover:scale-105">
+                <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 text-transparent bg-clip-text bg-gradient-to-r from-primary-green via-primary-green-light to-primary-green">
                   {t("landing.about.title")}
                 </h2>
-                <p className="text-xl text-emerald-200/90 mb-8 leading-relaxed">
+                <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-primary-green/90 mb-6 sm:mb-8 leading-relaxed">
                   {t("landing.about.description")}
                 </p>
 
-                <div className="space-y-8 mb-8">
+                <div className="space-y-4 sm:space-y-6 lg:space-y-8 mb-6 sm:mb-8">
                   <div className="relative group">
-                    <div className="absolute -inset-2 bg-gradient-to-r from-emerald-400/20 via-lime-400/20 to-emerald-400/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100"></div>
-                    <div className="relative bg-gradient-to-br from-slate-900/80 to-slate-800/60 backdrop-blur-sm border border-emerald-400/20 rounded-2xl p-6 hover:border-emerald-400/40 transition-all duration-500">
+                    <div className="absolute -inset-2 bg-gradient-to-r from-primary-green/20 via-primary-green-light/20 to-primary-green/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100" />
+                    <div className="relative bg-gradient-to-br from-gray-900/80 to-black/60 backdrop-blur-sm border border-primary-green/20 rounded-2xl p-6 hover:border-primary-green/40 transition-all duration-500">
                       <div className="flex items-start space-x-4">
                         <div className="relative">
-                          <div className="w-16 h-16 bg-gradient-to-br from-emerald-400/10 to-lime-400/10 rounded-full border border-emerald-400/30 flex items-center justify-center backdrop-blur-sm">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-primary-green/10 to-primary-green-light/10 rounded-full border border-primary-green/30 flex items-center justify-center backdrop-blur-sm group-hover:scale-110 transition-transform duration-500">
                             <svg
-                              className="w-8 h-8 text-emerald-300"
+                              className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-primary-green"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -910,9 +1170,9 @@ export default function Home() {
                               />
                             </svg>
                           </div>
-                          <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-lime-400 to-emerald-400 rounded-full flex items-center justify-center">
+                          <div className="absolute -top-1 -right-1 w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 bg-gradient-to-r from-primary-green-light to-primary-green rounded-full flex items-center justify-center">
                             <svg
-                              className="w-3 h-3 text-black"
+                              className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-black"
                               fill="currentColor"
                               viewBox="0 0 20 20"
                             >
@@ -925,10 +1185,10 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors">
+                          <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-3 sm:mb-4 lg:mb-5 group-hover:text-primary-green transition-colors duration-500">
                             {t("landing.about.mission.title")}
                           </h3>
-                          <p className="text-slate-300 leading-relaxed">
+                          <p className="text-white/80 sm:text-white/90 sm:leading-relaxed lg:leading-relaxed group-hover:text-white/90 transition-colors duration-500">
                             {t("landing.about.mission.description")}
                           </p>
                         </div>
@@ -937,13 +1197,13 @@ export default function Home() {
                   </div>
 
                   <div className="relative group">
-                    <div className="absolute -inset-2 bg-gradient-to-r from-lime-400/20 via-teal-400/20 to-lime-400/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100"></div>
-                    <div className="relative bg-gradient-to-br from-slate-900/80 to-slate-800/60 backdrop-blur-sm border border-lime-400/20 rounded-2xl p-6 hover:border-lime-400/40 transition-all duration-500">
+                    <div className="absolute -inset-2 bg-gradient-to-r from-primary-green-light/20 via-accent-blue/20 to-primary-green-light/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-0 group-hover:opacity-100" />
+                    <div className="relative bg-gradient-to-br from-gray-900/80 to-black/60 backdrop-blur-sm border border-primary-green-light/20 rounded-2xl p-6 hover:border-primary-green-light/40 transition-all duration-500">
                       <div className="flex items-start space-x-4">
                         <div className="relative">
-                          <div className="w-16 h-16 bg-gradient-to-br from-lime-400/10 to-teal-400/10 rounded-full border border-lime-400/30 flex items-center justify-center backdrop-blur-sm">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-primary-green-light/10 to-accent-blue/10 rounded-full border border-primary-green-light/30 flex items-center justify-center backdrop-blur-sm group-hover:scale-110 transition-transform duration-500">
                             <svg
-                              className="w-8 h-8 text-lime-300"
+                              className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 text-primary-green-light"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -962,9 +1222,9 @@ export default function Home() {
                               />
                             </svg>
                           </div>
-                          <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-teal-400 to-lime-400 rounded-full flex items-center justify-center">
+                          <div className="absolute -top-1 -right-1 w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 bg-gradient-to-r from-accent-blue to-primary-green-light rounded-full flex items-center justify-center">
                             <svg
-                              className="w-3 h-3 text-black"
+                              className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-black"
                               fill="currentColor"
                               viewBox="0 0 20 20"
                             >
@@ -973,10 +1233,10 @@ export default function Home() {
                           </div>
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-lime-300 transition-colors">
+                          <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-3 sm:mb-4 lg:mb-5 group-hover:text-primary-green-light transition-colors duration-500">
                             {t("landing.about.vision.title")}
                           </h3>
-                          <p className="text-slate-300 leading-relaxed">
+                          <p className="text-white/80 sm:text-white/90 sm:leading-relaxed lg:leading-relaxed group-hover:text-white/90 transition-colors duration-500">
                             {t("landing.about.vision.description")}
                           </p>
                         </div>
@@ -990,6 +1250,7 @@ export default function Home() {
                   href="/auth/register"
                   variant="primary"
                   size="lg"
+                  className="transform hover:scale-110 hover:shadow-[0_0_20px_rgba(165,206,58,0.6)] transition-all duration-500 w-full sm:w-auto"
                 >
                   {t("landing.about.cta")}
                   <svg
@@ -1008,12 +1269,12 @@ export default function Home() {
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
                 {[
                   {
                     icon: (
                       <svg
-                        className="w-10 h-10 text-emerald-400"
+                        className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-primary-green"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1032,7 +1293,7 @@ export default function Home() {
                   {
                     icon: (
                       <svg
-                        className="w-10 h-10 text-emerald-400"
+                        className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-primary-green"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1051,7 +1312,7 @@ export default function Home() {
                   {
                     icon: (
                       <svg
-                        className="w-10 h-10 text-emerald-400"
+                        className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-primary-green"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1070,7 +1331,7 @@ export default function Home() {
                   {
                     icon: (
                       <svg
-                        className="w-10 h-10 text-emerald-400"
+                        className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-primary-green"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1089,29 +1350,30 @@ export default function Home() {
                 ].map((value, index) => (
                   <div
                     key={index}
-                    className="group relative overflow-hidden bg-gradient-to-br from-emerald-500/20 to-lime-500/10 backdrop-blur-sm border border-emerald-400/20 rounded-3xl p-6 hover:border-emerald-400/40 transition-all duration-500 hover:transform hover:scale-[1.03] hover:shadow-2xl hover:shadow-emerald-500/20"
+                    className="group relative overflow-hidden bg-gradient-to-br from-primary-green/20 to-primary-green-light/10 backdrop-blur-sm border border-primary-green/20 rounded-3xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 hover:border-primary-green/40 transition-all duration-700 hover:transform hover:scale-[1.03] hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green/20 hover:-translate-y-2 lg:hover:-translate-y-4"
+                    style={{ animationDelay: `${index * 150}ms` }}
                   >
                     {/* Animated background glow */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                     {/* Floating particles effect */}
-                    <div className="absolute top-2 right-2 w-2 h-2 bg-emerald-400/30 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-ping transition-all duration-700"></div>
-                    <div className="absolute bottom-4 left-4 w-1 h-1 bg-lime-400/40 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-pulse transition-all duration-500 delay-200"></div>
+                    <div className="absolute top-2 right-2 w-2 h-2 sm:w-3 sm:h-3 lg:w-4 lg:h-4 bg-primary-green/30 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-ping transition-all duration-700" />
+                    <div className="absolute bottom-4 left-4 w-1 h-1 sm:w-2 sm:h-2 lg:w-3 lg:h-3 bg-primary-green-light/40 rounded-full opacity-0 group-hover:opacity-100 group-hover:animate-pulse transition-all duration-500 delay-200" />
 
                     <div className="relative z-10">
-                      <div className="w-16 h-16 bg-gradient-to-br from-emerald-500/10 to-lime-500/5 backdrop-blur-sm border border-emerald-400/30 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-primary-green/10 to-primary-green-light/5 backdrop-blur-sm border border-primary-green/30 rounded-2xl sm:rounded-3xl flex items-center justify-center mb-4 sm:mb-6 lg:mb-8 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
                         {value.icon}
                       </div>
-                      <h4 className="text-lg font-bold text-white mb-3 group-hover:text-emerald-300 transition-colors duration-300">
+                      <h4 className="text-lg sm:text-xl lg:text-2xl font-bold text-white mb-3 sm:mb-4 lg:mb-5 group-hover:text-primary-green transition-colors duration-300">
                         {value.title}
                       </h4>
-                      <p className="text-white/70 text-sm leading-relaxed group-hover:text-white/90 transition-colors duration-300">
+                      <p className="text-white/70 sm:text-white/90 sm:leading-relaxed lg:leading-relaxed group-hover:text-white/90 transition-colors duration-300">
                         {value.desc}
                       </p>
 
                       {/* Progress indicator */}
-                      <div className="mt-4 h-0.5 bg-emerald-400/20 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out"></div>
+                      <div className="mt-4 h-0.5 bg-primary-green/20 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-transparent via-primary-green/60 to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out" />
                       </div>
                     </div>
                   </div>
@@ -1123,28 +1385,41 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 bg-gradient-to-b from-cosmo-900 to-black relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 via-lime-500/5 to-emerald-500/10 animate-gradient-x"></div>
+      <section
+        ref={ctaRef}
+        className="py-16 sm:py-24 lg:py-32 bg-gradient-to-b from-gray-900 to-black relative overflow-hidden px-4 sm:px-6"
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-primary-green/10 via-primary-green-light/5 to-primary-green/10 animate-gradient-x" />
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-5xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500">
+        <div className="container mx-auto relative z-10">
+          <div className="max-w-4xl mx-auto text-center transform transition-all duration-1000 hover:scale-105">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 sm:mb-8 text-transparent bg-clip-text bg-gradient-to-r from-primary-green via-primary-green-light to-primary-green">
               {t("landing.cta_section.title")}
             </h2>
-            <p className="text-xl text-emerald-200/90 mb-12 leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-primary-green/90 mb-8 sm:mb-12 leading-relaxed">
               {t("landing.cta_section.subtitle")}
             </p>
 
-            <div className="flex flex-col sm:flex-row justify-center gap-6 mb-16">
-              <Button asChild href="/auth/register" variant="primary" size="xl">
+            <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 mb-8 sm:mb-12">
+              <Button
+                asChild
+                href="/auth/register"
+                variant="primary"
+                size="xl"
+                className="transform hover:scale-110 hover:shadow-[0_0_20px_rgba(165,206,58,0.6)] transition-all duration-500 w-full sm:w-auto"
+              >
                 {t("landing.cta_section.cta_primary")}
               </Button>
-              <Button variant="secondary" size="xl">
+              <Button
+                variant="secondary"
+                size="xl"
+                className="transform hover:scale-105 hover:bg-glass-effect hover:backdrop-blur-md transition-all duration-500 w-full sm:w-auto"
+              >
                 {t("landing.cta_section.cta_secondary")}
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-6xl mx-auto">
               {[
                 {
                   value: t("landing.cta_section.offers.no_setup.title"),
@@ -1163,12 +1438,15 @@ export default function Home() {
               ].map((offer, index) => (
                 <div
                   key={index}
-                  className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-6"
+                  className="bg-primary-green/10 border border-primary-green/30 rounded-lg sm:rounded-xl p-4 sm:p-6 lg:p-8 transform transition-all duration-700 hover:scale-110 hover:border-primary-green/50 hover:shadow-lg lg:hover:shadow-xl hover:shadow-primary-green/20"
+                  style={{ animationDelay: `${index * 200}ms` }}
                 >
-                  <div className="text-2xl font-bold text-emerald-400 mb-2">
+                  <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary-green mb-2 sm:mb-3 lg:mb-4 hover:animate-pulse">
                     {offer.value}
                   </div>
-                  <div className="text-emerald-200/70">{offer.desc}</div>
+                  <div className="text-primary-green/70 sm:text-primary-green/90 lg:text-primary-green/90 transition-colors duration-500">
+                    {offer.desc}
+                  </div>
                 </div>
               ))}
             </div>
@@ -1177,27 +1455,30 @@ export default function Home() {
       </section>
 
       {/* Contact Form */}
-      <section className="py-24 bg-black relative overflow-hidden">
-        <div className="container mx-auto px-4 relative z-10">
+      <section
+        ref={contactRef}
+        className="py-16 sm:py-24 lg:py-32 bg-black relative overflow-hidden px-4 sm:px-6"
+      >
+        <div className="container mx-auto relative z-10">
           <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold mb-6 text-white">
+            <div className="text-center mb-8 sm:mb-12 lg:mb-16 transform transition-all duration-1000">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 text-white">
                 {t("landing.contact.title")}
               </h2>
-              <p className="text-xl text-emerald-200/80">
+              <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-primary-green/80">
                 {t("landing.contact.subtitle")}
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-cosmo-800/60 to-cosmo-900/40 backdrop-blur-sm border border-emerald-900/30 rounded-3xl p-8">
+            <div className="bg-gradient-to-br from-gray-900/60 to-black/40 backdrop-blur-sm border border-primary-green/30 rounded-3xl sm:rounded-3xl p-6 sm:p-8 transform transition-all duration-1000 hover:border-primary-green/50 hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary-green/20">
               <form
                 ref={formRef}
                 onSubmit={handleLeadSubmit}
-                className="space-y-6"
+                className="space-y-4 sm:space-y-6 lg:space-y-8"
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
                   <div>
-                    <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                    <label className="block text-primary-green/80 text-sm sm:text-base lg:text-lg font-medium mb-2 sm:mb-3 lg:mb-4">
                       {t("landing.contact.organization_name")}{" "}
                       {t("landing.contact.required")}
                     </label>
@@ -1205,14 +1486,14 @@ export default function Home() {
                       type="text"
                       name="organizationName"
                       required
-                      className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                      className="w-full"
                       placeholder={t(
                         "landing.contact.placeholder.organization"
                       )}
                     />
                   </div>
                   <div>
-                    <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                    <label className="block text-primary-green/80 text-sm sm:text-base lg:text-lg font-medium mb-2 sm:mb-3 lg:mb-4">
                       {t("landing.contact.contact_name")}{" "}
                       {t("landing.contact.required")}
                     </label>
@@ -1220,14 +1501,14 @@ export default function Home() {
                       type="text"
                       name="contactName"
                       required
-                      className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                      className="w-full"
                       placeholder={t("landing.contact.placeholder.name")}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                  <label className="block text-primary-green/80 text-sm sm:text-base lg:text-lg font-medium mb-2 sm:mb-3 lg:mb-4">
                     {t("landing.contact.contact_email")}{" "}
                     {t("landing.contact.required")}
                   </label>
@@ -1235,25 +1516,25 @@ export default function Home() {
                     type="email"
                     name="contactEmail"
                     required
-                    className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200"
+                    className="w-full"
                     placeholder={t("landing.contact.placeholder.email")}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-emerald-200/80 text-sm font-medium mb-2">
+                  <label className="block text-primary-green/80 text-sm sm:text-base lg:text-lg font-medium mb-2 sm:mb-3 lg:mb-4">
                     {t("landing.contact.message")}
                   </label>
                   <textarea
                     name="message"
                     rows={4}
-                    className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 resize-none"
+                    className="w-full resize-none"
                     placeholder={t("landing.contact.placeholder.message")}
                   />
                 </div>
 
                 {leadError && (
-                  <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg">
+                  <div className="bg-error-red/10 border border-error-red/20 text-error-red px-4 py-3 rounded-lg">
                     {leadError}
                   </div>
                 )}
@@ -1264,7 +1545,7 @@ export default function Home() {
                   size="lg"
                   loading={leadStatus === "loading"}
                   loadingText={t("landing.contact.sending")}
-                  className="w-full"
+                  className="w-full sm:w-auto transform hover:scale-105 hover:shadow-[0_0_15px_rgba(165,206,58,0.5)] transition-all duration-500"
                 >
                   {t("landing.contact.send")}
                 </Button>
@@ -1276,7 +1557,7 @@ export default function Home() {
 
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-8 right-8 bg-gradient-to-r from-emerald-500 to-lime-400 text-black px-6 py-4 rounded-xl shadow-lg animate-slide-up z-50">
+        <div className="fixed bottom-8 right-8 bg-gradient-to-r from-primary-green to-primary-green-light text-black px-6 py-4 rounded-xl shadow-lg animate-slide-up z-50 transform hover:scale-105 transition-transform duration-300">
           <div className="flex items-center">
             <svg
               className="w-5 h-5 mr-2"

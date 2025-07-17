@@ -30,15 +30,15 @@ export default function LoginPageContent() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Left Panel - Decorative */}
-      <div className="hidden md:flex md:w-1/2 bg-cosmo-800 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/90 to-cosmo-900/90"></div>
+      <div className="hidden md:flex md:w-1/2 bg-brand-tertiary relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-eco-green/90 to-brand-tertiary/90"></div>
         <div className="absolute inset-0 bg-[url('/assets/images/pattern-grid.svg')] opacity-5"></div>
 
         {/* Floating elements */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-eco-green/10 rounded-full blur-3xl animate-pulse"></div>
           <div
-            className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl animate-pulse"
+            className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-lime-accent/10 rounded-full blur-3xl animate-pulse"
             style={{ animationDelay: "1s" }}
           ></div>
         </div>
@@ -49,13 +49,13 @@ export default function LoginPageContent() {
             <LogoPrincipal
               width={180}
               height={45}
-              className="text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]"
+              className="text-eco-green drop-shadow-[0_0_15px_rgba(165,206,58,0.5)]"
             />
           </div>
           <h2 className="text-4xl font-bold text-white mb-6">
             {t("auth.login_page.title")}
           </h2>
-          <p className="text-emerald-200/80 text-lg">
+          <p className="text-lime-accent/80 text-lg">
             {t("auth.login_page.subtitle")}
           </p>
         </div>
@@ -69,7 +69,7 @@ export default function LoginPageContent() {
             <LogoPrincipal
               width={150}
               height={38}
-              className="text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]"
+              className="text-eco-green drop-shadow-[0_0_15px_rgba(165,206,58,0.5)]"
             />
           </div>
 
@@ -82,12 +82,12 @@ export default function LoginPageContent() {
             </p>
           </div>
 
-          <div className="bg-cosmo-800/50 backdrop-blur-sm rounded-xl border border-emerald-900/20 p-8 shadow-2xl shadow-emerald-900/10">
+          <div className="bg-brand-tertiary/50 backdrop-blur-sm rounded-xl border border-lime-accent/20 p-8 shadow-2xl shadow-eco-green/10">
             {status === "loading" ? (
               <div className="py-8 text-center">
                 <div className="inline-flex items-center gap-2">
                   <div className="animate-spin rounded-full h-5 w-5 border-2 border-emerald-400 border-t-transparent"></div>
-                  <span className="text-emerald-200/60">
+                  <span className="text-lime-accent/60">
                     {t("auth.login_page.checking_session")}
                   </span>
                 </div>
@@ -99,10 +99,10 @@ export default function LoginPageContent() {
                   height={32}
                   className="mx-auto text-emerald-400"
                 />
-                <p className="text-emerald-400 font-medium">
+                <p className="text-eco-green font-medium">
                   {t("auth.login_page.login_successful")}
                 </p>
-                <p className="text-emerald-200/60">
+                <p className="text-lime-accent/60">
                   {t("auth.login_page.redirecting")}
                 </p>
               </div>
@@ -113,10 +113,10 @@ export default function LoginPageContent() {
 
           <div className="text-center mt-6">
             <p className="text-emerald-200/60">
-              {t("auth.login_page.no_account")} {" "}
+              {t("auth.login_page.no_account")}{" "}
               <a
                 href="/auth/register"
-                className="text-emerald-400 hover:text-emerald-300 transition-colors duration-200"
+                className="text-eco-green hover:text-lime-accent transition-colors duration-200"
               >
                 {t("auth.login_page.register_here")}
               </a>

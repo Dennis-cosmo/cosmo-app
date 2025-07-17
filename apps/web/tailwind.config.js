@@ -9,76 +9,81 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Colores principales
-        cosmo: {
-          300: "#1A1A1A",
-          400: "#2A2A2A",
-          500: "#0A0A0A",
-          800: "#1A1A1A",
-        },
-        // Colores actualizados para mejor contraste
-        "eco-green": "#c5ff00", // Verde neón principal
-        "lime-accent": "#57D9A3", // Verde secundario más apagado
-        "pure-white": "#FFFFFF",
+        // 🟢 VERDE PRINCIPAL - Color brand principal #a5ce3a
+        "primary-green": "#a5ce3a",
+        "primary-green-hover": "#94ba32",
+        "primary-green-dark": "#7a9226",
+        "primary-green-light": "#c5e066",
+        "primary-green-glow": "#a5ce3a40",
 
-        // Escala de negro para fondos y elementos oscuros
-        cosmo: {
-          DEFAULT: "#000000", // Negro base
-          50: "#1A1A1A",
-          100: "#141414",
-          200: "#0F0F0F",
-          300: "#0A0A0A",
-          400: "#050505",
-          500: "#000000", // Base - Negro puro
-          600: "#000000",
-          700: "#000000",
-          800: "#000000",
-          900: "#000000",
-        },
+        // ⚫ ESCALA DE GRISES - Base negra futurista
+        black: "#000000",
+        "gray-950": "#0a0a0a",
+        "gray-900": "#171717",
+        "gray-800": "#262626",
+        "gray-700": "#404040",
+        "gray-600": "#525252",
+        "gray-500": "#737373",
+        "gray-400": "#a3a3a3",
+        "gray-300": "#d4d4d4",
+        white: "#ffffff",
 
-        // Escala de grises para textos y elementos neutros
-        neutral: {
-          DEFAULT: "#2D2D2D", // Charcoal
-          50: "#F5F5F5",
-          100: "#E1E1E1", // Soft Grey
-          200: "#C8C8C8",
-          300: "#A8A8A8", // Grey Stone
-          400: "#888888",
-          500: "#6F6F6F",
-          600: "#525252",
-          700: "#393939",
-          800: "#2D2D2D", // Charcoal
-          900: "#171717",
-        },
+        // 🔵 AZULES DE ACENTO - Tech/Datos
+        "accent-blue": "#3b82f6",
+        "accent-blue-dark": "#1d4ed8",
+        "accent-blue-light": "#93c5fd",
+        "accent-blue-glow": "#3b82f640",
 
-        // Escala de verde para elementos primarios actualizada
+        // 🟡 AMARILLOS DE ADVERTENCIA
+        "warning-yellow": "#fbbf24",
+        "warning-yellow-dark": "#d97706",
+        "warning-yellow-light": "#fef3c7",
+
+        // 🔴 ROJOS DE ERROR
+        "error-red": "#ef4444",
+        "error-red-dark": "#dc2626",
+        "error-red-light": "#fecaca",
+
+        // 🎯 TRANSPARENCIAS Y EFECTOS
+        "overlay-dark": "#00000080",
+        "overlay-light": "#00000040",
+        "glass-effect": "#ffffff08",
+        "border-subtle": "#ffffff10",
+        "border-strong": "#ffffff20",
+
+        // 🔄 COMPATIBILIDAD CON CÓDIGO EXISTENTE
+        "eco-green": "#a5ce3a", // Alias para compatibilidad
+        "lime-accent": "#94ba32", // Alias actualizado
+        "brand-tertiary": "#171717", // Cambiado a gris oscuro en lugar de verde azulado
+
+        // Escalas mejoradas para mejor integración
         primary: {
-          DEFAULT: "#c5ff00", // Verde neón principal
-          50: "#faffd6",
-          100: "#f4ffad",
-          200: "#eaff6b",
-          300: "#e0ff29",
-          400: "#d6ff00",
-          500: "#c5ff00", // Verde neón principal
-          600: "#a0cc00",
-          700: "#7a9900",
-          800: "#546600",
-          900: "#2d3300",
+          DEFAULT: "#a5ce3a",
+          50: "#f4f7e8",
+          100: "#e8f0d1",
+          200: "#d1e1a3",
+          300: "#bad274",
+          400: "#a5ce3a",
+          500: "#94ba32",
+          600: "#7a9226",
+          700: "#57741c",
+          800: "#3d5613",
+          900: "#233809",
         },
 
-        // Escala de lima para elementos secundarios actualizada
-        secondary: {
-          DEFAULT: "#57D9A3", // Base - Lima actualizado
-          50: "#EAFBF3",
-          100: "#D5F7E7",
-          200: "#ABF0CF",
-          300: "#81E8B7",
-          400: "#57D9A3", // Base - Lime Accent
-          500: "#33C087",
-          600: "#29A070",
-          700: "#218059",
-          800: "#186042",
-          900: "#0F402C",
+        // Grises actualizados para la nueva paleta
+        neutral: {
+          DEFAULT: "#525252",
+          50: "#ffffff",
+          100: "#d4d4d4",
+          200: "#a3a3a3",
+          300: "#737373",
+          400: "#525252",
+          500: "#404040",
+          600: "#262626",
+          700: "#171717",
+          800: "#0a0a0a",
+          900: "#000000",
         },
       },
       fontFamily: {

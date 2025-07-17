@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -9,11 +9,13 @@ import { CSVExpense } from "../../lib/csv/types";
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
 import { ActivitiesAnalysisResults } from "../../components/sustainability/ActivitiesAnalysisResults";
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
+import { BatchProgressBar } from "../../components/ui/BatchProgressBar";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
 import CSVUploadButton from "../../components/expenses/CSVUploadButton";
 import QuickBooksSyncStatus from "../../components/expenses/QuickBooksSyncStatus";
 import { useToast, ToastContainer } from "../../components/ui/Toast";
+import { BarChart3, Leaf, RotateCcw, Sparkles } from "lucide-react";
 
 // Tipo unificado para gastos
 type UnifiedExpense = QuickBooksExpense | CSVExpense;
@@ -39,13 +41,20 @@ export default function ExpensesPage() {
     isSaving,
     savedAnalyses,
     isLoadingSaved,
+    batchProgress,
+    jobInfo,
+    isNewAnalysis, // Nuevo estado para distinguir análisis nuevos vs cargados
     analyzeByActivities,
     saveAnalysis,
     loadSavedAnalyses,
+    resetNewAnalysisFlag, // Función para resetear el flag
   } = useSustainabilityAnalysisByActivities();
 
   // Hook para toasts
   const { toasts, removeToast, addToast } = useToast();
+
+  // Ref para rastrear si ya se mostró el toast para este análisis
+  const toastShownRef = useRef<string | null>(null);
 
   // Cargar datos desde sessionStorage al iniciar
   useEffect(() => {
@@ -85,20 +94,46 @@ export default function ExpensesPage() {
     }
   }, [status, session]);
 
-  // Mostrar toast cuando el análisis se complete exitosamente
+  // Mostrar toast cuando el análisis se complete exitosamente (solo para análisis nuevos)
   useEffect(() => {
-    if (session && analysisResult && !isAnalyzing && !analysisError) {
-      addToast(
-        "success",
-        `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
-      );
+    if (
+      session &&
+      analysisResult &&
+      !isAnalyzing &&
+      !analysisError &&
+      isNewAnalysis
+    ) {
+      // Crear un ID único para este análisis basado en el resultado
+      const analysisId = `${analysisResult.summary.totalExpensesAnalyzed}-${analysisResult.summary.overallSustainablePercentage}-${Date.now()}`;
+
+      // Solo mostrar toast si no se ha mostrado ya para este análisis
+      if (toastShownRef.current !== analysisId) {
+        addToast(
+          "success",
+          `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
+        );
+
+        // Marcar este análisis como mostrado
+        toastShownRef.current = analysisId;
+
+        // Resetear el flag para análisis futuros
+        resetNewAnalysisFlag();
+      }
     }
-  }, [session, analysisResult, isAnalyzing, analysisError, addToast]);
+  }, [
+    session,
+    analysisResult,
+    isAnalyzing,
+    analysisError,
+    isNewAnalysis,
+    addToast,
+    resetNewAnalysisFlag,
+  ]);
 
   if (status === "loading") {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#3E9D0A]"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-green"></div>
       </div>
     );
   }
@@ -166,7 +201,7 @@ export default function ExpensesPage() {
     );
     addToast(
       "success",
-      `Datos CSV cargados exitosamente 📊: ${normalizedData.length} gastos por un total de €${totalAmount.toFixed(2)} listos para analizar`
+      `Datos CSV cargados exitosamente: ${normalizedData.length} gastos por un total de €${totalAmount.toFixed(2)} listos para analizar`
     );
   };
 
@@ -201,7 +236,7 @@ export default function ExpensesPage() {
     // Mostrar toast de inicio de análisis
     addToast(
       "info",
-      `Iniciando análisis de sostenibilidad 🌱: Analizando ${expenses.length} gastos con ${profile.euTaxonomyActivities.length} actividades económicas según la taxonomía de la UE...`
+      `Iniciando análisis de sostenibilidad: Analizando ${expenses.length} gastos con ${profile.euTaxonomyActivities.length} actividades económicas según la taxonomía de la UE...`
     );
 
     const userContext = {
@@ -210,6 +245,9 @@ export default function ExpensesPage() {
     };
 
     try {
+      // Limpiar la ref al iniciar un nuevo análisis
+      toastShownRef.current = null;
+
       await analyzeByActivities(expenses, userContext);
 
       // Toast de éxito se mostrará automáticamente cuando analysisResult se actualice
@@ -236,7 +274,7 @@ export default function ExpensesPage() {
         // Mostrar toast de éxito
         addToast(
           "success",
-          `¡Análisis guardado exitosamente! 🎉 El análisis de sostenibilidad con score de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`
+          `¡Análisis guardado exitosamente! El análisis de sostenibilidad con score de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`
         );
 
         // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
@@ -246,7 +284,7 @@ export default function ExpensesPage() {
         setTimeout(() => {
           addToast(
             "info",
-            "Perfil actualizado 🔄: Tu score de sostenibilidad se ha sincronizado con tu perfil de empresa y estará visible para inversionistas."
+            "Perfil actualizado: Tu score de sostenibilidad se ha sincronizado con tu perfil de empresa y estará visible para inversionistas."
           );
         }, 1500);
       } else {
@@ -333,7 +371,7 @@ export default function ExpensesPage() {
               <button
                 onClick={handleNewAnalysisByActivities}
                 disabled={isAnalyzing || profileLoading}
-                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
+                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green disabled:opacity-50 transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
               >
                 {isAnalyzing ? (
                   <>
@@ -361,10 +399,10 @@ export default function ExpensesPage() {
             )}
             <Link
               href="/integrations/quickbooks"
-              className="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-cosmo-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-white bg-white dark:bg-cosmo-800 hover:bg-gray-50 dark:hover:bg-cosmo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green dark:focus:ring-offset-cosmo-800"
+              className="inline-flex items-center px-4 py-2 border border-border-subtle shadow-sm text-sm font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green focus:ring-offset-black transition-all duration-200 backdrop-blur-sm"
             >
               <svg
-                className="-ml-1 mr-2 h-5 w-5 text-gray-500 dark:text-gray-400"
+                className="-ml-1 mr-2 h-5 w-5 text-gray-400"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
@@ -384,11 +422,11 @@ export default function ExpensesPage() {
         {dataSource && (
           <div className="mb-6">
             {dataSource === "csv" ? (
-              <div className="bg-[#3E9D0A]/10 border border-[#3E9D0A] rounded-lg p-4">
+              <div className="bg-primary-green-glow border border-primary-green/30 rounded-lg p-4 backdrop-blur-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <svg
-                      className="h-5 w-5 text-[#3E9D0A] mr-2"
+                      className="h-5 w-5 text-primary-green mr-2"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -398,14 +436,14 @@ export default function ExpensesPage() {
                         clipRule="evenodd"
                       />
                     </svg>
-                    <span className="text-[#3E9D0A] font-medium">
+                    <span className="text-primary-green font-medium">
                       Mostrando datos cargados desde CSV ({expenses.length}{" "}
                       gastos)
                     </span>
                   </div>
                   <button
                     onClick={clearData}
-                    className="text-red-400 hover:text-red-300 text-sm"
+                    className="text-error-red hover:text-error-red-light text-sm transition-colors duration-200"
                   >
                     Limpiar
                   </button>
@@ -425,7 +463,7 @@ export default function ExpensesPage() {
             <button
               onClick={loadQuickBooksData}
               disabled={isLoading}
-              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
+              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green disabled:opacity-50 transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
             >
               {isLoading ? (
                 <svg
@@ -467,7 +505,7 @@ export default function ExpensesPage() {
           {dataSource && (
             <button
               onClick={clearData}
-              className="px-4 py-2 border border-red-500/20 text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
+              className="px-4 py-2 border border-error-red/30 text-error-red hover:bg-error-red/10 rounded-md transition-colors duration-200 backdrop-blur-sm"
             >
               Limpiar Datos
             </button>
@@ -480,12 +518,12 @@ export default function ExpensesPage() {
             {expenseStats.map((stat, index) => (
               <div
                 key={index}
-                className="bg-[#1A1A1A] p-4 rounded-lg border border-[#3E9D0A]/20"
+                className="bg-gray-950 p-4 rounded-lg border border-border-subtle backdrop-blur-sm hover:border-primary-green/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary-green-glow"
               >
-                <h3 className="text-sm font-medium text-[#E1E1E1]/60">
+                <h3 className="text-sm font-medium text-gray-400">
                   {stat.label}
                 </h3>
-                <p className="text-2xl font-bold text-[#3E9D0A] mt-1">
+                <p className="text-2xl font-bold text-primary-green mt-1">
                   {stat.value}
                 </p>
               </div>
@@ -493,16 +531,27 @@ export default function ExpensesPage() {
           </div>
         )}
 
+        {/* Barra de Progreso para Procesamiento por Lotes */}
+        {isAnalyzing && (
+          <div className="mb-8">
+            <BatchProgressBar
+              batchProgress={batchProgress}
+              jobInfo={jobInfo}
+              className="border-border-subtle bg-gray-950"
+            />
+          </div>
+        )}
+
         {/* Análisis de Sostenibilidad por Actividades */}
         {analysisError && (
-          <div className="mb-8 bg-red-900/20 border border-red-500/20 rounded-lg p-4">
-            <h3 className="text-lg font-medium text-red-300 mb-2">
+          <div className="mb-8 bg-error-red/10 border border-error-red/30 rounded-lg p-4 backdrop-blur-sm">
+            <h3 className="text-lg font-medium text-error-red mb-2">
               Error en el análisis
             </h3>
-            <p className="text-red-200">{analysisError}</p>
+            <p className="text-error-red-light">{analysisError}</p>
             <button
               onClick={handleNewAnalysisByActivities}
-              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm"
+              className="mt-3 px-4 py-2 bg-error-red/20 text-error-red rounded-md hover:bg-error-red/30 text-sm transition-colors duration-200 backdrop-blur-sm"
             >
               Reintentar
             </button>
@@ -537,17 +586,17 @@ export default function ExpensesPage() {
         {expenses.length > 0 &&
           !profile?.euTaxonomyActivities?.length &&
           !profileLoading && (
-            <div className="mb-8 bg-amber-900/20 border border-amber-500/20 rounded-lg p-4">
-              <h3 className="text-lg font-medium text-amber-300 mb-2">
+            <div className="mb-8 bg-warning-yellow/10 border border-warning-yellow/30 rounded-lg p-4 backdrop-blur-sm">
+              <h3 className="text-lg font-medium text-warning-yellow mb-2">
                 Configuración requerida
               </h3>
-              <p className="text-amber-200 mb-3">
+              <p className="text-warning-yellow-light mb-3">
                 Para realizar análisis de sostenibilidad, necesitas configurar
                 tus actividades económicas primero.
               </p>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 text-sm"
+                className="inline-flex items-center px-4 py-2 bg-warning-yellow/20 text-warning-yellow rounded-md hover:bg-warning-yellow/30 text-sm transition-colors duration-200 backdrop-blur-sm"
               >
                 Configurar Actividades
               </Link>
@@ -562,7 +611,7 @@ export default function ExpensesPage() {
           />
         ) : (
           <div className="text-center py-12">
-            <div className="text-[#E1E1E1]/60 mb-4">
+            <div className="text-gray-400 mb-4">
               <svg
                 className="mx-auto h-12 w-12"
                 fill="none"
@@ -577,10 +626,10 @@ export default function ExpensesPage() {
                 />
               </svg>
             </div>
-            <h3 className="text-lg font-medium text-[#E1E1E1] mb-2">
+            <h3 className="text-lg font-medium text-white mb-2">
               No hay gastos cargados
             </h3>
-            <p className="text-[#E1E1E1]/60 mb-6">
+            <p className="text-gray-400 mb-6">
               Sube un archivo CSV o sincroniza con QuickBooks para ver tus
               gastos.
             </p>
@@ -588,7 +637,7 @@ export default function ExpensesPage() {
               <CSVUploadButton onDataLoaded={handleCSVDataLoaded} />
               <button
                 onClick={loadQuickBooksData}
-                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
               >
                 Cargar desde QuickBooks
               </button>

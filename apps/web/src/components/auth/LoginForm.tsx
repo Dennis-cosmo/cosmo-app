@@ -134,7 +134,7 @@ export default function LoginForm() {
       <div className="space-y-2">
         <label
           htmlFor="email"
-          className="block text-emerald-200/80 text-sm font-medium"
+          className="block text-lime-accent/80 text-sm font-medium"
         >
           Email
         </label>
@@ -145,9 +145,9 @@ export default function LoginForm() {
             type="email"
             autoComplete="email"
             required
-            className={`w-full bg-cosmo-800/30 border ${
-              errors.email ? "border-red-500/50" : "border-emerald-900/20"
-            } text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm`}
+            className={`w-full bg-brand-tertiary/30 border ${
+              errors.email ? "border-red-500/50" : "border-lime-accent/20"
+            } text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-green/30 focus:border-eco-green/50 transition-all duration-200 backdrop-blur-sm`}
             value={formData.email}
             onChange={handleChange}
             disabled={isLoading}
@@ -164,13 +164,13 @@ export default function LoginForm() {
         <div className="flex items-center justify-between">
           <label
             htmlFor="password"
-            className="block text-emerald-200/80 text-sm font-medium"
+            className="block text-lime-accent/80 text-sm font-medium"
           >
             Contraseña
           </label>
           <a
             href="/auth/recover-password"
-            className="text-sm text-emerald-400 hover:text-emerald-300 transition-colors duration-200"
+            className="text-sm text-eco-green hover:text-lime-accent transition-colors duration-200"
           >
             ¿Olvidaste tu contraseña?
           </a>
@@ -182,9 +182,9 @@ export default function LoginForm() {
             type="password"
             autoComplete="current-password"
             required
-            className={`w-full bg-cosmo-800/30 border ${
-              errors.password ? "border-red-500/50" : "border-emerald-900/20"
-            } text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm`}
+            className={`w-full bg-brand-tertiary/30 border ${
+              errors.password ? "border-red-500/50" : "border-lime-accent/20"
+            } text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-eco-green/30 focus:border-eco-green/50 transition-all duration-200 backdrop-blur-sm`}
             value={formData.password}
             onChange={handleChange}
             disabled={isLoading}

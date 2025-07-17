@@ -34,6 +34,7 @@ export class DeepSeekProvider implements AiProvider {
       // Crear una configuración personalizada con un cliente Axios explícito
       const axiosInstance = axios.create({
         baseURL,
+        timeout: 90000, // 90 segundos timeout
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
@@ -63,13 +64,48 @@ export class DeepSeekProvider implements AiProvider {
   }
 
   /**
-   * Procesa mensajes con la API de DeepSeek
+   * Método auxiliar para reintentos con backoff exponencial
+   */
+  private async sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  /**
+   * Determina si un error es temporal y se puede reintentar
+   */
+  private isRetryableError(error: any): boolean {
+    const retryableErrors = [
+      "aborted",
+      "timeout",
+      "ECONNRESET",
+      "ENOTFOUND",
+      "ECONNREFUSED",
+      "ETIMEDOUT",
+      "socket hang up",
+    ];
+
+    const errorMessage = error.message?.toLowerCase() || "";
+    const errorCode = error.code?.toLowerCase() || "";
+
+    return (
+      retryableErrors.some(
+        (retryableError) =>
+          errorMessage.includes(retryableError) ||
+          errorCode.includes(retryableError)
+      ) || error.response?.status >= 500
+    );
+  }
+
+  /**
+   * Procesa mensajes con la API de DeepSeek con reintentos automáticos
    */
   async processPrompt<T>(
     messages: AiMessage[],
     options: AiProviderOptions
   ): Promise<AiProviderResponse<T>> {
-    const startTime = Date.now();
+    const maxRetries = 3;
+    const baseDelay = 1000; // 1 segundo base
+    let lastError: any;
 
     // Obtener opciones con valores por defecto
     const {
@@ -83,57 +119,89 @@ export class DeepSeekProvider implements AiProvider {
       responseFormat,
     } = options;
 
-    try {
-      // Crear la solicitud a la API de DeepSeek
-      const completionOptions: ChatCompletionOptions = {
-        model,
-        temperature,
-        max_tokens: maxTokens,
-        top_p: topP,
-        frequency_penalty: frequencyPenalty,
-        presence_penalty: presencePenalty,
-        messages: messages as any,
-      };
+    // Implementar reintentos con backoff exponencial
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      const startTime = Date.now();
 
-      this.logger.debug(
-        `Enviando solicitud a DeepSeek con modelo: ${model}, opciones: ${JSON.stringify(completionOptions, null, 2)}`
-      );
-
-      // Verificar si la configuración de OpenAI está correcta
-      if (!this.openai) {
-        throw new Error("El cliente OpenAI no está inicializado");
-      }
-
-      // Intentar hacer la solicitud directamente con Axios como alternativa
       try {
-        // Mostrar la configuración actual para depurar
-        const axiosInstance = (this.openai as any).axios;
-        if (axiosInstance) {
-          this.logger.debug("Configuración de Axios:", {
-            baseURL: axiosInstance.defaults.baseURL,
-            headers:
-              axiosInstance.defaults.headers?.common ||
-              axiosInstance.defaults.headers,
-          });
-        }
-
-        // Realizar la solicitud con la API de OpenAI
-        const completion = await this.openai.createChatCompletion(
-          completionOptions as any
+        this.logger.debug(
+          `Intento ${attempt}/${maxRetries} - Enviando solicitud a DeepSeek`
         );
 
-        const responseContent = completion.data.choices[0]?.message?.content;
-        const processingTime = Date.now() - startTime;
+        // Crear la solicitud a la API de DeepSeek
+        const completionOptions: ChatCompletionOptions = {
+          model,
+          temperature,
+          max_tokens: maxTokens,
+          top_p: topP,
+          frequency_penalty: frequencyPenalty,
+          presence_penalty: presencePenalty,
+          messages: messages as any,
+        };
 
-        if (!responseContent) {
-          throw new Error("No se recibió respuesta de DeepSeek");
+        // Verificar si la configuración de OpenAI está correcta
+        if (!this.openai) {
+          throw new Error("El cliente OpenAI no está inicializado");
+        }
+
+        let responseContent: string | undefined;
+        let processingTime: number;
+        let usage: any;
+
+        // Intentar con OpenAI SDK primero
+        try {
+          const completion = await this.openai.createChatCompletion(
+            completionOptions as any
+          );
+
+          responseContent = completion.data.choices[0]?.message?.content;
+          processingTime = Date.now() - startTime;
+          usage = completion.data.usage;
+
+          if (!responseContent) {
+            throw new Error("No se recibió respuesta de DeepSeek");
+          }
+        } catch (openaiError: any) {
+          // Si falla, intentar con una solicitud Axios directa como último recurso
+          this.logger.warn(
+            `Error en solicitud con OpenAI: ${openaiError.message}, intentando con Axios directo`
+          );
+
+          const apiKey =
+            this.configService.get<string>("DEEPSEEK_API_KEY") || "";
+          const axiosResp = await axios.post(
+            "https://api.deepseek.com/v1/chat/completions",
+            completionOptions,
+            {
+              timeout: 90000, // 90 segundos timeout
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`,
+              },
+            }
+          );
+
+          responseContent = axiosResp.data.choices[0]?.message?.content;
+          processingTime = Date.now() - startTime;
+          usage = axiosResp.data.usage;
+
+          if (!responseContent) {
+            throw new Error(
+              "No se recibió respuesta de DeepSeek con Axios directo"
+            );
+          }
         }
 
         this.logger.debug(
           `Procesamiento de DeepSeek completado en ${processingTime}ms. Tokens: ${
-            completion.data.usage?.total_tokens || "desconocido"
+            usage?.total_tokens || "desconocido"
           }`
         );
+
+        // Validar que tenemos una respuesta válida
+        if (!responseContent) {
+          throw new Error("No se pudo obtener respuesta válida de DeepSeek");
+        }
 
         // Para formatos JSON, intentar parsear la respuesta
         let parsedResult: T;
@@ -147,70 +215,61 @@ export class DeepSeekProvider implements AiProvider {
           parsedResult = responseContent as unknown as T;
         }
 
+        // Si llegamos aquí, la operación fue exitosa
         return {
           result: parsedResult,
           model,
           usage: {
-            promptTokens: completion.data.usage?.prompt_tokens || 0,
-            completionTokens: completion.data.usage?.completion_tokens || 0,
-            totalTokens: completion.data.usage?.total_tokens || 0,
+            promptTokens: usage?.prompt_tokens || 0,
+            completionTokens: usage?.completion_tokens || 0,
+            totalTokens: usage?.total_tokens || 0,
           },
           processingTime,
         };
-      } catch (openaiError: any) {
-        // Si falla, intentar con una solicitud Axios directa como último recurso
-        this.logger.warn(
-          `Error en solicitud con OpenAI: ${openaiError.message}, intentando con Axios directo`
-        );
+      } catch (error: any) {
+        lastError = error;
 
-        const apiKey = this.configService.get<string>("DEEPSEEK_API_KEY") || "";
-        const axiosResp = await axios.post(
-          "https://api.deepseek.com/v1/chat/completions",
-          completionOptions,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${apiKey}`,
-            },
-          }
-        );
-
-        const responseContent = axiosResp.data.choices[0]?.message?.content;
-        const processingTime = Date.now() - startTime;
-
-        return {
-          result: responseContent as unknown as T,
-          model,
-          usage: {
-            promptTokens: axiosResp.data.usage?.prompt_tokens || 0,
-            completionTokens: axiosResp.data.usage?.completion_tokens || 0,
-            totalTokens: axiosResp.data.usage?.total_tokens || 0,
-          },
-          processingTime,
-        };
-      }
-    } catch (error: any) {
-      this.logger.error(
-        `Error al procesar datos con DeepSeek: ${error.message}`,
-        error.stack
-      );
-
-      // Añadir información adicional de error si está disponible
-      if (error.response) {
         this.logger.error(
-          `Detalles de la respuesta de error: ${JSON.stringify(
-            {
-              status: error.response.status,
-              statusText: error.response.statusText,
-              data: error.response.data,
-            },
-            null,
-            2
-          )}`
+          `Intento ${attempt}/${maxRetries} falló: ${error.message}`
         );
-      }
 
-      throw new Error(`Error en procesamiento de DeepSeek: ${error.message}`);
+        // Si es el último intento o el error no es reintentable, lanzar el error
+        if (attempt === maxRetries || !this.isRetryableError(error)) {
+          this.logger.error(
+            `Error final en procesamiento de DeepSeek tras ${attempt} intentos: ${error.message}`,
+            error.stack
+          );
+
+          // Añadir información adicional de error si está disponible
+          if (error.response) {
+            this.logger.error(
+              `Detalles de la respuesta de error: ${JSON.stringify(
+                {
+                  status: error.response.status,
+                  statusText: error.response.statusText,
+                  data: error.response.data,
+                },
+                null,
+                2
+              )}`
+            );
+          }
+
+          throw new Error(
+            `Error en procesamiento de DeepSeek: ${error.message}`
+          );
+        }
+
+        // Calcular delay con backoff exponencial
+        const delay = baseDelay * Math.pow(2, attempt - 1);
+        this.logger.warn(`Esperando ${delay}ms antes del siguiente intento...`);
+        await this.sleep(delay);
+      }
     }
+
+    // Esta línea nunca debería ejecutarse, pero TypeScript lo requiere
+    throw new Error(
+      `Error en procesamiento de DeepSeek: ${lastError?.message || "Error desconocido"}`
+    );
   }
 }

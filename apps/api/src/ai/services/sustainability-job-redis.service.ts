@@ -9,6 +9,7 @@ export interface SustainabilityJob {
   status: SustainabilityJobStatus;
   result?: any;
   error?: string;
+  progress?: any;
   createdAt: number;
 }
 
@@ -47,6 +48,14 @@ export class SustainabilityJobRedisService {
     await redis.expire(`sustainability-job:${id}`, JOB_TTL_SECONDS);
   }
 
+  static async setBatchProgress(id: string, progress: any) {
+    await redis.hmset(`sustainability-job:${id}`, {
+      progress: JSON.stringify(progress),
+      lastUpdated: Date.now().toString(),
+    });
+    await redis.expire(`sustainability-job:${id}`, JOB_TTL_SECONDS);
+  }
+
   static async getJob(id: string): Promise<SustainabilityJob | undefined> {
     const data = await redis.hgetall(`sustainability-job:${id}`);
     if (!data || !data.status) return undefined;
@@ -55,6 +64,7 @@ export class SustainabilityJobRedisService {
       status: data.status as SustainabilityJobStatus,
       result: data.result ? JSON.parse(data.result) : undefined,
       error: data.error,
+      progress: data.progress ? JSON.parse(data.progress) : undefined,
       createdAt: data.createdAt ? parseInt(data.createdAt) : Date.now(),
     };
   }

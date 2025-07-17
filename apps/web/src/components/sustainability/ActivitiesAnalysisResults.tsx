@@ -5,6 +5,7 @@ import {
   ActivityAnalysisResult,
   ActivitiesAnalysisResult,
 } from "../../hooks/useSustainabilityAnalysisByActivities";
+import { Lightbulb } from "lucide-react";
 
 interface ActivitiesAnalysisResultsProps {
   analysisResult: ActivitiesAnalysisResult;
@@ -261,10 +262,11 @@ export const ActivitiesAnalysisResults: React.FC<
               {/* Recomendaciones */}
               {activity.recommendations &&
                 activity.recommendations.length > 0 && (
-                  <div className="bg-yellow-50 p-4 rounded-lg">
-                    <h6 className="font-semibold text-yellow-800 mb-2">
-                      💡 Recomendaciones
-                    </h6>
+                  <div className="bg-gradient-to-r from-yellow-900/30 to-orange-900/30 border border-yellow-500/30 rounded-lg p-4">
+                    <h4 className="text-lg font-semibold text-yellow-400 flex items-center gap-2 mb-3">
+                      <Lightbulb className="w-5 h-5" />
+                      Recomendaciones
+                    </h4>
                     <ul className="space-y-1">
                       {activity.recommendations.map(
                         (recommendation: string, idx: number) => (
@@ -377,7 +379,8 @@ export const ActivitiesAnalysisResults: React.FC<
       {analysisResult.recommendations && (
         <div className="bg-[#1A1A1A] p-6 rounded-lg shadow-md border border-blue-500/20">
           <h3 className="text-xl font-semibold text-[#E1E1E1] mb-4 flex items-center gap-2">
-            💡 Recomendaciones Generales
+            <Lightbulb className="w-5 h-5 text-yellow-400" />
+            Recomendaciones Generales
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

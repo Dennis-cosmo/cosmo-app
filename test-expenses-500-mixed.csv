@@ -1,0 +1,456 @@
+description,date,amount,currency,category,supplier
+Servidor cloud AWS para procesamiento de datos,2025-01-01,2500000,COP,Infrastructure,AWS
+Licencias Microsoft Azure para hosting,2025-01-02,1800000,COP,Software,Microsoft
+Base de datos PostgreSQL gestionada,2025-01-03,950000,COP,Database,Google Cloud
+Almacenamiento de datos distribuido,2025-01-04,3200000,COP,Storage,Amazon S3
+Software de monitoreo de emisiones IoT,2025-01-05,4500000,COP,Environmental Tech,Siemens
+Plataforma de analytics para reducción CO2,2025-01-06,6700000,COP,Analytics,Salesforce
+Sensores de calidad del aire conectados,2025-01-07,2100000,COP,IoT Devices,Bosch
+Sistema de optimización energética AI,2025-01-08,8900000,COP,AI Software,IBM
+Procesador de datos ambientales en tiempo real,2025-01-09,3400000,COP,Data Processing,Intel
+Backup y disaster recovery para data center,2025-01-10,1500000,COP,Backup,Veeam
+Consultoría en eficiencia energética digital,2025-01-11,2800000,COP,Consulting,Accenture
+Desarrollo de dashboard de sostenibilidad,2025-01-12,5600000,COP,Development,Custom Dev
+API de integración con sistemas ambientales,2025-01-13,1900000,COP,Integration,MuleSoft
+Certificación ISO 14001 digital,2025-01-14,1200000,COP,Certification,ISO
+Machine Learning para predicción de emisiones,2025-01-15,7300000,COP,ML Platform,Google AI
+Papelería y suministros de oficina,2025-01-16,450000,COP,Office Supplies,Panamericana
+Cena de negocios en restaurante,2025-01-17,890000,COP,Meals,La Fragata
+Vuelo internacional a Miami,2025-01-18,2800000,COP,Travel,Avianca
+Hotel en Nueva York por 3 noches,2025-01-19,1200000,COP,Accommodation,Marriott
+Alquiler de vehículo convencional,2025-01-20,650000,COP,Transportation,Hertz
+Panel solar residencial 10kW,2025-01-21,25000000,COP,Renewable Energy,SunPower
+Batería de almacenamiento Tesla Powerwall,2025-01-22,18000000,COP,Energy Storage,Tesla
+Sistema de calefacción geotérmica,2025-01-23,35000000,COP,Geothermal,Carrier
+Bomba de calor eficiente,2025-01-24,12000000,COP,Heat Pump,Daikin
+Aislamiento térmico para edificio,2025-01-25,8500000,COP,Insulation,Owens Corning
+Ventanas de triple acristalamiento,2025-01-26,15000000,COP,Windows,Andersen
+Café para oficina,2025-01-27,120000,COP,Office Supplies,Juan Valdez
+Impresora láser convencional,2025-01-28,850000,COP,Equipment,HP
+Mobiliario de oficina estándar,2025-01-29,2400000,COP,Furniture,Muebles y Accesorios
+Marketing digital Facebook Ads,2025-01-30,1500000,COP,Marketing,Meta
+Turbina eólica comercial 50kW,2025-01-31,85000000,COP,Wind Energy,Vestas
+Biomasa para calefacción,2025-02-01,3200000,COP,Biomass,Pellets Premium
+Sistema de reciclaje de agua,2025-02-02,22000000,COP,Water Treatment,Aquatech
+Estación de carga para vehículos eléctricos,2025-02-03,8500000,COP,EV Charging,ChargePoint
+Vehículo eléctrico corporativo,2025-02-04,95000000,COP,Electric Vehicle,Tesla
+Bicicletas eléctricas para empleados,2025-02-05,4800000,COP,E-Bikes,Trek
+Combustible diésel para generador,2025-02-06,2800000,COP,Fossil Fuel,Terpel
+Gasolina para vehículos de flota,2025-02-07,4500000,COP,Gasoline,Exxon
+Mantenimiento de aires acondicionados,2025-02-08,950000,COP,Maintenance,Climatización SA
+Catering para evento corporativo,2025-02-09,1800000,COP,Catering,El Rancho
+Alquiler de salón para conferencia,2025-02-10,3200000,COP,Venue,Centro de Convenciones
+Software de contabilidad tradicional,2025-02-11,2400000,COP,Software,SAP
+Computadores portátiles para empleados,2025-02-12,15000000,COP,Hardware,Dell
+Sistemas de videoconferencia,2025-02-13,4800000,COP,Communications,Cisco
+Teléfonos móviles corporativos,2025-02-14,3600000,COP,Mobile,Samsung
+Seguro de responsabilidad civil,2025-02-15,2100000,COP,Insurance,Sura
+Consultoría legal general,2025-02-16,4200000,COP,Legal,Brigard & Urrutia
+Auditoría financiera anual,2025-02-17,8500000,COP,Audit,PwC
+Sistema de iluminación LED eficiente,2025-02-18,6800000,COP,LED Lighting,Philips
+Sensores de movimiento para luces,2025-02-19,1200000,COP,Smart Sensors,Schneider Electric
+Sistema de gestión de energía,2025-02-20,12000000,COP,Energy Management,Johnson Controls
+Monitoreo en tiempo real de consumo,2025-02-21,3400000,COP,Energy Monitoring,Siemens
+Software de optimización de rutas,2025-02-22,2800000,COP,Route Optimization,Route4Me
+Plataforma de colaboración remota,2025-02-23,1600000,COP,Collaboration,Microsoft Teams
+Servicio de limpieza tradicional,2025-02-24,980000,COP,Cleaning,Aseo Total
+Productos de limpieza químicos,2025-02-25,450000,COP,Chemicals,Químicos SA
+Papel bond tradicional,2025-02-26,280000,COP,Paper,Copidrogas
+Toners para impresoras,2025-02-27,650000,COP,Toner,Canon
+Filtros de agua para oficina,2025-02-28,320000,COP,Water Filters,Aqua Clean
+Planta de tratamiento de aguas residuales,2025-03-01,45000000,COP,Wastewater Treatment,Veolia
+Sistema de captación de agua lluvia,2025-03-02,8500000,COP,Rainwater Harvesting,Rain Guard
+Compostaje automático de residuos orgánicos,2025-03-03,12000000,COP,Composting,Earth Machine
+Reciclaje de materiales electrónicos,2025-03-04,2800000,COP,E-Waste Recycling,Lito
+Sistema de separación de residuos,2025-03-05,3200000,COP,Waste Separation,EcoSort
+Contenedores ecológicos para reciclaje,2025-03-06,1800000,COP,Eco Containers,Verde Limpio
+Taxi convencional para ejecutivos,2025-03-07,450000,COP,Transportation,Easy Taxi
+Uber para reuniones de negocios,2025-03-08,380000,COP,Rideshare,Uber
+Parqueadero mensual centro ciudad,2025-03-09,650000,COP,Parking,Centro Parking
+Peaje autopistas nacionales,2025-03-10,120000,COP,Tolls,Devimed
+Lavado de vehículos corporativos,2025-03-11,180000,COP,Car Wash,Autolavado Express
+Mantenimiento preventivo de flota,2025-03-12,2400000,COP,Fleet Maintenance,Toyota Service
+Llantas para vehículos de empresa,2025-03-13,3200000,COP,Tires,Michelin
+Revisión técnico-mecánica,2025-03-14,450000,COP,Vehicle Inspection,CDA
+SOAT para vehículos corporativos,2025-03-15,980000,COP,Insurance,Sura SOAT
+Sistema de monitoreo de flota GPS,2025-03-16,1800000,COP,Fleet Tracking,Navixy
+Biodiésel para transporte sostenible,2025-03-17,3500000,COP,Biodiesel,Ecodiesel
+Gas natural para vehículos,2025-03-18,2100000,COP,Natural Gas,Promigas
+Hidrógeno verde para fuel cells,2025-03-19,8500000,COP,Green Hydrogen,H2 Colombia
+Etanol para combustible mezcla,2025-03-20,1800000,COP,Ethanol,Bioetanol SA
+Almuerzo ejecutivo en restaurante,2025-03-21,650000,COP,Business Meals,Andrés Carne de Res
+Desayuno de negocios en hotel,2025-03-22,420000,COP,Breakfast,Hotel Tequendama
+Catering orgánico para evento,2025-03-23,2400000,COP,Organic Catering,Verde Gourmet
+Cena formal con clientes,2025-03-24,1800000,COP,Client Dinner,Casa San Isidro
+Coffee break para reunión,2025-03-25,380000,COP,Coffee Break,Starbucks
+Internet fibra óptica oficina,2025-03-26,850000,COP,Internet,ETB
+Telefonía fija empresarial,2025-03-27,650000,COP,Landline,Claro
+Servicios de telefonía móvil,2025-03-28,1200000,COP,Mobile Service,Movistar
+Hosting de sitio web corporativo,2025-03-29,450000,COP,Web Hosting,GoDaddy
+Dominio web anual,2025-03-30,120000,COP,Domain,NameCheap
+Certificado SSL para sitio web,2025-03-31,280000,COP,SSL Certificate,Sectigo
+Software antivirus corporativo,2025-04-01,980000,COP,Antivirus,Norton
+Backup en la nube,2025-04-02,650000,COP,Cloud Backup,Dropbox Business
+VPN corporativa,2025-04-03,420000,COP,VPN,NordLayer
+Sistema de gestión documental,2025-04-04,2800000,COP,Document Management,SharePoint
+Panel fotovoltaico industrial 100kW,2025-04-05,180000000,COP,Solar Industrial,Canadian Solar
+Inversor para sistema solar,2025-04-06,25000000,COP,Solar Inverter,SMA
+Estructura de montaje para paneles,2025-04-07,8500000,COP,Solar Mounting,Unirac
+Medidor bidireccional para red,2025-04-08,1200000,COP,Smart Meter,Landis+Gyr
+Sistema de seguimiento solar,2025-04-09,15000000,COP,Solar Tracking,Array Technologies
+Cables para instalación solar,2025-04-10,3200000,COP,Solar Cables,Prysmian
+Protecciones eléctricas para solar,2025-04-11,2800000,COP,Electrical Protection,ABB
+Mantenimiento de sistema solar,2025-04-12,1800000,COP,Solar Maintenance,Solar Clean
+Seguro para instalación solar,2025-04-13,2400000,COP,Solar Insurance,Allianz
+Monitoreo de producción solar,2025-04-14,980000,COP,Solar Monitoring,SolarEdge
+Aerogenerador doméstico 5kW,2025-04-15,35000000,COP,Small Wind,Bergey Windpower
+Torres para aerogeneradores,2025-04-16,12000000,COP,Wind Tower,Vestas
+Controlador para turbina eólica,2025-04-17,4800000,COP,Wind Controller,WindLogics
+Anemómetro para medición viento,2025-04-18,850000,COP,Anemometer,NRG Systems
+Estudio de factibilidad eólica,2025-04-19,6500000,COP,Wind Study,DNV GL
+Permiso ambiental para proyecto eólico,2025-04-20,3200000,COP,Environmental Permit,ANLA
+Consultoría en energía eólica,2025-04-21,4200000,COP,Wind Consulting,DEWI
+Seguro para proyecto eólico,2025-04-22,1800000,COP,Wind Insurance,Munich Re
+Transporte de equipos eólicos,2025-04-23,2800000,COP,Wind Transport,Specialized Cargo
+Instalación de aerogeneradores,2025-04-24,15000000,COP,Wind Installation,Wind Tech
+Comida rápida para empleados,2025-04-25,280000,COP,Fast Food,McDonald's
+Pizza para reunión nocturna,2025-04-26,450000,COP,Pizza,Domino's
+Bebidas para oficina,2025-04-27,320000,COP,Beverages,Coca Cola
+Snacks para área común,2025-04-28,180000,COP,Snacks,Fritolay
+Agua embotellada oficina,2025-04-29,420000,COP,Bottled Water,Agua Cristal
+Máquina expendedora de café,2025-04-30,1200000,COP,Coffee Machine,Nespresso
+Reparación de equipos de oficina,2025-05-01,650000,COP,Equipment Repair,TechFix
+Mantenimiento de ascensores,2025-05-02,2400000,COP,Elevator Maintenance,Otis
+Seguridad y vigilancia,2025-05-03,1800000,COP,Security,Securitas
+Sistema de alarmas,2025-05-04,980000,COP,Alarm System,ADT
+Cámaras de seguridad,2025-05-05,2800000,COP,Security Cameras,Hikvision
+Control de acceso biométrico,2025-05-06,4200000,COP,Access Control,ZKTeco
+Servicios de jardinería,2025-05-07,650000,COP,Landscaping,Verde Jardín
+Plantas para oficina,2025-05-08,380000,COP,Office Plants,Vivero El Jardín
+Fumigación de oficinas,2025-05-09,420000,COP,Pest Control,Control Plagas
+Desinfección COVID-19,2025-05-10,850000,COP,Disinfection,BioClean
+Bomba de calor geotérmica comercial,2025-05-11,65000000,COP,Geothermal Commercial,ClimateMaster
+Perforación para geotermia,2025-05-12,35000000,COP,Geothermal Drilling,Ground Loop
+Tubería para sistema geotérmico,2025-05-13,12000000,COP,Geothermal Piping,Uponor
+Fluido anticongelante geotérmico,2025-05-14,2800000,COP,Geothermal Fluid,Dow Chemical
+Bomba circuladora geotérmica,2025-05-15,4500000,COP,Geothermal Pump,Grundfos
+Intercambiador de calor,2025-05-16,8500000,COP,Heat Exchanger,Alfa Laval
+Controlador sistema geotérmico,2025-05-17,3200000,COP,Geothermal Controller,Honeywell
+Aislamiento tuberías geotérmicas,2025-05-18,1800000,COP,Geothermal Insulation,Armaflex
+Válvulas para sistema geotérmico,2025-05-19,2400000,COP,Geothermal Valves,Danfoss
+Mantenimiento sistema geotérmico,2025-05-20,1200000,COP,Geothermal Maintenance,GeoTech
+Caldera tradicional de gas,2025-05-21,15000000,COP,Gas Boiler,Vaillant
+Radiadores convencionales,2025-05-22,4800000,COP,Radiators,Roca
+Aire acondicionado central,2025-05-23,18000000,COP,Central AC,Carrier
+Ventiladores de techo,2025-05-24,1200000,COP,Ceiling Fans,Hunter
+Calefactor eléctrico portable,2025-05-25,650000,COP,Electric Heater,Honeywell
+Termostato programable,2025-05-26,420000,COP,Programmable Thermostat,Nest
+Ductos para ventilación,2025-05-27,3200000,COP,HVAC Ducts,Sheet Metal
+Filtros de aire HVAC,2025-05-28,850000,COP,Air Filters,3M
+Refrigerante para aires,2025-05-29,980000,COP,Refrigerant,Chemours
+Compresores para AC,2025-05-30,6500000,COP,AC Compressors,Copeland
+Biomasa para caldera,2025-05-31,4200000,COP,Biomass Pellets,Pellets Green
+Biogas para generación,2025-06-01,3800000,COP,Biogas,BioColombia
+Digestor anaeróbico,2025-06-02,85000000,COP,Anaerobic Digester,Clarke Energy
+Gasificador de biomasa,2025-06-03,45000000,COP,Biomass Gasifier,ALL Power Labs
+Calderas de biomasa,2025-06-04,25000000,COP,Biomass Boiler,Hurst Boiler
+Astillas de madera combustible,2025-06-05,2100000,COP,Wood Chips,Maderas SA
+Bagazo de caña para energía,2025-06-06,1800000,COP,Bagasse,Ingenio Providencia
+Cáscara de arroz combustible,2025-06-07,1200000,COP,Rice Hulls,Molinos Roa
+Residuos agrícolas para energía,2025-06-08,950000,COP,Agricultural Waste,AgroWaste
+Sistema de alimentación biomasa,2025-06-09,8500000,COP,Biomass Feeding,Schenck Process
+Publicidad en Google Ads,2025-06-10,2400000,COP,Online Advertising,Google
+Publicidad en redes sociales,2025-06-11,1800000,COP,Social Media Ads,Meta
+Diseño gráfico para campaña,2025-06-12,1200000,COP,Graphic Design,Estudio Creativo
+Video promocional corporativo,2025-06-13,4800000,COP,Video Production,Cinemagic
+Fotografía para catálogo,2025-06-14,950000,COP,Photography,Foto Studio
+Impresión de brochures,2025-06-15,650000,COP,Printing,Panamericana
+Material POP para eventos,2025-06-16,1400000,COP,POP Materials,Display SA
+Stand para feria comercial,2025-06-17,8500000,COP,Trade Show Booth,Expo Design
+Participación en feria,2025-06-18,3200000,COP,Trade Show,Corferias
+Merchandising corporativo,2025-06-19,980000,COP,Merchandise,Promo Gifts
+Capacitación en ventas,2025-06-20,2800000,COP,Sales Training,Dale Carnegie
+Curso de liderazgo,2025-06-21,3200000,COP,Leadership Training,CCL
+Seminario de productividad,2025-06-22,1800000,COP,Productivity Seminar,Franklin Covey
+Taller de innovación,2025-06-23,2400000,COP,Innovation Workshop,IDEO
+Conferencia de tecnología,2025-06-24,1200000,COP,Tech Conference,TechCrunch
+Curso de idiomas para empleados,2025-06-25,4800000,COP,Language Training,Berlitz
+Certificación técnica,2025-06-26,2100000,COP,Technical Certification,Cisco
+Diplomado en gestión,2025-06-27,6500000,COP,Management Diploma,Universidad Javeriana
+Membresía en asociación,2025-06-28,850000,COP,Association Membership,ANDI
+Suscripción a revista especializada,2025-06-29,420000,COP,Trade Publication,Harvard Business Review
+Estación de carga rápida DC,2025-06-30,45000000,COP,DC Fast Charger,ABB
+Cargador portátil para EV,2025-07-01,2800000,COP,Portable EV Charger,ChargePoint
+Wallbox para carga doméstica,2025-07-02,4200000,COP,Home Wallbox,Tesla
+Cable de carga para EV,2025-07-03,850000,COP,EV Charging Cable,Phoenix Contact
+Adaptador universal carga,2025-07-04,420000,COP,Universal Adapter,CHAdeMO
+Software gestión de carga,2025-07-05,3200000,COP,Charging Management,Greenlots
+Instalación eléctrica para carga,2025-07-06,6500000,COP,Electrical Installation,Schneider Electric
+Transformador para estación carga,2025-07-07,15000000,COP,Charging Transformer,ABB
+Medidor inteligente para carga,2025-07-08,1800000,COP,Smart Charging Meter,Siemens
+Señalización para estación carga,2025-07-09,650000,COP,Charging Signage,3M
+Automóvil eléctrico Tesla Model 3,2025-07-10,120000000,COP,Electric Car,Tesla
+Motocicleta eléctrica corporativa,2025-07-11,15000000,COP,Electric Motorcycle,Zero Motorcycles
+Scooter eléctrico para mensajería,2025-07-12,4800000,COP,Electric Scooter,Gogoro
+Bicicleta eléctrica urbana,2025-07-13,3200000,COP,E-Bike Urban,Trek
+Patineta eléctrica ejecutiva,2025-07-14,1200000,COP,Electric Skateboard,Boosted
+Vehículo híbrido Toyota Prius,2025-07-15,85000000,COP,Hybrid Vehicle,Toyota
+Camión eléctrico para carga,2025-07-16,350000000,COP,Electric Truck,Rivian
+Bus eléctrico para empleados,2025-07-17,450000000,COP,Electric Bus,BYD
+Montacargas eléctrico,2025-07-18,45000000,COP,Electric Forklift,Hyster-Yale
+Carrito de golf eléctrico,2025-07-19,12000000,COP,Electric Golf Cart,Club Car
+Mantenimiento vehículo convencional,2025-07-20,850000,COP,Vehicle Maintenance,Autoservicio
+Cambio de aceite motor,2025-07-21,280000,COP,Oil Change,Valvoline Instant
+Revisión de frenos,2025-07-22,420000,COP,Brake Service,Brake Masters
+Alineación y balanceo,2025-07-23,180000,COP,Wheel Alignment,Tire Kingdom
+Lavado exterior de vehículo,2025-07-24,85000,COP,Car Wash Exterior,Car Wash Express
+Lavado completo con encerado,2025-07-25,150000,COP,Full Car Wash,Premium Wash
+Aspirado interior vehículo,2025-07-26,65000,COP,Interior Cleaning,Detail Pro
+Cambio de filtro de aire,2025-07-27,120000,COP,Air Filter,AutoZone
+Batería para vehículo,2025-07-28,450000,COP,Car Battery,MAC
+Liquidación de multas de tránsito,2025-07-29,380000,COP,Traffic Fines,Secretaría de Movilidad
+Impuesto vehicular anual,2025-07-30,1200000,COP,Vehicle Tax,Secretaría de Hacienda
+Sistema de tratamiento agua residual,2025-07-31,65000000,COP,Wastewater Treatment,Veolia
+Planta potabilizadora de agua,2025-08-01,120000000,COP,Water Treatment Plant,Suez
+Filtros de ósmosis inversa,2025-08-02,8500000,COP,RO Filters,Dow Filmtec
+Sistema de desalinización,2025-08-03,280000000,COP,Desalination System,IDE Technologies
+Bomba para tratamiento agua,2025-08-04,4200000,COP,Water Treatment Pump,Grundfos
+Tanque de almacenamiento agua,2025-08-05,15000000,COP,Water Storage Tank,Rotoplas
+Tubería para conducción agua,2025-08-06,6500000,COP,Water Pipes,Pavco
+Válvulas para sistema hídrico,2025-08-07,2800000,COP,Water Valves,AVK
+Medidores de caudal agua,2025-08-08,1800000,COP,Water Flow Meters,Endress+Hauser
+Cloro para tratamiento agua,2025-08-09,650000,COP,Water Chlorine,Química Básica
+Coagulantes para potabilización,2025-08-10,1200000,COP,Water Coagulants,Kemira
+Sistema de captación lluvia,2025-08-11,12000000,COP,Rainwater Collection,RainSaver
+Cisterna para agua lluvia,2025-08-12,8500000,COP,Rainwater Cistern,Ecotanques
+Filtro inicial agua lluvia,2025-08-13,1800000,COP,First Flush Filter,Rain Harvesting
+Bomba para agua lluvia,2025-08-14,2400000,COP,Rainwater Pump,Davey
+Canaletas para captación,2025-08-15,3200000,COP,Rain Gutters,Eternit
+Malla anti mosquitos cisterna,2025-08-16,420000,COP,Mosquito Screen,Phifer
+Medidor nivel agua cisterna,2025-08-17,650000,COP,Water Level Gauge,Tank Vision
+Desinfección UV agua lluvia,2025-08-18,4800000,COP,UV Water Disinfection,Trojan UV
+Controlador automático sistema,2025-08-19,1200000,COP,Rainwater Controller,RainMaster
+Válvula de desvío primera lluvia,2025-08-20,850000,COP,First Flush Diverter,Rain Harvesting
+Máquina trituradora de residuos,2025-08-21,25000000,COP,Waste Shredder,Vecoplan
+Prensa para compactar residuos,2025-08-22,18000000,COP,Waste Compactor,Marathon
+Contenedor para residuos peligrosos,2025-08-23,3200000,COP,Hazardous Waste Container,Justrite
+Báscula para pesaje residuos,2025-08-24,8500000,COP,Waste Scale,Avery Weigh-Tronix
+Cinta transportadora residuos,2025-08-25,12000000,COP,Waste Conveyor,Dorner
+Separador magnético metales,2025-08-26,15000000,COP,Magnetic Separator,Eriez
+Separador óptico materiales,2025-08-27,45000000,COP,Optical Sorter,TOMRA
+Triturador de vidrio,2025-08-28,6500000,COP,Glass Crusher,Andela
+Compactador de cartón,2025-08-29,4200000,COP,Cardboard Baler,Harris
+Picadora de papel confidencial,2025-08-30,1800000,COP,Paper Shredder,Fellowes
+Compostador automático 500kg,2025-08-31,35000000,COP,Automated Composter,Earth Machine
+Biodigestor residuos orgánicos,2025-09-01,65000000,COP,Organic Waste Biodigester,HomeBiogas
+Lombricultivo para compostaje,2025-09-02,2800000,COP,Vermicomposting,Worm Power
+Acelerador de compostaje,2025-09-03,1200000,COP,Compost Accelerator,BioCycle
+Contenedor aireado compost,2025-09-04,4800000,COP,Aerated Compost Bin,SoilSaver
+Termómetro para compost,2025-09-05,280000,COP,Compost Thermometer,Reotemp
+Volteador de compost,2025-09-06,8500000,COP,Compost Turner,Frontier
+Malla para cribado compost,2025-09-07,650000,COP,Compost Screen,Soil Saver
+Inoculante microbiano compost,2025-09-08,420000,COP,Compost Inoculant,MycoGrow
+Medidor pH para compost,2025-09-09,850000,COP,pH Meter Compost,Hanna Instruments
+Desmenuzador de ramas,2025-09-10,6500000,COP,Branch Chipper,Vermeer
+Servicio de aseo tradicional,2025-09-11,850000,COP,Cleaning Service,Aseo Total
+Productos químicos limpieza,2025-09-12,420000,COP,Chemical Cleaners,Johnson Professional
+Detergente industrial convencional,2025-09-13,280000,COP,Industrial Detergent,Ecolab
+Desinfectante químico pisos,2025-09-14,180000,COP,Floor Disinfectant,Clorox Professional
+Ambientador químico oficinas,2025-09-15,120000,COP,Chemical Air Freshener,Glade Professional
+Limpiador vidrios tradicional,2025-09-16,85000,COP,Glass Cleaner,Windex
+Lustramuebles con químicos,2025-09-17,95000,COP,Furniture Polish,Pledge
+Jabón líquido convencional,2025-09-18,65000,COP,Liquid Soap,Palmolive
+Papel higiénico estándar,2025-09-19,220000,COP,Toilet Paper,Scott
+Toallas de papel desechables,2025-09-20,180000,COP,Paper Towels,Bounty
+Productos de limpieza ecológicos,2025-09-21,650000,COP,Eco Cleaning Products,Seventh Generation
+Detergente biodegradable,2025-09-22,380000,COP,Biodegradable Detergent,Ecover
+Desinfectante natural base cítrica,2025-09-23,280000,COP,Natural Disinfectant,Better Life
+Ambientador natural aceites esenciales,2025-09-24,180000,COP,Natural Air Freshener,Plant Therapy
+Papel reciclado certificado FSC,2025-09-25,320000,COP,Recycled Paper,Georgia-Pacific
+Bolsas biodegradables basura,2025-09-26,420000,COP,Biodegradable Bags,BioBag
+Trapos de microfibra reutilizables,2025-09-27,150000,COP,Microfiber Cloths,Norwex
+Aspiradora con filtro HEPA,2025-09-28,1200000,COP,HEPA Vacuum,Dyson
+Dispensador automático jabón,2025-09-29,450000,COP,Automatic Soap Dispenser,Tork
+Secador de manos ecológico,2025-09-30,850000,COP,Eco Hand Dryer,Dyson Airblade
+Viaje de negocios a Europa,2025-10-01,8500000,COP,International Travel,Lufthansa
+Hotel ecológico certificado,2025-10-02,1800000,COP,Eco Hotel,Green Key Hotel
+Tren de alta velocidad,2025-10-03,850000,COP,High Speed Rail,Renfe
+Metro local transporte urbano,2025-10-04,65000,COP,Metro Transport,TransMilenio
+Bicicleta pública alquiler,2025-10-05,45000,COP,Bike Share,Citibike
+Compensación huella carbono viaje,2025-10-06,420000,COP,Carbon Offset,Cool Effect
+Vuelo doméstico interno,2025-10-07,680000,COP,Domestic Flight,Avianca
+Taxi eléctrico aeropuerto,2025-10-08,120000,COP,Electric Taxi,Tesla Taxi
+Alquiler vehículo híbrido,2025-10-09,850000,COP,Hybrid Rental,Toyota Rental
+Bus intermunicipal convencional,2025-10-10,180000,COP,Bus Transport,Flota Magdalena
+Seguro de viaje internacional,2025-10-11,280000,COP,Travel Insurance,World Nomads
+Visa para viaje de negocios,2025-10-12,420000,COP,Business Visa,Consulado
+Vacunas para viaje,2025-10-13,320000,COP,Travel Vaccines,Profamilia
+Equipaje adicional vuelo,2025-10-14,150000,COP,Extra Baggage,Avianca
+Cambio de divisa para viaje,2025-10-15,85000,COP,Currency Exchange,Casa de Cambio
+Roaming internacional celular,2025-10-16,280000,COP,International Roaming,Claro
+Alojamiento Airbnb sostenible,2025-10-17,650000,COP,Sustainable Airbnb,Airbnb
+Conferencia virtual en lugar viaje,2025-10-18,420000,COP,Virtual Conference,Zoom
+Reunión telepresencia HD,2025-10-19,180000,COP,HD Telepresence,Cisco
+Colaboración digital proyectos,2025-10-20,280000,COP,Digital Collaboration,Slack
+Software ERP sostenible,2025-10-21,15000000,COP,Sustainable ERP,SAP S/4HANA
+Plataforma analytics emisiones,2025-10-22,8500000,COP,Emissions Analytics,IBM Environmental Intelligence
+Software gestión energética,2025-10-23,6500000,COP,Energy Management Software,Schneider Electric
+Sistema monitoreo calidad aire,2025-10-24,4200000,COP,Air Quality Monitoring,PurpleAir
+Plataforma reportes sostenibilidad,2025-10-25,12000000,COP,Sustainability Reporting,Workiva
+Software huella carbono,2025-10-26,3800000,COP,Carbon Footprint Software,Plan A
+Aplicación gestión residuos,2025-10-27,2400000,COP,Waste Management App,Rubicon
+Software optimización rutas verdes,2025-10-28,4800000,COP,Green Route Optimization,Route4Me
+Plataforma economía circular,2025-10-29,6800000,COP,Circular Economy Platform,Circularise
+Sistema blockchain trazabilidad,2025-10-30,15000000,COP,Blockchain Traceability,VeChain
+Software tradicional inventarios,2025-10-31,2800000,COP,Traditional Inventory Software,Oracle
+Plataforma CRM convencional,2025-11-01,4200000,COP,Traditional CRM,Salesforce Standard
+Sistema contable básico,2025-11-02,1800000,COP,Basic Accounting,QuickBooks
+Software nómina tradicional,2025-11-03,2400000,COP,Traditional Payroll,ADP
+Herramienta diseño gráfico,2025-11-04,1200000,COP,Design Software,Adobe Creative Suite
+Software gestión proyectos,2025-11-05,3200000,COP,Project Management,Microsoft Project
+Plataforma comunicaciones,2025-11-06,1800000,COP,Communications Platform,Slack
+Sistema videoconferencias,2025-11-07,2400000,COP,Video Conferencing,Zoom Pro
+Software antivirus empresarial,2025-11-08,1500000,COP,Enterprise Antivirus,Symantec
+Backup automático en nube,2025-11-09,980000,COP,Cloud Backup,Carbonite
+Oficina tradicional alquiler,2025-11-10,12000000,COP,Traditional Office Rent,Inmobiliaria
+Edificio certificado LEED,2025-11-11,18000000,COP,LEED Building,Green Building
+Espacio coworking sostenible,2025-11-12,4200000,COP,Sustainable Coworking,WeWork Green
+Oficina con energía renovable,2025-11-13,15000000,COP,Renewable Energy Office,Solar Office
+Espacio flexible compartido,2025-11-14,2800000,COP,Flexible Shared Space,Spaces
+Oficina virtual servicios,2025-11-15,850000,COP,Virtual Office,Regus
+Depósito climatizado,2025-11-16,3200000,COP,Climate Controlled Storage,Extra Space
+Parqueadero subterráneo,2025-11-17,1200000,COP,Underground Parking,Parking Solutions
+Servicios públicos oficina,2025-11-18,2400000,COP,Office Utilities,EPM
+Administración edificio,2025-11-19,1800000,COP,Building Management,CBRE
+Seguros para oficina,2025-11-20,2100000,COP,Office Insurance,Sura
+Mantenimiento general edificio,2025-11-21,1500000,COP,Building Maintenance,FM Solutions
+Aseo especializado oficinas,2025-11-22,980000,COP,Office Cleaning,CleanMaster
+Fumigación trimestral,2025-11-23,420000,COP,Quarterly Fumigation,Control Total
+Jardinería áreas comunes,2025-11-24,650000,COP,Common Area Landscaping,Verde Jardín
+Extintor y seguridad contra incendios,2025-11-25,850000,COP,Fire Safety,Fire Protection
+Señalización de evacuación,2025-11-26,280000,COP,Evacuation Signage,Safety Signs
+Botiquín primeros auxilios,2025-11-27,180000,COP,First Aid Kit,Johnson & Johnson
+Capacitación seguridad industrial,2025-11-28,1200000,COP,Safety Training,DuPont Safety
+Elementos protección personal,2025-11-29,650000,COP,PPE Equipment,3M Safety
+Consultoría ambiental ISO 14001,2025-11-30,8500000,COP,Environmental Consulting,SGS
+Auditoría energética edificio,2025-12-01,4200000,COP,Energy Audit,ESCO Energy
+Certificación carbono neutro,2025-12-02,6500000,COP,Carbon Neutral Certification,Carbon Trust
+Estudio impacto ambiental,2025-12-03,12000000,COP,Environmental Impact Study,Consulamb
+Asesoría legal ambiental,2025-12-04,3800000,COP,Environmental Legal,Environmental Law
+Trámite licencia ambiental,2025-12-05,2800000,COP,Environmental License,ANLA
+Monitoreo ambiental continuo,2025-12-06,4800000,COP,Environmental Monitoring,SGS Environmental
+Consultoría sostenibilidad corporativa,2025-12-07,15000000,COP,Sustainability Consulting,EY Sustainability
+Implementación sistema gestión ambiental,2025-12-08,18000000,COP,EMS Implementation,TÜV Rheinland
+Capacitación en gestión ambiental,2025-12-09,2400000,COP,Environmental Training,Bureau Veritas
+Consultoría tradicional estratégica,2025-12-10,25000000,COP,Strategic Consulting,McKinsey
+Asesoría financiera corporativa,2025-12-11,18000000,COP,Financial Advisory,Deloitte
+Consultoría recursos humanos,2025-12-12,8500000,COP,HR Consulting,Mercer
+Asesoría legal corporativa,2025-12-13,12000000,COP,Corporate Legal,Baker McKenzie
+Consultoría tecnológica,2025-12-14,15000000,COP,Technology Consulting,Accenture
+Auditoría financiera externa,2025-12-15,6500000,COP,External Audit,KPMG
+Valuación de empresa,2025-12-16,4200000,COP,Business Valuation,Ernst & Young
+Due diligence comercial,2025-12-17,8500000,COP,Commercial Due Diligence,PwC
+Reestructuración organizacional,2025-12-18,22000000,COP,Organizational Restructuring,Bain & Company
+Implementación nueva tecnología,2025-12-19,35000000,COP,Technology Implementation,IBM Consulting
+Cena navideña empleados,2025-12-20,4500000,COP,Christmas Dinner,Club El Nogal
+Regalos navideños corporativos,2025-12-21,2800000,COP,Corporate Christmas Gifts,Regalos SA
+Decoración navideña oficina,2025-12-22,1200000,COP,Christmas Decoration,Decoraciones Navideñas
+Bono navideño empleados,2025-12-23,15000000,COP,Christmas Bonus,Nómina
+Tarjetas navideñas clientes,2025-12-24,420000,COP,Christmas Cards,Imprenta Nacional
+Catering evento fin de año,2025-12-25,3200000,COP,Year End Catering,Eventos y Banquetes
+Alquiler sonido evento,2025-12-26,1800000,COP,Sound System Rental,Audio Rent
+Fotografía evento corporativo,2025-12-27,950000,COP,Corporate Event Photography,Foto Eventos
+Video resumen año corporativo,2025-12-28,2400000,COP,Corporate Year Video,Video Corporativo
+DJ para evento de empresa,2025-12-29,1200000,COP,Corporate DJ,DJ Professional
+Flores para evento,2025-12-30,650000,COP,Event Flowers,Florería Central
+Mantelería elegante evento,2025-12-31,850000,COP,Elegant Tablecloths,Mantelería Fina
+Equipo de realidad virtual para capacitación,2026-01-01,15000000,COP,VR Training,Oculus Business
+Inteligencia artificial conversacional,2026-01-02,8500000,COP,AI Chatbot,OpenAI Enterprise
+Plataforma de análisis predictivo,2026-01-03,12000000,COP,Predictive Analytics,DataRobot
+Sistema de automatización robótica RPA,2026-01-04,18000000,COP,RPA Software,UiPath
+Blockchain para contratos inteligentes,2026-01-05,25000000,COP,Smart Contracts,Ethereum Enterprise
+Internet de las cosas industrial IoT,2026-01-06,35000000,COP,Industrial IoT,Siemens MindSphere
+Computación cuántica como servicio,2026-01-07,45000000,COP,Quantum Computing,IBM Quantum
+Machine learning automatizado AutoML,2026-01-08,22000000,COP,AutoML Platform,Google Cloud AutoML
+Gemelos digitales para procesos,2026-01-09,28000000,COP,Digital Twins,GE Digital
+Simulación avanzada de procesos,2026-01-10,15000000,COP,Process Simulation,ANSYS
+Criptomonedas para pagos internacionales,2026-01-11,5000000,COP,Cryptocurrency,Bitcoin
+NFT para certificados digitales,2026-01-12,2800000,COP,NFT Certificates,OpenSea
+Metaverso para reuniones virtuales,2026-01-13,8500000,COP,Metaverse Platform,Meta Horizon
+Realidad aumentada para mantenimiento,2026-01-14,12000000,COP,AR Maintenance,Microsoft HoloLens
+Computación en el borde edge computing,2026-01-15,18000000,COP,Edge Computing,AWS Wavelength
+5G privada para la empresa,2026-01-16,35000000,COP,Private 5G,Ericsson
+Robótica colaborativa cobots,2026-01-17,25000000,COP,Collaborative Robots,Universal Robots
+Drones para inspección industrial,2026-01-18,8500000,COP,Industrial Drones,DJI Enterprise
+Vehículos autónomos para logística,2026-01-19,85000000,COP,Autonomous Vehicles,Waymo
+Exoesqueletos para trabajadores,2026-01-20,15000000,COP,Exoskeletons,Ekso Bionics
+Nanotecnología para materiales,2026-01-21,35000000,COP,Nanotechnology,Applied Materials
+Biotecnología para producción,2026-01-22,45000000,COP,Biotechnology,Ginkgo Bioworks
+Impresión 3D industrial,2026-01-23,22000000,COP,3D Printing,Stratasys
+Materiales inteligentes adaptativos,2026-01-24,28000000,COP,Smart Materials,3M Innovation
+Sensores cuánticos avanzados,2026-01-25,35000000,COP,Quantum Sensors,Bosch Sensortec
+Holografía para visualización,2026-01-26,18000000,COP,Holographic Displays,HoloLens
+Telepresencia háptica,2026-01-27,25000000,COP,Haptic Telepresence,Ultraleap
+Computación neuromorfica,2026-01-28,45000000,COP,Neuromorphic Computing,Intel Loihi
+Interfaces cerebro-computadora,2026-01-29,85000000,COP,Brain-Computer Interface,Neuralink
+Computación DNA para almacenamiento,2026-01-30,65000000,COP,DNA Computing,Microsoft DNA Storage
+Cristales de tiempo para computación,2026-01-31,125000000,COP,Time Crystals,Google Quantum
+Fusión nuclear para energía,2026-02-01,500000000,COP,Nuclear Fusion,Commonwealth Fusion
+Captura directa de CO2 del aire,2026-02-02,85000000,COP,Direct Air Capture,Climeworks
+Combustibles sintéticos carbono neutro,2026-02-03,45000000,COP,Synthetic Fuels,Porsche eFuels
+Baterías de estado sólido,2026-02-04,65000000,COP,Solid State Batteries,QuantumScape
+Supercondensadores para almacenamiento,2026-02-05,35000000,COP,Supercapacitors,Maxwell Technologies
+Celdas de combustible de hidrógeno,2026-02-06,85000000,COP,Hydrogen Fuel Cells,Ballard Power
+Reactores modulares pequeños SMR,2026-02-07,350000000,COP,Small Modular Reactors,NuScale
+Energía de ondas marinas,2026-02-08,125000000,COP,Wave Energy,Ocean Power Technologies
+Energía térmica oceánica OTEC,2026-02-09,185000000,COP,Ocean Thermal Energy,Makai Ocean
+Agricultura vertical hidropónica,2026-02-10,45000000,COP,Vertical Farming,AeroFarms
+Carne cultivada en laboratorio,2026-02-11,85000000,COP,Cultured Meat,Memphis Meats
+Algas como combustible y alimento,2026-02-12,35000000,COP,Algae Technology,Algae Systems
+Microorganismos para biorremediación,2026-02-13,25000000,COP,Bioremediation,Novozymes
+Plásticos biodegradables avanzados,2026-02-14,28000000,COP,Biodegradable Plastics,Novamont
+Materiales de construcción con CO2,2026-02-15,35000000,COP,Carbon-Negative Materials,CarbonCure
+Concreto autocurativo,2026-02-16,22000000,COP,Self-Healing Concrete,Basilisk
+Vidrio inteligente electrocrómico,2026-02-17,18000000,COP,Smart Glass,View Dynamic Glass
+Aerogel para aislamiento super eficiente,2026-02-18,15000000,COP,Aerogel Insulation,Aspen Aerogels
+Pintura que purifica el aire,2026-02-19,8500000,COP,Air-Purifying Paint,Airlite
+Textiles inteligentes adaptativos,2026-02-20,12000000,COP,Smart Textiles,Outlast Technologies
+Membranas para desalinización avanzada,2026-02-21,35000000,COP,Advanced Desalination,Aquatech
+Filtros de aire con grafeno,2026-02-22,18000000,COP,Graphene Air Filters,Airdog
+Catalizadores para hidrógeno verde,2026-02-23,45000000,COP,Green Hydrogen Catalysts,Nel Hydrogen
+Electrolizadores de próxima generación,2026-02-24,65000000,COP,Next-Gen Electrolyzers,ITM Power
+Almacenamiento de hidrógeno sólido,2026-02-25,35000000,COP,Solid Hydrogen Storage,Pragma Industries
+Pilas de combustible para hogares,2026-02-26,25000000,COP,Home Fuel Cells,Panasonic ENE-FARM
+Turbinas eólicas flotantes offshore,2026-02-27,185000000,COP,Floating Wind Turbines,Equinor Hywind
+Concentradores solares termoeléctricos,2026-02-28,125000000,COP,Solar Thermal Concentrators,BrightSource
+Termofotovoltaicos de alta eficiencia,2026-03-01,85000000,COP,Thermophotovoltaics,MIT Energy Initiative
+Perovskitas para celdas solares,2026-03-02,45000000,COP,Perovskite Solar Cells,Oxford PV
+Fotosíntesis artificial para combustibles,2026-03-03,125000000,COP,Artificial Photosynthesis,Caltech
+Conversión de calor residual en electricidad,2026-03-04,35000000,COP,Waste Heat Recovery,Alphabet Energy
+Generadores termoeléctricos,2026-03-05,22000000,COP,Thermoelectric Generators,Gentherm
+Refrigeración magnetocalórica,2026-03-06,28000000,COP,Magnetic Cooling,Cooltech Applications
+Bombas de calor termoacústicas,2026-03-07,18000000,COP,Thermoacoustic Heat Pumps,Sound Energy
+Almacenamiento térmico con sales fundidas,2026-03-08,65000000,COP,Molten Salt Storage,SolarReserve
+Computación molecular para optimización,2026-03-09,85000000,COP,Molecular Computing,D-Wave Systems
+Algoritmos cuánticos para logística,2026-03-10,45000000,COP,Quantum Logistics,Volkswagen Quantum
+Simulación cuántica de materiales,2026-03-11,125000000,COP,Quantum Materials Simulation,Google
+Criptografía cuántica para seguridad,2026-03-12,35000000,COP,Quantum Cryptography,ID Quantique
+Redes cuánticas para comunicación,2026-03-13,65000000,COP,Quantum Networks,Toshiba Quantum
+Computación óptica ultrarrápida,2026-03-14,85000000,COP,Optical Computing,Lightmatter
+Memristores para computación neuromorfica,2026-03-15,45000000,COP,Memristor Computing,HP Labs
+Spintrónica para electrónica cuántica,2026-03-16,65000000,COP,Spintronics,Intel Spin
+Topología cuántica para computación,2026-03-17,125000000,COP,Topological Quantum Computing,Microsoft
+Anyones para qubits estables,2026-03-18,185000000,COP,Anyonic Computing,QuTech
+Oficina administrativa mensual,2026-03-19,8500000,COP,Office Rent,Inmobiliaria Centro
+Servicios públicos tradicionales,2026-03-20,2400000,COP,Utilities,EPM
+Mantenimiento HVAC convencional,2026-03-21,1800000,COP,HVAC Maintenance,Climatización Total
+Contrato de limpieza estándar,2026-03-22,1200000,COP,Cleaning Contract,Aseo Empresarial
+Seguros de responsabilidad civil,2026-03-23,3200000,COP,Liability Insurance,Sura Empresarial
+Licencias software tradicional,2026-03-24,4500000,COP,Software Licenses,Microsoft Enterprise
+Hosting web básico,2026-03-25,650000,COP,Web Hosting,GoDaddy Business
+Servicios contables externos,2026-03-26,2800000,COP,Accounting Services,Deloitte
+Auditoría financiera trimestral,2026-03-27,6500000,COP,Financial Audit,KPMG
+Consultoría legal general,2026-03-28,4200000,COP,Legal Consulting,Baker McKenzie
+Gastos de representación ejecutiva,2026-03-29,1800000,COP,Executive Representation,Restaurante Premium
+Viajes de negocios nacionales,2026-03-30,2400000,COP,Domestic Business Travel,Avianca
+Alojamiento hoteles estándar,2026-03-31,1200000,COP,Standard Hotel,Hotel Dann Carlton 

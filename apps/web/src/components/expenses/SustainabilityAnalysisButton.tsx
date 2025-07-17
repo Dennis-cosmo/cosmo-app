@@ -60,7 +60,7 @@ export default function SustainabilityAnalysisButton() {
     <div className="flex space-x-2">
       <button
         type="button"
-        className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-eco-green hover:bg-eco-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+        className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
         id="sustainability-analysis-button"
       >
         <svg
@@ -81,7 +81,7 @@ export default function SustainabilityAnalysisButton() {
       {hasLastAnalysis && (
         <button
           type="button"
-          className="inline-flex items-center px-4 py-2 border border-eco-green shadow-sm text-sm font-medium rounded-md text-eco-green bg-transparent hover:bg-eco-green/10 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+          className="inline-flex items-center px-4 py-2 border border-primary-green shadow-sm text-sm font-medium rounded-md text-primary-green bg-transparent hover:bg-primary-green-glow focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
           id="view-last-analysis-button"
         >
           <svg

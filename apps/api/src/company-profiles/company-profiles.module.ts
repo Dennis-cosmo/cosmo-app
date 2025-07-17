@@ -1,18 +1,21 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { ConfigModule } from "@nestjs/config";
+import { CompanyProfile } from "./entities/company-profile.entity";
 import { CompanyProfilesController } from "./company-profiles.controller";
 import { CompanyProfilesService } from "./company-profiles.service";
-import { CompanyProfile } from "./entities/company-profile.entity";
-import { InvestorInteraction } from "../investor-interactions/entities/investor-interaction.entity";
-import { SustainabilityAnalysisResult } from "@cosmo/database";
+import { SustainabilityAnalysisResult, Report } from "@cosmo/database";
+import { CommonModule } from "../common/common.module";
 
 @Module({
   imports: [
+    ConfigModule,
     TypeOrmModule.forFeature([
       CompanyProfile,
-      InvestorInteraction,
       SustainabilityAnalysisResult,
+      Report,
     ]),
+    CommonModule, // Para acceder a S3Service
   ],
   controllers: [CompanyProfilesController],
   providers: [CompanyProfilesService],

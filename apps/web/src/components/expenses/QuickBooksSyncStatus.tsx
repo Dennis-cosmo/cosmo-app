@@ -34,11 +34,11 @@ export default function QuickBooksSyncStatus({
   }
 
   return (
-    <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-8">
+    <div className="bg-primary-green-glow border border-primary-green/30 rounded-lg p-4 mb-8 backdrop-blur-sm">
       <div className="flex">
         <div className="flex-shrink-0">
           <svg
-            className="h-5 w-5 text-green-400"
+            className="h-5 w-5 text-primary-green"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 20 20"
             fill="currentColor"
@@ -51,10 +51,10 @@ export default function QuickBooksSyncStatus({
           </svg>
         </div>
         <div className="ml-3 flex-1">
-          <h3 className="text-sm font-medium text-green-800 dark:text-green-300">
+          <h3 className="text-sm font-medium text-primary-green">
             Sincronización con QuickBooks
           </h3>
-          <div className="mt-2 text-sm text-green-700 dark:text-green-200">
+          <div className="mt-2 text-sm text-gray-300">
             <p>
               {syncCount
                 ? `Se han sincronizado ${syncCount} gastos desde QuickBooks.`
@@ -65,7 +65,7 @@ export default function QuickBooksSyncStatus({
           <div className="mt-3">
             <Link
               href="/integrations/quickbooks"
-              className="text-sm font-medium text-green-700 dark:text-green-300 hover:underline"
+              className="text-sm font-medium text-primary-green hover:text-primary-green-light transition-colors duration-200"
             >
               Configurar sincronización
             </Link>

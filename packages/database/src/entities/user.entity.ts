@@ -188,6 +188,19 @@ export class User {
   @Column({ default: false, type: "boolean" })
   onboardingCompleted!: boolean;
 
+  // Configuración de 2FA
+  @Column({ nullable: true, type: "varchar" })
+  twoFactorSecret?: string;
+
+  @Column({ default: false, type: "boolean" })
+  twoFactorEnabled!: boolean;
+
+  @Column({ default: false, type: "boolean" })
+  twoFactorVerified!: boolean;
+
+  @Column({ nullable: true, type: "simple-array" })
+  twoFactorBackupCodes?: string[];
+
   @Column({ nullable: true, type: "varchar" })
   quickbooksCompanyId?: string;
 

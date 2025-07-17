@@ -19,6 +19,7 @@ import { ConfigService } from "@nestjs/config";
 import { createHash } from "crypto";
 import { RegistrationType } from "../common";
 import { EmailService } from "../common/services/email.service";
+import { LoginWith2FADto } from "./dto/login-with-2fa.dto";
 
 // Definir tipo para los datos extendidos
 type ExtendedUser = any;
@@ -270,7 +271,23 @@ export class AuthService {
     try {
       const user = await this.validateUser(loginDto.email, loginDto.password);
 
-      // Crear token JWT
+      // Verificar si el usuario tiene 2FA habilitado
+      this.logger.log(
+        `Verificando 2FA para usuario: ${user.email}, enabled=${user.twoFactorEnabled}, verified=${user.twoFactorVerified}`
+      );
+      if (user.twoFactorEnabled && user.twoFactorVerified) {
+        this.logger.log(
+          `Usuario ${user.email} tiene 2FA habilitado, requiere código`
+        );
+        // Si 2FA está habilitado, requerir código 2FA
+        return {
+          requiresTwoFactor: true,
+          message: "Se requiere código de autenticación de dos factores",
+          email: user.email,
+        };
+      }
+
+      // Si no tiene 2FA, proceder con login normal
       const payload = {
         sub: user.id,
         email: user.email,
@@ -305,6 +322,126 @@ export class AuthService {
       );
       throw new UnauthorizedException("Error en el inicio de sesión");
     }
+  }
+
+  /**
+   * Login con soporte para 2FA
+   */
+  async loginWith2FA(loginDto: LoginWith2FADto) {
+    try {
+      // Primero validar credenciales básicas
+      const user = await this.validateUser(loginDto.email, loginDto.password);
+
+      // Verificar si el usuario tiene 2FA habilitado
+      if (user.twoFactorEnabled && user.twoFactorVerified) {
+        // Si 2FA está habilitado, se requiere el token (a menos que ya haya sido verificado)
+        if (!loginDto.twoFactorToken) {
+          this.logger.log(`Usuario ${user.email} requiere verificación 2FA`);
+          return {
+            requiresTwoFactor: true,
+            message: "Se requiere código de autenticación de dos factores",
+            temporaryToken: this.generateTemporaryToken(user.id),
+          };
+        }
+
+        // Verificar el token 2FA con el TwoFactorService
+        this.logger.log(
+          `Verificando token 2FA para usuario ${user.email}: ${loginDto.twoFactorToken}`
+        );
+        const twoFactorService = new (
+          await import("./services/two-factor.service")
+        ).TwoFactorService(this.usersRepository);
+
+        const verification = await twoFactorService.verifyTwoFactorToken(
+          user.id,
+          loginDto.twoFactorToken
+        );
+
+        this.logger.log(
+          `Resultado verificación 2FA: ${JSON.stringify(verification)}`
+        );
+
+        if (!verification.isValid) {
+          this.logger.warn(
+            `Token 2FA inválido para usuario ${user.email} - Token: ${loginDto.twoFactorToken}`
+          );
+          throw new UnauthorizedException(
+            verification.usedBackupCode
+              ? "Código de respaldo inválido"
+              : "Código de autenticación inválido"
+          );
+        }
+
+        // Si se usó un código de respaldo, informar al usuario
+        if (verification.usedBackupCode) {
+          this.logger.warn(
+            `Usuario ${user.id} usó código de respaldo para login`
+          );
+        }
+
+        this.logger.log(`Login 2FA exitoso para usuario ${user.email}`);
+      } else {
+        this.logger.log(
+          `Usuario ${user.email} no tiene 2FA habilitado, procediendo con login normal`
+        );
+      }
+
+      // Generar token JWT completo
+      const payload = {
+        sub: user.id,
+        email: user.email,
+        isAdmin: user.isAdmin,
+      };
+
+      const expiresIn =
+        this.configService.get<string>("JWT_EXPIRATION") || "7d";
+      const accessToken = this.jwtService.sign(payload, { expiresIn });
+
+      // Devolver información completa del usuario
+      const extendedUser = user as ExtendedUser;
+      const response = {
+        accessToken,
+        requiresTwoFactor: false,
+        user: {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          isAdmin: user.isAdmin,
+          onboardingCompleted: extendedUser.onboardingCompleted || false,
+          organizationName: user.organizationName,
+          registrationType: user.registrationType,
+          twoFactorEnabled: user.twoFactorEnabled || false,
+        },
+      };
+
+      this.logger.log(
+        `Login 2FA completado exitosamente para ${user.email}. Respuesta: ${JSON.stringify({ ...response, accessToken: "[TOKEN]" })}`
+      );
+      return response;
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      this.logger.error(
+        `Error en login 2FA: ${error instanceof Error ? error.message : String(error)}`
+      );
+      throw new UnauthorizedException("Error en el inicio de sesión");
+    }
+  }
+
+  /**
+   * Genera un token temporal para el flujo de 2FA
+   */
+  private generateTemporaryToken(userId: string): string {
+    const payload = {
+      sub: userId,
+      temporary: true,
+      purpose: "2fa-verification",
+    };
+
+    // Token temporal válido por 5 minutos
+    return this.jwtService.sign(payload, { expiresIn: "5m" });
   }
 
   async register(registerDto: RegisterDto) {

@@ -66,6 +66,31 @@ export class UsersService {
     };
   }
 
+  async deleteAccount(id: string): Promise<any> {
+    // Verificar que el usuario existe
+    const user = await this.usersRepository.findOne({ where: { id } });
+
+    if (!user) {
+      throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+    }
+
+    try {
+      // Eliminar el usuario (esto eliminará automáticamente los datos relacionados si hay foreign keys con cascade)
+      await this.usersRepository.remove(user);
+
+      return {
+        success: true,
+        message: "Cuenta eliminada exitosamente",
+        deletedUserId: id,
+      };
+    } catch (error) {
+      console.error(`Error al eliminar cuenta del usuario ${id}:`, error);
+      throw new Error(
+        "Error al eliminar la cuenta. Por favor intenta nuevamente."
+      );
+    }
+  }
+
   // Aquí añadiríamos más métodos como:
   // - update para actualizar el perfil
   // - findAll para admin

@@ -777,6 +777,32 @@ export default function CompanyProfilePage() {
                   : "Crear Perfil"}
             </button>
           </div>
+
+          {/* Zona de Peligro - Eliminar Cuenta */}
+          <div className="mt-12 pt-8 border-t border-red-500/30">
+            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-6">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-red-400 mb-2 flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5" />
+                    Zona de Peligro
+                  </h3>
+                  <p className="text-gray-300 text-sm">
+                    ¿Necesitas eliminar tu cuenta? Puedes hacerlo desde tu
+                    perfil personal. Esta acción eliminará permanentemente todos
+                    tus datos.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => router.push("/profile")}
+                  className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors ml-4 whitespace-nowrap"
+                >
+                  Gestionar Cuenta
+                </button>
+              </div>
+            </div>
+          </div>
         </form>
       </main>
     </div>

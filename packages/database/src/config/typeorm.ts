@@ -77,7 +77,7 @@ if (DATABASE_URL) {
 }
 
 const config = {
-  type: "postgres",
+  type: "postgres" as const,
   ...connectionBaseOptions,
   entities: [path.join(__dirname, "../entities/**/*.entity.{ts,js}")],
   migrations: [path.join(__dirname, "../migrations/**/*.{ts,js}")],
@@ -91,13 +91,13 @@ const config = {
     DB_HOST?.includes("rds.amazonaws.com")
       ? { rejectUnauthorized: false }
       : false,
-};
+} as DataSourceOptions;
 
 console.log(
   `🗄️ TypeORM config loaded for environment: ${NODE_ENV || "development"}`
 );
 console.log(`🔗 Database config: ${DB_USER}@${DB_HOST}:${DB_PORT}/${DB_NAME}`);
-console.log(`🔐 SSL config: ${JSON.stringify(config.ssl)}`);
+console.log(`🔐 SSL config: ${JSON.stringify((config as any).ssl)}`);
 
-const AppDataSource = new DataSource(config as DataSourceOptions);
+const AppDataSource = new DataSource(config);
 export default AppDataSource;

@@ -642,11 +642,6 @@
   resolved "https://registry.yarnpkg.com/@floating-ui/utils/-/utils-0.2.10.tgz#a2a1e3812d14525f725d011a73eceb41fef5bc1c"
   integrity sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==
 
-"@fontsource/instrument-sans@^5.2.5":
-  version "5.2.6"
-  resolved "https://registry.yarnpkg.com/@fontsource/instrument-sans/-/instrument-sans-5.2.6.tgz#ce5a48645f148614182780335ce532501931e01d"
-  integrity sha512-97npRcSSJ57jBAhyKuRU/qw+nb0hR7DUPcKPpNbAmKj/045o6VnXNnhGV/DEC2dvlGnxVHs6xD5U8/Xmad1KHA==
-
 "@headlessui/react@^2.2.4":
   version "2.2.4"
   resolved "https://registry.yarnpkg.com/@headlessui/react/-/react-2.2.4.tgz#9b0c48a5be1fe4577f03f3216290bb71d9883520"

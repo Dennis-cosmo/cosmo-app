@@ -9,12 +9,13 @@
     "dev": "tsc -b . --watch",
     "lint": "eslint \"src/**/*.ts\"",
     "clean": "rm -rf dist && rm -rf node_modules",
-    "migrate": "ts-node src/scripts/migrate.ts",
+    "migrate": "ts-node -P tsconfig.migration.json src/scripts/migrate.ts",
     "typeorm": "npx typeorm",
     "migration:create": "npm run typeorm -- migration:create",
-    "db:migrate": "npm run typeorm -- migration:run -d src/config/typeorm.js",
-    "db:generate": "npm run typeorm -- migration:generate -d src/config/typeorm.js",
-    "db:revert": "npm run typeorm -- migration:revert -d src/config/typeorm.js"
+    "db:migrate": "npm run typeorm -- migration:run -d dist/config/typeorm.js",
+    "db:generate": "npm run typeorm -- migration:generate -d dist/config/typeorm.js",
+    "db:revert": "npm run typeorm -- migration:revert -d dist/config/typeorm.js",
+    "db:show": "npm run typeorm -- migration:show -d dist/config/typeorm.js"
   },
   "dependencies": {
     "@cosmo/shared": "*",
@@ -25,6 +26,7 @@
     "typeorm": "^0.3.20"
   },
   "devDependencies": {
+    "tsconfig-paths": "^4.2.0",
     "tsup": "^8.0.2"
   }
 }

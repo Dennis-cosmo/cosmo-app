@@ -5,6 +5,7 @@
     "wix.vscode-import-cost",
     "esbenp.prettier-vscode",
     "austenc.tailwind-docs",
-    "bradlc.vscode-tailwindcss"
+    "bradlc.vscode-tailwindcss",
+    "github.vscode-github-actions"
   ]
 }

@@ -155,7 +155,36 @@ deploy-api-restart: ## Restart only API
 		"cd /app && docker compose -f docker-compose.hetzner.yml restart api"
 
 # ----------------------------------------
-# 🐳 Docker
+# � Taxonomy Management
+# ----------------------------------------
+
+taxonomy-generate: ## Generate clean taxonomy JSON files from Excel sources
+	@echo "📊 Generating taxonomy JSON files..."
+	@cd taxonomies && python3 generate_clean_taxonomies.py
+
+taxonomy-check: ## Check Excel file structure and sheets
+	@echo "🔍 Checking Excel file structure..."
+	@cd taxonomies && python3 read_excel.py
+
+taxonomy-extract-co: ## Extract Colombia data only
+	@echo "🇨🇴 Extracting Colombia taxonomy data..."
+	@cd taxonomies && python3 extract_colombia.py
+
+taxonomy-extract-latam: ## Extract Panama and Costa Rica data
+	@echo "🌎 Extracting LATAM taxonomy data..."
+	@cd taxonomies && python3 extract_latam.py
+
+taxonomy-install-deps: ## Install Python dependencies for taxonomy scripts
+	@echo "📦 Installing Python dependencies..."
+	@pip3 install pandas openpyxl numpy
+
+taxonomy-clean: ## Clean generated taxonomy files
+	@echo "🧹 Cleaning generated taxonomy files..."
+	@rm -f packages/shared/src/data/taxonomy-*.json
+	@rm -f taxonomies/generated-json/*.json
+
+# ----------------------------------------
+# ��� Docker
 # ----------------------------------------
 
 docker_up: ## Start Docker containers

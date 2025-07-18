@@ -1,46 +1,181 @@
-import { Controller, Get, Query, Post, Logger } from "@nestjs/common";
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Query, Post, Logger, Param } from "@nestjs/common";
+import {
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+  ApiParam,
+} from "@nestjs/swagger";
 import { TaxonomyService } from "./taxonomy.service";
+import { TaxonomySyncService } from "./taxonomy-sync.service";
+import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
 import { Public } from "../auth/decorators/public.decorator";
 import { AdminOnly } from "../auth/decorators/admin-only.decorator";
-import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
+import {
+  TaxonomySector,
+  TaxonomyActivity,
+  TaxonomySyncLog,
+} from "@cosmo/database";
 
 @ApiTags("taxonomia")
 @Controller("taxonomy")
 export class TaxonomyController {
   private readonly logger = new Logger(TaxonomyController.name);
 
-  constructor(private readonly taxonomyService: TaxonomyService) {}
+  constructor(
+    private readonly taxonomyService: TaxonomyService,
+    private readonly taxonomySyncService: TaxonomySyncService,
+    private readonly latamTaxonomyService: LatamTaxonomyService
+  ) {}
 
+  // Endpoints legacy para mantener compatibilidad
   @Public()
   @Get("sectors")
-  @ApiOperation({ summary: "Obtener todos los sectores de taxonomía" })
+  @ApiOperation({
+    summary: "Obtener todos los sectores de taxonomía (EU por defecto)",
+  })
+  @ApiQuery({
+    name: "country",
+    required: false,
+    description: "Código de país (EU, CO, CR, PA)",
+    example: "EU",
+  })
   @ApiResponse({
     status: 200,
     description: "Lista de sectores de taxonomía",
     type: TaxonomySector,
     isArray: true,
   })
-  async getSectors(): Promise<TaxonomySector[]> {
-    return this.taxonomyService.getSectors();
+  async getSectors(
+    @Query("country") country: string = "EU"
+  ): Promise<TaxonomySector[]> {
+    return this.taxonomyService.getSectorsByCountry(country);
+  }
+
+  // Nuevo endpoint específico por país
+  @Public()
+  @Get("countries/:country/sectors")
+  @ApiOperation({
+    summary: "Obtener sectores por país específico",
+  })
+  @ApiParam({
+    name: "country",
+    description: "Código de país (EU, CO, CR, PA)",
+    example: "CO",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de sectores de taxonomía del país",
+    type: TaxonomySector,
+    isArray: true,
+  })
+  async getSectorsByCountryParam(
+    @Param("country") country: string
+  ): Promise<TaxonomySector[]> {
+    return this.taxonomyService.getSectorsByCountry(country);
   }
 
   @Public()
   @Get("activities/all")
-  @ApiOperation({ summary: "Obtener todas las actividades de taxonomía" })
+  @ApiOperation({
+    summary: "Obtener todas las actividades de taxonomía (EU por defecto)",
+  })
+  @ApiQuery({
+    name: "country",
+    required: false,
+    description: "Código de país (EU, CO, CR, PA)",
+    example: "EU",
+  })
   @ApiResponse({
     status: 200,
     description: "Lista de todas las actividades de taxonomía",
     type: TaxonomyActivity,
     isArray: true,
   })
-  async getAllActivities(): Promise<TaxonomyActivity[]> {
-    return this.taxonomyService.getAllActivities();
+  async getAllActivities(
+    @Query("country") country: string = "EU"
+  ): Promise<TaxonomyActivity[]> {
+    return this.taxonomyService.getActivitiesByCountryAndSector(country);
+  }
+
+  // Nuevos endpoints multi-país
+  @Public()
+  @Get("countries/:country/sectors")
+  @ApiOperation({ summary: "Obtener sectores por país" })
+  @ApiParam({
+    name: "country",
+    description: "Código del país (EU, CR, CO, PA)",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de sectores del país especificado",
+    type: TaxonomySector,
+    isArray: true,
+  })
+  async getSectorsByCountry(
+    @Param("country") country: string
+  ): Promise<TaxonomySector[]> {
+    return this.taxonomyService.getSectorsByCountry(country);
+  }
+
+  @Public()
+  @Get("countries/:country/activities")
+  @ApiOperation({ summary: "Obtener actividades por país" })
+  @ApiParam({
+    name: "country",
+    description: "Código del país (EU, CR, CO, PA)",
+  })
+  @ApiQuery({
+    name: "sectorId",
+    required: false,
+    description: "ID del sector para filtrar",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de actividades del país especificado",
+    type: TaxonomyActivity,
+    isArray: true,
+  })
+  async getActivitiesByCountry(
+    @Param("country") country: string,
+    @Query("sectorId") sectorId?: number
+  ): Promise<TaxonomyActivity[]> {
+    return this.taxonomyService.getActivitiesByCountryAndSector(
+      country,
+      sectorId
+    );
+  }
+
+  @Public()
+  @Get("countries/:country/activities/search")
+  @ApiOperation({
+    summary: "Buscar actividades por texto en un país específico",
+  })
+  @ApiParam({
+    name: "country",
+    description: "Código del país (EU, CR, CO, PA)",
+  })
+  @ApiQuery({
+    name: "query",
+    required: true,
+    description: "Término de búsqueda",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de actividades que coinciden con la búsqueda",
+    type: TaxonomyActivity,
+    isArray: true,
+  })
+  async searchActivitiesByCountry(
+    @Param("country") country: string,
+    @Query("query") query: string
+  ): Promise<TaxonomyActivity[]> {
+    return this.taxonomyService.searchActivitiesByText(query, country);
   }
 
   @Public()
   @Get("activities/search")
-  @ApiOperation({ summary: "Buscar actividades por término" })
+  @ApiOperation({ summary: "Buscar actividades por término (EU por defecto)" })
   @ApiQuery({
     name: "query",
     required: true,
@@ -55,13 +190,14 @@ export class TaxonomyController {
   async searchActivities(
     @Query("query") query: string
   ): Promise<TaxonomyActivity[]> {
-    return this.taxonomyService.searchActivities(query);
+    return this.taxonomyService.searchActivitiesByText(query, "EU");
   }
 
+  // Endpoints de sincronización
   @AdminOnly()
   @Post("sync")
   @ApiOperation({
-    summary: "Sincronizar datos de taxonomía desde la API externa",
+    summary: "Sincronizar datos de taxonomía desde la API externa (EU)",
     description:
       "Actualiza la base de datos local con los datos más recientes de la API de taxonomía EU. Solo administradores.",
   })
@@ -71,13 +207,141 @@ export class TaxonomyController {
   })
   async syncTaxonomyData(): Promise<{ message: string }> {
     try {
-      await this.taxonomyService.syncTaxonomyData();
-      return { message: "Datos de taxonomía sincronizados correctamente" };
+      await this.taxonomySyncService.syncCountryTaxonomy("EU");
+      return { message: "Datos de taxonomía EU sincronizados correctamente" };
     } catch (error: any) {
       this.logger.error(
         `Error en sincronización de taxonomía: ${error.message}`
       );
       throw error;
     }
+  }
+
+  @Public()
+  @Post("sync/latam")
+  @ApiOperation({
+    summary: "Cargar taxonomías LATAM desde JSON",
+    description:
+      "Carga los datos de taxonomía para países LATAM (CO, CR, PA) desde archivos JSON.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Taxonomías LATAM cargadas correctamente",
+  })
+  async syncLatamTaxonomies(): Promise<{
+    message: string;
+    countries: string[];
+  }> {
+    try {
+      await this.latamTaxonomyService.loadAllLatamTaxonomies();
+      const countries = this.latamTaxonomyService.getAvailableCountries();
+      return {
+        message: "Taxonomías LATAM cargadas correctamente",
+        countries,
+      };
+    } catch (error: any) {
+      this.logger.error(`Error cargando taxonomías LATAM: ${error.message}`);
+      throw error;
+    }
+  }
+
+  @AdminOnly()
+  @Post("sync/:country")
+  @ApiOperation({
+    summary: "Sincronizar datos de taxonomía para un país específico",
+    description:
+      "Actualiza la base de datos local con los datos de taxonomía del país especificado. Solo administradores.",
+  })
+  @ApiParam({
+    name: "country",
+    description: "Código del país (EU, CR, CO, PA)",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Sincronización completada correctamente",
+  })
+  async syncCountryTaxonomy(
+    @Param("country") country: string
+  ): Promise<{ message: string }> {
+    try {
+      await this.taxonomySyncService.syncCountryTaxonomy(country);
+      return {
+        message: `Datos de taxonomía ${country} sincronizados correctamente`,
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `Error en sincronización de taxonomía ${country}: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  @AdminOnly()
+  @Post("sync/all")
+  @ApiOperation({
+    summary: "Sincronizar datos de taxonomía para todos los países",
+    description:
+      "Actualiza la base de datos local con los datos de taxonomía de todos los países soportados. Solo administradores.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Sincronización completada correctamente",
+  })
+  async syncAllCountries(): Promise<{ message: string; results: any[] }> {
+    try {
+      const syncResult = await this.taxonomySyncService.syncAllCountries();
+      return {
+        message: syncResult.message,
+        results: syncResult.results,
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `Error en sincronización de todos los países: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  @AdminOnly()
+  @Get("sync/logs/:country")
+  @ApiOperation({ summary: "Obtener logs de sincronización por país" })
+  @ApiParam({
+    name: "country",
+    description: "Código del país (EU, CR, CO, PA)",
+  })
+  @ApiQuery({
+    name: "limit",
+    required: false,
+    description: "Límite de resultados (default: 10)",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de logs de sincronización",
+    type: TaxonomySyncLog,
+    isArray: true,
+  })
+  async getSyncLogs(
+    @Param("country") country: string,
+    @Query("limit") limit?: number
+  ): Promise<TaxonomySyncLog[]> {
+    return this.taxonomyService.getSyncLogs(country, limit || 10);
+  }
+
+  @Public()
+  @Get("countries/available")
+  @ApiOperation({
+    summary: "Obtener lista de países disponibles",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de países con taxonomías disponibles",
+  })
+  async getAvailableCountries(): Promise<{ eu: boolean; latam: string[] }> {
+    const latamCountries = this.latamTaxonomyService.getAvailableCountries();
+
+    return {
+      eu: true, // EU siempre disponible via API
+      latam: latamCountries,
+    };
   }
 }

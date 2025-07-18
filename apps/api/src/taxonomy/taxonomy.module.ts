@@ -4,17 +4,42 @@ import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "../auth/auth.module";
 
 import { TaxonomyService } from "./taxonomy.service";
+import { TaxonomySyncService } from "./taxonomy-sync.service";
 import { TaxonomyController } from "./taxonomy.controller";
-import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
+import { TaxonomyLoaderController } from "./taxonomy-loader.controller";
+
+// Servicios simplificados
+import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
+import { TaxonomyLoaderService } from "./services/taxonomy-loader.service";
+
+import {
+  TaxonomySector,
+  TaxonomyActivity,
+  TaxonomySyncLog,
+} from "@cosmo/database";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([TaxonomySector, TaxonomyActivity]),
+    TypeOrmModule.forFeature([
+      TaxonomySector,
+      TaxonomyActivity,
+      TaxonomySyncLog,
+    ]),
     ConfigModule,
     AuthModule,
   ],
-  controllers: [TaxonomyController],
-  providers: [TaxonomyService],
-  exports: [TaxonomyService],
+  controllers: [TaxonomyController, TaxonomyLoaderController],
+  providers: [
+    TaxonomyService,
+    TaxonomySyncService,
+    LatamTaxonomyService,
+    TaxonomyLoaderService,
+  ],
+  exports: [
+    TaxonomyService,
+    TaxonomySyncService,
+    LatamTaxonomyService,
+    TaxonomyLoaderService,
+  ],
 })
 export class TaxonomyModule {}

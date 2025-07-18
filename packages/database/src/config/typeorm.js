@@ -79,8 +79,8 @@ if (DATABASE_URL) {
 const config = {
   type: "postgres",
   ...connectionBaseOptions,
-  entities: [path.join(__dirname, "../entities/**/*.entity.{ts,js}")],
-  migrations: [path.join(__dirname, "../migrations/**/*.{ts,js}")],
+  entities: [path.join(__dirname, "../entities/**/*.entity.js")],
+  migrations: [path.join(__dirname, "../migrations/**/*.js")],
   synchronize: false, // Should be false for a migration-based workflow
   logging: NODE_ENV === "development" ? ["query", "error"] : ["error"],
 

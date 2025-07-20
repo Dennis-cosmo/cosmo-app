@@ -468,32 +468,62 @@
                     "description": "Provide your investment fund details"
                 },
                 "taxonomy": {
-                    "title": "EU Taxonomy",
-                    "description": "Classify your company's activities according to EU taxonomy",
+                    "title": "Taxonomy Classification",
+                    "title_eu": "EU Taxonomy",
+                    "title_co": "Colombia Taxonomy",
+                    "title_cr": "Costa Rica Taxonomy",
+                    "title_pa": "Panama Taxonomy",
+                    "title_custom": "Custom Taxonomy",
+                    "description": "Classify your company's activities according to the selected taxonomy",
                     "info_title": "Taxonomy information",
-                    "info_description": "You can select up to 3 activities that best describe your company's main operations. This will help us provide more accurate reports.",
-                    "main_title": "Economic Activities according to EU Taxonomy",
+                    "info_description": "Select activities that best describe your company's main operations. This will help us provide more accurate reports.",
+                    "main_title": "Economic Activities according to Taxonomy",
                     "sectors": {
                         "title": "Economic sectors",
+                        "label": "Sectors",
                         "selected_count": "selected",
+                        "no_sectors": "No sectors available",
                         "help_text": "Select the economic sectors that apply to your company according to the EU Sustainable Finance Taxonomy."
                     },
                     "activities": {
                         "title": "Economic activities",
-                        "subtitle": "Select up to 3 activities from the chosen sectors",
+                        "subtitle": "Select activities from the chosen sectors",
+                        "subtitle_with_limit": "Select up to {count} activities from the chosen sectors",
+                        "subtitle_no_limit": "Select activities from the chosen sectors (no limit)",
                         "sectors_label": "Sectors",
                         "selected_label": "selected",
+                        "selected_count": "selected",
                         "search_placeholder": "Search economic activities...",
                         "help_text": "Select up to {count} economic activities that best represent your company.",
+                        "help_text_no_limit": "Select economic activities that best represent your company.",
                         "loading": "Loading activities...",
                         "searching": "Searching activities...",
                         "no_results": "No activities found with this search.",
                         "no_activities_for_sectors": "No activities available for the selected sectors.",
+                        "no_activities": "No activities available",
                         "select_sectors_first": "Select at least one sector to view activities.",
                         "results_found": "results found",
                         "results_in_sectors": "results in selected sectors",
-                        "max_reached_alert": "You have already selected the maximum number of {count} activities. Please deselect an existing activity before selecting a new one."
+                        "max_reached_alert": "You have already selected the maximum number of {count} activities. Please deselect an existing activity before selecting a new one.",
+                        "max_limit": "Maximum {count} activities"
                     },
+                "country_selector": {
+                    "label": "Select country and taxonomy",
+                    "placeholder": "Choose a country to see available taxonomies",
+                    "available_taxonomies": "Available taxonomies",
+                    "other_countries": "Other countries",
+                    "help_text": "Select your country to access the appropriate taxonomy for your region.",
+                    "country_not_available": "Taxonomy for {country} is not yet available. Please select another country or contact support."
+                },
+                "countries": {
+                    "label": "Taxonomy countries",
+                    "help_text": "Select up to {count} countries to access their specific taxonomies.",
+                    "max_reached_alert": "You have already selected the maximum number of {count} countries. Please deselect an existing country before selecting a new one.",
+                    "selected_countries": "Selected countries",
+                    "selected_countries_count": "{count} countries selected",
+                    "no_countries_selected": "Select countries to start",
+                    "no_countries_selected_description": "Choose one or more countries to access their specific taxonomies and select sectors and activities."
+                },
                     "empty_state": {
                         "title": "No sectors selected",
                         "description": "Select one or more economic sectors to view available activities."
@@ -502,6 +532,28 @@
                         "label": "NACE Codes",
                         "none": "No NACE codes",
                         "sector_label": "Sector"
+                    },
+                    "ciiu_codes": {
+                        "label": "CIIU codes",
+                        "none": "No CIIU codes"
+                    },
+                    "countries_info": {
+                        "eu": {
+                            "name": "European Union",
+                            "description": "EU Sustainable Finance Taxonomy"
+                        },
+                        "co": {
+                            "name": "Colombia",
+                            "description": "Colombia Green Taxonomy"
+                        },
+                        "cr": {
+                            "name": "Costa Rica",
+                            "description": "Costa Rica Green Taxonomy"
+                        },
+                        "pa": {
+                            "name": "Panama",
+                            "description": "Panama Green Taxonomy"
+                        }
                     },
                     "loading": {
                         "sectors": "Loading sectors..."

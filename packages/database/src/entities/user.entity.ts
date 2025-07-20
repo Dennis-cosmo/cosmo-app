@@ -5,6 +5,8 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  ManyToOne,
+  JoinColumn,
 } from "typeorm";
 import { Expense } from "./expense.entity";
 import { Report } from "./report.entity";
@@ -72,6 +74,11 @@ export class User {
 
   @Column({ default: "active", type: "varchar" })
   status!: "active" | "inactive" | "suspended";
+
+  // Relación con organización
+  @ManyToOne("Organization", "users", { nullable: true })
+  @JoinColumn({ name: "organization_id" })
+  organization?: any;
 
   // Tipo de registro
   @Column({

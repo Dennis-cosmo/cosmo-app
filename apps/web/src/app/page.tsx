@@ -1,6 +1,6 @@
 "use client";
+
 import { useState, useRef } from "react";
-import LogoPrincipal from "../components/logos/LogoPrincipal";
 import { Button } from "../components/ui/Button";
 import { useTranslation } from "../hooks/useTranslation";
 
@@ -62,13 +62,6 @@ export default function Home() {
 
         <div className="container mx-auto px-4 relative z-10 pt-32 pb-20">
           <div className="max-w-5xl mx-auto text-center mb-16">
-            <div className="mb-8 opacity-0 animate-[fadeIn_1s_ease-out_forwards] transform transition-all duration-700 hover:scale-105 flex items-center justify-center">
-              <LogoPrincipal
-                width={450}
-                height={100}
-                className="drop-shadow-[0_0_30px_rgba(52,211,153,0.5)]"
-              />
-            </div>
             <h1 className="text-6xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.3s_forwards]">
               <span className="text-white">{t("landing.hero.title")} </span>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-400 to-emerald-500 animate-gradient-x">

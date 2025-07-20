@@ -419,32 +419,62 @@
                     "description": "Proporciona los detalles de tu fondo de inversión"
                 },
                 "taxonomy": {
-                    "title": "Taxonomía de la UE",
-                    "description": "Clasifica las actividades de tu empresa según la taxonomía de la UE",
+                    "title": "Clasificación de Taxonomía",
+                    "title_eu": "Taxonomía de la UE",
+                    "title_co": "Taxonomía de Colombia",
+                    "title_cr": "Taxonomía de Costa Rica",
+                    "title_pa": "Taxonomía de Panamá",
+                    "title_custom": "Taxonomía Personalizada",
+                    "description": "Clasifica las actividades de tu empresa según la taxonomía seleccionada",
                     "info_title": "Información sobre la taxonomía",
-                    "info_description": "Puedes seleccionar hasta 3 actividades que mejor describan las operaciones principales de tu empresa. Esto nos ayudará a proporcionarte informes más precisos.",
-                    "main_title": "Actividades Económicas según Taxonomía UE",
+                    "info_description": "Selecciona actividades que mejor describan las operaciones principales de tu empresa. Esto nos ayudará a proporcionarte informes más precisos.",
+                    "main_title": "Actividades Económicas según Taxonomía",
                     "sectors": {
                         "title": "Sectores económicos",
+                        "label": "Sectores",
                         "selected_count": "seleccionados",
+                        "no_sectors": "No hay sectores disponibles",
                         "help_text": "Selecciona los sectores económicos que aplican a tu empresa según la Taxonomía de Finanzas Sostenibles de la UE."
                     },
                     "activities": {
                         "title": "Actividades económicas",
-                        "subtitle": "Selecciona hasta 3 actividades de los sectores elegidos",
+                        "subtitle": "Selecciona actividades de los sectores elegidos",
+                        "subtitle_with_limit": "Selecciona hasta {count} actividades de los sectores elegidos",
+                        "subtitle_no_limit": "Selecciona actividades de los sectores elegidos (sin límite)",
                         "sectors_label": "Sectores",
                         "selected_label": "seleccionadas",
+                        "selected_count": "seleccionadas",
                         "search_placeholder": "Buscar actividades económicas...",
                         "help_text": "Selecciona hasta {count} actividades económicas que mejor representan a tu empresa.",
+                        "help_text_no_limit": "Selecciona actividades económicas que mejor representan a tu empresa.",
                         "loading": "Cargando actividades...",
                         "searching": "Buscando actividades...",
                         "no_results": "No se encontraron actividades con esta búsqueda.",
                         "no_activities_for_sectors": "No hay actividades disponibles para los sectores seleccionados.",
+                        "no_activities": "No hay actividades disponibles",
                         "select_sectors_first": "Selecciona al menos un sector para ver actividades.",
                         "results_found": "resultados encontrados",
                         "results_in_sectors": "resultados en sectores seleccionados",
-                        "max_reached_alert": "Ya has seleccionado el número máximo de {count} actividades. Por favor, deselecciona una actividad existente antes de seleccionar una nueva."
+                        "max_reached_alert": "Ya has seleccionado el número máximo de {count} actividades. Por favor, deselecciona una actividad existente antes de seleccionar una nueva.",
+                        "max_limit": "Máximo {count} actividades"
                     },
+                "country_selector": {
+                    "label": "Seleccionar país y taxonomía",
+                    "placeholder": "Elige un país para ver las taxonomías disponibles",
+                    "available_taxonomies": "Taxonomías disponibles",
+                    "other_countries": "Otros países",
+                    "help_text": "Selecciona tu país para acceder a la taxonomía apropiada para tu región.",
+                    "country_not_available": "La taxonomía para {country} aún no está disponible. Por favor selecciona otro país o contacta soporte."
+                },
+                "countries": {
+                    "label": "Países de taxonomía",
+                    "help_text": "Selecciona hasta {count} países para acceder a sus taxonomías específicas.",
+                    "max_reached_alert": "Ya has seleccionado el número máximo de {count} países. Por favor, deselecciona un país existente antes de seleccionar uno nuevo.",
+                    "selected_countries": "Países seleccionados",
+                    "selected_countries_count": "{count} países seleccionados",
+                    "no_countries_selected": "Selecciona países para comenzar",
+                    "no_countries_selected_description": "Elige uno o más países para acceder a sus taxonomías específicas y seleccionar sectores y actividades."
+                },
                     "empty_state": {
                         "title": "No hay sectores seleccionados",
                         "description": "Selecciona uno o más sectores económicos para ver las actividades disponibles."
@@ -453,6 +483,28 @@
                         "label": "Códigos NACE",
                         "none": "Sin códigos NACE",
                         "sector_label": "Sector"
+                    },
+                    "ciiu_codes": {
+                        "label": "Códigos CIIU",
+                        "none": "Sin códigos CIIU"
+                    },
+                    "countries_info": {
+                        "eu": {
+                            "name": "Unión Europea",
+                            "description": "Taxonomía de Finanzas Sostenibles de la UE"
+                        },
+                        "co": {
+                            "name": "Colombia",
+                            "description": "Taxonomía Verde de Colombia"
+                        },
+                        "cr": {
+                            "name": "Costa Rica",
+                            "description": "Taxonomía Verde de Costa Rica"
+                        },
+                        "pa": {
+                            "name": "Panamá",
+                            "description": "Taxonomía Verde de Panamá"
+                        }
                     },
                     "loading": {
                         "sectors": "Cargando sectores..."

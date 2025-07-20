@@ -6,7 +6,10 @@ import { z } from "zod";
 import { TaxonomyActivity } from "../../data/taxonomyData";
 import { TermsModal } from "../modals/TermsModal";
 import { PrivacyModal } from "../modals/PrivacyModal";
-import { Button, EUTaxonomySelector } from "../ui";
+import { Button, MultiCountryTaxonomySelector } from "../ui";
+
+// Tipo para países soportados
+type SupportedCountry = "EU" | "CO" | "CR" | "PA";
 import { useI18n } from "../../providers";
 import { RegistrationType, InvestmentType } from "./enums/registration-types";
 import {
@@ -108,7 +111,8 @@ export default function RegisterForm() {
     website: "",
     address: "",
 
-    // Taxonomía EU (solo para empresas)
+    // Taxonomía (solo para empresas)
+    selectedTaxonomyCountries: [] as SupportedCountry[],
     euTaxonomySectorIds: [] as number[],
     euTaxonomySectorNames: [] as string[],
     euTaxonomyActivities: [] as TaxonomyActivity[],
@@ -237,6 +241,14 @@ export default function RegisterForm() {
         };
       });
     }
+  };
+
+  // Manejador para el cambio de países de taxonomía
+  const handleCountriesTaxonomyChange = (countries: SupportedCountry[]) => {
+    setFormData({
+      ...formData,
+      selectedTaxonomyCountries: countries,
+    });
   };
 
   // Manejador para el cambio de sectores de taxonomía
@@ -770,6 +782,7 @@ export default function RegisterForm() {
       website: "",
       address: "",
       authorizedRepresentative: "",
+      selectedTaxonomyCountries: [],
       euTaxonomySectorIds: [],
       euTaxonomySectorNames: [],
       euTaxonomyActivities: [],
@@ -1592,7 +1605,7 @@ export default function RegisterForm() {
     </div>
   );
 
-  // Renderizar paso de taxonomía de la UE (solo para empresas)
+  // Renderizar paso de taxonomía multi-país (solo para empresas)
   const renderTaxonomyStep = () => (
     <div className="space-y-8">
       <div className="text-center">
@@ -1604,13 +1617,16 @@ export default function RegisterForm() {
         </p>
       </div>
 
-      <div>
-        <EUTaxonomySelector
+      <div className="space-y-6">
+        <MultiCountryTaxonomySelector
+          selectedCountries={formData.selectedTaxonomyCountries}
+          onCountriesChange={handleCountriesTaxonomyChange}
           selectedSectorIds={formData.euTaxonomySectorIds}
           selectedActivities={formData.euTaxonomyActivities}
           onSectorsChange={handleSectorsChange}
           onActivitiesChange={handleActivitiesChange}
-          maxActivities={3}
+          maxActivities={undefined}
+          maxCountries={4}
         />
       </div>
 

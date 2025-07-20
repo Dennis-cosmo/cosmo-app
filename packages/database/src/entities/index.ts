@@ -8,3 +8,5 @@ export * from "./taxonomy-sync-log.entity";
 export * from "./sustainability-analysis-result.entity";
 export * from "./company-profile.entity";
 export * from "./investor-interaction.entity";
+export * from "./organization.entity";
+export * from "./organization-taxonomy.entity";

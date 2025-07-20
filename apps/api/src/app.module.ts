@@ -10,6 +10,8 @@ import {
   SyncLog,
   SustainabilityAnalysisResult,
   TaxonomySyncLog,
+  Organization,
+  OrganizationTaxonomy,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
 import { CompanyProfile } from "./company-profiles/entities/company-profile.entity";
@@ -89,6 +91,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
                 AiCache,
                 CompanyProfile,
                 InvestorInteraction,
+                Organization,
+                OrganizationTaxonomy,
               ],
               synchronize: false, // Deshabilitado - usar solo migraciones
               logging: configService.get<string>("NODE_ENV") === "development",
@@ -114,6 +118,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              Organization,
+              OrganizationTaxonomy,
             ],
             synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
@@ -168,6 +174,8 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              Organization,
+              OrganizationTaxonomy,
             ],
             synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",

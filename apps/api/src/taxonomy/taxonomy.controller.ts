@@ -328,20 +328,42 @@ export class TaxonomyController {
   }
 
   @Public()
-  @Get("countries/available")
+  @Get("countries")
   @ApiOperation({
-    summary: "Obtener lista de países disponibles",
+    summary: "Obtener países disponibles con taxonomías",
   })
   @ApiResponse({
     status: 200,
-    description: "Lista de países con taxonomías disponibles",
+    description: "Lista de países disponibles",
   })
-  async getAvailableCountries(): Promise<{ eu: boolean; latam: string[] }> {
-    const latamCountries = this.latamTaxonomyService.getAvailableCountries();
+  async getAvailableCountries(): Promise<{ countries: Array<{ code: string; name: string; flag: string; description: string }> }> {
+    const countries = [
+      {
+        code: "EU",
+        name: "Unión Europea",
+        flag: "🇪🇺",
+        description: "Taxonomía de la Unión Europea",
+      },
+      {
+        code: "CO",
+        name: "Colombia",
+        flag: "🇨🇴",
+        description: "Taxonomía de Colombia",
+      },
+      {
+        code: "CR",
+        name: "Costa Rica",
+        flag: "🇨🇷",
+        description: "Taxonomía de Costa Rica",
+      },
+      {
+        code: "PA",
+        name: "Panamá",
+        flag: "🇵🇦",
+        description: "Taxonomía de Panamá",
+      },
+    ];
 
-    return {
-      eu: true, // EU siempre disponible via API
-      latam: latamCountries,
-    };
+    return { countries };
   }
 }

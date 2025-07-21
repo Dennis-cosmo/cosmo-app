@@ -60,7 +60,7 @@ export default function QuickBooksIntegrationPage() {
         </div>
 
         {/* Mensajes de estado */}
-        {status === "success" && (
+        {sessionStatus === "authenticated" && (
           <div className="bg-green-900/30 border border-green-800 rounded-lg p-4 mb-6">
             <div className="flex">
               <div className="flex-shrink-0">

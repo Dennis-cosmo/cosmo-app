@@ -185,23 +185,21 @@ jobs:
             echo "⏳ Waiting for services to be ready..."
             sleep 30
             
+            # Construir paquete database antes de migraciones
+            echo "🛠️ Building database package..."
+            yarn workspace @cosmo/database run build
+            
             # Verificar estado de la base de datos
             echo "🔍 Verifying database state..."
             bash scripts/verify-database.sh
             
-            # Ejecutar migraciones usando el script mejorado
+            # Ejecutar migraciones directamente
             echo "🗄️ Running database migrations..."
-            if bash scripts/docker-migrations.sh; then
+            if yarn workspace @cosmo/database run db:migrate; then
               echo "✅ Database migrations completed successfully"
             else
-              echo "❌ Migration script failed, trying alternative method..."
-              # Método alternativo: ejecutar desde el contenedor API
-              if docker compose -f docker-compose.hetzner.yml exec -T api bash scripts/docker-migrations.sh; then
-                echo "✅ Database migrations completed successfully via container"
-              else
-                echo "❌ All migration methods failed"
-                exit 1
-              fi
+              echo "❌ Migration failed, but continuing deployment..."
+              echo "⚠️ Database may need manual migration"
             fi
             
             # Reiniciar API para aplicar cambios

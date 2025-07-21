@@ -1,8 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import { BarChart3 } from "lucide-react";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 export default function XeroIntegrationPage() {
+  const { t } = useTranslation();
   return (
     <main className="py-6 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-deep-space min-h-screen">
       <div className="max-w-4xl mx-auto">
@@ -25,16 +27,16 @@ export default function XeroIntegrationPage() {
                 d="M15 19l-7-7 7-7"
               />
             </svg>
-            Volver a Integraciones
+            {t("integrations.xero.back_to_integrations")}
           </Link>
           <div className="flex items-center mb-6">
             <BarChart3 className="w-10 h-10 mr-4 text-gray-400" />
             <div>
               <h2 className="text-2xl font-bold text-white">
-                Xero Integration
+                {t("integrations.xero.title")}
               </h2>
               <p className="text-gray-500 dark:text-gray-400">
-                Integración con Xero para pequeñas y medianas empresas
+                {t("integrations.xero.subtitle")}
               </p>
             </div>
           </div>
@@ -58,12 +60,11 @@ export default function XeroIntegrationPage() {
             </div>
             <div className="ml-3">
               <h3 className="text-sm font-medium text-yellow-800 dark:text-yellow-300">
-                Próximamente Disponible
+                {t("integrations.xero.status.title")}
               </h3>
               <div className="mt-2 text-sm text-yellow-700 dark:text-yellow-200">
                 <p>
-                  Esta integración estará disponible en las próximas semanas.
-                  ¡Suscríbete para recibir actualizaciones!
+                  {t("integrations.xero.status.description")}
                 </p>
               </div>
             </div>
@@ -74,30 +75,30 @@ export default function XeroIntegrationPage() {
         <div className="bg-white dark:bg-cosmo-800 shadow rounded-lg mb-8 opacity-75">
           <div className="px-4 py-5 sm:p-6">
             <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-              Funcionalidades planificadas
+              {t("integrations.xero.features.title")}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">
-                  Datos a importar:
+                  {t("integrations.xero.features.data_to_import.title")}
                 </h4>
                 <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                  <li>• Facturas y gastos</li>
-                  <li>• Información de contactos</li>
-                  <li>• Categorías de transacciones</li>
-                  <li>• Informes financieros</li>
-                  <li>• Presupuestos y proyecciones</li>
+                  <li>• {t("integrations.xero.features.data_to_import.items.0")}</li>
+                  <li>• {t("integrations.xero.features.data_to_import.items.1")}</li>
+                  <li>• {t("integrations.xero.features.data_to_import.items.2")}</li>
+                  <li>• {t("integrations.xero.features.data_to_import.items.3")}</li>
+                  <li>• {t("integrations.xero.features.data_to_import.items.4")}</li>
                 </ul>
               </div>
               <div>
                 <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">
-                  Beneficios ESG:
+                  {t("integrations.xero.features.esg_benefits.title")}
                 </h4>
                 <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                  <li>• Clasificación automática verde/no verde</li>
-                  <li>• Reportes de sostenibilidad</li>
-                  <li>• Análisis de impacto ambiental</li>
-                  <li>• Métricas de transparencia fiscal</li>
+                  <li>• {t("integrations.xero.features.esg_benefits.items.0")}</li>
+                  <li>• {t("integrations.xero.features.esg_benefits.items.1")}</li>
+                  <li>• {t("integrations.xero.features.esg_benefits.items.2")}</li>
+                  <li>• {t("integrations.xero.features.esg_benefits.items.3")}</li>
                   <li>• Dashboard de cumplimiento</li>
                 </ul>
               </div>

@@ -5,6 +5,7 @@ import { authOptions } from "../../lib/auth";
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
+import { useTranslation } from "../../hooks/useTranslation";
 import {
   Search,
   Settings,
@@ -42,6 +43,7 @@ interface Integration {
 }
 
 export default function IntegrationsPage() {
+  const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [connectedIntegrations, setConnectedIntegrations] = useState<string[]>(
@@ -143,26 +145,26 @@ export default function IntegrationsPage() {
   const categories = [
     {
       id: "all",
-      name: "Todas",
+      name: t("integrations.page.categories.all"),
       count: availableIntegrations.length + comingSoonIntegrations.length,
     },
     {
       id: "ERP",
-      name: "ERP",
+      name: t("integrations.page.categories.erp"),
       count: [...availableIntegrations, ...comingSoonIntegrations].filter(
         (i) => i.category === "ERP"
       ).length,
     },
     {
       id: "Accounting",
-      name: "Contabilidad",
+      name: t("integrations.page.categories.accounting"),
       count: [...availableIntegrations, ...comingSoonIntegrations].filter(
         (i) => i.category === "Accounting"
       ).length,
     },
     {
       id: "Expense Management",
-      name: "Gestión de Gastos",
+      name: t("integrations.page.categories.expense_management"),
       count: [...availableIntegrations, ...comingSoonIntegrations].filter(
         (i) => i.category === "Expense Management"
       ).length,
@@ -211,11 +213,11 @@ export default function IntegrationsPage() {
   const getComplexityText = (complexity: string) => {
     switch (complexity) {
       case "beginner":
-        return "Fácil";
+        return t("integrations.page.complexity.easy");
       case "intermediate":
-        return "Intermedio";
+        return t("integrations.page.complexity.intermediate");
       case "advanced":
-        return "Avanzado";
+        return t("integrations.page.complexity.advanced");
       default:
         return "N/A";
     }
@@ -243,11 +245,10 @@ export default function IntegrationsPage() {
         <div className="max-w-7xl mx-auto px-6 py-12">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-white mb-4">
-              Centro de Integraciones
+              {t("integrations.page.title")}
             </h1>
             <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-              Conecta tus herramientas empresariales para automatizar la
-              importación de datos y mejorar tu análisis de sostenibilidad
+              {t("integrations.page.subtitle")}
             </p>
           </div>
 
@@ -258,13 +259,13 @@ export default function IntegrationsPage() {
                 <div className="p-2 bg-primary-green/20 rounded-lg">
                   <Settings className="w-5 h-5 text-primary-green" />
                 </div>
-                <span className="text-xs text-gray-400">Activas</span>
+                <span className="text-xs text-gray-400">{t("integrations.page.stats.active")}</span>
               </div>
               <div className="text-2xl font-bold text-primary-green mb-1">
                 {stats.connected}
               </div>
               <div className="text-sm text-gray-400">
-                Integraciones Conectadas
+                {t("integrations.page.stats.connected_integrations")}
               </div>
             </div>
 
@@ -273,12 +274,12 @@ export default function IntegrationsPage() {
                 <div className="p-2 bg-blue-500/20 rounded-lg">
                   <Zap className="w-5 h-5 text-blue-400" />
                 </div>
-                <span className="text-xs text-gray-400">Disponibles</span>
+                <span className="text-xs text-gray-400">{t("integrations.page.stats.available")}</span>
               </div>
               <div className="text-2xl font-bold text-white mb-1">
                 {stats.available}
               </div>
-              <div className="text-sm text-gray-400">Listas para Conectar</div>
+              <div className="text-sm text-gray-400">{t("integrations.page.stats.ready_to_connect")}</div>
             </div>
 
             <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
@@ -286,12 +287,12 @@ export default function IntegrationsPage() {
                 <div className="p-2 bg-purple-500/20 rounded-lg">
                   <Rocket className="w-5 h-5 text-purple-400" />
                 </div>
-                <span className="text-xs text-gray-400">Próximamente</span>
+                <span className="text-xs text-gray-400">{t("integrations.page.stats.coming_soon")}</span>
               </div>
               <div className="text-2xl font-bold text-white mb-1">
                 {stats.comingSoon}
               </div>
-              <div className="text-sm text-gray-400">En Desarrollo</div>
+              <div className="text-sm text-gray-400">{t("integrations.page.stats.in_development")}</div>
             </div>
 
             <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
@@ -299,12 +300,12 @@ export default function IntegrationsPage() {
                 <div className="p-2 bg-green-500/20 rounded-lg">
                   <Database className="w-5 h-5 text-green-400" />
                 </div>
-                <span className="text-xs text-gray-400">Sincronizados</span>
+                <span className="text-xs text-gray-400">{t("integrations.page.stats.synced")}</span>
               </div>
               <div className="text-2xl font-bold text-white mb-1">
                 {stats.totalDataSynced}
               </div>
-              <div className="text-sm text-gray-400">Datos Procesados</div>
+              <div className="text-sm text-gray-400">{t("integrations.page.stats.processed_data")}</div>
             </div>
           </div>
         </div>
@@ -323,7 +324,7 @@ export default function IntegrationsPage() {
                 </div>
                 <input
                   type="text"
-                  placeholder="Buscar integraciones..."
+                  placeholder={t("integrations.page.search_placeholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="block w-full pl-10 pr-3 py-3 border border-gray-700 rounded-lg bg-gray-900/50 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
@@ -356,15 +357,14 @@ export default function IntegrationsPage() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Integraciones Disponibles
+                  {t("integrations.page.sections.available.title")}
                 </h2>
                 <p className="text-gray-400 mt-1">
-                  Conecta estas herramientas para comenzar a importar datos
-                  automáticamente
+                  {t("integrations.page.sections.available.subtitle")}
                 </p>
               </div>
               <span className="text-sm text-gray-400">
-                {availableFiltered.length} disponibles
+                {availableFiltered.length} {t("integrations.page.sections.available.available_count")}
               </span>
             </div>
 
@@ -390,7 +390,7 @@ export default function IntegrationsPage() {
                               </h3>
                               {integration.popular && (
                                 <span className="px-2 py-1 text-xs font-medium bg-primary-green/20 text-primary-green rounded-full">
-                                  Popular
+                                  {t("integrations.page.cards.popular")}
                                 </span>
                               )}
                             </div>
@@ -415,7 +415,7 @@ export default function IntegrationsPage() {
                           href={`/integrations/${integration.id}`}
                           className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium group-hover:scale-105 transform duration-300 flex items-center gap-1"
                         >
-                          Conectar
+                          {t("integrations.page.cards.connect")}
                           <ArrowRight className="w-4 h-4" />
                         </Link>
                       </div>
@@ -430,7 +430,7 @@ export default function IntegrationsPage() {
                         {/* Features */}
                         <div>
                           <h4 className="text-sm font-medium text-white mb-3">
-                            Características
+                            {t("integrations.page.cards.features")}
                           </h4>
                           <ul className="space-y-2">
                             {integration.features.map((feature, index) => (
@@ -463,8 +463,8 @@ export default function IntegrationsPage() {
                           <div className="mt-3 text-xs text-gray-400">
                             <span className="flex items-center gap-1">
                               <Database className="w-3 h-3" />
-                              Sincronización:{" "}
-                              {integration.monthlySync || "Manual"}
+                              {t("integrations.page.cards.sync")}:{" "}
+                              {integration.monthlySync || t("integrations.page.cards.manual")}
                             </span>
                           </div>
                         </div>
@@ -482,14 +482,13 @@ export default function IntegrationsPage() {
           <div className="mb-12">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-2xl font-bold text-white">Próximamente</h2>
+                <h2 className="text-2xl font-bold text-white">{t("integrations.page.sections.coming_soon.title")}</h2>
                 <p className="text-gray-400 mt-1">
-                  Integraciones que estarán disponibles en futuras
-                  actualizaciones
+                  {t("integrations.page.sections.coming_soon.subtitle")}
                 </p>
               </div>
               <span className="text-sm text-gray-400">
-                {comingSoonFiltered.length} en desarrollo
+                {comingSoonFiltered.length} {t("integrations.page.sections.coming_soon.in_development_count")}
               </span>
             </div>
 
@@ -514,7 +513,7 @@ export default function IntegrationsPage() {
                                 {integration.name}
                               </h3>
                               <span className="px-2 py-1 text-xs font-medium bg-purple-500/20 text-purple-300 rounded-full">
-                                Próximamente
+                                {t("integrations.page.cards.coming_soon")}
                               </span>
                             </div>
                             <div className="flex items-center gap-4 text-xs text-gray-400">
@@ -537,7 +536,7 @@ export default function IntegrationsPage() {
                         <div className="text-center">
                           <div className="px-4 py-2 bg-gray-700 text-gray-400 rounded-lg text-sm font-medium cursor-not-allowed flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
-                            {integration.estimatedRelease || "Próximamente"}
+                            {integration.estimatedRelease || t("integrations.page.cards.coming_soon")}
                           </div>
                         </div>
                       </div>
@@ -552,7 +551,7 @@ export default function IntegrationsPage() {
                         {/* Features */}
                         <div>
                           <h4 className="text-sm font-medium text-white mb-3">
-                            Características Planificadas
+                            {t("integrations.page.cards.planned_features")}
                           </h4>
                           <ul className="space-y-2">
                             {integration.features.map((feature, index) => (
@@ -599,10 +598,10 @@ export default function IntegrationsPage() {
               <Search className="w-16 h-16 text-gray-600" />
             </div>
             <h3 className="text-xl font-semibold text-white mb-2">
-              No se encontraron integraciones
+              {t("integrations.page.empty_state.title")}
             </h3>
             <p className="text-gray-400 mb-6">
-              Intenta con otros términos de búsqueda o categorías
+              {t("integrations.page.empty_state.subtitle")}
             </p>
             <button
               onClick={() => {
@@ -611,7 +610,7 @@ export default function IntegrationsPage() {
               }}
               className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium"
             >
-              Ver Todas las Integraciones
+              {t("integrations.page.empty_state.view_all")}
             </button>
           </div>
         )}
@@ -620,20 +619,19 @@ export default function IntegrationsPage() {
         <div className="mt-16 bg-gradient-to-r from-primary-green/10 to-blue-500/10 rounded-xl p-8 border border-primary-green/20">
           <div className="text-center">
             <h3 className="text-2xl font-bold text-white mb-4">
-              ¿Necesitas Ayuda con las Integraciones?
+              {t("integrations.page.help.title")}
             </h3>
             <p className="text-gray-300 mb-6 max-w-2xl mx-auto">
-              Nuestro equipo de soporte está aquí para ayudarte a configurar las
-              integraciones y maximizar el valor de tus datos
+              {t("integrations.page.help.subtitle")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2">
                 <HelpCircle className="w-4 h-4" />
-                Contactar Soporte
+                {t("integrations.page.help.contact_support")}
               </button>
               <button className="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors font-medium border border-gray-700 flex items-center gap-2">
                 <FileText className="w-4 h-4" />
-                Ver Documentación
+                {t("integrations.page.help.view_documentation")}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "../../hooks/useTranslation";
 import LogoPrincipal from "../logos/LogoPrincipal";
 import IconPrincipal from "../logos/IconPrincipal";
 import { FileText } from "lucide-react";
@@ -34,6 +35,7 @@ interface ToastMessage {
 
 export default function SustainabilityReportPage() {
   const { data: session } = useSession();
+  const { t } = useTranslation();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -78,7 +80,7 @@ export default function SustainabilityReportPage() {
       setReports(data);
     } catch (error: any) {
       console.error("Error cargando reportes:", error);
-      showToast("error", "Error al cargar los reportes");
+      showToast("error", t("reports.page.toasts.load_error"));
     } finally {
       setLoading(false);
     }
@@ -115,13 +117,13 @@ export default function SustainabilityReportPage() {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      showToast("success", "Reporte generado y descargado exitosamente");
+      showToast("success", t("reports.page.toasts.report_generated"));
 
       // Recargar lista de reportes
       await loadReports();
     } catch (error: any) {
       console.error("Error generando reporte:", error);
-      showToast("error", "Error al generar el reporte");
+      showToast("error", t("reports.page.toasts.generate_error"));
     } finally {
       setIsGenerating(false);
     }
@@ -154,7 +156,7 @@ export default function SustainabilityReportPage() {
           link.click();
           document.body.removeChild(link);
 
-          showToast("success", "Reporte descargado desde S3");
+          showToast("success", t("reports.page.toasts.report_downloaded_s3"));
           return;
         }
       } catch (s3Error) {
@@ -185,10 +187,10 @@ export default function SustainabilityReportPage() {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      showToast("success", "Reporte descargado exitosamente");
+      showToast("success", t("reports.page.toasts.report_downloaded"));
     } catch (error: any) {
       console.error("Error descargando reporte:", error);
-      showToast("error", "Error al descargar el reporte");
+      showToast("error", t("reports.page.toasts.download_error"));
     }
   };
 
@@ -198,7 +200,7 @@ export default function SustainabilityReportPage() {
 
     if (
       !confirm(
-        `¿Estás seguro de que quieres eliminar el reporte "${reportName}"?`
+        `${t("reports.page.delete_confirmation")} "${reportName}"?`
       )
     ) {
       return;
@@ -219,13 +221,13 @@ export default function SustainabilityReportPage() {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
 
-      showToast("success", "Reporte eliminado exitosamente");
+      showToast("success", t("reports.page.toasts.report_deleted"));
 
       // Recargar lista de reportes
       await loadReports();
     } catch (error: any) {
       console.error("Error eliminando reporte:", error);
-      showToast("error", "Error al eliminar el reporte");
+      showToast("error", t("reports.page.toasts.delete_error"));
     }
   };
 
@@ -242,9 +244,9 @@ export default function SustainabilityReportPage() {
 
   // Obtener badge de score
   const getScoreBadge = (score: number) => {
-    if (score >= 70) return { color: "bg-green-500", label: "Alto" };
-    if (score >= 50) return { color: "bg-yellow-500", label: "Medio" };
-    return { color: "bg-red-500", label: "Bajo" };
+    if (score >= 70) return { color: "bg-green-500", label: t("reports.page.score_badges.high") };
+    if (score >= 50) return { color: "bg-yellow-500", label: t("reports.page.score_badges.medium") };
+    return { color: "bg-red-500", label: t("reports.page.score_badges.low") };
   };
 
   return (
@@ -262,7 +264,7 @@ export default function SustainabilityReportPage() {
               <IconPrincipal width={32} height={32} className="ml-2" />
             </div>
             <span className="text-2xl font-semibold tracking-tight">
-              Reportes de Sostenibilidad
+              {t("reports.page.title")}
             </span>
           </div>
           <div className="flex gap-3">
@@ -270,7 +272,7 @@ export default function SustainabilityReportPage() {
               href="/dashboard"
               className="px-5 py-2 rounded-md bg-gray-700 hover:bg-gray-600 text-white font-medium transition-all duration-200"
             >
-              ← Dashboard
+              {t("reports.page.back_to_dashboard")}
             </a>
             <button
               onClick={generateNewReport}
@@ -281,7 +283,7 @@ export default function SustainabilityReportPage() {
                   : "bg-[#3E9D0A] hover:bg-[#4BAE0C] text-white"
               }`}
             >
-              {isGenerating ? "Generando..." : "Generar Nuevo Reporte"}
+              {isGenerating ? t("reports.page.generating") : t("reports.page.generate_new_report")}
             </button>
           </div>
         </div>
@@ -315,13 +317,13 @@ export default function SustainabilityReportPage() {
             <div className="text-2xl font-bold text-[#3E9D0A] mb-2">
               {reports.length}
             </div>
-            <div className="text-sm text-gray-400">Reportes Generados</div>
+            <div className="text-sm text-gray-400">{t("reports.stats.total_reports")}</div>
           </div>
           <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
             <div className="text-2xl font-bold text-blue-400 mb-2">
               {reports.filter((r) => r.metadata?.uploadedToS3).length}
             </div>
-            <div className="text-sm text-gray-400">En AWS S3</div>
+            <div className="text-sm text-gray-400">{t("reports.stats.in_s3")}</div>
           </div>
           <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
             <div className="text-2xl font-bold text-yellow-400 mb-2">
@@ -333,7 +335,7 @@ export default function SustainabilityReportPage() {
                 : "0"}
               %
             </div>
-            <div className="text-sm text-gray-400">Score Promedio</div>
+            <div className="text-sm text-gray-400">{t("reports.stats.average_score")}</div>
           </div>
           <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
             <div className="text-2xl font-bold text-purple-400 mb-2">
@@ -342,7 +344,7 @@ export default function SustainabilityReportPage() {
                 .reduce((sum, r) => sum + (r.totalGreenExpenses || 0), 0)
                 .toLocaleString("es-ES")}
             </div>
-            <div className="text-sm text-gray-400">Gastos Verdes Total</div>
+            <div className="text-sm text-gray-400">{t("reports.stats.green_expenses_total")}</div>
           </div>
         </div>
 
@@ -350,17 +352,17 @@ export default function SustainabilityReportPage() {
         <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] rounded-lg border border-[#3E9D0A]/20 overflow-hidden">
           <div className="p-6 border-b border-gray-600">
             <h2 className="text-xl font-semibold text-white">
-              Historial de Reportes
+              {t("reports.page.reports_history")}
             </h2>
             <p className="text-gray-400 text-sm mt-1">
-              Todos tus reportes de sostenibilidad generados
+              {t("reports.page.reports_history_subtitle")}
             </p>
           </div>
 
           {loading ? (
             <div className="p-8 text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#3E9D0A] mx-auto mb-4"></div>
-              <p className="text-gray-400">Cargando reportes...</p>
+              <p className="text-gray-400">{t("reports.page.loading_reports")}</p>
             </div>
           ) : reports.length === 0 ? (
             <div className="p-8 text-center">
@@ -368,17 +370,17 @@ export default function SustainabilityReportPage() {
                 <FileText className="w-16 h-16 text-gray-500" />
               </div>
               <h3 className="text-xl font-semibold text-white mb-2">
-                No hay reportes aún
+                {t("reports.page.no_reports_yet")}
               </h3>
               <p className="text-gray-400 mb-6">
-                Genera tu primer reporte de sostenibilidad para comenzar
+                {t("reports.page.generate_first_report")}
               </p>
               <button
                 onClick={generateNewReport}
                 disabled={isGenerating}
                 className="px-6 py-3 bg-[#3E9D0A] hover:bg-[#4BAE0C] text-white rounded-lg transition-colors duration-200"
               >
-                Generar Primer Reporte
+                {t("reports.page.generate_first_report_button")}
               </button>
             </div>
           ) : (
@@ -387,22 +389,22 @@ export default function SustainabilityReportPage() {
                 <thead className="bg-gray-800">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                      Reporte
+                      {t("reports.page.table_headers.report")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                      Score
+                      {t("reports.page.table_headers.score")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                      Gastos Verdes
+                      {t("reports.page.table_headers.green_expenses")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                      Almacenamiento
+                      {t("reports.page.table_headers.storage")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                      Fecha
+                      {t("reports.page.table_headers.date")}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                      Acciones
+                      {t("reports.page.table_headers.actions")}
                     </th>
                   </tr>
                 </thead>
@@ -458,12 +460,12 @@ export default function SustainabilityReportPage() {
                             {report.metadata?.uploadedToS3 ? (
                               <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">
                                 <span className="w-2 h-2 bg-green-400 rounded-full mr-1"></span>
-                                AWS S3
+                                {t("reports.page.storage_badges.aws_s3")}
                               </span>
                             ) : (
                               <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">
                                 <span className="w-2 h-2 bg-gray-400 rounded-full mr-1"></span>
-                                Local
+                                {t("reports.page.storage_badges.local")}
                               </span>
                             )}
                           </div>
@@ -479,7 +481,7 @@ export default function SustainabilityReportPage() {
                               }
                               className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded text-white bg-[#3E9D0A] hover:bg-[#4BAE0C] transition-colors"
                             >
-                              📥 Descargar
+                              {t("reports.page.actions.download")}
                             </button>
                             <button
                               onClick={() =>
@@ -487,7 +489,7 @@ export default function SustainabilityReportPage() {
                               }
                               className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded text-white bg-red-600 hover:bg-red-700 transition-colors"
                             >
-                              🗑️ Eliminar
+                              {t("reports.page.actions.delete")}
                             </button>
                           </div>
                         </td>

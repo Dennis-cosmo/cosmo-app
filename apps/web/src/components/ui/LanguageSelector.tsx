@@ -9,6 +9,9 @@ import {
 } from "@heroicons/react/24/outline";
 import ReactWorldFlags from "react-world-flags";
 
+// Type assertion to fix TypeScript compatibility issue
+const Flag = ReactWorldFlags as any;
+
 const languages = {
   es: {
     name: "Español",
@@ -107,7 +110,7 @@ export function LanguageSelector({
           aria-haspopup="true"
         >
           <div className="w-4 h-3 overflow-hidden rounded-sm border border-white/20">
-            <ReactWorldFlags
+            <Flag
               code={currentLang.code}
               className="w-full h-full object-cover"
             />
@@ -140,7 +143,7 @@ export function LanguageSelector({
                   role="menuitem"
                 >
                   <div className="w-4 h-3 mr-3 overflow-hidden rounded-sm border border-gray-200">
-                    <ReactWorldFlags
+                    <Flag
                       code={lang.code}
                       className="w-full h-full object-cover"
                     />
@@ -176,7 +179,7 @@ export function LanguageSelector({
         >
           {showIcon && <LanguageIcon className="w-4 h-4 mr-2" />}
           <div className="w-5 h-4 mr-2 overflow-hidden rounded-sm border border-white/20">
-            <ReactWorldFlags
+            <Flag
               code={currentLang.code}
               className="w-full h-full object-cover"
             />
@@ -209,7 +212,7 @@ export function LanguageSelector({
                   role="menuitem"
                 >
                   <div className="w-5 h-4 mr-3 overflow-hidden rounded-sm border border-white/20">
-                    <ReactWorldFlags
+                    <Flag
                       code={lang.code}
                       className="w-full h-full object-cover"
                     />

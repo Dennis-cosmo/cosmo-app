@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { useTranslation } from "../../../hooks/useTranslation";
 
+// Force dynamic rendering to avoid SSG issues
+export const dynamic = 'force-dynamic';
+
 export default function ExcelIntegrationPage() {
   const { t } = useTranslation();
 

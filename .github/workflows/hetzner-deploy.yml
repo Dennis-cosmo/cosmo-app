@@ -185,13 +185,23 @@ jobs:
             echo "⏳ Waiting for services to be ready..."
             sleep 30
             
-            # Ejecutar migraciones usando el script simplificado
+            # Verificar estado de la base de datos
+            echo "🔍 Verifying database state..."
+            bash scripts/verify-database.sh
+            
+            # Ejecutar migraciones usando el script mejorado
             echo "🗄️ Running database migrations..."
-            if bash scripts/deploy-migrations.sh; then
+            if bash scripts/docker-migrations.sh; then
               echo "✅ Database migrations completed successfully"
             else
-              echo "❌ Migration script failed"
-              exit 1
+              echo "❌ Migration script failed, trying alternative method..."
+              # Método alternativo: ejecutar desde el contenedor API
+              if docker compose -f docker-compose.hetzner.yml exec -T api bash scripts/docker-migrations.sh; then
+                echo "✅ Database migrations completed successfully via container"
+              else
+                echo "❌ All migration methods failed"
+                exit 1
+              fi
             fi
             
             # Reiniciar API para aplicar cambios

@@ -543,15 +543,10 @@ export class AuthService {
                   name: activity.name,
                   sectorId: activity.sectorId,
                   sectorName: activity.sectorName,
-                  naceCodes: activity.naceCodes?.join(', '),
-                  ciiuCodes: "",
+                  naceCodes: activity.naceCodes || [],
+                  ciiuCodes: [],
                   description: "",
-                  country: registerDto.selectedTaxonomyCountries?.[0] || 'EU',
-                  source: 'EU',
-                  version: '1.0',
-                  lastUpdated: new Date(),
-                  isActive: true,
-                })),
+                })) as any,
               }
             );
             

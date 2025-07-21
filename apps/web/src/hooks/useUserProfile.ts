@@ -17,13 +17,12 @@ export interface UserProfile {
   companySize?: string;
   website?: string;
   country?: string;
-  address?: string;
   sustainabilityLevel?: string;
   sustainabilityGoals?: string[];
   certifications?: string[];
   sustainabilityBudgetRange?: string;
   sustainabilityNotes?: string;
-
+ 
   // Campos comunes para todos los tipos
   operatingCountries?: string[];
 

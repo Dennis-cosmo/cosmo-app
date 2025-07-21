@@ -20,6 +20,26 @@ export enum TaxonomySource {
   CUSTOM = "CUSTOM",
 }
 
+// Interfaz para las actividades de taxonomía
+export interface TaxonomyActivityData {
+  id: number;
+  name: string;
+  sectorId: number;
+  sectorName?: string;
+  naceCodes?: string[];
+  ciiuCodes?: string[];
+  description?: string;
+}
+
+// Interfaz para los metadatos de taxonomía
+export interface TaxonomyMetadata {
+  totalSectors: number;
+  totalActivities: number;
+  countries: string[];
+  lastSync?: Date;
+  version?: string;
+}
+
 @Entity("organization_taxonomies")
 export class OrganizationTaxonomy {
   @PrimaryGeneratedColumn("uuid")
@@ -44,7 +64,7 @@ export class OrganizationTaxonomy {
   @Column({ type: "varchar", nullable: true })
   country?: string;
 
-  // Referencias a sectores y actividades
+  // Referencias a sectores y actividades por país
   @Column({ type: "simple-array", nullable: true })
   sectorIds?: number[];
 
@@ -52,7 +72,7 @@ export class OrganizationTaxonomy {
   sectorNames?: string[];
 
   @Column({ type: "jsonb", nullable: true })
-  activities?: any[];
+  activities?: TaxonomyActivityData[];
 
   // Información adicional
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
@@ -62,7 +82,11 @@ export class OrganizationTaxonomy {
   notes?: string;
 
   @Column({ type: "jsonb", nullable: true })
-  metadata?: any;
+  metadata?: TaxonomyMetadata;
+
+  // Campos para tracking
+  @Column({ type: "boolean", default: true })
+  isActive!: boolean;
 
   @CreateDateColumn({ name: "created_at" })
   createdAt!: Date;

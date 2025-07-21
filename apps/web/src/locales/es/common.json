@@ -546,8 +546,10 @@
                         "fund": "Fondo:",
                         "countries": "Países:"
                     },
-                    "accept_terms": "Acepto los {terms} de uso de la plataforma",
-                    "accept_privacy": "Acepto la {privacy} y el tratamiento de mis datos personales",
+                    "accept_terms_text": "Acepto los",
+                    "accept_terms_suffix": "de uso de la plataforma",
+                    "accept_privacy_text": "Acepto la",
+                    "accept_privacy_suffix": "y el tratamiento de mis datos personales",
                     "terms_link": "términos y condiciones",
                     "privacy_link": "política de privacidad",
                     "completion_info_title": "¡Casi terminamos!",

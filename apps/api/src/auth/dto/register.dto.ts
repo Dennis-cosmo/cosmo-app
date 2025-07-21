@@ -235,20 +235,16 @@ export class RegisterDto {
 
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
-  @IsString({ message: "La industria debe ser una cadena de texto" })
-  industry?: string;
-
-  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
-  @IsOptional()
   @IsUrl({}, { message: "El sitio web debe ser una URL válida" })
   website?: string;
 
+  // Taxonomía multi-país (solo para empresas)
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
-  @IsString({ message: "La dirección debe ser una cadena de texto" })
-  address?: string;
+  @IsArray({ message: "Los países de taxonomía deben ser un array" })
+  @IsString({ each: true, message: "Cada país debe ser texto" })
+  selectedTaxonomyCountries?: string[];
 
-  // Taxonomía de la UE (solo para empresas)
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
   @IsArray({ message: "Los IDs de sectores deben ser un array" })
@@ -262,7 +258,6 @@ export class RegisterDto {
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
   @IsArray({ message: "Las actividades económicas deben ser un array" })
-  @ArrayMaxSize(3, { message: "Máximo 3 actividades económicas permitidas" })
   @ValidateNested({ each: true })
   @Type(() => EconomicActivityDto)
   euTaxonomyActivities?: EconomicActivityDto[];

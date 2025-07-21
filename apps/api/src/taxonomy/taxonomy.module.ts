@@ -11,11 +11,14 @@ import { TaxonomyLoaderController } from "./taxonomy-loader.controller";
 // Servicios simplificados
 import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
 import { TaxonomyLoaderService } from "./services/taxonomy-loader.service";
+import { OrganizationTaxonomyService } from "./organization-taxonomy.service";
 
 import {
   TaxonomySector,
   TaxonomyActivity,
   TaxonomySyncLog,
+  OrganizationTaxonomy,
+  Organization,
 } from "@cosmo/database";
 
 @Module({
@@ -24,6 +27,8 @@ import {
       TaxonomySector,
       TaxonomyActivity,
       TaxonomySyncLog,
+      OrganizationTaxonomy,
+      Organization,
     ]),
     ConfigModule,
     AuthModule,
@@ -34,12 +39,14 @@ import {
     TaxonomySyncService,
     LatamTaxonomyService,
     TaxonomyLoaderService,
+    OrganizationTaxonomyService,
   ],
   exports: [
     TaxonomyService,
     TaxonomySyncService,
     LatamTaxonomyService,
     TaxonomyLoaderService,
+    OrganizationTaxonomyService,
   ],
 })
 export class TaxonomyModule {}

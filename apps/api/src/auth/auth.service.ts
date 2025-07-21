@@ -8,7 +8,7 @@ import {
 import { JwtService } from "@nestjs/jwt";
 import { InjectRepository } from "@nestjs/typeorm";
 import type { Repository } from "typeorm";
-import { User } from "@cosmo/database";
+import { User, OrganizationTaxonomy } from "@cosmo/database";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import * as crypto from "crypto";
@@ -18,6 +18,7 @@ import * as bcryptjs from "bcryptjs";
 import { ConfigService } from "@nestjs/config";
 import { createHash } from "crypto";
 import { RegistrationType } from "../common";
+import { OrganizationTaxonomyService } from "../taxonomy/organization-taxonomy.service";
 
 // Definir tipo para los datos extendidos
 type ExtendedUser = any;
@@ -53,7 +54,8 @@ export class AuthService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
-    private configService: ConfigService
+    private configService: ConfigService,
+    private organizationTaxonomyService: OrganizationTaxonomyService
   ) {}
 
   async validateUser(email: string, password: string): Promise<any> {
@@ -419,7 +421,7 @@ export class AuthService {
 
     switch (registerDto.registrationType) {
       case RegistrationType.COMPANY:
-        this.assignCompanySpecificData(userWithAllFields, registerDto);
+        await this.assignCompanySpecificData(userWithAllFields, registerDto);
         break;
 
       case RegistrationType.BANK:
@@ -440,7 +442,7 @@ export class AuthService {
   /**
    * Asignar datos específicos de empresa (solo campos únicos de Company)
    */
-  private assignCompanySpecificData(
+  private async assignCompanySpecificData(
     userWithAllFields: any,
     registerDto: RegisterDto
   ) {
@@ -449,9 +451,7 @@ export class AuthService {
       "companyLegalName",
       "taxId",
       "companySize",
-      "industry",
       "website",
-      "address",
       "sustainabilityLevel",
       "sustainabilityBudgetRange",
       "sustainabilityNotes",
@@ -471,10 +471,47 @@ export class AuthService {
       registerDto.euTaxonomyActivities.length > 0
     ) {
       userWithAllFields.euTaxonomyActivities = this.processEconomicActivities(
-        registerDto.euTaxonomyActivities.slice(0, 3),
+        registerDto.euTaxonomyActivities,
         registerDto.euTaxonomySectorNames,
         registerDto.euTaxonomySectorIds
       );
+    }
+
+    // Guardar taxonomías multi-país si están presentes
+    if (
+      Array.isArray(registerDto.selectedTaxonomyCountries) &&
+      registerDto.selectedTaxonomyCountries.length > 0 &&
+      Array.isArray(registerDto.euTaxonomyActivities) &&
+      registerDto.euTaxonomyActivities.length > 0
+    ) {
+      try {
+        await this.organizationTaxonomyService.createOrUpdateTaxonomies(
+          userWithAllFields.id,
+          {
+            selectedCountries: registerDto.selectedTaxonomyCountries,
+            sectorIds: registerDto.euTaxonomySectorIds || [],
+            sectorNames: registerDto.euTaxonomySectorNames || [],
+            activities: registerDto.euTaxonomyActivities.map(activity => ({
+              id: activity.id,
+              name: activity.name,
+              sectorId: activity.sectorId,
+              sectorName: activity.sectorName,
+              naceCodes: activity.naceCodes,
+              ciiuCodes: [],
+              description: "",
+            })),
+          }
+        );
+        
+        this.logger.log(
+          `Taxonomías multi-país guardadas para usuario ${userWithAllFields.id}: ${registerDto.selectedTaxonomyCountries.join(", ")}`
+        );
+      } catch (error) {
+        this.logger.error(
+          `Error al guardar taxonomías multi-país: ${error instanceof Error ? error.message : String(error)}`
+        );
+        // No fallar el registro por error en taxonomías
+      }
     }
 
     this.logger.debug(

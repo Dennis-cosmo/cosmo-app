@@ -110,9 +110,6 @@ export class User {
   @Column({ nullable: true, type: "varchar" })
   country?: string;
 
-  @Column({ nullable: true, type: "varchar" })
-  address?: string;
-
   // Taxonomía
   @Column({ nullable: true, type: "varchar", enum: TaxonomyType })
   taxonomyType?: TaxonomyType;

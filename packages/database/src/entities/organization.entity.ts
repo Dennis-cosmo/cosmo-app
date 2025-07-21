@@ -9,7 +9,6 @@ import {
   JoinColumn,
   Index,
 } from "typeorm";
-// Importación removida para evitar dependencia circular
 
 export enum OrganizationType {
   COMPANY = "company",
@@ -32,15 +31,6 @@ export class Organization {
   @Column({ type: "varchar" })
   name!: string;
 
-  @Column({ type: "varchar", nullable: true })
-  legalName?: string;
-
-  @Column({ type: "varchar", nullable: true })
-  taxId?: string;
-
-  @Column({ type: "varchar", nullable: true })
-  website?: string;
-
   @Column({
     type: "enum",
     enum: OrganizationType,
@@ -61,10 +51,7 @@ export class Organization {
   @Column({ type: "simple-array", nullable: true })
   operatingCountries?: string[];
 
-  // Información específica por tipo
-  @Column({ type: "varchar", nullable: true })
-  companySize?: string;
-
+  // Campos específicos por tipo de registro
   @Column({ type: "varchar", nullable: true })
   representativeName?: string;
 
@@ -90,22 +77,6 @@ export class Organization {
 
   @Column({ type: "varchar", nullable: true })
   esgCertificationPath?: string;
-
-  // Información de sostenibilidad
-  @Column({ type: "varchar", nullable: true })
-  sustainabilityLevel?: string;
-
-  @Column({ type: "simple-array", nullable: true })
-  sustainabilityGoals?: string[];
-
-  @Column({ type: "simple-array", nullable: true })
-  certifications?: string[];
-
-  @Column({ type: "varchar", nullable: true })
-  sustainabilityBudgetRange?: string;
-
-  @Column({ type: "text", nullable: true })
-  sustainabilityNotes?: string;
 
   // Metadatos
   @Column({ type: "jsonb", nullable: true })

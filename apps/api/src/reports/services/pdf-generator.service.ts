@@ -227,13 +227,13 @@ export class PdfGeneratorService {
     // Mostrar top 5 actividades
     const topActivities = activities
       .sort(
-        (a, b) =>
+        (a: any, b: any) =>
           this.getSafeNumber(b.sustainablePercentage) -
           this.getSafeNumber(a.sustainablePercentage)
       )
       .slice(0, 5);
 
-    topActivities.forEach((activity, index) => {
+    topActivities.forEach((activity: any, index: number) => {
       if (currentY > 650) {
         this.addPage(doc);
         this.drawHeader(doc, "ECONOMIC ACTIVITIES (continued)");
@@ -502,9 +502,9 @@ export class PdfGeneratorService {
 
     // Recomendaciones reales de actividades
     let recommendations = activities
-      .flatMap((a) => a.recommendations || [])
-      .filter((rec) => rec && rec.trim().length > 0)
-      .filter((rec, index, arr) => arr.indexOf(rec) === index)
+      .flatMap((a: any) => a.recommendations || [])
+      .filter((rec: any) => rec && rec.trim().length > 0)
+      .filter((rec: any, index: number, arr: any[]) => arr.indexOf(rec) === index)
       .slice(0, 4);
 
     // Si no hay suficientes, agregar genéricas
@@ -607,11 +607,11 @@ export class PdfGeneratorService {
     if (activities.length === 0) return 0;
 
     const totalSustainable = activities.reduce(
-      (sum, a) => sum + this.getSafeNumber(a.sustainableTotal),
+      (sum: number, a: any) => sum + this.getSafeNumber(a.sustainableTotal),
       0
     );
     const totalAmount = activities.reduce(
-      (sum, a) =>
+      (sum: number, a: any) =>
         sum +
         this.getSafeNumber(a.sustainableTotal) +
         this.getSafeNumber(a.nonSustainableTotal),
@@ -626,7 +626,7 @@ export class PdfGeneratorService {
   ): number {
     const activities = analysisData.activitiesAnalysis || [];
     return activities.reduce(
-      (sum, a) => sum + this.getSafeNumber(a.sustainableTotal),
+      (sum: number, a: any) => sum + this.getSafeNumber(a.sustainableTotal),
       0
     );
   }

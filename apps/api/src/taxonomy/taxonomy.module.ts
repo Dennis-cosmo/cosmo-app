@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ConfigModule } from "@nestjs/config";
-import { AuthModule } from "../auth/auth.module";
 
 import { TaxonomyService } from "./taxonomy.service";
 import { TaxonomySyncService } from "./taxonomy-sync.service";
@@ -31,7 +30,6 @@ import {
       Organization,
     ]),
     ConfigModule,
-    AuthModule,
   ],
   controllers: [TaxonomyController, TaxonomyLoaderController],
   providers: [

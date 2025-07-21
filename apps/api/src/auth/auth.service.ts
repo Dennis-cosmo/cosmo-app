@@ -19,6 +19,8 @@ import { ConfigService } from "@nestjs/config";
 import { createHash } from "crypto";
 import { RegistrationType } from "../common";
 import { OrganizationTaxonomyService } from "../taxonomy/organization-taxonomy.service";
+import { OrganizationService } from "../organization/organization.service";
+import { CompanyProfilesService } from "../company-profiles/company-profiles.service";
 
 // Definir tipo para los datos extendidos
 type ExtendedUser = any;
@@ -55,7 +57,9 @@ export class AuthService {
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
     private configService: ConfigService,
-    private organizationTaxonomyService: OrganizationTaxonomyService
+    private organizationTaxonomyService: OrganizationTaxonomyService,
+    private organizationService: OrganizationService,
+    private companyProfilesService: CompanyProfilesService
   ) {}
 
   async validateUser(email: string, password: string): Promise<any> {
@@ -333,47 +337,125 @@ export class AuthService {
       const verificationTokenExpiry = new Date();
       verificationTokenExpiry.setHours(verificationTokenExpiry.getHours() + 24);
 
-      // Crear y guardar el usuario
+      // Crear y guardar el usuario y organización
       try {
-        // Crear usuario
+        // 1. Crear organización con solo datos de registro
+        const organization = await this.organizationService.createOrganizationFromRegistration({
+          organizationName: registerDto.organizationName,
+          registrationType: registerDto.registrationType,
+          operatingCountries: registerDto.operatingCountries,
+          // Campos específicos por tipo
+          representativeName: registerDto.authorizedRepresentative,
+          // Campos específicos para bancos
+          representativePosition: registerDto.bankDetails?.representativePosition,
+          structuredProducts: registerDto.bankDetails?.structuredProducts,
+          regulatoryLicense: registerDto.bankDetails?.regulatoryLicense,
+          // Campos específicos para inversiones
+          investmentType: registerDto.investmentDetails?.investmentType,
+          legalEntityRegistration: registerDto.investmentDetails?.legalEntityRegistration,
+          ultimateBeneficiaryOwner: registerDto.investmentDetails?.ultimateBeneficiaryOwner,
+          esgCertificationPath: registerDto.investmentDetails?.esgCertificationPath,
+        });
+
+        // 2. Crear usuario y vincularlo a la organización
         const user = new User();
-        const userWithAllFields = user as User & Record<string, any>;
-
-        // Propiedades básicas comunes a todos los tipos
-        userWithAllFields.email = registerDto.email;
-        userWithAllFields.passwordHash = passwordHash;
-        userWithAllFields.firstName = registerDto.firstName;
-        userWithAllFields.lastName = registerDto.lastName;
-        userWithAllFields.registrationType = registerDto.registrationType;
-        userWithAllFields.organizationName = registerDto.organizationName;
-        userWithAllFields.isAdmin = false;
-        userWithAllFields.status = "active";
-        userWithAllFields.emailVerified = false;
-        userWithAllFields.verificationToken = verificationToken;
-        userWithAllFields.verificationTokenExpiry = verificationTokenExpiry;
-        userWithAllFields.onboardingCompleted = false;
-
-        // Campos comunes centralizados (según la nueva estructura del DTO)
-        userWithAllFields.operatingCountries = registerDto.operatingCountries;
-
-        // Campo común para Bank e Investment
-        if (
-          registerDto.registrationType === RegistrationType.BANK ||
-          registerDto.registrationType === RegistrationType.INVESTMENT
-        ) {
-          userWithAllFields.representativeName =
-            registerDto.authorizedRepresentative;
-        }
-
-        // Asignar datos específicos según el tipo de registro
-        await this.assignRegistrationTypeData(userWithAllFields, registerDto);
+        user.email = registerDto.email;
+        user.passwordHash = passwordHash;
+        user.firstName = registerDto.firstName;
+        user.lastName = registerDto.lastName;
+        user.registrationType = registerDto.registrationType;
+        user.organization = organization; // Vincular a la organización
+        user.isAdmin = false;
+        user.status = "active";
+        user.emailVerified = false;
+        user.verificationToken = verificationToken;
+        user.verificationTokenExpiry = verificationTokenExpiry;
+        user.onboardingCompleted = false;
 
         // Guardar usuario
-        const savedUser = await this.usersRepository.save(userWithAllFields);
+        const savedUser = await this.usersRepository.save(user);
+
+        // Guardar taxonomías multi-país si están presentes
+        if (
+          Array.isArray(registerDto.selectedTaxonomyCountries) &&
+          registerDto.selectedTaxonomyCountries.length > 0 &&
+          Array.isArray(registerDto.euTaxonomyActivities) &&
+          registerDto.euTaxonomyActivities.length > 0
+        ) {
+          try {
+            await this.organizationTaxonomyService.createOrUpdateTaxonomies(
+              organization.id,
+              {
+                selectedCountries: registerDto.selectedTaxonomyCountries,
+                sectorIds: registerDto.euTaxonomySectorIds || [],
+                sectorNames: registerDto.euTaxonomySectorNames || [],
+                activities: registerDto.euTaxonomyActivities.map(activity => ({
+                  id: activity.id,
+                  name: activity.name,
+                  sectorId: activity.sectorId,
+                  sectorName: activity.sectorName,
+                  naceCodes: activity.naceCodes?.join(', '),
+                  ciiuCodes: "",
+                  description: "",
+                  country: registerDto.selectedTaxonomyCountries?.[0] || 'EU',
+                  source: 'EU',
+                  version: '1.0',
+                  lastUpdated: new Date(),
+                  isActive: true,
+                })),
+              }
+            );
+            
+            this.logger.log(
+              `Taxonomías multi-país guardadas para organización ${organization.id}: ${registerDto.selectedTaxonomyCountries.join(", ")}`
+            );
+          } catch (error) {
+            this.logger.error(
+              `Error al guardar taxonomías multi-país: ${error instanceof Error ? error.message : String(error)}`
+            );
+            // No fallar el registro por error en taxonomías
+          }
+        }
+
+        // Crear CompanyProfile si es una empresa y hay datos de perfil
+        if (registerDto.registrationType === RegistrationType.COMPANY) {
+          try {
+            // Crear DTO para CompanyProfile con los datos del registro
+            const companyProfileDto = {
+              companyName: organization.name,
+              companyLegalName: registerDto.companyLegalName,
+              taxId: registerDto.taxId,
+              companySize: registerDto.companySize,
+              website: registerDto.website,
+              sustainabilityMaturityLevel: registerDto.sustainabilityLevel as any,
+              sustainabilityGoals: registerDto.sustainabilityGoals,
+              certifications: registerDto.certifications,
+              sustainabilityBudgetRange: registerDto.sustainabilityBudgetRange,
+              sustainabilityNotes: registerDto.sustainabilityNotes,
+              euTaxonomySectorIds: registerDto.euTaxonomySectorIds,
+              euTaxonomySectorNames: registerDto.euTaxonomySectorNames,
+              euTaxonomyActivities: registerDto.euTaxonomyActivities,
+            };
+
+            await this.companyProfilesService.createProfile(
+              savedUser.id,
+              companyProfileDto
+            );
+            
+            this.logger.log(
+              `CompanyProfile creado para usuario: ${savedUser.id}`
+            );
+          } catch (error) {
+            this.logger.error(
+              `Error al crear CompanyProfile: ${error instanceof Error ? error.message : String(error)}`
+            );
+            // No fallar el registro por error en CompanyProfile
+          }
+        }
 
         // Loguear el registro exitoso
         this.logger.log(
-          `Usuario ${registerDto.registrationType} registrado con éxito. Email: ${savedUser.email}, ID: ${savedUser.id}`
+          `Usuario ${registerDto.registrationType} registrado con éxito. Email: ${savedUser.email}, ID: ${savedUser.id}, Organización: ${organization.id}`
         );
 
         // Enviar email de verificación
@@ -409,213 +491,7 @@ export class AuthService {
     }
   }
 
-  /**
-   * Método principal para asignar datos específicos según el tipo de registro
-   * Centraliza la lógica común y delega lo específico a métodos especializados
-   */
-  private async assignRegistrationTypeData(
-    userWithAllFields: any,
-    registerDto: RegisterDto
-  ) {
-    // Los campos comunes (operatingCountries, representativeName) ya se asignaron en el método principal
 
-    switch (registerDto.registrationType) {
-      case RegistrationType.COMPANY:
-        await this.assignCompanySpecificData(userWithAllFields, registerDto);
-        break;
-
-      case RegistrationType.BANK:
-        this.assignBankSpecificData(userWithAllFields, registerDto);
-        break;
-
-      case RegistrationType.INVESTMENT:
-        this.assignInvestmentSpecificData(userWithAllFields, registerDto);
-        break;
-
-      default:
-        throw new BadRequestException(
-          `Tipo de registro no válido: ${registerDto.registrationType}`
-        );
-    }
-  }
-
-  /**
-   * Asignar datos específicos de empresa (solo campos únicos de Company)
-   */
-  private async assignCompanySpecificData(
-    userWithAllFields: any,
-    registerDto: RegisterDto
-  ) {
-    // Campos opcionales usando helper
-    this.assignOptionalFields(userWithAllFields, registerDto, [
-      "companyLegalName",
-      "taxId",
-      "companySize",
-      "website",
-      "sustainabilityLevel",
-      "sustainabilityBudgetRange",
-      "sustainabilityNotes",
-    ]);
-
-    // Arrays usando helper
-    this.assignArrayFields(userWithAllFields, registerDto, [
-      "euTaxonomySectorIds",
-      "euTaxonomySectorNames",
-      "sustainabilityGoals",
-      "certifications",
-    ]);
-
-    // Actividades económicas (requiere procesamiento especial)
-    if (
-      Array.isArray(registerDto.euTaxonomyActivities) &&
-      registerDto.euTaxonomyActivities.length > 0
-    ) {
-      userWithAllFields.euTaxonomyActivities = this.processEconomicActivities(
-        registerDto.euTaxonomyActivities,
-        registerDto.euTaxonomySectorNames,
-        registerDto.euTaxonomySectorIds
-      );
-    }
-
-    // Guardar taxonomías multi-país si están presentes
-    if (
-      Array.isArray(registerDto.selectedTaxonomyCountries) &&
-      registerDto.selectedTaxonomyCountries.length > 0 &&
-      Array.isArray(registerDto.euTaxonomyActivities) &&
-      registerDto.euTaxonomyActivities.length > 0
-    ) {
-      try {
-        await this.organizationTaxonomyService.createOrUpdateTaxonomies(
-          userWithAllFields.id,
-          {
-            selectedCountries: registerDto.selectedTaxonomyCountries,
-            sectorIds: registerDto.euTaxonomySectorIds || [],
-            sectorNames: registerDto.euTaxonomySectorNames || [],
-            activities: registerDto.euTaxonomyActivities.map(activity => ({
-              id: activity.id,
-              name: activity.name,
-              sectorId: activity.sectorId,
-              sectorName: activity.sectorName,
-              naceCodes: activity.naceCodes,
-              ciiuCodes: [],
-              description: "",
-            })),
-          }
-        );
-        
-        this.logger.log(
-          `Taxonomías multi-país guardadas para usuario ${userWithAllFields.id}: ${registerDto.selectedTaxonomyCountries.join(", ")}`
-        );
-      } catch (error) {
-        this.logger.error(
-          `Error al guardar taxonomías multi-país: ${error instanceof Error ? error.message : String(error)}`
-        );
-        // No fallar el registro por error en taxonomías
-      }
-    }
-
-    this.logger.debug(
-      `Empresa registrada: ${registerDto.organizationName} en países [${registerDto.operatingCountries.join(", ")}]`
-    );
-  }
-
-  /**
-   * Procesar actividades económicas con validación
-   */
-  private processEconomicActivities(
-    activities: any[],
-    sectorNames?: string[],
-    sectorIds?: number[]
-  ) {
-    return activities.map((activity) => ({
-      id: activity.id,
-      name: activity.name,
-      sectorId: activity.sectorId,
-      sectorName:
-        activity.sectorName ||
-        sectorNames?.find(
-          (name, index) => sectorIds?.[index] === activity.sectorId
-        ) ||
-        "",
-      naceCodes: Array.isArray(activity.naceCodes) ? activity.naceCodes : [],
-    }));
-  }
-
-  /**
-   * Asignar datos específicos de banco (solo campos únicos de Bank)
-   */
-  private assignBankSpecificData(
-    userWithAllFields: any,
-    registerDto: RegisterDto
-  ) {
-    if (!registerDto.bankDetails) {
-      throw new BadRequestException("Los detalles del banco son requeridos");
-    }
-
-    const { bankDetails } = registerDto;
-
-    // Campos obligatorios
-    userWithAllFields.representativePosition =
-      bankDetails.representativePosition;
-    userWithAllFields.structuredProducts = bankDetails.structuredProducts;
-
-    // Campos opcionales
-    this.assignOptionalFields(userWithAllFields, bankDetails, [
-      "regulatoryLicense",
-    ]);
-
-    this.logger.debug(
-      `Banco registrado: ${registerDto.organizationName} con representante ${registerDto.authorizedRepresentative} en ${registerDto.operatingCountries.length} países`
-    );
-  }
-
-  /**
-   * Asignar datos específicos de inversión (solo campos únicos de Investment)
-   */
-  private assignInvestmentSpecificData(
-    userWithAllFields: any,
-    registerDto: RegisterDto
-  ) {
-    if (!registerDto.investmentDetails) {
-      throw new BadRequestException("Los detalles de inversión son requeridos");
-    }
-
-    const { investmentDetails } = registerDto;
-
-    // Campos obligatorios
-    userWithAllFields.investmentType = investmentDetails.investmentType;
-
-    // Campos opcionales (documentación KYC/AML)
-    this.assignOptionalFields(userWithAllFields, investmentDetails, [
-      "legalEntityRegistration",
-      "ultimateBeneficiaryOwner",
-      "esgCertificationPath",
-    ]);
-
-    this.logger.debug(
-      `Inversión registrada: ${registerDto.organizationName} (${investmentDetails.investmentType}) con representante ${registerDto.authorizedRepresentative} en países [${registerDto.operatingCountries.join(", ")}]`
-    );
-  }
-
-  /**
-   * Helper para asignar campos opcionalmente (evita repetir if statements)
-   */
-  private assignOptionalFields(target: any, source: any, fields: string[]) {
-    fields.forEach((field) => {
-      if (source[field] !== undefined && source[field] !== null) {
-        target[field] = source[field];
-      }
-    });
-  }
-
-  /**
-   * Helper para asignar arrays con validación
-   */
-  private assignArrayFields(target: any, source: any, fields: string[]) {
-    fields.forEach((field) => {
-      target[field] = Array.isArray(source[field]) ? source[field] : [];
-    });
-  }
 
   // Método para verificar el email del usuario
   async verifyEmail(token: string) {

@@ -70,7 +70,8 @@ export class CompanyProfilesService {
 
     const completionPercentage = this.calculateCompletionPercentage(createDto);
 
-    const profile = this.companyProfileRepository.create({
+    const profile = new CompanyProfile();
+    Object.assign(profile, {
       userId,
       ...createDto,
       visibilityStatus:
@@ -171,7 +172,7 @@ export class CompanyProfilesService {
 
   async getCompanyAnalyses(companyId: string): Promise<any[]> {
     // Primero obtener el perfil para validar que existe y obtener el userId
-    const profile = await this.getProfileById(companyId);
+    const profile = await this.getProfileByUserId(companyId);
 
     // Obtener los análisis de sostenibilidad para este usuario
     const analyses = await this.sustainabilityAnalysisRepository.find({
@@ -246,7 +247,7 @@ export class CompanyProfilesService {
   }
 
   async approveVisibility(profileId: string): Promise<CompanyProfile> {
-    const profile = await this.getProfileById(profileId);
+    const profile = await this.getProfileByUserId(profileId);
 
     if (profile.visibilityStatus !== ProfileVisibilityStatus.PENDING_APPROVAL) {
       throw new BadRequestException(

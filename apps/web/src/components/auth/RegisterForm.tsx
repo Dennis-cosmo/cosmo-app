@@ -81,22 +81,24 @@ export default function RegisterForm() {
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
 
-  // Estado para los datos del formulario (refactorizado según el nuevo DTO)
+  // Estado para los datos del formulario (campos de registro + perfil)
   const [formData, setFormData] = useState({
-    // Campos básicos comunes
+    // Campos básicos del usuario
     email: "",
     password: "",
     confirmPassword: "",
     firstName: "",
     lastName: "",
     registrationType: "" as RegistrationType | "",
+
+    // Campos básicos de la organización
     organizationName: "",
     operatingCountries: [] as string[],
 
     // Campo común para Bank e Investment
     authorizedRepresentative: "",
 
-    // Campos específicos para Company
+    // Campos específicos para Company (se usarán para CompanyProfile)
     companyLegalName: "",
     taxId: "",
     companySize: "",
@@ -108,7 +110,7 @@ export default function RegisterForm() {
     euTaxonomySectorNames: [] as string[],
     euTaxonomyActivities: [] as TaxonomyActivity[],
 
-    // Información de sostenibilidad (solo para empresas)
+    // Información de sostenibilidad (solo para empresas, se usarán para CompanyProfile)
     sustainabilityLevel: "",
     sustainabilityGoals: [] as string[],
     certifications: [] as string[],
@@ -261,16 +263,6 @@ export default function RegisterForm() {
 
   // Lógica para determinar los pasos según el tipo de registro
   const getStepsForType = (type: RegistrationType | "") => {
-    if (!type) {
-      return [
-        {
-          number: 1,
-          title: t("auth.register_form.step_titles.type"),
-          description: t("auth.register_form.step_descriptions.type"),
-        },
-      ];
-    }
-
     switch (type) {
       case RegistrationType.COMPANY:
         return [
@@ -427,13 +419,14 @@ export default function RegisterForm() {
         return { registrationType: formData.registrationType };
 
       case 2:
-        // Paso de información básica (común para todos)
+        // Paso de información básica
         return {
           email: formData.email,
           password: formData.password,
           confirmPassword: formData.confirmPassword,
           firstName: formData.firstName,
           lastName: formData.lastName,
+          organizationName: formData.organizationName,
           operatingCountries: formData.operatingCountries,
         };
 
@@ -466,7 +459,9 @@ export default function RegisterForm() {
         if (formData.registrationType === RegistrationType.COMPANY) {
           // Taxonomía para empresas
           return {
+            selectedTaxonomyCountries: formData.selectedTaxonomyCountries,
             euTaxonomySectorIds: formData.euTaxonomySectorIds,
+            euTaxonomySectorNames: formData.euTaxonomySectorNames,
             euTaxonomyActivities: formData.euTaxonomyActivities,
           };
         } else if (formData.registrationType === RegistrationType.BANK) {
@@ -579,27 +574,18 @@ export default function RegisterForm() {
           });
 
       case 3:
-        // Paso específico según tipo de registro
         if (formData.registrationType === RegistrationType.COMPANY) {
           return z.object({
             organizationName: z
               .string()
               .min(
                 2,
-                t("auth.register_form.validation_errors.company_name_required")
+                t("auth.register_form.validation_errors.organization_name_min")
               ),
             companyLegalName: z.string().optional(),
             taxId: z.string().optional(),
             companySize: z.string().optional(),
-            website: z
-              .string()
-              .refine(
-                urlValidator,
-                t("auth.register_form.validation_errors.invalid_url")
-              )
-              .optional()
-              .or(z.literal("")),
-            address: z.string().optional(),
+            website: z.string().url().optional().or(z.literal("")),
           });
         } else if (formData.registrationType === RegistrationType.BANK) {
           return z.object({
@@ -607,28 +593,28 @@ export default function RegisterForm() {
               .string()
               .min(
                 2,
-                t("auth.register_form.validation_errors.bank_name_required")
+                t("auth.register_form.validation_errors.organization_name_min")
               ),
             authorizedRepresentative: z
               .string()
               .min(
                 2,
                 t(
-                  "auth.register_form.validation_errors.authorized_representative_required"
+                  "auth.register_form.validation_errors.authorized_representative_min"
                 )
               ),
-            bankDetails: z
-              .object({
-                representativePosition: z
-                  .string()
-                  .min(
-                    2,
-                    t(
-                      "auth.register_form.validation_errors.representative_position_required"
-                    )
-                  ),
-              })
-              .partial(),
+            bankDetails: z.object({
+              representativePosition: z
+                .string()
+                .min(
+                  2,
+                  t(
+                    "auth.register_form.validation_errors.representative_position_min"
+                  )
+                ),
+              structuredProducts: z.array(z.string()).optional(),
+              regulatoryLicense: z.string().optional(),
+            }),
           });
         } else if (formData.registrationType === RegistrationType.INVESTMENT) {
           return z.object({
@@ -636,28 +622,30 @@ export default function RegisterForm() {
               .string()
               .min(
                 2,
-                t("auth.register_form.validation_errors.fund_name_required")
+                t("auth.register_form.validation_errors.organization_name_min")
               ),
             authorizedRepresentative: z
               .string()
               .min(
                 2,
                 t(
-                  "auth.register_form.validation_errors.authorized_representative_required"
+                  "auth.register_form.validation_errors.authorized_representative_min"
                 )
               ),
-            investmentDetails: z
-              .object({
-                investmentType: z.nativeEnum(InvestmentType, {
+            investmentDetails: z.object({
+              investmentType: z
+                .enum([InvestmentType.SUSTAINABLE, InvestmentType.TRANSITION], {
                   required_error: t(
                     "auth.register_form.validation_errors.investment_type_required"
                   ),
                 }),
-              })
-              .partial(),
+              legalEntityRegistration: z.string().optional(),
+              ultimateBeneficiaryOwner: z.string().optional(),
+              esgCertificationPath: z.string().optional(),
+            }),
           });
         }
-        return z.object({});
+        break;
 
       case 4:
         if (formData.registrationType === RegistrationType.COMPANY) {
@@ -836,6 +824,8 @@ export default function RegisterForm() {
         registrationData.authorizedRepresentative =
           validatedData.authorizedRepresentative;
       }
+
+      // Campos específicos para Company (se usarán para CompanyProfile)
       if (
         "companyLegalName" in validatedData &&
         validatedData.companyLegalName
@@ -848,13 +838,10 @@ export default function RegisterForm() {
       if ("companySize" in validatedData && validatedData.companySize) {
         registrationData.companySize = validatedData.companySize;
       }
-      // Removido: industry field - ahora se usa taxonomía multi-país
       if ("website" in validatedData && validatedData.website) {
         registrationData.website = validatedData.website;
       }
-      if ("address" in validatedData && validatedData.address) {
-        registrationData.address = validatedData.address;
-      }
+
       // Taxonomía multi-país
       if (
         "selectedTaxonomyCountries" in validatedData &&
@@ -884,6 +871,8 @@ export default function RegisterForm() {
         registrationData.euTaxonomyActivities =
           validatedData.euTaxonomyActivities;
       }
+
+      // Información de sostenibilidad (se usará para CompanyProfile)
       if (
         "sustainabilityLevel" in validatedData &&
         validatedData.sustainabilityLevel
@@ -915,6 +904,8 @@ export default function RegisterForm() {
         registrationData.sustainabilityNotes =
           validatedData.sustainabilityNotes;
       }
+
+      // Nested DTOs para tipos específicos
       if ("bankDetails" in validatedData && validatedData.bankDetails) {
         registrationData.bankDetails = validatedData.bankDetails;
       }
@@ -1023,9 +1014,6 @@ export default function RegisterForm() {
                 <h3 className="text-xl font-semibold text-white mb-3">
                   {info.title}
                 </h3>
-                <p className="text-sm text-white/70 leading-relaxed">
-                  {info.description}
-                </p>
               </div>
               <div className="mt-6 flex justify-center">
                 <div
@@ -1201,99 +1189,81 @@ export default function RegisterForm() {
   // Renderizar paso de información específica de empresa
   const renderCompanyStep = () => (
     <div className="space-y-8">
-      <div className="text-center">
-        <h2 className="text-3xl font-bold text-white mb-3">
-          {t("auth.register_form.step_content.company_info.title")}
-        </h2>
-        <p className="text-white/70 text-lg">
-          {t("auth.register_form.step_content.company_info.description")}
+      <div className="text-center mb-8">
+        <h3 className="text-2xl font-bold text-white mb-2">
+          {t("auth.register_form.step_titles.company")}
+        </h3>
+        <p className="text-white/70">
+          {t("auth.register_form.step_descriptions.company")}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <label className="block text-white/80 text-sm font-medium mb-2">
-            {formData.registrationType === RegistrationType.COMPANY
-              ? t("auth.register_form.form_labels.company_name")
-              : formData.registrationType === RegistrationType.BANK
-                ? t("auth.register_form.form_labels.bank_name")
-                : t("auth.register_form.form_labels.fund_name")}{" "}
-            *
-          </label>
-          <input
-            type="text"
-            name="organizationName"
-            value={formData.organizationName}
-            onChange={handleChange}
-            className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
-              errors.organizationName ? "border-red-500/50" : ""
-            }`}
-            placeholder={
-              formData.registrationType === RegistrationType.COMPANY
-                ? t("auth.register_form.placeholders.company_name")
-                : formData.registrationType === RegistrationType.BANK
-                  ? t("auth.register_form.placeholders.bank_name")
-                  : t("auth.register_form.placeholders.fund_name")
-            }
-          />
-          {errors.organizationName && (
-            <p className="text-red-400 text-sm mt-1">
-              {errors.organizationName}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-white/80 text-sm font-medium mb-2">
-            {t("auth.register_form.form_labels.company_legal_name")}
-          </label>
-          <input
-            type="text"
-            name="companyLegalName"
-            value={formData.companyLegalName}
-            onChange={handleChange}
-            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
-            placeholder={t("auth.register_form.placeholders.legal_name")}
-          />
-        </div>
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.organization_name")} *
+        </label>
+        <input
+          type="text"
+          name="organizationName"
+          value={formData.organizationName}
+          onChange={handleChange}
+          className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
+            errors.organizationName ? "border-red-500/50" : ""
+          }`}
+          placeholder={t("auth.register_form.placeholders.company_name")}
+        />
+        {errors.organizationName && (
+          <p className="text-red-400 text-sm mt-1">{errors.organizationName}</p>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <label className="block text-white/80 text-sm font-medium mb-2">
-            {t("auth.register_form.form_labels.tax_id")}
-          </label>
-          <input
-            type="text"
-            name="taxId"
-            value={formData.taxId}
-            onChange={handleChange}
-            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
-            placeholder={t("auth.register_form.placeholders.tax_id")}
-          />
-        </div>
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.company_legal_name")}
+        </label>
+        <input
+          type="text"
+          name="companyLegalName"
+          value={formData.companyLegalName}
+          onChange={handleChange}
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
+          placeholder={t("auth.register_form.placeholders.company_legal_name")}
+        />
+      </div>
 
-        <div>
-          <label className="block text-white/80 text-sm font-medium mb-2">
-            {t("auth.register_form.form_labels.company_size")}
-          </label>
-          <select
-            name="companySize"
-            value={formData.companySize}
-            onChange={handleChange}
-            className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
-          >
-            {getCompanySizeOptions().map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-                className="bg-cosmo-800 text-white"
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.tax_id")}
+        </label>
+        <input
+          type="text"
+          name="taxId"
+          value={formData.taxId}
+          onChange={handleChange}
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
+          placeholder={t("auth.register_form.placeholders.tax_id")}
+        />
+      </div>
+
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.company_size")}
+        </label>
+        <select
+          name="companySize"
+          value={formData.companySize}
+          onChange={handleChange}
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm"
+        >
+          <option value="">
+            {t("auth.register_form.placeholders.select_company_size")}
+          </option>
+          {getCompanySizeOptions().map((size) => (
+            <option key={size.value} value={size.value}>
+              {size.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
@@ -1305,14 +1275,26 @@ export default function RegisterForm() {
           name="website"
           value={formData.website}
           onChange={handleChange}
-          className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30 ${
-            errors.website ? "border-red-500/50" : ""
-          }`}
+          className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder={t("auth.register_form.placeholders.website")}
         />
-        {errors.website && (
-          <p className="text-red-400 text-sm mt-1">{errors.website}</p>
-        )}
+      </div>
+
+      <div className="flex justify-between pt-8">
+        <button
+          type="button"
+          onClick={handlePrevious}
+          className="px-6 py-2.5 bg-cosmo-800/50 text-white rounded-lg hover:bg-cosmo-700/50 transition-colors duration-200 border border-emerald-900/30"
+        >
+          {t("auth.register_form.buttons.previous")}
+        </button>
+        <button
+          type="button"
+          onClick={handleNext}
+          className="px-6 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors duration-200"
+        >
+          {t("auth.register_form.buttons.next")}
+        </button>
       </div>
     </div>
   );
@@ -1850,7 +1832,9 @@ export default function RegisterForm() {
 
       <div>
         <label className="block text-white/80 text-sm font-medium mb-4">
-          {t("auth.register_form.step_content.sustainability.current_certifications")}
+          {t(
+            "auth.register_form.step_content.sustainability.current_certifications"
+          )}
         </label>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {getCertificationsOptions().map((cert) => (
@@ -1908,7 +1892,9 @@ export default function RegisterForm() {
           onChange={handleChange}
           rows={4}
           className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
-          placeholder={t("auth.register_form.step_content.sustainability.notes_placeholder")}
+          placeholder={t(
+            "auth.register_form.step_content.sustainability.notes_placeholder"
+          )}
         />
       </div>
     </div>
@@ -1933,7 +1919,11 @@ export default function RegisterForm() {
 
         <div className="space-y-4 text-sm">
           <div className="flex justify-between">
-            <span className="text-white/70">{t("auth.register_form.step_content.verification.summary_fields.type")}</span>
+            <span className="text-white/70">
+              {t(
+                "auth.register_form.step_content.verification.summary_fields.type"
+              )}
+            </span>
             <span className="font-medium text-white">
               {formData.registrationType &&
                 getRegistrationTypeInfo(t)[
@@ -1943,24 +1933,38 @@ export default function RegisterForm() {
           </div>
 
           <div className="flex justify-between">
-            <span className="text-white/70">{t("auth.register_form.step_content.verification.summary_fields.name")}</span>
+            <span className="text-white/70">
+              {t(
+                "auth.register_form.step_content.verification.summary_fields.name"
+              )}
+            </span>
             <span className="font-medium text-white">
               {formData.firstName} {formData.lastName}
             </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-white/70">{t("auth.register_form.step_content.verification.summary_fields.email")}</span>
+            <span className="text-white/70">
+              {t(
+                "auth.register_form.step_content.verification.summary_fields.email"
+              )}
+            </span>
             <span className="font-medium text-white">{formData.email}</span>
           </div>
 
           <div className="flex justify-between">
             <span className="text-white/70">
               {formData.registrationType === RegistrationType.COMPANY
-                ? t("auth.register_form.step_content.verification.summary_fields.company")
+                ? t(
+                    "auth.register_form.step_content.verification.summary_fields.company"
+                  )
                 : formData.registrationType === RegistrationType.BANK
-                  ? t("auth.register_form.step_content.verification.summary_fields.bank")
-                  : t("auth.register_form.step_content.verification.summary_fields.fund")}
+                  ? t(
+                      "auth.register_form.step_content.verification.summary_fields.bank"
+                    )
+                  : t(
+                      "auth.register_form.step_content.verification.summary_fields.fund"
+                    )}
             </span>
             <span className="font-medium text-white">
               {formData.organizationName}
@@ -1968,7 +1972,11 @@ export default function RegisterForm() {
           </div>
 
           <div className="flex justify-between">
-            <span className="text-white/70">{t("auth.register_form.step_content.verification.summary_fields.countries")}</span>
+            <span className="text-white/70">
+              {t(
+                "auth.register_form.step_content.verification.summary_fields.countries"
+              )}
+            </span>
             <span className="font-medium text-white">
               {formData.operatingCountries
                 .map(
@@ -1993,7 +2001,9 @@ export default function RegisterForm() {
             }`}
           />
           <span className="text-white/80">
-            {t("auth.register_form.step_content.verification.accept_terms_text")}{" "}
+            {t(
+              "auth.register_form.step_content.verification.accept_terms_text"
+            )}{" "}
             <button
               type="button"
               onClick={() => setIsTermsModalOpen(true)}
@@ -2001,7 +2011,10 @@ export default function RegisterForm() {
             >
               {t("auth.register_form.step_content.verification.terms_link")}
             </button>{" "}
-            {t("auth.register_form.step_content.verification.accept_terms_suffix")} *
+            {t(
+              "auth.register_form.step_content.verification.accept_terms_suffix"
+            )}{" "}
+            *
           </span>
         </label>
         {errors.acceptTerms && (
@@ -2052,11 +2065,15 @@ export default function RegisterForm() {
           </div>
           <div className="ml-4">
             <h3 className="text-lg font-semibold text-white">
-              {t("auth.register_form.step_content.verification.completion_info_title")}
+              {t(
+                "auth.register_form.step_content.verification.completion_info_title"
+              )}
             </h3>
             <div className="mt-2 text-white/80">
               <p className="text-white/80">
-                {t("auth.register_form.step_content.verification.completion_info_description")}
+                {t(
+                  "auth.register_form.step_content.verification.completion_info_description"
+                )}
               </p>
             </div>
           </div>
@@ -2070,10 +2087,11 @@ export default function RegisterForm() {
     switch (step) {
       case 1:
         return renderRegistrationTypeStep();
+
       case 2:
         return renderBasicInfoStep();
+
       case 3:
-        // Paso específico según tipo de registro
         if (formData.registrationType === RegistrationType.COMPANY) {
           return renderCompanyStep();
         } else if (formData.registrationType === RegistrationType.BANK) {
@@ -2096,9 +2114,7 @@ export default function RegisterForm() {
       case 5:
         if (formData.registrationType === RegistrationType.COMPANY) {
           return renderSustainabilityStep();
-        } else if (formData.registrationType === RegistrationType.BANK) {
-          return renderVerificationStep();
-        } else if (formData.registrationType === RegistrationType.INVESTMENT) {
+        } else {
           return renderVerificationStep();
         }
         break;

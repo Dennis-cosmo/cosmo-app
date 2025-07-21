@@ -254,16 +254,13 @@
             },
             "registration_types": {
                 "company": {
-                    "title": "Company Registration",
-                    "description": "For companies looking to classify and report their activities according to EU taxonomy"
+                    "title": "Company Registration"
                 },
                 "bank": {
-                    "title": "Bank Registration",
-                    "description": "For financial institutions offering sustainable structured products"
+                    "title": "Bank Registration"
                 },
                 "investment": {
-                    "title": "Investment Registration",
-                    "description": "For investment funds and managers specialized in sustainable investment"
+                    "title": "Investment Registration"
                 }
             },
             "form_labels": {
@@ -297,6 +294,7 @@
                 "email": "your@email.com",
                 "password": "••••••••",
                 "company_name": "Commercial name",
+                "company_legal_name": "Legal company name",
                 "bank_name": "Bank name",
                 "fund_name": "Fund name",
                 "legal_name": "Legal/fiscal name",
@@ -309,7 +307,8 @@
                 "investment_fund": "Investment fund name",
                 "legal_registration": "Legal regulator registration number",
                 "beneficial_owner": "Full name of ultimate beneficiary",
-                "esg_certification": "Describe your ESG certification strategy and standards you follow"
+                "esg_certification": "Describe your ESG certification strategy and standards you follow",
+                "select_company_size": "Select company size"
             },
             "buttons": {
                 "previous": "Previous",

@@ -202,8 +202,11 @@ docker_up_dev: ## Start Docker containers
 docker_build_dev: ## Build Docker containers
 	docker compose -f docker-compose.dev.yml build
 
-docker_reset_dev: ## Reset Docker with volume removal and rebuild
-	docker compose -f docker-compose.dev.yml down -v && docker compose -f docker-compose.dev.yml up -d --build
+docker_reset_dev: ## Reset Docker with volume removal and rebuild (migrations run automatically)
+	@echo "🔄 Resetting Docker containers..."
+	docker compose -f docker-compose.dev.yml down -v
+	docker compose -f docker-compose.dev.yml up -d --build
+	@echo "✅ Docker reset complete - migrations will run automatically on startup"
 
 # ----------------------------------------
 # 🗄️ Database Operations

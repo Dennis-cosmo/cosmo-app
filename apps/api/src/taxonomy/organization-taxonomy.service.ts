@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { OrganizationTaxonomy, TaxonomySource, TaxonomyActivityData, TaxonomyMetadata } from "@cosmo/database";
+import { OrganizationTaxonomy, TaxonomySource, TaxonomyActivityData, TaxonomySectorData, TaxonomyMetadata } from "@cosmo/database";
 import { Organization } from "@cosmo/database";
 
 @Injectable()
@@ -30,6 +30,18 @@ export class OrganizationTaxonomyService {
     try {
       const { selectedCountries, sectorIds, sectorNames, activities } = taxonomyData;
       
+      // Convertir sectorIds y sectorNames a la nueva estructura de sectores
+      const sectors: TaxonomySectorData[] = sectorIds.map((id, index) => ({
+        id,
+        name: sectorNames[index] || `Sector ${id}`,
+        originalName: sectorNames[index] || `Sector ${id}`,
+        country: selectedCountries[0] || 'EU',
+        source: this.mapCountryToSource(selectedCountries[0] || 'EU'),
+        version: '1.0',
+        lastUpdated: new Date(),
+        isActive: true,
+      }));
+      
       // Eliminar taxonomías existentes para esta organización
       await this.organizationTaxonomyRepository.delete({
         organizationId,
@@ -43,14 +55,13 @@ export class OrganizationTaxonomyService {
         taxonomy.organizationId = organizationId;
         taxonomy.source = this.mapCountryToSource(country);
         taxonomy.country = country;
-        taxonomy.sectorIds = sectorIds;
-        taxonomy.sectorNames = sectorNames;
+        taxonomy.sectors = sectors;
         taxonomy.activities = activities;
         taxonomy.isActive = true;
 
         // Crear metadatos
         taxonomy.metadata = {
-          totalSectors: sectorIds.length,
+          totalSectors: sectors.length,
           totalActivities: activities.length,
           countries: [country],
           lastSync: new Date(),
@@ -68,7 +79,7 @@ export class OrganizationTaxonomyService {
       );
 
       return savedTaxonomies;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(
         `Error al crear taxonomías para organización ${organizationId}: ${error.message}`
       );
@@ -85,7 +96,7 @@ export class OrganizationTaxonomyService {
         where: { organizationId, isActive: true },
         order: { createdAt: "DESC" },
       });
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(
         `Error al obtener taxonomías para organización ${organizationId}: ${error.message}`
       );
@@ -124,7 +135,7 @@ export class OrganizationTaxonomyService {
       this.logger.log(
         `Taxonomías desactivadas para organización ${organizationId}`
       );
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(
         `Error al desactivar taxonomías para organización ${organizationId}: ${error.message}`
       );

@@ -84,6 +84,8 @@ const config = {
   synchronize: false, // Should be false for a migration-based workflow
   logging: NODE_ENV === "development" ? ["query", "error"] : ["error"],
 
+
+
   // SSL configuration for AWS RDS
   ssl:
     NODE_ENV === "production" ||

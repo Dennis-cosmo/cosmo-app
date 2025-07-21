@@ -28,7 +28,7 @@ import {
 export function ValidateRegistrationType(
   validationOptions?: ValidationOptions
 ) {
-  return function (object: Object, propertyName: string) {
+  return function (object: object, propertyName: string) {
     registerDecorator({
       name: "validateRegistrationType",
       target: object.constructor,
@@ -101,11 +101,11 @@ export function ValidateRegistrationType(
               if (!obj.authorizedRepresentative)
                 return "El representante autorizado es requerido";
               if (!obj.investmentDetails?.investmentType)
-                return "El nombre del fondo es requerido";
+                return "El tipo de inversión es requerido";
               return "Faltan detalles de inversión";
 
             default:
-              return "Tipo de registro inválido";
+              return "Tipo de registro no válido";
           }
         },
       },
@@ -113,7 +113,6 @@ export function ValidateRegistrationType(
   };
 }
 
-// DTO para información de bancos (campos específicos únicamente)
 export class BankRegistrationDto {
   @IsNotEmpty({ message: "El cargo del representante es requerido" })
   @IsString({ message: "El cargo debe ser texto" })
@@ -130,7 +129,6 @@ export class BankRegistrationDto {
   regulatoryLicense?: string;
 }
 
-// DTO para información de inversiones (campos específicos únicamente)
 export class InvestmentRegistrationDto {
   @IsNotEmpty({ message: "El tipo de inversión es requerido" })
   @IsEnum(InvestmentType, {
@@ -138,7 +136,6 @@ export class InvestmentRegistrationDto {
   })
   investmentType!: InvestmentType;
 
-  // Documentación opcional (KYC/AML)
   @IsOptional()
   @IsString({ message: "La ruta de registro de entidad legal debe ser texto" })
   legalEntityRegistration?: string;
@@ -155,7 +152,6 @@ export class InvestmentRegistrationDto {
   esgCertificationPath?: string;
 }
 
-// DTO para actividades económicas según la taxonomía de la UE
 export class EconomicActivityDto {
   @IsNumber({}, { message: "El ID de la actividad debe ser un número" })
   id!: number;
@@ -178,7 +174,7 @@ export class EconomicActivityDto {
 }
 
 export class RegisterDto {
-  // Campos básicos comunes a todos los tipos
+  // Campos básicos del usuario
   @IsEmail({}, { message: "El email debe ser válido" })
   @IsNotEmpty({ message: "El email es requerido" })
   email!: string;
@@ -197,7 +193,6 @@ export class RegisterDto {
   @MinLength(2, { message: "El apellido debe tener al menos 2 caracteres" })
   lastName!: string;
 
-  // Tipo de registro
   @IsNotEmpty({ message: "El tipo de registro es requerido" })
   @IsEnum(RegistrationType, {
     message: "El tipo de registro debe ser: company, bank o investment",
@@ -205,7 +200,7 @@ export class RegisterDto {
   @ValidateRegistrationType()
   registrationType!: RegistrationType;
 
-  // CAMPO UNIFICADO PARA EL NOMBRE DE LA ORGANIZACIÓN
+  // Campos básicos de la organización
   @IsNotEmpty({ message: "El nombre de la organización es requerido" })
   @IsString({
     message: "El nombre de la organización debe ser una cadena de texto",
@@ -215,30 +210,33 @@ export class RegisterDto {
   })
   organizationName!: string;
 
-  // INFORMACIÓN ESPECÍFICA PARA EMPRESAS (COMPANY)
-  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
-  @IsOptional()
-  @IsString({
-    message: "El nombre legal de la empresa debe ser una cadena de texto",
-  })
-  companyLegalName?: string;
+  @IsArray({ message: "Los países de operación deben ser un array" })
+  @ArrayMinSize(1, { message: "Debe tener al menos un país de operación" })
+  @IsString({ each: true, message: "Cada país debe ser texto" })
+  operatingCountries!: string[];
 
-  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
-  @IsOptional()
-  @IsString({ message: "El ID fiscal debe ser una cadena de texto" })
-  taxId?: string;
+  // Campo común para Bank e Investment
+  @ValidateIf(
+    (o) =>
+      o.registrationType === RegistrationType.BANK ||
+      o.registrationType === RegistrationType.INVESTMENT
+  )
+  @IsNotEmpty({ message: "El nombre del representante es requerido" })
+  @IsString({ message: "El nombre del representante debe ser texto" })
+  authorizedRepresentative?: string;
 
-  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
-  @IsOptional()
-  @IsString({ message: "El tamaño de la empresa debe ser una cadena de texto" })
-  companySize?: string;
+  // Detalles específicos por tipo
+  @ValidateIf((o) => o.registrationType === RegistrationType.BANK)
+  @ValidateNested()
+  @Type(() => BankRegistrationDto)
+  bankDetails?: BankRegistrationDto;
 
-  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
-  @IsOptional()
-  @IsUrl({}, { message: "El sitio web debe ser una URL válida" })
-  website?: string;
+  @ValidateIf((o) => o.registrationType === RegistrationType.INVESTMENT)
+  @ValidateNested()
+  @Type(() => InvestmentRegistrationDto)
+  investmentDetails?: InvestmentRegistrationDto;
 
-  // Taxonomía multi-país (solo para empresas)
+  // Campos de taxonomía (se guardarán en OrganizationTaxonomy)
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
   @IsArray({ message: "Los países de taxonomía deben ser un array" })
@@ -262,12 +260,36 @@ export class RegisterDto {
   @Type(() => EconomicActivityDto)
   euTaxonomyActivities?: EconomicActivityDto[];
 
-  // Información de sostenibilidad (solo para empresas)
+  // Campos de perfil (se guardarán en CompanyProfile después del registro)
+  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
+  @IsOptional()
+  @IsString({ message: "El nombre legal debe ser texto" })
+  companyLegalName?: string;
+
+  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
+  @IsOptional()
+  @IsString({ message: "El ID fiscal debe ser texto" })
+  taxId?: string;
+
+  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
+  @IsOptional()
+  @IsString({ message: "El tamaño de la empresa debe ser texto" })
+  companySize?: string;
+
+  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
+  @IsOptional()
+  @IsUrl({}, { message: "El sitio web debe ser una URL válida" })
+  website?: string;
+
+  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
+  @IsOptional()
+  @IsString({ message: "La dirección debe ser texto" })
+  address?: string;
+
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
   @IsEnum(SustainabilityLevel, {
-    message:
-      "El nivel de sostenibilidad debe ser uno de los siguientes: beginner, intermediate, advanced, leader",
+    message: "El nivel de sostenibilidad debe ser válido",
   })
   sustainabilityLevel?: string;
 
@@ -283,7 +305,7 @@ export class RegisterDto {
 
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
-  @IsString({ message: "El rango de presupuesto debe ser una cadena de texto" })
+  @IsString({ message: "El rango de presupuesto debe ser texto" })
   sustainabilityBudgetRange?: string;
 
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
@@ -291,35 +313,6 @@ export class RegisterDto {
   @IsString({ message: "Las notas de sostenibilidad deben ser texto" })
   sustainabilityNotes?: string;
 
-  // CAMPOS COMUNES PARA TODOS LOS TIPOS DE REGISTRO
-  @IsArray({ message: "Los países de operación deben ser un array" })
-  @ArrayMinSize(1, { message: "Debe tener al menos un país de operación" })
-  @IsString({ each: true, message: "Cada país debe ser texto" })
-  operatingCountries!: string[];
-
-  // CAMPO COMÚN PARA BANCOS E INVERSIONES
-  @ValidateIf(
-    (o) =>
-      o.registrationType === RegistrationType.BANK ||
-      o.registrationType === RegistrationType.INVESTMENT
-  )
-  @IsNotEmpty({ message: "El nombre del representante es requerido" })
-  @IsString({ message: "El nombre del representante debe ser texto" })
-  authorizedRepresentative?: string;
-
-  // INFORMACIÓN ESPECÍFICA PARA BANCOS (BANK)
-  @ValidateIf((o) => o.registrationType === RegistrationType.BANK)
-  @ValidateNested()
-  @Type(() => BankRegistrationDto)
-  bankDetails?: BankRegistrationDto;
-
-  // INFORMACIÓN ESPECÍFICA PARA INVERSIONES (INVESTMENT)
-  @ValidateIf((o) => o.registrationType === RegistrationType.INVESTMENT)
-  @ValidateNested()
-  @Type(() => InvestmentRegistrationDto)
-  investmentDetails?: InvestmentRegistrationDto;
-
-  // Verificación y aceptación
   @IsOptional()
   @IsBoolean({ message: "La aceptación de términos debe ser un booleano" })
   acceptTerms?: boolean;

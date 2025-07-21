@@ -8,12 +8,18 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtStrategy } from "./strategies/jwt.strategy";
 import { JwtAuthGuard } from "./guards/jwt-auth.guard";
+import { OrganizationModule } from "../organization/organization.module";
+import { TaxonomyModule } from "../taxonomy/taxonomy.module";
+import { CompanyProfilesModule } from "../company-profiles/company-profiles.module";
 
 @Module({
   imports: [
     ConfigModule,
     TypeOrmModule.forFeature([User]),
     PassportModule,
+    OrganizationModule,
+    TaxonomyModule,
+    CompanyProfilesModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

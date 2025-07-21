@@ -31,6 +31,14 @@ export interface TaxonomyActivityData {
   description?: string;
 }
 
+// Interfaz para los sectores de taxonomía
+export interface TaxonomySectorData {
+  id: number;
+  name: string;
+  description?: string;
+  code?: string;
+}
+
 // Interfaz para los metadatos de taxonomía
 export interface TaxonomyMetadata {
   totalSectors: number;
@@ -64,12 +72,9 @@ export class OrganizationTaxonomy {
   @Column({ type: "varchar", nullable: true })
   country?: string;
 
-  // Referencias a sectores y actividades por país
-  @Column({ type: "simple-array", nullable: true })
-  sectorIds?: number[];
-
-  @Column({ type: "simple-array", nullable: true })
-  sectorNames?: string[];
+  // Referencias a sectores y actividades por país (unificadas en JSON)
+  @Column({ type: "jsonb", nullable: true })
+  sectors?: TaxonomySectorData[];
 
   @Column({ type: "jsonb", nullable: true })
   activities?: TaxonomyActivityData[];

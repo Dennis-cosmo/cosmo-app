@@ -7,6 +7,7 @@ import {
   OneToMany,
   ManyToOne,
   JoinColumn,
+  Index,
 } from "typeorm";
 import { Expense } from "./expense.entity";
 import { Report } from "./report.entity";
@@ -25,6 +26,7 @@ export class User {
   id!: string;
 
   @Column({ unique: true, type: "varchar" })
+  @Index()
   email!: string;
 
   @Column({ type: "varchar" })
@@ -43,8 +45,9 @@ export class User {
   status!: "active" | "inactive" | "suspended";
 
   // Relación con organización
-  @ManyToOne(() => Organization, { nullable: true })
+  @ManyToOne(() => Organization, { nullable: true, eager: false })
   @JoinColumn({ name: "organization_id" })
+  @Index()
   organization?: Organization;
 
   // Tipo de registro (útil para lógica de negocio)
@@ -68,7 +71,19 @@ export class User {
   @Column({ default: false, type: "boolean" })
   onboardingCompleted!: boolean;
 
-  // Integración con QuickBooks
+  // Configuración de 2FA
+  @Column({ nullable: true, type: "varchar" })
+  twoFactorSecret?: string;
+
+  @Column({ default: false, type: "boolean" })
+  twoFactorEnabled!: boolean;
+
+  @Column({ default: false, type: "boolean" })
+  twoFactorVerified!: boolean;
+
+  @Column({ nullable: true, type: "simple-array" })
+  twoFactorBackupCodes?: string[];
+
   @Column({ nullable: true, type: "varchar" })
   quickbooksCompanyId?: string;
 
@@ -96,4 +111,32 @@ export class User {
 
   @UpdateDateColumn({ type: "timestamp" })
   updatedAt!: Date;
+
+  // Getter para obtener el nombre de la organización
+  get organizationName(): string | undefined {
+    return this.organization?.name;
+  }
+
+  // Métodos útiles
+  get fullName(): string {
+    return `${this.firstName || ''} ${this.lastName || ''}`.trim() || this.email;
+  }
+
+  get isVerified(): boolean {
+    return this.emailVerified && this.status === 'active';
+  }
+
+  get canLogin(): boolean {
+    return this.isVerified && this.isActive;
+  }
+
+  // Método para verificar si el usuario es de un tipo específico
+  isType(type: RegistrationType): boolean {
+    return this.registrationType === type;
+  }
+
+  // Método para verificar si el usuario es admin
+  get isAdminUser(): boolean {
+    return this.isAdmin;
+  }
 }

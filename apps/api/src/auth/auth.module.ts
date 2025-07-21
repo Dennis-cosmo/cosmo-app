@@ -15,6 +15,7 @@ import { CompanyProfilesModule } from "../company-profiles/company-profiles.modu
 
 import { CommonModule } from "../common/common.module";
 import { AccountCleanupService } from "./services/account-cleanup.service";
+import { TwoFactorService } from "./services/two-factor.service";
 
 @Module({
   imports: [
@@ -40,7 +41,13 @@ import { AccountCleanupService } from "./services/account-cleanup.service";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, JwtAuthGuard, AccountCleanupService],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    JwtAuthGuard,
+    AccountCleanupService,
+    TwoFactorService,
+  ],
   exports: [AuthService, JwtAuthGuard],
 })
 export class AuthModule {}

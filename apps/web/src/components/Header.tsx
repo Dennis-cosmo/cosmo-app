@@ -290,12 +290,12 @@ export default function Header() {
                           : t("navigation.portfolio")}
                       </Link>
                       <Link
-                        href="/settings"
+                        href="/profile"
                         className={`block px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 ${
-                          isActive("/settings") ? "bg-cosmo-300" : ""
+                          isActive("/profile") ? "bg-cosmo-300" : ""
                         }`}
                       >
-                        {t("navigation.settings")}
+                        {t("navigation.profile")}
                       </Link>
                       <button
                         onClick={() => signOut({ callbackUrl: "/" })}
@@ -460,14 +460,14 @@ export default function Header() {
                       : t("navigation.portfolio")}
                   </Link>
                   <Link
-                    href="/settings"
+                    href="/profile"
                     className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                      isActive("/settings")
+                      isActive("/profile")
                         ? "text-eco-green"
                         : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
                     }`}
                   >
-                    {t("navigation.settings")}
+                    {t("navigation.profile")}
                   </Link>
                   <button
                     onClick={() => signOut({ callbackUrl: "/" })}

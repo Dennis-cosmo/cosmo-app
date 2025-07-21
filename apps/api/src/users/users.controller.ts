@@ -1,4 +1,12 @@
-import { Controller, Get, Req, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Req,
+  UseGuards,
+  Delete,
+  HttpCode,
+  HttpStatus,
+} from "@nestjs/common";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { UsersService } from "./users.service";
 
@@ -18,5 +26,13 @@ export class UsersController {
   async getDashboardProfile(@Req() req: any) {
     const userId = req.user.id;
     return this.usersService.getUserProfile(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete("delete-account")
+  @HttpCode(HttpStatus.OK)
+  async deleteAccount(@Req() req: any) {
+    const userId = req.user.id;
+    return this.usersService.deleteAccount(userId);
   }
 }

@@ -27,6 +27,7 @@
     "typeorm-naming-strategies": "^4.1.0"
   },
   "devDependencies": {
+    "@types/node": "^24.0.14",
     "tsconfig-paths": "^4.2.0",
     "tsup": "^8.0.2"
   }

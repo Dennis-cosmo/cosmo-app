@@ -5,7 +5,10 @@
     "module": "commonjs",
     "lib": ["es2020"],
     "types": ["node"],
-    "skipLibCheck": true // Can be useful in larger projects
+    "skipLibCheck": true, // Can be useful in larger projects
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "test", "**/*.spec.ts"],

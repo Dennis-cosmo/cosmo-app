@@ -1,4 +1,6 @@
+import React from "react";
 import Link from "next/link";
+import { BarChart3 } from "lucide-react";
 
 export default function XeroIntegrationPage() {
   return (
@@ -25,12 +27,12 @@ export default function XeroIntegrationPage() {
             </svg>
             Volver a Integraciones
           </Link>
-          <div className="flex items-center">
-            <span className="text-4xl mr-4 grayscale">📊</span>
+          <div className="flex items-center mb-6">
+            <BarChart3 className="w-10 h-10 mr-4 text-gray-400" />
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-white">
                 Xero Integration
-              </h1>
+              </h2>
               <p className="text-gray-500 dark:text-gray-400">
                 Integración con Xero para pequeñas y medianas empresas
               </p>

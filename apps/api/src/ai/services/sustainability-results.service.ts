@@ -232,6 +232,7 @@ export class SustainabilityResultsService {
     totalExpensesAnalyzed: number;
     totalAmountAnalyzed: number;
     averageSustainabilityScore: number;
+    bestScore: number; // Agregar bestScore
     topSustainableActivity: string | null;
   }> {
     try {
@@ -248,6 +249,7 @@ export class SustainabilityResultsService {
           totalExpensesAnalyzed: 0,
           totalAmountAnalyzed: 0,
           averageSustainabilityScore: 0,
+          bestScore: 0,
           topSustainableActivity: null,
         };
       }
@@ -262,28 +264,47 @@ export class SustainabilityResultsService {
         0
       );
 
-      // Calcular promedio de sostenibilidad
+      // Calcular promedio de sostenibilidad y mejor score
       let totalSustainableAmount = 0;
       let totalAmount = 0;
       let allActivities: any[] = [];
+      let bestSustainabilityScore = 0;
 
       analyses.forEach((analysis) => {
         if (
           analysis.activitiesAnalysis &&
           Array.isArray(analysis.activitiesAnalysis)
         ) {
+          let analysisSustainableAmount = 0;
+          let analysisTotalAmount = 0;
+
           analysis.activitiesAnalysis.forEach((activity: any) => {
             if (
               activity.sustainableTotal !== undefined &&
               activity.nonSustainableTotal !== undefined
             ) {
-              totalSustainableAmount += Number(activity.sustainableTotal || 0);
-              totalAmount +=
-                Number(activity.sustainableTotal || 0) +
-                Number(activity.nonSustainableTotal || 0);
+              const sustainable = Number(activity.sustainableTotal || 0);
+              const nonSustainable = Number(activity.nonSustainableTotal || 0);
+              const activityTotal = sustainable + nonSustainable;
+
+              analysisSustainableAmount += sustainable;
+              analysisTotalAmount += activityTotal;
+
+              totalSustainableAmount += sustainable;
+              totalAmount += activityTotal;
               allActivities.push(activity);
             }
           });
+
+          // Calcular el score de sostenibilidad para este análisis específico
+          if (analysisTotalAmount > 0) {
+            const analysisScore =
+              (analysisSustainableAmount / analysisTotalAmount) * 100;
+            bestSustainabilityScore = Math.max(
+              bestSustainabilityScore,
+              analysisScore
+            );
+          }
         }
       });
 
@@ -310,6 +331,7 @@ export class SustainabilityResultsService {
         totalExpensesAnalyzed,
         totalAmountAnalyzed,
         averageSustainabilityScore,
+        bestScore: bestSustainabilityScore,
         topSustainableActivity,
       };
 

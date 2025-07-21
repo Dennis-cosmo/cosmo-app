@@ -3,6 +3,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ConfigModule, ConfigService } from "@nestjs/config";
+import { ScheduleModule } from "@nestjs/schedule";
 import { User } from "@cosmo/database";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
@@ -12,9 +13,14 @@ import { OrganizationModule } from "../organization/organization.module";
 import { TaxonomyModule } from "../taxonomy/taxonomy.module";
 import { CompanyProfilesModule } from "../company-profiles/company-profiles.module";
 
+import { CommonModule } from "../common/common.module";
+import { AccountCleanupService } from "./services/account-cleanup.service";
+
 @Module({
   imports: [
     ConfigModule,
+    CommonModule,
+    ScheduleModule.forRoot(),
     TypeOrmModule.forFeature([User]),
     PassportModule,
     OrganizationModule,
@@ -34,17 +40,7 @@ import { CompanyProfilesModule } from "../company-profiles/company-profiles.modu
     }),
   ],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    {
-      provide: JwtStrategy,
-      useFactory: (configService: ConfigService) => {
-        return new JwtStrategy(configService);
-      },
-      inject: [ConfigService],
-    },
-    JwtAuthGuard,
-  ],
+  providers: [AuthService, JwtStrategy, JwtAuthGuard, AccountCleanupService],
   exports: [AuthService, JwtAuthGuard],
 })
 export class AuthModule {}

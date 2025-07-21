@@ -161,7 +161,7 @@ export function CompanyProfile() {
 
   if (loading) {
     return (
-      <div className="p-4 border border-white/10 rounded-lg animate-pulse">
+      <div className="p-4 border border-border-subtle rounded-lg animate-pulse bg-gray-950 backdrop-blur-sm">
         Cargando perfil de la empresa...
       </div>
     );
@@ -169,12 +169,12 @@ export function CompanyProfile() {
 
   if (error && !profile) {
     return (
-      <div className="p-4 border border-red-500/30 rounded-lg bg-red-950/20">
-        <h3 className="text-red-400 mb-2">Error al cargar el perfil</h3>
-        <p className="text-sm text-white/70">{error}</p>
+      <div className="p-4 border border-error-red/30 rounded-lg bg-error-red/10 backdrop-blur-sm">
+        <h3 className="text-error-red mb-2">Error al cargar el perfil</h3>
+        <p className="text-sm text-gray-300">{error}</p>
         <button
           onClick={handleRetry}
-          className="mt-3 px-3 py-1 bg-red-800/30 hover:bg-red-800/50 text-white rounded text-sm"
+          className="mt-3 px-3 py-1 bg-error-red/20 hover:bg-error-red/30 text-white rounded text-sm transition-colors duration-200"
         >
           Reintentar
         </button>
@@ -207,18 +207,18 @@ export function CompanyProfile() {
   // Mostrar mensaje de error para actividades si es necesario
   if (activitiesError) {
     return (
-      <div className="p-4 border border-amber-500/30 rounded-lg bg-amber-950/20">
-        <h3 className="text-xl font-medium mb-4">
+      <div className="p-4 border border-warning-yellow/30 rounded-lg bg-warning-yellow/10 backdrop-blur-sm">
+        <h3 className="text-xl font-medium mb-4 text-white">
           {profile?.organizationName || "Su Empresa"}
         </h3>
         <div className="mt-4">
-          <h4 className="text-amber-400 mb-2">
+          <h4 className="text-warning-yellow mb-2">
             Aviso sobre actividades económicas
           </h4>
-          <p className="text-sm text-white/70">{activitiesError}</p>
+          <p className="text-sm text-gray-300">{activitiesError}</p>
           <button
             onClick={handleRetry}
-            className="mt-3 px-3 py-1 bg-amber-800/30 hover:bg-amber-800/50 text-white rounded text-sm"
+            className="mt-3 px-3 py-1 bg-warning-yellow/20 hover:bg-warning-yellow/30 text-black rounded text-sm transition-colors duration-200"
           >
             Reintentar
           </button>
@@ -230,47 +230,41 @@ export function CompanyProfile() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-eco-green/20 flex items-center justify-center text-eco-green font-medium text-lg">
+        <div className="w-12 h-12 rounded-full bg-primary-green/20 flex items-center justify-center text-primary-green font-medium text-lg backdrop-blur-sm border border-primary-green/30">
           {displayData.firstName.charAt(0)}
           {displayData.lastName.charAt(0)}
         </div>
         <div>
-          <h3 className="font-medium text-gray-900 dark:text-white">
+          <h3 className="font-medium text-white">
             {displayData.firstName} {displayData.lastName}
           </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {displayData.email}
-          </p>
+          <p className="text-sm text-gray-400">{displayData.email}</p>
         </div>
       </div>
 
-      <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+      <div className="border-t border-border-subtle pt-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Empresa</p>
-            <p className="font-medium text-gray-900 dark:text-white">
+            <p className="text-xs text-gray-400">Empresa</p>
+            <p className="font-medium text-white">
               {displayData.organizationName}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Sector</p>
-            <p className="font-medium text-gray-900 dark:text-white">
+            <p className="text-xs text-gray-400">Sector</p>
+            <p className="font-medium text-white">
               {displayData.industry &&
                 (industryNames[displayData.industry as string] ||
                   displayData.industry)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">País</p>
-            <p className="font-medium text-gray-900 dark:text-white">
-              {displayData.country}
-            </p>
+            <p className="text-xs text-gray-400">País</p>
+            <p className="font-medium text-white">{displayData.country}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Nivel sostenible
-            </p>
-            <p className="font-medium text-gray-900 dark:text-white">
+            <p className="text-xs text-gray-400">Nivel sostenible</p>
+            <p className="font-medium text-white">
               {sustainabilityLevelNames[
                 displayData.sustainabilityLevel as keyof typeof sustainabilityLevelNames
               ] || displayData.sustainabilityLevel}
@@ -279,15 +273,15 @@ export function CompanyProfile() {
         </div>
       </div>
 
-      <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+      <div className="border-t border-border-subtle pt-4">
+        <p className="text-xs text-gray-400 mb-2">
           Objetivos de sostenibilidad
         </p>
         <div className="flex flex-wrap gap-2">
           {displayData.sustainabilityGoals?.map((goal) => (
             <span
               key={goal}
-              className="bg-eco-green/10 text-eco-green text-xs py-1 px-2 rounded-full"
+              className="bg-primary-green-glow text-primary-green text-xs py-1 px-2 rounded-full border border-primary-green/30 backdrop-blur-sm"
             >
               {sustainabilityGoalNames[goal] || goal}
             </span>
@@ -295,10 +289,10 @@ export function CompanyProfile() {
         </div>
       </div>
 
-      <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-        <button className="text-sm text-eco-green hover:text-lime-accent flex items-center">
+      <div className="border-t border-border-subtle pt-4">
+        <button className="text-sm text-primary-green hover:text-primary-green-light flex items-center transition-colors duration-200 group">
           <svg
-            className="h-4 w-4 mr-1"
+            className="h-4 w-4 mr-1 group-hover:scale-110 transition-transform duration-200"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"

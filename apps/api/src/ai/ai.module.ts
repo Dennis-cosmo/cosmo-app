@@ -12,12 +12,21 @@ import { DeepSeekProvider } from "./providers/deepseek.provider";
 import { AiProviderFactory } from "./services/ai-provider.factory";
 import { SustainabilityAnalyzerService } from "./services/sustainability-analyzer.service";
 import { SustainabilityResultsService } from "./services/sustainability-results.service";
+import { BatchAnalyzerService } from "./services/batch-analyzer.service";
+import { ProfileSyncService } from "./services/profile-sync.service";
+import { ProfileSyncEventsService } from "./services/profile-sync-events.service";
+import { ProfileSyncValidatorService } from "./services/profile-sync-validator.service";
 import { CompanyProfilesModule } from "../company-profiles/company-profiles.module";
+import { CompanyProfile } from "../company-profiles/entities/company-profile.entity";
 
 @Module({
   imports: [
     ConfigModule,
-    TypeOrmModule.forFeature([AiCache, SustainabilityAnalysisResult]),
+    TypeOrmModule.forFeature([
+      AiCache,
+      SustainabilityAnalysisResult,
+      CompanyProfile, // Agregado para ProfileSyncService
+    ]),
     CompanyProfilesModule,
   ],
   controllers: [AiController],
@@ -30,6 +39,10 @@ import { CompanyProfilesModule } from "../company-profiles/company-profiles.modu
     AiProviderFactory,
     SustainabilityAnalyzerService,
     SustainabilityResultsService,
+    BatchAnalyzerService,
+    ProfileSyncService, // Servicio de sincronización
+    ProfileSyncEventsService, // Servicio de eventos
+    ProfileSyncValidatorService, // Servicio de validación agregado
   ],
   exports: [
     AiService,
@@ -38,6 +51,10 @@ import { CompanyProfilesModule } from "../company-profiles/company-profiles.modu
     AiProviderFactory,
     SustainabilityAnalyzerService,
     SustainabilityResultsService,
+    BatchAnalyzerService,
+    ProfileSyncService, // Exportado para uso en otros módulos
+    ProfileSyncEventsService, // Exportado para uso en otros módulos
+    ProfileSyncValidatorService, // Exportado para uso en otros módulos
   ],
 })
 export class AiModule {}

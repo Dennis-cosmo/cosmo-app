@@ -35,13 +35,13 @@ body {
 }
 
 :root {
-  --foreground-rgb: 45, 45, 45;
-  --background-rgb: 255, 255, 255;
+  --foreground-rgb: 212, 212, 212;
+  --background-rgb: 0, 0, 0;
 }
 
 .dark {
   --foreground-rgb: 255, 255, 255;
-  --background-rgb: 10, 10, 10;
+  --background-rgb: 0, 0, 0;
 }
 
 body {
@@ -51,101 +51,128 @@ body {
 
 @layer base {
   h1 {
-    @apply text-4xl font-bold text-cosmo-500 dark:text-pure-white;
+    @apply text-4xl font-bold text-white dark:text-white;
   }
   h2 {
-    @apply text-3xl font-semibold text-cosmo-500 dark:text-pure-white;
+    @apply text-3xl font-semibold text-white dark:text-white;
   }
   h3 {
-    @apply text-2xl font-semibold text-cosmo-500 dark:text-pure-white;
+    @apply text-2xl font-semibold text-white dark:text-white;
   }
   h4 {
-    @apply text-xl font-semibold text-cosmo-500 dark:text-pure-white;
+    @apply text-xl font-semibold text-white dark:text-white;
   }
   p {
-    @apply text-cosmo-500 dark:text-white/90;
+    @apply text-gray-300 dark:text-gray-300;
   }
   a {
-    @apply text-eco-green hover:text-lime-accent transition-colors duration-200;
+    @apply text-primary-green hover:text-primary-green-light transition-colors duration-200;
+  }
+
+  /* Estilos base para inputs y formularios */
+  input,
+  select,
+  textarea {
+    @apply bg-gray-900 border border-border-subtle text-white placeholder-gray-400 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-green/50 focus:border-primary-green transition-all duration-200 backdrop-blur-sm;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    @apply shadow-[0_0_15px_rgba(165,206,58,0.25)];
+  }
+
+  /* Checkbox styling */
+  input[type="checkbox"] {
+    @apply w-4 h-4 text-primary-green bg-gray-900 border border-gray-600 rounded focus:ring-primary-green focus:ring-2 accent-primary-green;
+  }
+
+  /* Option styling para selects */
+  option {
+    @apply bg-gray-900 text-white;
   }
 }
 
 @layer components {
   /* Botones - DEPRECADO: Usar componente <Button> en su lugar */
   .btn-primary {
-    @apply bg-eco-green hover:bg-lime-accent text-cosmo-500 font-medium py-2 px-4 rounded transition-colors duration-200;
+    @apply bg-primary-green hover:bg-primary-green-hover text-black font-medium py-2 px-4 rounded transition-colors duration-200;
   }
 
   .btn-secondary {
-    @apply border border-cosmo-500 text-cosmo-500 dark:text-pure-white dark:border-pure-white hover:bg-cosmo-300 dark:hover:bg-cosmo-400/30 font-medium py-2 px-4 rounded transition-colors duration-200;
+    @apply border border-border-subtle text-white dark:text-white dark:border-border-subtle hover:bg-glass-effect dark:hover:bg-glass-effect font-medium py-2 px-4 rounded transition-colors duration-200;
   }
 
   .btn-outline {
-    @apply border border-eco-green text-eco-green hover:bg-eco-green hover:text-pure-white font-medium py-2 px-4 rounded transition-colors duration-200;
+    @apply border border-primary-green text-primary-green hover:bg-primary-green hover:text-black font-medium py-2 px-4 rounded transition-colors duration-200;
   }
 
   /* Cards y contenedores */
   .card {
-    @apply bg-pure-white dark:bg-cosmo-400 rounded-lg shadow-card p-6 transition-shadow duration-200;
+    @apply bg-gray-900 dark:bg-gray-900 rounded-lg shadow-card p-6 transition-shadow duration-200 border border-border-subtle;
   }
 
   .card-hover {
-    @apply bg-pure-white dark:bg-cosmo-400 rounded-lg shadow-card p-6 hover:shadow-lg transition-all duration-200;
+    @apply bg-gray-900 dark:bg-gray-900 rounded-lg shadow-card p-6 hover:shadow-lg transition-all duration-200 border border-border-subtle hover:border-primary-green/30;
   }
 
   .container-section {
-    @apply bg-cosmo-300 dark:bg-cosmo-500 rounded-lg p-8 my-8;
+    @apply bg-gray-950 dark:bg-gray-950 rounded-lg p-8 my-8 border border-border-subtle;
   }
 
   /* Header y componentes de navegación */
   .header {
-    @apply bg-cosmo-500 text-pure-white p-4 flex justify-between items-center sticky top-0 z-50;
+    @apply bg-black text-white p-4 flex justify-between items-center sticky top-0 z-50 border-b border-border-subtle backdrop-blur-sm;
   }
 
   .nav-link {
-    @apply text-pure-white hover:text-lime-accent px-4 py-2 transition-colors;
+    @apply text-white hover:text-primary-green px-4 py-2 transition-colors;
   }
 
   .nav-link-active {
-    @apply text-lime-accent border-b-2 border-lime-accent px-4 py-2;
+    @apply text-primary-green border-b-2 border-primary-green px-4 py-2;
   }
 
-  /* Form Elements */
+  /* Form Elements - Actualizados para el nuevo tema */
   .input {
-    @apply bg-pure-white dark:bg-cosmo-400 border border-white/10 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-eco-green focus:border-transparent transition-all duration-200;
+    @apply bg-gray-900 border border-border-subtle rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-green/50 focus:border-primary-green transition-all duration-200 text-white placeholder-gray-400 backdrop-blur-sm;
+  }
+
+  .input:focus {
+    @apply shadow-[0_0_15px_rgba(165,206,58,0.25)];
   }
 
   .label {
-    @apply block text-cosmo-500 dark:text-white/90 text-sm font-medium mb-2;
+    @apply block text-gray-300 dark:text-gray-300 text-sm font-medium mb-2;
   }
 
   /* Badges */
   .badge {
-    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-lime-accent text-cosmo-500;
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary-green text-black;
   }
 
   .badge-outline {
-    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-lime-accent text-lime-accent;
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-primary-green text-primary-green;
   }
 
   /* Tables */
   .table-container {
-    @apply overflow-x-auto rounded-lg border border-white/10 dark:border-cosmo-400;
+    @apply overflow-x-auto rounded-lg border border-border-subtle dark:border-border-subtle;
   }
 
   .table {
-    @apply min-w-full divide-y divide-white/10 dark:divide-cosmo-400;
+    @apply min-w-full divide-y divide-border-subtle dark:divide-border-subtle;
   }
 
   .table-header {
-    @apply bg-cosmo-300 dark:bg-cosmo-500 text-left text-xs font-medium text-cosmo-500 dark:text-white/90 uppercase tracking-wider py-3 px-4;
+    @apply bg-gray-950 dark:bg-gray-950 text-left text-xs font-medium text-gray-300 dark:text-gray-300 uppercase tracking-wider py-3 px-4;
   }
 
   .table-row {
-    @apply hover:bg-cosmo-300/50 dark:hover:bg-cosmo-400/50;
+    @apply hover:bg-gray-900/50 dark:hover:bg-gray-900/50;
   }
 
   .table-cell {
-    @apply py-3 px-4 whitespace-nowrap text-sm text-cosmo-500 dark:text-white/90;
+    @apply py-3 px-4 whitespace-nowrap text-sm text-gray-300 dark:text-gray-300;
   }
 }

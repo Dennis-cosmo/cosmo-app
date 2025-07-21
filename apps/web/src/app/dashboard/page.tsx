@@ -14,10 +14,30 @@ import {
 } from "recharts";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import {
+  BarChart3,
+  Target,
+  Leaf,
+  FileText,
+  TrendingUp,
+  Euro,
+  Upload,
+  FileBarChart,
+  Link,
+  Building,
+  Factory,
+  Globe,
+  ChevronLeft,
+  ChevronRight,
+  Users,
+  CheckCircle,
+  XCircle,
+} from "lucide-react";
 
 // Nuevos imports para análisis de sostenibilidad
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
-import { AnalysisStatsCard } from "../../components/sustainability/AnalysisStatsCard";
+import AnalysisStatsCard from "../../components/sustainability/AnalysisStatsCard";
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
 import { CompanyProfileVisibilityButton } from "../../components/sustainability/CompanyProfileVisibilityButton";
 import LogoPrincipal from "../../components/logos/LogoPrincipal";
@@ -40,7 +60,14 @@ const barData = [
 
 export default function DashboardUpdated() {
   const { data: session } = useSession();
+  const router = useRouter();
   const { profile, loading, error } = useUserProfile();
+
+  // Dashboard State
+  const [activeTab, setActiveTab] = useState("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<any>(null);
+
   const [companyInfo, setCompanyInfo] = useState({
     organizationName: "Cargando...",
     period: "Q1 2025",
@@ -75,15 +102,10 @@ export default function DashboardUpdated() {
     if (session?.accessToken) {
       const loadSustainabilityData = async () => {
         try {
-          // Cargar análisis guardados
           await loadSavedAnalyses(10);
-
-          // Cargar estadísticas
           const stats = await loadAnalysisStats();
           if (stats) {
             setAnalysisStats(stats);
-
-            // Actualizar sustainability score con datos reales solo si hay datos
             if (
               stats.averageSustainabilityScore !== undefined &&
               stats.totalAnalyses > 0
@@ -94,8 +116,6 @@ export default function DashboardUpdated() {
               }));
             }
           }
-
-          // Cargar último análisis para datos del dashboard
           const latestAnalysis = await loadLatestAnalysis();
           if (latestAnalysis) {
             setRealSustainabilityData(latestAnalysis);
@@ -104,7 +124,6 @@ export default function DashboardUpdated() {
           console.error("Error cargando datos de sostenibilidad:", error);
         }
       };
-
       loadSustainabilityData();
     }
   }, [
@@ -138,7 +157,6 @@ export default function DashboardUpdated() {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
 
-      // Crear blob del PDF y descargarlo
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -152,7 +170,6 @@ export default function DashboardUpdated() {
       console.log("✅ Reporte PDF descargado exitosamente");
     } catch (error) {
       console.error("❌ Error generando reporte:", error);
-      // Aquí podrías mostrar un toast o notificación de error
     } finally {
       setIsGeneratingReport(false);
     }
@@ -163,633 +180,678 @@ export default function DashboardUpdated() {
   const hasRealData =
     realSustainabilityData && realSustainabilityData.activitiesResults;
 
-  // Renderizar empty state si no hay datos
-  const renderEmptyState = () => (
-    <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-12 rounded-lg border border-[#3E9D0A]/20 text-center">
-      <div className="mb-6">
-        <div className="text-6xl mb-4">📊</div>
-        <h3 className="text-2xl font-semibold text-white mb-2">
-          ¡Bienvenido a tu Dashboard de Sostenibilidad!
-        </h3>
-        <p className="text-gray-400 text-lg mb-6">
-          Para comenzar, sube tu primera planilla de gastos y realiza un
-          análisis de sostenibilidad
-        </p>
-      </div>
+  // Format currency
+  const formatCurrency = (value: number): string => {
+    return new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency: "EUR",
+    }).format(value);
+  };
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div className="bg-[#2A2A2A] p-6 rounded-lg border border-gray-600">
-          <div className="text-3xl mb-3">📋</div>
-          <h4 className="text-lg font-medium text-white mb-2">
-            1. Subir Gastos
-          </h4>
-          <p className="text-sm text-gray-400 mb-4">
-            Sube un archivo CSV con tus gastos empresariales para analizar
-          </p>
-          <a
-            href="/expenses"
-            className="inline-block px-4 py-2 bg-[#3E9D0A] hover:bg-[#4BAE0C] text-white rounded-lg transition-colors duration-200"
-          >
-            Ir a Gastos →
-          </a>
+  // Sidebar Navigation Items
+  const sidebarItems = [
+    { id: "overview", label: "Resumen", icon: BarChart3 },
+    { id: "activities", label: "Actividades", icon: Target },
+    { id: "sustainability", label: "Sostenibilidad", icon: Leaf },
+    { id: "reports", label: "Informes", icon: FileText },
+    { id: "analytics", label: "Análisis", icon: TrendingUp },
+  ];
+
+  // Tab Content Components
+  const renderOverviewTab = () => (
+    <div className="space-y-6">
+      {/* Métricas principales */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-blue-500/20 rounded-lg">
+              <Euro className="w-5 h-5 text-blue-400" />
+            </div>
+            <span className="text-xs text-gray-400">Total</span>
+          </div>
+          <div className="text-2xl font-bold text-white mb-1">
+            {hasRealData
+              ? formatCurrency(
+                  realSustainabilityData.summary?.totalAmountAnalyzed || 0
+                )
+              : "€0"}
+          </div>
+          <div className="text-sm text-gray-400">Importe Analizado</div>
         </div>
 
-        <div className="bg-[#2A2A2A] p-6 rounded-lg border border-gray-600">
-          <div className="text-3xl mb-3">🌱</div>
-          <h4 className="text-lg font-medium text-white mb-2">
-            2. Analizar Sostenibilidad
-          </h4>
-          <p className="text-sm text-gray-400 mb-4">
-            Realiza análisis automáticos según la taxonomía verde de la UE
-          </p>
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-primary-green/20 rounded-lg">
+              <Leaf className="w-5 h-5 text-primary-green" />
+            </div>
+            <span className="text-xs text-gray-400">Score</span>
+          </div>
+          <div className="text-2xl font-bold text-primary-green mb-1">
+            {hasRealData
+              ? `${realSustainabilityData.summary?.overallSustainablePercentage?.toFixed(1) || 0}%`
+              : "0%"}
+          </div>
+          <div className="text-sm text-gray-400">Sostenibilidad</div>
+        </div>
+
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-yellow-500/20 rounded-lg">
+              <Target className="w-5 h-5 text-yellow-400" />
+            </div>
+            <span className="text-xs text-gray-400">Count</span>
+          </div>
+          <div className="text-2xl font-bold text-white mb-1">
+            {hasRealData
+              ? realSustainabilityData.summary?.totalActivities || 0
+              : 0}
+          </div>
+          <div className="text-sm text-gray-400">Actividades</div>
+        </div>
+
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-purple-500/20 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-purple-400" />
+            </div>
+            <span className="text-xs text-gray-400">Total</span>
+          </div>
+          <div className="text-2xl font-bold text-white mb-1">
+            {analysisStats?.totalAnalyses || 0}
+          </div>
+          <div className="text-sm text-gray-400">Análisis</div>
+        </div>
+      </div>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Emissions Chart */}
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <Factory className="w-5 h-5 text-gray-400" />
+            Emisiones GHG
+          </h3>
+          <ResponsiveContainer width="100%" height={200}>
+            <PieChart>
+              <Pie
+                data={pieData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={80}
+                innerRadius={40}
+                label={({ name, percent }) =>
+                  `${name}: ${(percent * 100).toFixed(0)}%`
+                }
+              >
+                {pieData.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={pieColors[index % pieColors.length]}
+                  />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Environmental Metrics */}
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <Globe className="w-5 h-5 text-gray-400" />
+            Métricas Ambientales
+          </h3>
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={barData}>
+              <XAxis
+                dataKey="name"
+                stroke="#9CA3AF"
+                tick={{ fill: "#9CA3AF", fontSize: 12 }}
+              />
+              <YAxis
+                stroke="#9CA3AF"
+                tick={{ fill: "#9CA3AF", fontSize: 12 }}
+              />
+              <Tooltip
+                contentStyle={{
+                  background: "#1F2937",
+                  border: "1px solid #374151",
+                  borderRadius: "8px",
+                }}
+                itemStyle={{ color: "#fff" }}
+                labelStyle={{ color: "#fff" }}
+              />
+              <Bar dataKey="Renewable" fill="#a5ce3a" />
+              <Bar dataKey="NonRenewable" fill="#6B7280" />
+              <Bar dataKey="Usage" fill="#3B82F6" />
+              <Bar dataKey="Impact" fill="#F59E0B" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+        <h3 className="text-lg font-semibold text-white mb-4">
+          Acciones Rápidas
+        </h3>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <button
-            disabled
-            className="inline-block px-4 py-2 bg-gray-600 text-gray-400 rounded-lg cursor-not-allowed"
+            onClick={() => router.push("/expenses")}
+            className="p-4 bg-gray-800 hover:bg-primary-green/10 border border-gray-700 hover:border-primary-green/30 rounded-lg transition-all duration-300 group"
           >
-            Primero sube gastos
+            <div className="flex justify-center mb-3 group-hover:scale-110 transition-transform">
+              <Upload className="w-6 h-6 text-gray-400 group-hover:text-primary-green" />
+            </div>
+            <div className="text-sm font-medium text-white">Subir Gastos</div>
+          </button>
+          <button
+            onClick={generateSustainabilityReport}
+            disabled={!hasData || isGeneratingReport}
+            className={`p-4 border rounded-lg transition-all duration-300 group ${
+              hasData && !isGeneratingReport
+                ? "bg-gray-800 hover:bg-primary-green/10 border-gray-700 hover:border-primary-green/30"
+                : "bg-gray-800/50 border-gray-700/50 cursor-not-allowed"
+            }`}
+          >
+            <div className="flex justify-center mb-3 group-hover:scale-110 transition-transform">
+              <FileBarChart
+                className={`w-6 h-6 ${hasData && !isGeneratingReport ? "text-gray-400 group-hover:text-primary-green" : "text-gray-600"}`}
+              />
+            </div>
+            <div className="text-sm font-medium text-white">
+              {isGeneratingReport ? "Generando..." : "Generar Reporte"}
+            </div>
+          </button>
+          <button
+            onClick={() => router.push("/integrations")}
+            className="p-4 bg-gray-800 hover:bg-primary-green/10 border border-gray-700 hover:border-primary-green/30 rounded-lg transition-all duration-300 group"
+          >
+            <div className="flex justify-center mb-3 group-hover:scale-110 transition-transform">
+              <Link className="w-6 h-6 text-gray-400 group-hover:text-primary-green" />
+            </div>
+            <div className="text-sm font-medium text-white">Integraciones</div>
+          </button>
+          <button
+            onClick={() => router.push("/company-profile")}
+            className="p-4 bg-gray-800 hover:bg-primary-green/10 border border-gray-700 hover:border-primary-green/30 rounded-lg transition-all duration-300 group"
+          >
+            <div className="flex justify-center mb-3 group-hover:scale-110 transition-transform">
+              <Building className="w-6 h-6 text-gray-400 group-hover:text-primary-green" />
+            </div>
+            <div className="text-sm font-medium text-white">Perfil Empresa</div>
           </button>
         </div>
-      </div>
-
-      <div className="text-sm text-gray-500">
-        💡 Una vez que realices tu primer análisis, aquí verás estadísticas
-        detalladas y tarjetas de actividades
       </div>
     </div>
   );
 
-  return (
-    <div className="min-h-screen bg-black text-white">
-      {/* Header */}
-      <header className="w-full py-8 px-6 border-b border-white/10 bg-black">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center">
-              <LogoPrincipal
-                width={120}
-                height={30}
-                className="text-[#c5ff00] drop-shadow-[0_0_15px_rgba(197,255,0,0.5)]"
-              />
-              <IconPrincipal width={32} height={32} className="ml-2" />
-            </div>
-            <span className="text-2xl font-semibold tracking-tight">
-              {companyInfo.organizationName}
-            </span>
-          </div>
-          <div className="flex gap-3 mt-4 md:mt-0">
-            <a
-              href="/integrations"
-              className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
-            >
-              Connect
-            </a>
-            <a
-              href="/expenses"
-              className="px-5 py-2 rounded-md bg-cosmo-700 hover:bg-eco-green text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
-            >
-              Upload Document
-            </a>
-            <a
-              href="/company-profile"
-              className="px-5 py-2 rounded-md bg-purple-600 hover:bg-purple-500 text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
-            >
-              Company Profile
-            </a>
-            <button
-              onClick={() => generateSustainabilityReport()}
-              disabled={!hasData || isGeneratingReport}
-              className={`px-5 py-2 rounded-md font-medium transition-all duration-200 shadow-sm hover:scale-105 ${
-                hasData && !isGeneratingReport
-                  ? "bg-lime-accent hover:bg-eco-green text-cosmo-500"
-                  : "bg-gray-600 text-gray-400 cursor-not-allowed"
-              }`}
-            >
-              {isGeneratingReport ? "Generando..." : "Generate Report"}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-12">
-        {/* Summary Section */}
-        <div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-6 animate-fadeIn">
-          <div className="flex flex-col gap-2">
-            <span className="uppercase text-white/60 text-xs tracking-widest">
-              Sustainability Score
-            </span>
-            <span className="text-2xl font-bold text-lime-accent animate-fadeIn">
-              {companyInfo.sustainabilityScore}
-            </span>
-          </div>
-          <div className="flex flex-col gap-2">
-            <span className="uppercase text-white/60 text-xs tracking-widest">
-              Period
-            </span>
-            <span className="text-lg font-semibold text-white animate-fadeIn delay-200">
-              {companyInfo.period}
-            </span>
-          </div>
-        </div>
-
-        {/* Sustainability Analysis Dashboard Section */}
-        <div className="mb-16">
-          <div className="bg-gradient-to-r from-eco-green to-lime-accent text-cosmo-500 text-center py-3.5 rounded-md mb-10 font-semibold text-lg border border-eco-green/20 transition-all duration-300 hover:shadow-md hover:scale-[1.01] cursor-pointer">
-            Análisis de Sostenibilidad por Actividades
-          </div>
-
-          {/* Empty State o Contenido con datos */}
-          {!hasData ? (
-            renderEmptyState()
-          ) : (
-            <>
-              {/* Stats Card */}
-              <div className="mb-8">
-                <AnalysisStatsCard
-                  stats={analysisStats}
-                  isLoading={!session?.accessToken || isLoadingSaved}
-                />
+  const renderActivitiesTab = () => (
+    <div className="space-y-6">
+      {hasRealData && realSustainabilityData.activitiesResults ? (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Activities List */}
+          <div className="lg:col-span-1">
+            <div className="bg-gray-900/50 rounded-xl border border-gray-700/50 overflow-hidden">
+              <div className="p-4 border-b border-gray-700/50">
+                <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Target className="w-5 h-5 text-primary-green" />
+                  Actividades Económicas
+                  <span className="text-sm text-gray-400 ml-auto">
+                    ({realSustainabilityData.activitiesResults.length})
+                  </span>
+                </h3>
               </div>
-
-              {/* Company Profile Visibility Button */}
-              <div className="mb-8 text-center">
-                <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
-                  <h3 className="text-xl font-semibold text-white mb-3">
-                    Visibilidad para Inversionistas
-                  </h3>
-                  <p className="text-gray-400 text-sm mb-4">
-                    Comparte tu perfil de sostenibilidad con bancos e
-                    inversionistas interesados en empresas comprometidas con la
-                    sostenibilidad
-                  </p>
-                  <CompanyProfileVisibilityButton
-                    hasAnalysisData={hasData}
-                    className="inline-flex"
-                  />
-                </div>
-              </div>
-
-              {/* Real Sustainability Data from Latest Analysis */}
-              {hasRealData && (
-                <div className="mb-8">
-                  <div className="p-6 rounded-lg border border-[#3E9D0A]/20">
-                    <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
-                      📊 Último Análisis Realizado
-                      <span className="text-sm text-gray-400 ml-auto">
-                        {new Date(
-                          realSustainabilityData.summary?.analysisDate ||
-                            Date.now()
-                        ).toLocaleDateString("es-ES")}
-                      </span>
-                    </h3>
-
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                      <div className=" p-4 rounded-lg border border-gray-600">
-                        <div className="text-2xl font-bold text-blue-400 mb-1">
-                          {realSustainabilityData.summary?.totalActivities || 0}
-                        </div>
-                        <div className="text-sm text-gray-400">
-                          Actividades Analizadas
-                        </div>
+              <div className="max-h-96 overflow-y-auto">
+                {realSustainabilityData.activitiesResults.map(
+                  (activity: any, index: number) => (
+                    <div
+                      key={index}
+                      onClick={() => setSelectedActivity(activity)}
+                      className={`p-4 border-b border-gray-700/30 cursor-pointer transition-all duration-300 hover:bg-gray-800/50 ${
+                        selectedActivity === activity
+                          ? "bg-primary-green/10 border-primary-green/30"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-medium text-white text-sm truncate">
+                          {activity.activityName || "Actividad sin nombre"}
+                        </h4>
+                        <span
+                          className={`text-sm font-bold ${
+                            (activity.sustainablePercentage || 0) >= 70
+                              ? "text-primary-green"
+                              : (activity.sustainablePercentage || 0) >= 50
+                                ? "text-yellow-400"
+                                : "text-red-400"
+                          }`}
+                        >
+                          {(activity.sustainablePercentage || 0).toFixed(1)}%
+                        </span>
                       </div>
-                      <div className=" p-4 rounded-lg border border-gray-600">
-                        <div className="text-2xl font-bold text-green-400 mb-1">
-                          {realSustainabilityData.summary
-                            ?.totalExpensesAnalyzed || 0}
-                        </div>
-                        <div className="text-sm text-gray-400">
-                          Gastos Analizados
-                        </div>
-                      </div>
-                      <div className=" p-4 rounded-lg border border-gray-600">
-                        <div className="text-2xl font-bold text-[#3E9D0A] mb-1">
-                          €
-                          {(
-                            realSustainabilityData.summary
-                              ?.totalAmountAnalyzed || 0
-                          ).toFixed(0)}
-                        </div>
-                        <div className="text-sm text-gray-400">
-                          Importe Total
-                        </div>
-                      </div>
-                      <div className=" p-4 rounded-lg border border-gray-600">
-                        <div className="text-2xl font-bold text-yellow-400 mb-1">
-                          {(
-                            realSustainabilityData.summary
-                              ?.overallSustainablePercentage || 0
-                          ).toFixed(1)}
-                          %
-                        </div>
-                        <div className="text-sm text-gray-400">
-                          Sostenibilidad
-                        </div>
+                      <div className="text-xs text-gray-400">
+                        {formatCurrency(
+                          (activity.opex || 0) + (activity.capex || 0)
+                        )}
                       </div>
                     </div>
-
-                    {/* Activities Dashboard Cards */}
-                    {realSustainabilityData.activitiesResults &&
-                      realSustainabilityData.activitiesResults.length > 0 && (
-                        <div className="space-y-6">
-                          <h4 className="text-lg font-semibold text-white flex items-center gap-2">
-                            🎯 Actividades Económicas Analizadas
-                            <span className="text-sm text-gray-400 font-normal">
-                              ({realSustainabilityData.activitiesResults.length}{" "}
-                              actividades)
-                            </span>
-                          </h4>
-
-                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            {realSustainabilityData.activitiesResults.map(
-                              (activity: any, index: number) => (
-                                <div
-                                  key={index}
-                                  className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] animate-fadeIn"
-                                  style={{ animationDelay: `${index * 100}ms` }}
-                                >
-                                  {/* Header con nombre y score */}
-                                  <div className="flex items-start justify-between mb-4">
-                                    <div className="flex-1">
-                                      <h5 className="font-semibold text-white text-lg leading-tight pr-4">
-                                        {activity.activityName ||
-                                          "Actividad sin nombre"}
-                                      </h5>
-                                      {activity.activityCode && (
-                                        <span className="text-xs text-gray-400 mt-1 block">
-                                          Código: {activity.activityCode}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="flex flex-col items-end">
-                                      <div
-                                        className={`text-2xl font-bold ${
-                                          (activity.sustainablePercentage ||
-                                            0) >= 70
-                                            ? "text-[#3E9D0A]"
-                                            : (activity.sustainablePercentage ||
-                                                  0) >= 50
-                                              ? "text-yellow-400"
-                                              : "text-red-400"
-                                        }`}
-                                      >
-                                        {(
-                                          activity.sustainablePercentage || 0
-                                        ).toFixed(1)}
-                                        %
-                                      </div>
-                                      <span className="text-xs text-gray-400">
-                                        Sostenibilidad
-                                      </span>
-                                    </div>
-                                  </div>
-
-                                  {/* Métricas principales */}
-                                  <div className="grid grid-cols-3 gap-4 mb-4">
-                                    <div className="text-center bg-black/20 rounded-lg py-3">
-                                      <div className="text-lg font-bold text-blue-400">
-                                        €
-                                        {((activity.opex || 0) / 1000).toFixed(
-                                          0
-                                        )}
-                                        K
-                                      </div>
-                                      <div className="text-xs text-gray-400">
-                                        OpEx
-                                      </div>
-                                    </div>
-                                    <div className="text-center bg-black/20 rounded-lg py-3">
-                                      <div className="text-lg font-bold text-[#3E9D0A]">
-                                        €
-                                        {((activity.capex || 0) / 1000).toFixed(
-                                          0
-                                        )}
-                                        K
-                                      </div>
-                                      <div className="text-xs text-gray-400">
-                                        CapEx
-                                      </div>
-                                    </div>
-                                    <div className="text-center bg-black/20 rounded-lg py-3">
-                                      <div className="text-lg font-bold text-purple-400">
-                                        €
-                                        {(
-                                          (activity.turnover || 0) / 1000
-                                        ).toFixed(0)}
-                                        K
-                                      </div>
-                                      <div className="text-xs text-gray-400">
-                                        Turnover
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  {/* Barras de sostenibilidad */}
-                                  <div className="mb-4">
-                                    <div className="flex justify-between text-xs text-gray-400 mb-1">
-                                      <span>Distribución Sostenible</span>
-                                      <span>
-                                        €
-                                        {(
-                                          (activity.sustainableTotal || 0) /
-                                          1000
-                                        ).toFixed(0)}
-                                        K / €
-                                        {(
-                                          ((activity.sustainableTotal || 0) +
-                                            (activity.nonSustainableTotal ||
-                                              0)) /
-                                          1000
-                                        ).toFixed(0)}
-                                        K
-                                      </span>
-                                    </div>
-                                    <div className="w-full bg-gray-700 rounded-full h-2">
-                                      <div
-                                        className="bg-gradient-to-r from-[#3E9D0A] to-lime-accent h-2 rounded-full transition-all duration-500"
-                                        style={{
-                                          width: `${Math.min(activity.sustainablePercentage || 0, 100)}%`,
-                                        }}
-                                      ></div>
-                                    </div>
-                                  </div>
-
-                                  {/* Indicadores DNSH */}
-                                  {activity.dnshIndicators && (
-                                    <div className="border-t border-gray-600 pt-4">
-                                      <div className="text-xs text-gray-400 mb-3 flex items-center gap-1">
-                                        🛡️ Indicadores DNSH
-                                      </div>
-                                      <div className="grid grid-cols-3 gap-3">
-                                        <div className="text-center">
-                                          <div
-                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
-                                            style={{
-                                              backgroundColor:
-                                                (activity.dnshIndicators
-                                                  .climateChangeMitigation ||
-                                                  0) >= 80
-                                                  ? "#3E9D0A"
-                                                  : (activity.dnshIndicators
-                                                        .climateChangeMitigation ||
-                                                        0) >= 60
-                                                    ? "#EAB308"
-                                                    : "#EF4444",
-                                              color: "white",
-                                            }}
-                                          >
-                                            {(
-                                              activity.dnshIndicators
-                                                .climateChangeMitigation || 0
-                                            ).toFixed(0)}
-                                          </div>
-                                          <div className="text-xs text-gray-400">
-                                            Clima
-                                          </div>
-                                        </div>
-                                        <div className="text-center">
-                                          <div
-                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
-                                            style={{
-                                              backgroundColor:
-                                                (activity.dnshIndicators
-                                                  .circularEconomy || 0) >= 80
-                                                  ? "#3E9D0A"
-                                                  : (activity.dnshIndicators
-                                                        .circularEconomy ||
-                                                        0) >= 60
-                                                    ? "#EAB308"
-                                                    : "#EF4444",
-                                              color: "white",
-                                            }}
-                                          >
-                                            {(
-                                              activity.dnshIndicators
-                                                .circularEconomy || 0
-                                            ).toFixed(0)}
-                                          </div>
-                                          <div className="text-xs text-gray-400">
-                                            Circular
-                                          </div>
-                                        </div>
-                                        <div className="text-center">
-                                          <div
-                                            className="w-8 h-8 mx-auto mb-1 rounded-full flex items-center justify-center text-xs font-bold"
-                                            style={{
-                                              backgroundColor:
-                                                (activity.dnshIndicators
-                                                  .biodiversity || 0) >= 80
-                                                  ? "#3E9D0A"
-                                                  : (activity.dnshIndicators
-                                                        .biodiversity || 0) >=
-                                                      60
-                                                    ? "#EAB308"
-                                                    : "#EF4444",
-                                              color: "white",
-                                            }}
-                                          >
-                                            {(
-                                              activity.dnshIndicators
-                                                .biodiversity || 0
-                                            ).toFixed(0)}
-                                          </div>
-                                          <div className="text-xs text-gray-400">
-                                            Bio
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {/* Recomendaciones */}
-                                  {activity.recommendations &&
-                                    activity.recommendations.length > 0 && (
-                                      <div className="border-t border-gray-600 pt-4 mt-4">
-                                        <div className="text-xs text-gray-400 mb-2">
-                                          💡 Recomendación principal:
-                                        </div>
-                                        <p className="text-sm text-gray-300 italic">
-                                          {activity.recommendations[0]}
-                                        </p>
-                                      </div>
-                                    )}
-                                </div>
-                              )
-                            )}
-                          </div>
-                        </div>
-                      )}
-                  </div>
-                </div>
-              )}
-
-              {/* Saved Analyses List */}
-              {savedAnalyses.length > 0 && (
-                <div className="mb-8">
-                  <SavedAnalysesList
-                    analyses={savedAnalyses.slice(0, 5)}
-                    isLoading={isLoadingSaved}
-                    onRefresh={() => loadSavedAnalyses(10)}
-                  />
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Environmental Data Section */}
-        <section className="mb-16">
-          <h3 className="text-2xl font-bold mb-6 text-white/90">
-            Environmental Data
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            {/* Emisiones - Pie Chart */}
-            <div className="bg-cosmo-800/70 rounded-2xl p-8 border border-white/10 shadow-xl flex flex-col items-center animate-fadeIn">
-              <h4 className="text-lg font-semibold mb-4 text-white/90">
-                GHG Emissions (Scope 1, 2, 3)
-              </h4>
-              <div className="flex flex-col items-center w-full mb-4">
-                <ResponsiveContainer width="100%" height={220}>
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={90}
-                      innerRadius={50}
-                      label={({ name, percent }) =>
-                        `${name}: ${(percent * 100).toFixed(0)}%`
-                      }
-                    >
-                      {pieData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={pieColors[index % pieColors.length]}
-                        />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ResponsiveContainer>
+                  )
+                )}
               </div>
             </div>
-
-            {/* Energía, Agua, Biodiversidad - Bar Chart */}
-            <div className="bg-cosmo-800/70 rounded-2xl p-8 border border-white/10 shadow-xl animate-fadeIn flex flex-col items-center">
-              <h4 className="text-lg font-semibold mb-4 text-white/90">
-                Energy, Water & Biodiversity
-              </h4>
-
-              <ResponsiveContainer width="100%" height={220}>
-                <BarChart
-                  data={barData}
-                  margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
-                >
-                  <XAxis
-                    dataKey="name"
-                    stroke="#fff"
-                    tick={{ fill: "#fff", fontSize: 12 }}
-                  />
-                  <YAxis stroke="#fff" tick={{ fill: "#fff", fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{ background: "#222", border: "none" }}
-                    itemStyle={{ color: "#fff", fontWeight: 500 }}
-                    labelStyle={{ color: "#fff", fontWeight: 700 }}
-                    cursor={{ fill: "#00FF9D", fillOpacity: 0.1 }}
-                  />
-                  <Legend wrapperStyle={{ color: "#fff" }} />
-                  <Bar dataKey="Renewable" fill="#00FF9D" />
-                  <Bar dataKey="NonRenewable" fill="#A3E635" />
-                  <Bar dataKey="Usage" fill="#6EE7B7" />
-                  <Bar dataKey="Impact" fill="#FCD34D" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
           </div>
-        </section>
 
-        {/* Social Data Section */}
-        <section className="mb-10">
-          <h3 className="text-2xl font-bold mb-4 text-white/90">Social Data</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
-              <h4 className="text-lg font-semibold mb-2 text-white/90">
-                Employee Diversity, Equity & Inclusion (DEI)
-              </h4>
-              <ul className="list-disc list-inside text-white/80 text-sm">
-                <li>Diversity metrics</li>
-                <li>Equity & inclusion programs</li>
-                <li>Employee turnover</li>
-                <li>Health & safety</li>
-                <li>Fair wages</li>
-              </ul>
-            </div>
-            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
-              <h4 className="text-lg font-semibold mb-2 text-white/90">
-                Community & Stakeholder Engagement
-              </h4>
-              <ul className="list-disc list-inside text-white/80 text-sm">
-                <li>Community impact</li>
-                <li>Stakeholder engagement</li>
-              </ul>
-            </div>
+          {/* Activity Detail */}
+          <div className="lg:col-span-2">
+            {selectedActivity ? (
+              <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+                <div className="flex items-start justify-between mb-6">
+                  <div>
+                    <h3 className="text-xl font-semibold text-white mb-2">
+                      {selectedActivity.activityName}
+                    </h3>
+                    {selectedActivity.activityCode && (
+                      <p className="text-sm text-gray-400">
+                        Código: {selectedActivity.activityCode}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    onClick={() =>
+                      router.push(
+                        `/dashboard/activity/${realSustainabilityData.activitiesResults.indexOf(selectedActivity)}`
+                      )
+                    }
+                    className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2"
+                  >
+                    Ver Detalles
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Métricas de la actividad */}
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  <div className="bg-gray-800/50 rounded-lg p-4">
+                    <div className="text-sm text-gray-400 mb-1">OpEx</div>
+                    <div className="text-lg font-bold text-blue-400">
+                      {formatCurrency(selectedActivity.opex || 0)}
+                    </div>
+                  </div>
+                  <div className="bg-gray-800/50 rounded-lg p-4">
+                    <div className="text-sm text-gray-400 mb-1">CapEx</div>
+                    <div className="text-lg font-bold text-primary-green">
+                      {formatCurrency(selectedActivity.capex || 0)}
+                    </div>
+                  </div>
+                  <div className="bg-gray-800/50 rounded-lg p-4">
+                    <div className="text-sm text-gray-400 mb-1">Turnover</div>
+                    <div className="text-lg font-bold text-purple-400">
+                      {formatCurrency(selectedActivity.turnover || 0)}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Indicadores DNSH simplificados */}
+                {selectedActivity.dnshIndicators && (
+                  <div className="space-y-4">
+                    <h4 className="text-lg font-semibold text-white">
+                      Indicadores DNSH
+                    </h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      {[
+                        {
+                          key: "climateChangeMitigation",
+                          label: "Mitigación Climática",
+                          icon: "🌡️",
+                        },
+                        {
+                          key: "climateChangeAdaptation",
+                          label: "Adaptación Climática",
+                          icon: "🌪️",
+                        },
+                        {
+                          key: "water",
+                          label: "Recursos Hídricos",
+                          icon: "💧",
+                        },
+                        {
+                          key: "circularEconomy",
+                          label: "Economía Circular",
+                          icon: "♻️",
+                        },
+                        {
+                          key: "pollution",
+                          label: "Control Contaminación",
+                          icon: "🏭",
+                        },
+                        {
+                          key: "biodiversity",
+                          label: "Biodiversidad",
+                          icon: "🌿",
+                        },
+                      ].map(({ key, label, icon }) => {
+                        const value =
+                          selectedActivity.dnshIndicators[
+                            key as keyof typeof selectedActivity.dnshIndicators
+                          ] || 0;
+                        return (
+                          <div key={key} className="space-y-2">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm text-gray-300 flex items-center gap-2">
+                                {icon} {label}
+                              </span>
+                              <span
+                                className={`text-sm font-bold ${
+                                  value >= 80
+                                    ? "text-primary-green"
+                                    : value >= 60
+                                      ? "text-yellow-400"
+                                      : "text-red-400"
+                                }`}
+                              >
+                                {value.toFixed(0)}%
+                              </span>
+                            </div>
+                            <div className="w-full bg-gray-700 rounded-full h-2">
+                              <div
+                                className={`h-2 rounded-full transition-all duration-700 ${
+                                  value >= 80
+                                    ? "bg-gradient-to-r from-primary-green to-primary-green-light"
+                                    : value >= 60
+                                      ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
+                                      : "bg-gradient-to-r from-red-500 to-red-400"
+                                }`}
+                                style={{ width: `${Math.min(value, 100)}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
+                <div className="flex justify-center mb-4">
+                  <Target className="w-12 h-12 text-gray-600" />
+                </div>
+                <h3 className="text-lg font-semibold text-white mb-2">
+                  Selecciona una Actividad
+                </h3>
+                <p className="text-gray-400">
+                  Haz clic en una actividad de la lista para ver sus detalles
+                </p>
+              </div>
+            )}
           </div>
-        </section>
-
-        {/* Governance Data Section */}
-        <section className="mb-10">
-          <h3 className="text-2xl font-bold mb-4 text-white/90">
-            Governance Data
+        </div>
+      ) : (
+        <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
+          <div className="flex justify-center mb-4">
+            <BarChart3 className="w-16 h-16 text-gray-600" />
+          </div>
+          <h3 className="text-xl font-semibold text-white mb-2">
+            No hay actividades disponibles
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
-              <h4 className="text-lg font-semibold mb-2 text-white/90">
-                Board & Executive
-              </h4>
-              <ul className="list-disc list-inside text-white/80 text-sm">
-                <li>Board composition (diversity, independence)</li>
-                <li>Executive compensation linked to sustainability</li>
-              </ul>
-            </div>
-            <div className="bg-cosmo-800/70 rounded-2xl p-6 border border-white/10 shadow-xl animate-fadeIn">
-              <h4 className="text-lg font-semibold mb-2 text-white/90">
-                Ethics & Rights
-              </h4>
-              <ul className="list-disc list-inside text-white/80 text-sm">
-                <li>Anti-corruption & ethical business practices</li>
-                <li>Shareholder rights & voting policies</li>
-              </ul>
-            </div>
-          </div>
-        </section>
+          <p className="text-gray-400 mb-6">
+            Primero necesitas subir gastos y realizar un análisis de
+            sostenibilidad
+          </p>
+          <button
+            onClick={() => router.push("/expenses")}
+            className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2 mx-auto"
+          >
+            <Upload className="w-4 h-4" />
+            Subir Gastos
+          </button>
+        </div>
+      )}
+    </div>
+  );
 
-        {/* Quick Actions */}
-        <section className="mb-10">
-          <h3 className="text-2xl font-bold mb-6 text-white/90">
-            Quick Actions
+  const renderSustainabilityTab = () => (
+    <div className="space-y-6">
+      {hasData ? (
+        <>
+          <AnalysisStatsCard
+            stats={analysisStats}
+            isLoading={!session?.accessToken || isLoadingSaved}
+          />
+          <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+            <h3 className="text-lg font-semibold text-white mb-4">
+              Visibilidad para Inversionistas
+            </h3>
+            <p className="text-gray-400 text-sm mb-4">
+              Comparte tu perfil de sostenibilidad con bancos e inversionistas
+              interesados en empresas comprometidas con la sostenibilidad
+            </p>
+            <CompanyProfileVisibilityButton
+              hasAnalysisData={hasData}
+              className="inline-flex"
+            />
+          </div>
+        </>
+      ) : (
+        <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
+          <div className="flex justify-center mb-4">
+            <Leaf className="w-16 h-16 text-gray-600" />
+          </div>
+          <h3 className="text-xl font-semibold text-white mb-2">
+            Análisis de Sostenibilidad
           </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <button className="bg-cosmo-700/50 hover:bg-eco-green/20 text-white/80 hover:text-white px-4 py-3 rounded-lg transition-all duration-300 border border-white/5 hover:border-eco-green/30">
-              <span>Generate Report</span>
-            </button>
-            <button className="bg-cosmo-700/50 hover:bg-eco-green/20 text-white/80 hover:text-white px-4 py-3 rounded-lg transition-all duration-300 border border-white/5 hover:border-eco-green/30">
-              <span>Upload Data</span>
-            </button>
-            <button className="bg-cosmo-700/50 hover:bg-eco-green/20 text-white/80 hover:text-white px-4 py-3 rounded-lg transition-all duration-300 border border-white/5 hover:border-eco-green/30">
-              <span>View Analytics</span>
-            </button>
-            <button className="bg-cosmo-700/50 hover:bg-eco-green/20 text-white/80 hover:text-white px-4 py-3 rounded-lg transition-all duration-300 border border-white/5 hover:border-eco-green/30">
-              <span>Export Data</span>
+          <p className="text-gray-400 mb-6">
+            Realiza tu primer análisis para ver métricas de sostenibilidad
+          </p>
+          <button
+            onClick={() => router.push("/expenses")}
+            className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2 mx-auto"
+          >
+            <Upload className="w-4 h-4" />
+            Comenzar Análisis
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderReportsTab = () => (
+    <div className="space-y-6">
+      {savedAnalyses.length > 0 ? (
+        <SavedAnalysesList
+          analyses={savedAnalyses}
+          isLoading={isLoadingSaved}
+          onRefresh={() => loadSavedAnalyses(10)}
+        />
+      ) : (
+        <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
+          <div className="flex justify-center mb-4">
+            <FileText className="w-16 h-16 text-gray-600" />
+          </div>
+          <h3 className="text-xl font-semibold text-white mb-2">
+            No hay informes disponibles
+          </h3>
+          <p className="text-gray-400 mb-6">
+            Una vez que realices análisis, aparecerán aquí
+          </p>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderAnalyticsTab = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Social Data */}
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <Users className="w-5 h-5 text-gray-400" />
+            Datos Sociales
+          </h3>
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-medium text-white mb-2">
+                Diversidad, Equidad e Inclusión
+              </h4>
+              <ul className="list-disc list-inside text-gray-400 text-sm space-y-1">
+                <li>Métricas de diversidad</li>
+                <li>Programas de equidad e inclusión</li>
+                <li>Rotación de empleados</li>
+                <li>Salud y seguridad</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Governance Data */}
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            ⚖️ Datos de Gobernanza
+          </h3>
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-medium text-white mb-2">
+                Junta Directiva y Ejecutivos
+              </h4>
+              <ul className="list-disc list-inside text-gray-400 text-sm space-y-1">
+                <li>Composición de la junta</li>
+                <li>Compensación ejecutiva</li>
+                <li>Prácticas éticas</li>
+                <li>Derechos de accionistas</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (!session) {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-4">Acceso restringido</h2>
+          <p className="text-gray-400">
+            Debes iniciar sesión para ver esta página
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white flex">
+      {/* Sidebar */}
+      <div
+        className={`bg-gray-900/70 border-r border-gray-700/50 transition-all duration-300 ${
+          sidebarCollapsed ? "w-16" : "w-64"
+        }`}
+      >
+        {/* Sidebar Header */}
+        <div className="p-4 border-b border-gray-700/50">
+          <div className="flex items-center justify-between">
+            {!sidebarCollapsed && (
+              <div className="flex items-center space-x-2">
+                <LogoPrincipal
+                  width={80}
+                  height={20}
+                  className="text-primary-green"
+                />
+                <IconPrincipal width={24} height={24} />
+              </div>
+            )}
+            <button
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+            >
+              {sidebarCollapsed ? (
+                <ChevronRight className="w-4 h-4" />
+              ) : (
+                <ChevronLeft className="w-4 h-4" />
+              )}
             </button>
           </div>
-        </section>
-      </main>
+        </div>
 
-      {/* Virtual Assistant */}
-      <div className="fixed bottom-8 right-8 z-50 animate-fadeIn">
-        <button className="bg-eco-green hover:bg-lime-accent text-cosmo-500 font-semibold px-6 py-3 rounded-full shadow-lg transition-all duration-200 hover:scale-105">
-          Virtual Assistant
-        </button>
+        {/* Navigation */}
+        <nav className="p-4 space-y-2">
+          {sidebarItems.map((item) => {
+            const IconComponent = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 ${
+                  activeTab === item.id
+                    ? "bg-primary-green/20 text-primary-green border border-primary-green/30"
+                    : "hover:bg-gray-800/50 text-gray-300 hover:text-white"
+                }`}
+              >
+                <IconComponent className="w-5 h-5" />
+                {!sidebarCollapsed && (
+                  <span className="font-medium">{item.label}</span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Company Info */}
+        {!sidebarCollapsed && (
+          <div className="absolute bottom-4 left-4 right-4">
+            <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700/50">
+              <div className="text-sm font-medium text-white truncate">
+                {companyInfo.organizationName}
+              </div>
+              <div className="text-xs text-gray-400">{companyInfo.period}</div>
+              <div className="text-xs text-primary-green font-medium">
+                {companyInfo.sustainabilityScore}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col">
+        {/* Top Header */}
+        <header className="bg-gray-900/50 border-b border-gray-700/50 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-white mb-1">
+                Dashboard de Sostenibilidad
+              </h1>
+              <p className="text-gray-400">
+                {sidebarItems.find((item) => item.id === activeTab)?.label}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={generateSustainabilityReport}
+                disabled={!hasData || isGeneratingReport}
+                className={`px-4 py-2 rounded-lg transition-all duration-300 font-medium flex items-center gap-2 ${
+                  hasData && !isGeneratingReport
+                    ? "bg-primary-green hover:bg-primary-green-hover text-black"
+                    : "bg-gray-700 text-gray-400 cursor-not-allowed"
+                }`}
+              >
+                <FileBarChart className="w-4 h-4" />
+                {isGeneratingReport ? "Generando..." : "Generar Reporte"}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <main className="flex-1 p-6 overflow-auto">
+          {activeTab === "overview" && renderOverviewTab()}
+          {activeTab === "activities" && renderActivitiesTab()}
+          {activeTab === "sustainability" && renderSustainabilityTab()}
+          {activeTab === "reports" && renderReportsTab()}
+          {activeTab === "analytics" && renderAnalyticsTab()}
+        </main>
       </div>
     </div>
   );

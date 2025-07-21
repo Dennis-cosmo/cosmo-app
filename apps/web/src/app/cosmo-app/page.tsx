@@ -47,7 +47,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-br from-eco-green/40 via-lime-accent/20 to-transparent animate-pulse"></div>
         <div className="container mx-auto px-4 relative z-10 pt-32 pb-20">
           <div className="max-w-4xl mx-auto text-center mb-16">
-            <h1 className="text-8xl font-normal tracking-tight text-[#c5ff00] drop-shadow-[0_0_30px_rgba(197,255,0,0.6)] mb-6 opacity-0 animate-[fadeIn_1s_ease-out_forwards] transform transition-all duration-700 hover:scale-105 flex items-center justify-center">
+            <h1 className="text-8xl font-normal tracking-tight text-eco-green drop-shadow-[0_0_30px_rgba(165,206,58,0.6)] mb-6 opacity-0 animate-[fadeIn_1s_ease-out_forwards] transform transition-all duration-700 hover:scale-105 flex items-center justify-center">
               Cosmo
             </h1>
             <h2 className="text-5xl font-bold leading-tight mb-8 opacity-0 animate-[fadeIn_1s_ease-out_0.5s_forwards]">
@@ -85,7 +85,7 @@ export default function Home() {
               <div className="text-3xl font-bold text-white mb-2">
                 2,450 tCO₂e
               </div>
-              <div className="h-2 bg-cosmo-700 rounded-full overflow-hidden">
+              <div className="h-2 bg-brand-tertiary rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-eco-green to-lime-accent w-3/4"></div>
               </div>
             </div>
@@ -100,7 +100,7 @@ export default function Home() {
                 </span>
               </div>
               <div className="text-3xl font-bold text-white mb-2">68%</div>
-              <div className="h-2 bg-cosmo-700 rounded-full overflow-hidden">
+              <div className="h-2 bg-brand-tertiary rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-eco-green to-lime-accent w-2/3"></div>
               </div>
             </div>
@@ -111,7 +111,7 @@ export default function Home() {
                 <span className="text-eco-green text-sm">+5 points</span>
               </div>
               <div className="text-3xl font-bold text-white mb-2">7.4</div>
-              <div className="h-2 bg-cosmo-700 rounded-full overflow-hidden">
+              <div className="h-2 bg-brand-tertiary rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-eco-green to-lime-accent w-4/5"></div>
               </div>
             </div>
@@ -316,7 +316,7 @@ export default function Home() {
             </div>
           </div>
           {/* Formulario de interés para empresas */}
-          <div className="max-w-2xl mx-auto mt-12 bg-cosmo-800/80 border border-eco-green/30 rounded-2xl shadow-lg p-8 backdrop-blur-sm">
+          <div className="max-w-2xl mx-auto mt-12 bg-black/80 border border-eco-green/30 rounded-2xl shadow-lg p-8 backdrop-blur-sm">
             <h3 className="text-2xl font-bold text-white mb-2 text-center">
               ¿Listo para transformar el impacto sostenible de tu empresa?
             </h3>
@@ -337,7 +337,7 @@ export default function Home() {
                     type="text"
                     required
                     name="organizationName"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
+                    className="w-full px-4 py-2 rounded-md bg-brand-tertiary border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
                     placeholder="Ej: GreenTech Solutions"
                   />
                 </div>
@@ -349,7 +349,7 @@ export default function Home() {
                     type="email"
                     required
                     name="contactEmail"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
+                    className="w-full px-4 py-2 rounded-md bg-brand-tertiary border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
                     placeholder="nombre@empresa.com"
                   />
                 </div>
@@ -363,7 +363,7 @@ export default function Home() {
                     type="text"
                     required
                     name="contactName"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
+                    className="w-full px-4 py-2 rounded-md bg-brand-tertiary border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
                     placeholder="Nombre y apellido"
                   />
                 </div>
@@ -374,7 +374,7 @@ export default function Home() {
                   <input
                     type="text"
                     name="message"
-                    className="w-full px-4 py-2 rounded-md bg-cosmo-700 border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
+                    className="w-full px-4 py-2 rounded-md bg-brand-tertiary border border-eco-green/30 text-white focus:ring-2 focus:ring-eco-green focus:outline-none"
                     placeholder="¿Qué te gustaría lograr con Cosmo?"
                   />
                 </div>
@@ -395,7 +395,7 @@ export default function Home() {
         </div>
       </section>
       {showToast && (
-        <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 bg-eco-green text-cosmo-900 px-6 py-3 rounded-lg shadow-lg font-semibold animate-fadeIn">
+        <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 bg-eco-green text-black px-6 py-3 rounded-lg shadow-lg font-semibold animate-fadeIn">
           ¡Datos enviados con éxito! Nos pondremos en contacto contigo pronto.
         </div>
       )}

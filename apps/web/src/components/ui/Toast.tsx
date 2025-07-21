@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { CheckCircle, XCircle, Info, AlertTriangle } from "lucide-react";
 
 export interface ToastMessage {
   type: "success" | "error" | "info" | "warning";
@@ -42,18 +44,18 @@ export const Toast: React.FC<ToastProps> = ({
     }
   };
 
-  const getIcon = () => {
-    switch (toast.type) {
+  const getIcon = (type: ToastMessage["type"]) => {
+    switch (type) {
       case "success":
-        return "✅";
+        return <CheckCircle className="w-5 h-5" />;
       case "error":
-        return "❌";
+        return <XCircle className="w-5 h-5" />;
       case "warning":
-        return "⚠️";
+        return <AlertTriangle className="w-5 h-5" />;
       case "info":
-        return "ℹ️";
+        return <Info className="w-5 h-5" />;
       default:
-        return "📢";
+        return <Info className="w-5 h-5" />;
     }
   };
 
@@ -65,7 +67,7 @@ export const Toast: React.FC<ToastProps> = ({
         ${getToastStyles()}
       `}
     >
-      <span className="text-lg mr-3">{getIcon()}</span>
+      <span className="text-lg mr-3">{getIcon(toast.type)}</span>
       <span className="flex-1 text-sm font-medium">{toast.message}</span>
       <button
         onClick={() => onRemove(toast.id)}

@@ -113,10 +113,8 @@ export default function StripeIntegrationPage() {
             <div className="space-y-4">
               <div className="flex items-start">
                 <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center w-6 h-6 bg-eco-green rounded-full">
-                    <span className="text-xs font-medium text-cosmo-500">
-                      1
-                    </span>
+                  <div className="flex items-center justify-center w-6 h-6 bg-primary-green rounded-full">
+                    <span className="text-xs font-medium text-black">1</span>
                   </div>
                 </div>
                 <div className="ml-3">
@@ -130,10 +128,8 @@ export default function StripeIntegrationPage() {
               </div>
               <div className="flex items-start">
                 <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center w-6 h-6 bg-eco-green rounded-full">
-                    <span className="text-xs font-medium text-cosmo-500">
-                      2
-                    </span>
+                  <div className="flex items-center justify-center w-6 h-6 bg-primary-green rounded-full">
+                    <span className="text-xs font-medium text-black">2</span>
                   </div>
                 </div>
                 <div className="ml-3">
@@ -148,10 +144,8 @@ export default function StripeIntegrationPage() {
               </div>
               <div className="flex items-start">
                 <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center w-6 h-6 bg-eco-green rounded-full">
-                    <span className="text-xs font-medium text-cosmo-500">
-                      3
-                    </span>
+                  <div className="flex items-center justify-center w-6 h-6 bg-primary-green rounded-full">
+                    <span className="text-xs font-medium text-black">3</span>
                   </div>
                 </div>
                 <div className="ml-3">

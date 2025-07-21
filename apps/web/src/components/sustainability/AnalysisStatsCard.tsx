@@ -1,25 +1,34 @@
 "use client";
 
 import React from "react";
+import {
+  BarChart3,
+  TrendingUp,
+  Leaf,
+  AlertTriangle,
+  AlertCircle,
+  Trophy,
+} from "lucide-react";
 
 interface AnalysisStats {
   totalAnalyses: number;
-  averageSustainabilityScore: number;
+  averageSustainabilityScore?: number; // Cambiar nombre y hacer opcional
+  bestScore?: number; // Hacer opcional
   totalExpensesAnalyzed: number;
   totalAmountAnalyzed: number;
-  lastAnalysisDate?: string;
+  latestAnalysisDate?: string; // Cambiar nombre para coincidir con backend
   topSustainableActivity?: string;
 }
 
 interface AnalysisStatsCardProps {
   stats: AnalysisStats | null;
-  isLoading?: boolean;
+  isLoading: boolean;
 }
 
-export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
+export default function AnalysisStatsCard({
   stats,
-  isLoading = false,
-}) => {
+  isLoading,
+}: AnalysisStatsCardProps) {
   const formatCurrency = (amount: number, currency: string = "EUR") => {
     return new Intl.NumberFormat("es-ES", {
       style: "currency",
@@ -44,10 +53,22 @@ export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
   };
 
   const getSustainabilityIcon = (score: number) => {
-    if (score >= 70) return "🌱";
-    if (score >= 50) return "🌿";
-    if (score >= 30) return "⚠️";
-    return "🔴";
+    if (score >= 70) return <Leaf className="w-5 h-5 text-green-400" />;
+    if (score >= 50) return <Leaf className="w-5 h-5 text-yellow-400" />;
+    if (score >= 30)
+      return <AlertTriangle className="w-5 h-5 text-orange-400" />;
+    return <AlertCircle className="w-5 h-5 text-red-400" />;
+  };
+
+  // Función helper para obtener el score promedio de forma segura
+  const getAverageScore = () => {
+    return stats?.averageSustainabilityScore ?? 0;
+  };
+
+  // Función helper para obtener el mejor score (por ahora igual al promedio)
+  const getBestScore = () => {
+    // Si no hay bestScore en los datos, usamos el promedio como fallback
+    return stats?.bestScore ?? getAverageScore();
   };
 
   if (isLoading) {
@@ -65,7 +86,9 @@ export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
     return (
       <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
         <div className="text-center py-4">
-          <div className="text-gray-500 mb-2">📊</div>
+          <div className="flex justify-center mb-2">
+            <BarChart3 className="w-6 h-6 text-gray-500" />
+          </div>
           <p className="text-gray-400 text-sm">
             No hay estadísticas disponibles
           </p>
@@ -74,14 +97,18 @@ export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
     );
   }
 
+  const averageScore = getAverageScore();
+  const bestScore = getBestScore();
+
   return (
     <div className=" p-6 rounded-lg border border-[#3E9D0A]/30">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-white">
-          📈 Resumen de Análisis
+        <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-primary-green" />
+          Resumen de Análisis
         </h3>
         <span className="text-xs text-gray-400">
-          Último: {formatDate(stats.lastAnalysisDate)}
+          Último: {formatDate(stats.latestAnalysisDate)}
         </span>
       </div>
 
@@ -89,36 +116,39 @@ export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
         {/* Total de Análisis */}
         <div className="text-center">
           <div className="text-2xl font-bold text-blue-400 mb-1">
-            {stats.totalAnalyses}
+            {stats.totalAnalyses || 0}
           </div>
           <div className="text-xs text-gray-400">Análisis Realizados</div>
         </div>
 
-        {/* Puntuación Promedio */}
+        {/* Score Promedio */}
         <div className="text-center">
-          <div
-            className={`text-2xl font-bold mb-1 ${getSustainabilityColor(stats.averageSustainabilityScore)}`}
-          >
-            {stats.averageSustainabilityScore.toFixed(1)}%
-            <span className="text-lg ml-1">
-              {getSustainabilityIcon(stats.averageSustainabilityScore)}
+          <div className="text-2xl font-bold text-white mb-1">
+            {averageScore.toFixed(1)}%
+          </div>
+          <div className="text-xs text-gray-400 mb-2">Score Promedio</div>
+          <div className="flex justify-center">
+            {getSustainabilityIcon(averageScore)}
+          </div>
+        </div>
+
+        {/* Mejor Score */}
+        <div className="text-center">
+          <div className="text-2xl font-bold text-white mb-1">
+            {bestScore.toFixed(1)}%
+          </div>
+          <div className="text-xs text-gray-400 mb-2">Mejor Score</div>
+          <div className="flex justify-center">
+            <span className="text-green-400">
+              <Trophy className="w-5 h-5" />
             </span>
           </div>
-          <div className="text-xs text-gray-400">Sostenibilidad Promedio</div>
         </div>
 
-        {/* Total de Gastos */}
-        <div className="text-center">
-          <div className="text-2xl font-bold text-purple-400 mb-1">
-            {stats.totalExpensesAnalyzed}
-          </div>
-          <div className="text-xs text-gray-400">Gastos Analizados</div>
-        </div>
-
-        {/* Importe Total */}
+        {/* Total Invertido */}
         <div className="text-center">
           <div className="text-2xl font-bold text-[#3E9D0A] mb-1">
-            {formatCurrency(stats.totalAmountAnalyzed)}
+            {formatCurrency(stats.totalAmountAnalyzed || 0)}
           </div>
           <div className="text-xs text-gray-400">Importe Total</div>
         </div>
@@ -128,7 +158,9 @@ export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
       {stats.topSustainableActivity && (
         <div className="mt-4 pt-4 border-t border-gray-600">
           <div className="flex items-center gap-2">
-            <span className="text-green-400">🏆</span>
+            <span className="text-green-400">
+              <Trophy className="w-5 h-5" />
+            </span>
             <span className="text-sm text-gray-400">
               Actividad más sostenible:
             </span>
@@ -140,4 +172,4 @@ export const AnalysisStatsCard: React.FC<AnalysisStatsCardProps> = ({
       )}
     </div>
   );
-};
+}

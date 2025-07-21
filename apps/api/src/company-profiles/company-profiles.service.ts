@@ -14,8 +14,10 @@ import { RequestVisibilityDto } from "./dto/request-visibility.dto";
 import {
   CompanyProfile,
   ProfileVisibilityStatus,
+  SustainabilityMaturityLevel,
 } from "./entities/company-profile.entity";
-import { SustainabilityAnalysisResult } from "@cosmo/database";
+import { SustainabilityAnalysisResult, Report } from "@cosmo/database";
+import { S3Service } from "../common/services/s3.service";
 
 export interface CompanyProfileFilters {
   industry?: string;
@@ -52,20 +54,23 @@ export class CompanyProfilesService {
     @InjectRepository(CompanyProfile)
     private companyProfileRepository: Repository<CompanyProfile>,
     @InjectRepository(SustainabilityAnalysisResult)
-    private sustainabilityAnalysisRepository: Repository<SustainabilityAnalysisResult>
+    private sustainabilityAnalysisRepository: Repository<SustainabilityAnalysisResult>,
+    @InjectRepository(Report)
+    private reportRepository: Repository<Report>,
+    private s3Service: S3Service
   ) {}
 
   async createProfile(
     userId: string,
     createDto: CreateCompanyProfileDto
   ): Promise<CompanyProfile> {
-    // Verificar si el usuario ya tiene un perfil
+    // Verificar si ya existe un perfil
     const existingProfile = await this.companyProfileRepository.findOne({
       where: { userId },
     });
 
     if (existingProfile) {
-      throw new BadRequestException("Ya existe un perfil para esta empresa");
+      throw new Error("Ya existe un perfil para este usuario");
     }
 
     const completionPercentage = this.calculateCompletionPercentage(createDto);
@@ -74,16 +79,9 @@ export class CompanyProfilesService {
     Object.assign(profile, {
       userId,
       ...createDto,
-      visibilityStatus:
-        completionPercentage >= 100
-          ? ProfileVisibilityStatus.VISIBLE
-          : ProfileVisibilityStatus.PRIVATE,
-      profileCompletionPercentage: completionPercentage,
-      lastUpdatedByUser: new Date(),
-      approvedAt: completionPercentage >= 100 ? new Date() : undefined,
-      // Establecer valor por defecto para sustainability score
-      overallSustainabilityScore: 0,
-      totalAnalysesCompleted: 0,
+      profileCompletionPercentage: this.calculateCompletionPercentage({
+        ...createDto,
+      } as any),
     });
 
     return await this.companyProfileRepository.save(profile);
@@ -146,16 +144,53 @@ export class CompanyProfilesService {
     return await this.companyProfileRepository.save(profile);
   }
 
-  async getProfileByUserId(userId: string): Promise<CompanyProfile> {
-    const profile = await this.companyProfileRepository.findOne({
+  /**
+   * Obtiene el perfil por userId, creando uno básico si no existe
+   * Evita errores de "perfil no encontrado" en el flujo de análisis
+   */
+  async getProfileByUserId(
+    userId: string,
+    autoCreate: boolean = false
+  ): Promise<CompanyProfile> {
+    let profile = await this.companyProfileRepository.findOne({
       where: { userId },
     });
+
+    if (!profile && autoCreate) {
+      console.log(
+        `📝 Creando perfil de empresa automáticamente para usuario ${userId}`
+      );
+
+      // Crear perfil básico automáticamente
+      profile = this.companyProfileRepository.create({
+        userId,
+        companyName: `Empresa ${userId.substring(0, 8)}`, // Nombre temporal
+        visibilityStatus: ProfileVisibilityStatus.PRIVATE,
+        sustainabilityMaturityLevel: SustainabilityMaturityLevel.BEGINNER,
+        totalAnalysesCompleted: 0,
+        viewsCount: 0,
+        inquiriesCount: 0,
+        profileCompletionPercentage: 10, // Muy básico inicialmente
+      });
+
+      profile = await this.companyProfileRepository.save(profile);
+      console.log(
+        `✅ Perfil básico creado automáticamente con ID ${profile.id} para usuario ${userId}`
+      );
+    }
 
     if (!profile) {
       throw new NotFoundException("Perfil de empresa no encontrado");
     }
 
     return profile;
+  }
+
+  /**
+   * Método mejorado que puede crear automáticamente el perfil
+   */
+  async getOrCreateProfile(userId: string): Promise<CompanyProfile> {
+    return await this.getProfileByUserId(userId, true);
   }
 
   async getProfileById(id: string): Promise<CompanyProfile> {
@@ -208,13 +243,17 @@ export class CompanyProfilesService {
 
       // Generar un resumen breve del análisis
       const totalActivities = analysis.activitiesAnalysis?.length || 0;
-      const summary = `Análisis de ${analysis.totalExpensesAnalyzed} gastos distribuidos en ${totalActivities} actividades de sostenibilidad. Score global de ${((analysis as any).overallSustainabilityScore || 0).toFixed(1)}% con alineación EU Taxonomy del ${euTaxonomyAlignment.toFixed(1)}%.`;
+
+      // Convertir safely overallSustainabilityScore a número
+      const sustainabilityScore =
+        Number((analysis as any).overallSustainabilityScore) || 0;
+
+      const summary = `Análisis de ${analysis.totalExpensesAnalyzed} gastos distribuidos en ${totalActivities} actividades de sostenibilidad. Score global de ${sustainabilityScore.toFixed(1)}% con alineación EU Taxonomy del ${euTaxonomyAlignment.toFixed(1)}%.`;
 
       return {
         id: analysis.id,
         summary,
-        overallSustainabilityScore:
-          (analysis as any).overallSustainabilityScore || 0,
+        overallSustainabilityScore: sustainabilityScore,
         euTaxonomyAlignment,
         createdAt: analysis.analysisDate.toISOString(),
         totalExpensesAnalyzed: analysis.totalExpensesAnalyzed,
@@ -327,15 +366,32 @@ export class CompanyProfilesService {
     }
   ): Promise<CompanyProfile | null> {
     try {
-      const profile = await this.companyProfileRepository.findOne({
+      // Intentar obtener el perfil, creándolo si no existe
+      let profile = await this.companyProfileRepository.findOne({
         where: { userId },
       });
 
       if (!profile) {
         console.log(
-          `⚠️ No se encontró perfil para usuario ${userId}, se debe crear primero`
+          `📝 Creando perfil automáticamente para usuario ${userId} durante actualización de métricas`
         );
-        return null; // No hay perfil creado aún
+
+        // Crear perfil básico si no existe
+        profile = this.companyProfileRepository.create({
+          userId,
+          companyName: `Empresa ${userId.substring(0, 8)}`,
+          visibilityStatus: ProfileVisibilityStatus.PRIVATE,
+          sustainabilityMaturityLevel: SustainabilityMaturityLevel.BEGINNER,
+          totalAnalysesCompleted: 0,
+          viewsCount: 0,
+          inquiriesCount: 0,
+          profileCompletionPercentage: 10,
+        });
+
+        profile = await this.companyProfileRepository.save(profile);
+        console.log(
+          `✅ Perfil básico creado con ID ${profile.id} para usuario ${userId}`
+        );
       }
 
       // Log del estado actual del perfil
@@ -365,25 +421,28 @@ export class CompanyProfilesService {
         );
       }
 
+      // Recalcular porcentaje de completitud
+      profile.profileCompletionPercentage =
+        this.calculateCompletionPercentage(profile);
+
       const savedProfile = await this.companyProfileRepository.save(profile);
 
-      console.log(
-        `✅ Métricas de sostenibilidad actualizadas para usuario ${userId}:`,
-        {
-          newScore: savedProfile.overallSustainabilityScore,
-          newAnalysesCount: savedProfile.totalAnalysesCompleted,
-          newLatestAnalysisDate: savedProfile.latestAnalysisDate,
-          profileCompletionPercentage: savedProfile.profileCompletionPercentage,
-        }
-      );
+      console.log(`✅ Métricas actualizadas para usuario ${userId}:`, {
+        newScore: savedProfile.overallSustainabilityScore,
+        profileId: savedProfile.id,
+        analysisId: savedProfile.latestAnalysisId,
+        completionPercentage: savedProfile.profileCompletionPercentage,
+      });
 
       return savedProfile;
     } catch (error: any) {
       console.error(
-        `❌ Error actualizando métricas de sostenibilidad para usuario ${userId}:`,
+        `❌ Error actualizando métricas para usuario ${userId}:`,
         error
       );
-      throw error;
+      throw new Error(
+        `No se pudieron actualizar las métricas: ${error.message}`
+      );
     }
   }
 
@@ -719,5 +778,224 @@ export class CompanyProfilesService {
       (completedOptionalFields / optionalFields.length) * 10; // 10% por opcionales
 
     return Math.round(basePercentage + optionalBonus);
+  }
+
+  /**
+   * Obtiene URL de descarga del último reporte ESG para inversionistas
+   * Solo permite acceso a empresas con perfil visible
+   */
+  async getLatestReportDownloadUrl(
+    companyId: string,
+    investorUserId: string
+  ): Promise<{
+    downloadUrl: string;
+    reportInfo: any;
+    expiresIn: number;
+  }> {
+    try {
+      // 1. Validar que el perfil de empresa sea visible
+      const profile = await this.validateVisibleProfile(companyId);
+
+      // 2. Obtener el último reporte de la empresa
+      const latestReport = await this.getLatestReportForCompany(profile.userId);
+
+      if (!latestReport) {
+        throw new NotFoundException(
+          "Esta empresa no tiene reportes ESG disponibles"
+        );
+      }
+
+      // 3. Generar URL firmada desde S3
+      const signedUrl = await this.generateSignedReportUrl(
+        latestReport,
+        profile.userId
+      );
+
+      // 4. Incrementar contador de views (opcional)
+      await this.trackView(companyId);
+
+      // 5. Preparar información del reporte
+      const reportInfo = {
+        reportId: latestReport.id,
+        reportName: latestReport.name,
+        createdAt: latestReport.createdAt,
+        sustainabilityScore: latestReport.sustainabilityScore,
+        analysisDate: latestReport.endDate,
+      };
+
+      console.log(
+        `📊 URL de descarga generada para empresa ${profile.companyName}, reporte ${latestReport.id}`
+      );
+
+      return {
+        downloadUrl: signedUrl,
+        reportInfo,
+        expiresIn: 3600, // 1 hora
+      };
+    } catch (error: any) {
+      console.error(
+        `❌ Error generando URL de descarga para empresa ${companyId}: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Obtiene información del último reporte ESG sin generar URL de descarga
+   */
+  async getLatestReportInfo(
+    companyId: string,
+    investorUserId: string
+  ): Promise<{
+    hasReport: boolean;
+    reportInfo?: any;
+  }> {
+    try {
+      // 1. Validar que el perfil de empresa sea visible
+      const profile = await this.validateVisibleProfile(companyId);
+
+      // 2. Obtener el último reporte de la empresa
+      const latestReport = await this.getLatestReportForCompany(profile.userId);
+
+      if (!latestReport) {
+        return {
+          hasReport: false,
+        };
+      }
+
+      // 3. Preparar información detallada del reporte
+      const reportInfo = {
+        reportId: latestReport.id,
+        reportName: latestReport.name,
+        createdAt: latestReport.createdAt,
+        sustainabilityScore: latestReport.sustainabilityScore,
+        totalGreenExpenses: latestReport.totalGreenExpenses,
+        totalNonGreenExpenses: latestReport.totalNonGreenExpenses,
+        analysisDate: latestReport.endDate,
+        totalActivities: latestReport.metadata?.totalActivities || 0,
+        carbonFootprint: latestReport.carbonFootprint,
+      };
+
+      return {
+        hasReport: true,
+        reportInfo,
+      };
+    } catch (error: any) {
+      console.error(
+        `❌ Error obteniendo info de reporte para empresa ${companyId}: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Registra que un inversionista descargó un reporte (para estadísticas)
+   */
+  async trackReportDownload(
+    companyId: string,
+    reportId: string,
+    investorUserId: string
+  ): Promise<void> {
+    try {
+      // Validar que el perfil sea visible y el reporte exista
+      const profile = await this.validateVisibleProfile(companyId);
+
+      // TODO: Implementar tabla de tracking de descargas si se necesita
+      // Por ahora, solo incrementamos el contador de views del perfil
+      await this.trackView(companyId);
+
+      console.log(
+        `📥 Descarga registrada: Reporte ${reportId} de empresa ${profile.companyName} por inversionista ${investorUserId}`
+      );
+    } catch (error: any) {
+      console.error(`❌ Error en tracking de descarga: ${error.message}`);
+      // No propagar el error para no afectar la experiencia del usuario
+    }
+  }
+
+  /**
+   * Valida que un perfil de empresa sea visible para inversionistas
+   */
+  private async validateVisibleProfile(
+    companyId: string
+  ): Promise<CompanyProfile> {
+    const profile = await this.getProfileById(companyId);
+
+    if (profile.visibilityStatus !== ProfileVisibilityStatus.VISIBLE) {
+      throw new ForbiddenException(
+        "Esta empresa no ha hecho público su perfil de sostenibilidad"
+      );
+    }
+
+    return profile;
+  }
+
+  /**
+   * Obtiene el último reporte generado para una empresa
+   */
+  private async getLatestReportForCompany(userId: string): Promise<any> {
+    // Importar dinámicamente para evitar dependencias circulares
+    const { Report } = await import("@cosmo/database");
+
+    const reportRepository =
+      this.companyProfileRepository.manager.getRepository(Report);
+
+    const latestReport = await reportRepository.findOne({
+      where: {
+        userId,
+        status: "generated",
+        reportType: "sustainability",
+      },
+      order: { createdAt: "DESC" },
+    });
+
+    return latestReport;
+  }
+
+  /**
+   * Genera URL firmada para descarga desde S3
+   */
+  private async generateSignedReportUrl(
+    report: any,
+    userId: string
+  ): Promise<string> {
+    // Importar dinámicamente para evitar dependencias circulares
+    const { S3Service } = await import("../common/services/s3.service");
+    const { ConfigService } = await import("@nestjs/config");
+
+    try {
+      // Crear instancia temporal del S3Service
+      const configService = new ConfigService();
+      const s3Service = new S3Service(configService);
+
+      if (!s3Service.isConfigured()) {
+        throw new Error("S3 no está configurado - contactar administrador");
+      }
+
+      // Verificar si el reporte está en S3
+      if (!report.metadata?.uploadedToS3) {
+        throw new Error("Reporte no disponible en almacenamiento en la nube");
+      }
+
+      const fileName = `sustainability_report_${report.id}.pdf`;
+      const signedUrl = await s3Service.getSignedDownloadUrl(
+        userId,
+        report.id,
+        fileName,
+        3600 // 1 hora
+      );
+
+      return signedUrl;
+    } catch (error: any) {
+      console.error(`❌ Error generando URL firmada: ${error.message}`);
+
+      // Fallback: generar URL para descarga directa (menos seguro pero funcional)
+      const fallbackUrl = `${process.env.API_BASE_URL || "http://localhost:3000"}/company-profiles/${report.userId}/reports/${report.id}/download-public`;
+
+      console.warn(
+        `⚠️ Usando URL de fallback para reporte ${report.id}: ${fallbackUrl}`
+      );
+      return fallbackUrl;
+    }
   }
 }

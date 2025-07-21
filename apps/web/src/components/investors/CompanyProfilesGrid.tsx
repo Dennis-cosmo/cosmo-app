@@ -2,6 +2,15 @@
 import React, { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import {
+  Star,
+  TrendingUp,
+  Leaf,
+  Building2,
+  BarChart3,
+  Rocket,
+  Globe,
+} from "lucide-react";
 
 interface CompanyProfile {
   id: string;
@@ -102,64 +111,145 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
   const getSustainabilityRating = (score?: number | string) => {
     const numericScore = typeof score === "string" ? parseFloat(score) : score;
     if (!numericScore || isNaN(numericScore))
-      return { label: "Sin evaluar", color: "gray", icon: "⚪" };
+      return {
+        label: "Sin evaluar",
+        color: "gray",
+        icon: <Building2 className="w-4 h-4" />,
+      };
     if (numericScore >= 85)
-      return { label: "Líder ESG", color: "emerald", icon: "🌟" };
+      return {
+        label: "Líder ESG",
+        color: "emerald",
+        icon: <Star className="w-4 h-4" />,
+      };
     if (numericScore >= 70)
-      return { label: "Excelente", color: "green", icon: "🟢" };
+      return {
+        label: "Excelente",
+        color: "green",
+        icon: <Leaf className="w-4 h-4" />,
+      };
     if (numericScore >= 55)
-      return { label: "Bueno", color: "yellow", icon: "🟡" };
+      return {
+        label: "Bueno",
+        color: "yellow",
+        icon: <TrendingUp className="w-4 h-4" />,
+      };
     if (numericScore >= 40)
-      return { label: "En desarrollo", color: "orange", icon: "🟠" };
-    return { label: "Inicial", color: "red", icon: "🔴" };
+      return {
+        label: "En desarrollo",
+        color: "orange",
+        icon: <BarChart3 className="w-4 h-4" />,
+      };
+    return {
+      label: "Inicial",
+      color: "red",
+      icon: <Building2 className="w-4 h-4" />,
+    };
   };
 
   const getMaturityDisplay = (level: string) => {
     const maturityMap: Record<
       string,
-      { label: string; description: string; icon: string }
+      { label: string; description: string; icon: React.ReactNode }
     > = {
       leader: {
         label: "Líder del Sector",
         description: "Referente en sostenibilidad",
-        icon: "👑",
+        icon: <Star className="w-4 h-4" />,
       },
       advanced: {
         label: "Avanzado",
         description: "Prácticas consolidadas",
-        icon: "⭐",
+        icon: <TrendingUp className="w-4 h-4" />,
       },
       intermediate: {
         label: "En Crecimiento",
         description: "Implementando mejoras",
-        icon: "📈",
+        icon: <Leaf className="w-4 h-4" />,
       },
       developing: {
         label: "Emergente",
         description: "Iniciando transformación",
-        icon: "🌱",
+        icon: <Rocket className="w-4 h-4" />,
       },
       beginner: {
         label: "Potencial",
         description: "Oportunidad de desarrollo",
-        icon: "💎",
+        icon: <Building2 className="w-4 h-4" />,
       },
     };
     return maturityMap[level.toLowerCase()] || maturityMap.beginner;
   };
 
   const getInvestmentStageDisplay = (stage?: string) => {
-    const stageMap: Record<string, { label: string; badge: string }> = {
-      bootstrap: { label: "Autofinanciada", badge: "🏃‍♂️ Bootstrap" },
-      seed: { label: "Semilla", badge: "🌱 Seed" },
-      "series-a": { label: "Serie A", badge: "🚀 Serie A" },
-      "series-b": { label: "Serie B", badge: "📈 Serie B" },
-      "series-c": { label: "Serie C+", badge: "🔥 Serie C+" },
-      ipo: { label: "Cotizada", badge: "📊 Público" },
-      acquired: { label: "Adquirida", badge: "🤝 M&A" },
-    };
+    const stageMap: Record<string, { label: string; badge: React.ReactNode }> =
+      {
+        bootstrap: {
+          label: "Autofinanciada",
+          badge: (
+            <>
+              <Leaf className="w-4 h-4 inline mr-1" /> Bootstrap
+            </>
+          ),
+        },
+        seed: {
+          label: "Semilla",
+          badge: (
+            <>
+              <Leaf className="w-4 h-4 inline mr-1" /> Seed
+            </>
+          ),
+        },
+        "series-a": {
+          label: "Serie A",
+          badge: (
+            <>
+              <Rocket className="w-4 h-4 inline mr-1" /> Serie A
+            </>
+          ),
+        },
+        "series-b": {
+          label: "Serie B",
+          badge: (
+            <>
+              <TrendingUp className="w-4 h-4 inline mr-1" /> Serie B
+            </>
+          ),
+        },
+        "series-c": {
+          label: "Serie C",
+          badge: (
+            <>
+              <TrendingUp className="w-4 h-4 inline mr-1" /> Serie C
+            </>
+          ),
+        },
+        ipo: {
+          label: "Cotizada",
+          badge: (
+            <>
+              <BarChart3 className="w-4 h-4 inline mr-1" /> Público
+            </>
+          ),
+        },
+        acquired: {
+          label: "Adquirida",
+          badge: (
+            <>
+              <Building2 className="w-4 h-4 inline mr-1" /> M&A
+            </>
+          ),
+        },
+      };
     return (
-      stageMap[stage || ""] || { label: "No especificado", badge: "💼 Privada" }
+      stageMap[stage || ""] || {
+        label: "No especificado",
+        badge: (
+          <>
+            <Building2 className="w-4 h-4 inline mr-1" /> Privada
+          </>
+        ),
+      }
     );
   };
 
@@ -198,23 +288,25 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
     return numericScore.toFixed(1);
   };
 
-  const getCountryFlag = (country?: string) => {
-    const flagMap: Record<string, string> = {
-      spain: "🇪🇸",
-      france: "🇫🇷",
-      germany: "🇩🇪",
-      italy: "🇮🇹",
-      portugal: "🇵🇹",
-      netherlands: "🇳🇱",
-      belgium: "🇧🇪",
-      austria: "🇦🇹",
-      poland: "🇵🇱",
-      colombia: "🇨🇴",
-      costa_rica: "🇨🇷",
-      panama: "🇵🇦",
-      mexico: "🇲🇽",
+  const getCountryFlag = (country?: string): React.ReactNode => {
+    const flagMap: Record<string, React.ReactNode> = {
+      spain: <span className="text-lg">🇪🇸</span>,
+      france: <span className="text-lg">🇫🇷</span>,
+      germany: <span className="text-lg">🇩🇪</span>,
+      italy: <span className="text-lg">🇮🇹</span>,
+      portugal: <span className="text-lg">🇵🇹</span>,
+      netherlands: <span className="text-lg">🇳🇱</span>,
+      belgium: <span className="text-lg">🇧🇪</span>,
+      austria: <span className="text-lg">🇦🇹</span>,
+      poland: <span className="text-lg">🇵🇱</span>,
+      colombia: <span className="text-lg">🇨🇴</span>,
+      costa_rica: <span className="text-lg">🇨🇷</span>,
+      panama: <span className="text-lg">🇵🇦</span>,
+      mexico: <span className="text-lg">🇲🇽</span>,
     };
-    return flagMap[country || ""] || "🌍";
+    return (
+      flagMap[country || ""] || <Globe className="w-5 h-5 text-gray-400" />
+    );
   };
 
   if (loading) {
@@ -242,7 +334,9 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
   if (profiles.length === 0) {
     return (
       <div className="text-center py-12">
-        <div className="text-6xl mb-4">🏢</div>
+        <div className="flex justify-center mb-4">
+          <Building2 className="w-16 h-16 text-gray-500" />
+        </div>
         <h3 className="text-xl font-semibold text-white mb-2">
           No hay empresas disponibles
         </h3>

@@ -11,6 +11,7 @@ export interface TaxonomyActivity {
   sectorId: number;
   sectorName?: string; // Nombre del sector al que pertenece
   naceCodes?: string[];
+  ciiuCodes?: string[]; // Códigos CIIU para países LATAM
   description?: string;
 }
 

@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { AiService } from "./ai.service";
 import { AiCacheService } from "./ai-cache.service";
 import { SustainabilityAnalysisResultDto } from "../dto/sustainability-analysis.dto";
+import { AI_PROMPTS, AI_SYSTEM_INSTRUCTIONS, AI_CONFIG } from "@cosmo/shared";
 
 @Injectable()
 export class SustainabilityAnalyzerService {
@@ -38,7 +39,7 @@ export class SustainabilityAnalyzerService {
       const cachedResult =
         await this.aiCacheService.getCachedResult<SustainabilityAnalysisResultDto>(
           { expenses, userContext },
-          this.buildSustainabilityPrompt()
+          AI_PROMPTS.SUSTAINABILITY_ANALYSIS
         );
 
       if (cachedResult) {
@@ -49,13 +50,10 @@ export class SustainabilityAnalyzerService {
       }
 
       // Construir el prompt con instrucciones específicas
-      const prompt = this.buildSustainabilityPrompt();
+      const prompt = AI_PROMPTS.SUSTAINABILITY_ANALYSIS;
 
       // Sistema de instrucciones para el análisis de sostenibilidad
-      const systemInstruction = `Eres un experto en finanzas sostenibles, taxonomía verde de la UE y análisis de gastos corporativos.
-      Tu tarea es analizar una lista de gastos corporativos y determinar cuáles son sostenibles según criterios de la taxonomía verde de la UE.
-      Debes considerar el sector y actividades económicas de la empresa para contextualizar tu análisis.
-      Proporciona un resultado estructurado que clasifique cada gasto como sostenible o no sostenible, explicando brevemente las razones.`;
+      const systemInstruction = AI_SYSTEM_INSTRUCTIONS.SUSTAINABILITY_EXPERT;
 
       // Preparar los datos para el análisis
       const expensesForAI = expenses.map((exp: any) => ({
@@ -75,7 +73,7 @@ export class SustainabilityAnalyzerService {
       };
 
       // Procesar con IA con timeout
-      const IA_TIMEOUT_MS = 90000; // 90 segundos
+      const IA_TIMEOUT_MS = AI_CONFIG.DEFAULT_TIMEOUT; // 90 segundos
       let resultRaw: any;
       try {
         resultRaw = await Promise.race([
@@ -85,7 +83,7 @@ export class SustainabilityAnalyzerService {
             {
               ...options,
               systemInstruction,
-              responseFormat: "json_object",
+              responseFormat: AI_CONFIG.RESPONSE_FORMAT,
             }
           ),
           new Promise((_, reject) =>
@@ -198,7 +196,7 @@ export class SustainabilityAnalyzerService {
       const cacheKey = { expenses, userContext, version: "v2_activities" };
       const cachedResult = await this.aiCacheService.getCachedResult<any>(
         cacheKey,
-        this.buildActivitiesAnalysisPrompt()
+        AI_PROMPTS.ACTIVITIES_ANALYSIS
       );
 
       if (cachedResult) {
@@ -209,8 +207,8 @@ export class SustainabilityAnalyzerService {
       }
 
       // Construir el prompt dinámico por actividades
-      const prompt = this.buildActivitiesAnalysisPrompt();
-      const systemInstruction = this.buildActivitiesSystemInstruction();
+      const prompt = AI_PROMPTS.ACTIVITIES_ANALYSIS;
+      const systemInstruction = AI_SYSTEM_INSTRUCTIONS.ACTIVITIES_EXPERT;
 
       // Preparar datos para IA
       const requestData = {
@@ -250,7 +248,7 @@ export class SustainabilityAnalyzerService {
       });
 
       // Procesar con IA
-      const IA_TIMEOUT_MS = 120000; // 2 minutos para análisis más complejo
+      const IA_TIMEOUT_MS = AI_CONFIG.ACTIVITIES_TIMEOUT; // 2 minutos para análisis más complejo
       let resultRaw: any;
 
       this.logger.log(`🤖 Enviando solicitud a IA...`, {
@@ -267,8 +265,8 @@ export class SustainabilityAnalyzerService {
             {
               ...options,
               systemInstruction,
-              responseFormat: "json_object",
-              maxTokens: 7000, // Más tokens para respuesta más detallada
+              responseFormat: AI_CONFIG.RESPONSE_FORMAT,
+              maxTokens: AI_CONFIG.ACTIVITIES_MAX_TOKENS, // Más tokens para respuesta más detallada
             }
           ),
           new Promise((_, reject) =>
@@ -347,164 +345,7 @@ export class SustainabilityAnalyzerService {
     );
   }
 
-  /**
-   * Construye el prompt para análisis de sostenibilidad
-   */
-  private buildSustainabilityPrompt(): string {
-    return `
-      Analiza la siguiente lista de gastos empresariales y determina cuáles son sostenibles según la taxonomía verde de la Unión Europea.
-
-      Instrucciones:
-      1. Utiliza la información del contexto del usuario (sector económico y actividades) para comprender mejor el tipo de empresa.
-      2. Para cada gasto, evalúa:
-         - Si contribuye positivamente a objetivos ambientales según la taxonomía UE.
-         - Si cumple con el principio "no causar daño significativo" (DNSH).
-         - Si está alineado con las actividades sostenibles del sector de la empresa.
-      3. Clasifica cada gasto como "sostenible" o "no sostenible" según estos criterios.
-      4. Para gastos sostenibles, identifica qué objetivos ambientales apoyan:
-         - Mitigación del cambio climático
-         - Adaptación al cambio climático
-         - Uso sostenible del agua
-         - Economía circular
-         - Prevención de la contaminación
-         - Protección de ecosistemas
-      5. Para gastos no sostenibles, sugiere alternativas más sostenibles cuando sea posible.
-      6. Calcula el total monetario y porcentaje para ambas categorías.
-      7. Proporciona 3-5 recomendaciones específicas para mejorar la sostenibilidad de los gastos.
-
-      IMPORTANTE:
-      - Responde ÚNICAMENTE con un JSON válido, sin explicaciones ni texto adicional.
-      - No incluyas ningún comentario ni explicación fuera del JSON.
-      - No incluyas ningún texto antes o después del JSON.
-      - El JSON debe tener la siguiente estructura exacta:
-      {
-        "sustainableExpenses": [array de gastos sostenibles con sus razones],
-        "nonSustainableExpenses": [array de gastos no sostenibles con sus razones],
-        "sustainableTotal": número (suma de gastos sostenibles),
-        "nonSustainableTotal": número (suma de gastos no sostenibles),
-        "sustainablePercentage": número (porcentaje de gastos sostenibles),
-        "recommendations": [array de recomendaciones de mejora]
-      }
-    `;
-  }
-
-  /**
-   * Construye el prompt para análisis por actividades económicas
-   */
-  private buildActivitiesAnalysisPrompt(): string {
-    return `
-      Realiza un análisis de sostenibilidad según la taxonomía verde de la UE para gastos empresariales organizados por actividades económicas.
-
-      ENTRADA DE DATOS:
-      - expenses: Array de objetos con { id, description, amount, date, category, currency, supplier }
-      - userContext.activities: Array de actividades económicas de la empresa
-
-      INSTRUCCIONES DETALLADAS:
-      1. **ANÁLISIS DE ALINEACIÓN**:
-         - Evalúa cada gasto para determinar si se relaciona con alguna de las actividades económicas
-         - Un gasto está ALINEADO si su descripción, categoría o proveedor tienen relación directa o indirecta
-         - Un gasto está NO ALINEADO si no encaja en ninguna actividad económica configurada
-         - Sé estricto: solo asigna gastos que realmente tengan sentido para cada actividad
-
-      2. **PROCESAMIENTO DE GASTOS ALINEADOS**:
-         - Para gastos que SÍ se alinean con actividades:
-           a) Asígnalos a la actividad más apropiada
-           b) Calcula OpEx, CapEx y métricas por actividad
-           c) Evalúa sostenibilidad según taxonomía UE
-         - Para gastos que NO se alinean con ninguna actividad:
-           a) Repórtalos en un array separado "unassignedExpenses"
-           b) Explica por qué no se alinean
-           c) Sugiere qué tipo de actividad económica necesitarían
-
-      3. **CÁLCULOS FINANCIEROS POR ACTIVIDAD** (solo para gastos alineados):
-         - OpEx (Gastos Operativos): Gastos recurrentes relacionados con la actividad
-         - CapEx (Gastos de Capital): Inversiones relacionadas con la actividad
-         - Turnover (Facturación estimada): (OpEx + CapEx) * 2.5 como estimación sectorial
-         - Si una actividad no tiene gastos alineados, todos sus valores serán 0
-
-      4. **INDICADORES DNSH** (Do Not Significant Harm) como porcentajes 0-100:
-         - Calcula solo basado en los gastos realmente asignados a cada actividad
-         - Si no hay gastos asignados, todos los indicadores serán 0
-
-      5. **RECOMENDACIONES INTELIGENTES**:
-         - Para actividades con gastos: recomienda mejoras de sostenibilidad
-         - Para actividades sin gastos: sugiere qué tipos de gastos deberían tener
-         - Para gastos no alineados: sugiere actividades económicas faltantes
-
-      FORMATO JSON REQUERIDO:
-      {
-        "activitiesResults": [
-          {
-            "activityId": "id_de_la_actividad",
-            "activityName": "nombre_completo_actividad", 
-            "activityCode": "codigo_nace_si_disponible",
-            "sectorName": "sector_economico",
-            "opex": numero_o_0,
-            "capex": numero_o_0,
-            "turnover": numero_estimado_o_0,
-            "dnshIndicators": {
-              "climateChangeMitigation": porcentaje_0_100,
-              "climateChangeAdaptation": porcentaje_0_100,
-              "circularEconomy": porcentaje_0_100,
-              "water": porcentaje_0_100,
-              "pollution": porcentaje_0_100,
-              "biodiversity": porcentaje_0_100
-            },
-            "sustainableExpenses": [gastos_sostenibles_asignados],
-            "nonSustainableExpenses": [gastos_no_sostenibles_asignados],
-            "sustainableTotal": suma_gastos_sostenibles,
-            "nonSustainableTotal": suma_gastos_no_sostenibles,
-            "sustainablePercentage": porcentaje_sostenibilidad,
-            "recommendations": ["recomendaciones_especificas_para_esta_actividad"]
-          }
-        ],
-        "unassignedExpenses": [
-          {
-            "id": "id_del_gasto",
-            "description": "descripcion_gasto",
-            "amount": monto_numerico,
-            "currency": "moneda",
-            "reason": "explicacion_por_que_no_se_alinea",
-            "suggestedActivity": "tipo_de_actividad_economica_que_necesitaria"
-          }
-        ],
-        "summary": {
-          "totalActivities": numero_actividades_configuradas,
-          "totalExpensesAnalyzed": total_gastos_input,
-          "assignedExpenses": numero_gastos_asignados,
-          "unassignedExpenses": numero_gastos_no_asignados,
-          "totalAmountAnalyzed": suma_total_gastos_input,
-          "assignedAmount": suma_gastos_asignados,
-          "unassignedAmount": suma_gastos_no_asignados,
-          "overallSustainablePercentage": porcentaje_global_solo_gastos_asignados
-        },
-        "recommendations": {
-          "forActivities": ["recomendaciones_para_actividades_actuales"],
-          "forUnassignedExpenses": ["que_hacer_con_gastos_no_alineados"],
-          "suggestedNewActivities": ["actividades_economicas_que_deberian_agregar"]
-        }
-      }
-
-      REGLAS CRÍTICAS:
-      - Responde ÚNICAMENTE con JSON válido
-      - NO incluyas texto explicativo fuera del JSON
-      - NO fuerces asignaciones que no tengan sentido
-      - Es mejor reportar gastos como no alineados que hacer asignaciones forzadas incorrectas
-      - La suma de assignedAmount + unassignedAmount = totalAmountAnalyzed
-      - Sé honesto: si los gastos no encajan, repórtalos como unassigned
-    `;
-  }
-
-  /**
-   * Construye las instrucciones del sistema para análisis por actividades
-   */
-  private buildActivitiesSystemInstruction(): string {
-    return `Eres un experto en finanzas sostenibles, taxonomía verde de la UE y análisis empresarial por actividades económicas.
-    Tu especialidad es analizar gastos corporativos y relacionarlos con actividades económicas específicas según la taxonomía UE.
-    Debes proporcionar análisis detallados por actividad, incluyendo métricas financieras (OpEx, CapEx, Turnover) y 
-    indicadores DNSH (Do Not Significant Harm) como porcentajes precisos.
-    Siempre respondes con JSON estructurado y datos cuantitativos específicos.`;
-  }
+  // ...existing code...
 
   /**
    * Procesa y valida el resultado del análisis por actividades

@@ -9,11 +9,15 @@ import {
   Report,
   SyncLog,
   SustainabilityAnalysisResult,
+  TaxonomySyncLog,
+  Organization,
+  OrganizationTaxonomy,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
 import { CompanyProfile } from "./company-profiles/entities/company-profile.entity";
 import { InvestorInteraction } from "./investor-interactions/entities/investor-interaction.entity";
 import { AppController } from "./app.controller";
+import { AppInitService } from "./app-init.service";
 import { AuthModule } from "./auth/auth.module";
 import { UsersModule } from "./users/users.module";
 import { ExpensesModule } from "./expenses/expenses.module";
@@ -82,14 +86,15 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
                 SyncLog,
                 TaxonomySector,
                 TaxonomyActivity,
+                TaxonomySyncLog,
                 SustainabilityAnalysisResult,
                 AiCache,
                 CompanyProfile,
                 InvestorInteraction,
+                Organization,
+                OrganizationTaxonomy,
               ],
-              synchronize:
-                configService.get<string>("ENABLE_DB_SYNC") === "true" ||
-                configService.get<string>("NODE_ENV") === "development",
+              synchronize: false, // Deshabilitado - usar solo migraciones
               logging: configService.get<string>("NODE_ENV") === "development",
             };
 
@@ -108,14 +113,15 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               SyncLog,
               TaxonomySector,
               TaxonomyActivity,
+              TaxonomySyncLog,
               SustainabilityAnalysisResult,
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              Organization,
+              OrganizationTaxonomy,
             ],
-            synchronize:
-              configService.get<string>("ENABLE_DB_SYNC") === "true" ||
-              configService.get<string>("NODE_ENV") === "development",
+            synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
           };
 
@@ -163,14 +169,15 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               SyncLog,
               TaxonomySector,
               TaxonomyActivity,
+              TaxonomySyncLog,
               SustainabilityAnalysisResult,
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              Organization,
+              OrganizationTaxonomy,
             ],
-            synchronize:
-              configService.get<string>("ENABLE_DB_SYNC") === "true" ||
-              configService.get<string>("NODE_ENV") === "development",
+            synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
           };
         }
@@ -205,6 +212,7 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    AppInitService,
   ],
 })
 export class AppModule {}

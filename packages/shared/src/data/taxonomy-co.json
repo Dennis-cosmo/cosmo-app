@@ -1,0 +1,373 @@
+{
+  "country": "CO",
+  "name": "Taxonomía Verde Colombia",
+  "version": "2022",
+  "sectors": [
+    {
+      "id": "D",
+      "name": "Suministro de electricidad, gas, vapor, y aire acondicionado",
+      "description": "Energía"
+    },
+    {
+      "id": "F",
+      "name": "Construcción",
+      "description": "Construcción"
+    },
+    {
+      "id": "E",
+      "name": "Distribución de agua; evacuación y tratamiento de aguas residuales, gestión de desechos y actividades de saneamiento ambiental",
+      "description": "Gestión de residuos y captura de emisiones / Agua"
+    },
+    {
+      "id": "H",
+      "name": "Transporte y almacenamiento",
+      "description": "Transporte"
+    },
+    {
+      "id": "J",
+      "name": "Información y comunicaciones",
+      "description": "TIC"
+    },
+    {
+      "id": "C",
+      "name": "Industrias manufactureras",
+      "description": "Manufactura"
+    },
+    {
+      "id": "A",
+      "name": "Agricultura, ganadería, caza, silvicultura y\n pesca",
+      "description": "Uso del suelo"
+    }
+  ],
+  "activities": [
+    {
+      "id": "EGE1",
+      "name": "Generación de electricidad a partir de energía solar fotovoltaica",
+      "description": "Generación de electricidad a partir de energía solar fotovoltaica",
+      "sectorId": "D",
+      "ciiu": "3511"
+    },
+    {
+      "id": "EGE2",
+      "name": "Generación de electricidad a partir de energía solar concentrada",
+      "description": "Generación de electricidad a partir de energía solar concentrada",
+      "sectorId": "D",
+      "ciiu": "3511"
+    },
+    {
+      "id": "EGE3",
+      "name": "Generación de electricidad a partir de energía eólica",
+      "description": "Generación de electricidad a partir de energía eólica",
+      "sectorId": "D",
+      "ciiu": "3511"
+    },
+    {
+      "id": "EGE4",
+      "name": "Generación de electricidad a partir de energía oceánica",
+      "description": "Generación de electricidad a partir de energía oceánica",
+      "sectorId": "D",
+      "ciiu": "3511"
+    },
+    {
+      "id": "EGE5",
+      "name": "Generación de electricidad a partir de energía hidroeléctrica",
+      "description": "Generación de electricidad a partir de energía hidroeléctrica",
+      "sectorId": "D",
+      "ciiu": "3511"
+    },
+    {
+      "id": "EGE6",
+      "name": "Generación de electricidad a partir de energía geotérmica",
+      "description": "Generación de electricidad a partir de energía geotérmica",
+      "sectorId": "D",
+      "ciiu": "3511"
+    },
+    {
+      "id": "EGE7",
+      "name": "Generación de electricidad a partir de biomasa, biocombustibles y biogás",
+      "description": "Generación de electricidad a partir de biomasa, biocombustibles y biogás",
+      "sectorId": "D",
+      "ciiu": "3511"
+    },
+    {
+      "id": "EP8",
+      "name": "Producción de Hidrógeno bajo en carbono",
+      "description": "Producción de Hidrógeno bajo en carbono",
+      "sectorId": "D",
+      "ciiu": "3510"
+    },
+    {
+      "id": "ETD9",
+      "name": "Transmisión y distribución de electricidad de fuentes renovables",
+      "description": "Transmisión y distribución de electricidad de fuentes renovables",
+      "sectorId": "D",
+      "ciiu": "3512"
+    },
+    {
+      "id": "EA10",
+      "name": "Almacenamiento de electricidad",
+      "description": "Almacenamiento de electricidad",
+      "sectorId": "D",
+      "ciiu": "No disponible"
+    },
+    {
+      "id": "EA11",
+      "name": "Almacenamiento de energía térmica",
+      "description": "Almacenamiento de energía térmica",
+      "sectorId": "D",
+      "ciiu": "No disponible"
+    },
+    {
+      "id": "EA12",
+      "name": "Almacenamiento de hidrógeno bajo en carbono",
+      "description": "Almacenamiento de hidrógeno bajo en carbono",
+      "sectorId": "D",
+      "ciiu": "No disponible"
+    },
+    {
+      "id": "EM13",
+      "name": "Manufactura de biomasa, biocombustibles y biogás",
+      "description": "Manufactura de biomasa, biocombustibles y biogás",
+      "sectorId": "D",
+      "ciiu": "2029, 3830"
+    },
+    {
+      "id": "EC14",
+      "name": "Cogeneración de calor/frío y energía a partir de energía solar concentrada",
+      "description": "Cogeneración de calor/frío y energía a partir de energía solar concentrada",
+      "sectorId": "D",
+      "ciiu": "3511, 3530"
+    },
+    {
+      "id": "EC15",
+      "name": "Cogeneración de calor/frío y energía a partir de energía geotérmica",
+      "description": "Cogeneración de calor/frío y energía a partir de energía geotérmica",
+      "sectorId": "D",
+      "ciiu": "3511, 3530"
+    },
+    {
+      "id": "EC16",
+      "name": "Cogeneración de calor/frío y energía a partir de biomasa, biocombustibles y biogás",
+      "description": "Cogeneración de calor/frío y energía a partir de biomasa, biocombustibles y biogás",
+      "sectorId": "D",
+      "ciiu": "3511, 3530"
+    },
+    {
+      "id": "EP17",
+      "name": "Producción de calor/frío y energía usando calor residual",
+      "description": "Producción de calor/frío y energía usando calor residual",
+      "sectorId": "D",
+      "ciiu": "3511, 3530"
+    },
+    {
+      "id": "EDT18",
+      "name": "Distritos térmicos",
+      "description": "Distritos térmicos",
+      "sectorId": "D",
+      "ciiu": "3530"
+    },
+    {
+      "id": "C1",
+      "name": "Construcción de nuevos edificios",
+      "description": "Construcción de nuevos edificios",
+      "sectorId": "F",
+      "ciiu": "4111"
+    },
+    {
+      "id": "C2",
+      "name": "Renovación de edificios",
+      "description": "Renovación de edificios",
+      "sectorId": "F",
+      "ciiu": "4111"
+    },
+    {
+      "id": "C3",
+      "name": "Adquisición y propiedad de edificios",
+      "description": "Adquisición y propiedad de edificios",
+      "sectorId": "F",
+      "ciiu": "4111"
+    },
+    {
+      "id": "RC1",
+      "name": "Tratamiento de lodos de aguas residuales",
+      "description": "Tratamiento de lodos de aguas residuales",
+      "sectorId": "E",
+      "ciiu": "3700"
+    },
+    {
+      "id": "RC2",
+      "name": "Recolección y transporte separado de residuos no peligrosos en la fracción segregada en origen",
+      "description": "Recolección y transporte separado de residuos no peligrosos en la fracción segregada en origen",
+      "sectorId": "E",
+      "ciiu": "3811"
+    },
+    {
+      "id": "RC3",
+      "name": "Digestión anaerobia de residuos orgánicos con captura o uso de metano",
+      "description": "Digestión anaerobia de residuos orgánicos con captura o uso de metano",
+      "sectorId": "E",
+      "ciiu": "3821"
+    },
+    {
+      "id": "RC4",
+      "name": "Compostaje de residuos orgánicos",
+      "description": "Compostaje de residuos orgánicos",
+      "sectorId": "E",
+      "ciiu": "3821"
+    },
+    {
+      "id": "RC5",
+      "name": "Aprovechamiento de material de residuos no peligrosos",
+      "description": "Aprovechamiento de material de residuos no peligrosos",
+      "sectorId": "E",
+      "ciiu": "3830"
+    },
+    {
+      "id": "RC6",
+      "name": "Producción de energía a partir de fracciones de residuos no reciclables (tratamientos térmicos)",
+      "description": "Producción de energía a partir de fracciones de residuos no reciclables (tratamientos térmicos)",
+      "sectorId": "E",
+      "ciiu": "3511"
+    },
+    {
+      "id": "RC7",
+      "name": "Captura y utilización de gas de relleno sanitario",
+      "description": "Captura y utilización de gas de relleno sanitario",
+      "sectorId": "E",
+      "ciiu": "3821"
+    },
+    {
+      "id": "RC8",
+      "name": "Captura artificial, transporte y almacenamiento/uso de GEI",
+      "description": "Captura artificial, transporte y almacenamiento/uso de GEI",
+      "sectorId": "E",
+      "ciiu": "4930"
+    },
+    {
+      "id": "A1",
+      "name": "Sistemas de acueducto",
+      "description": "Sistemas de acueducto",
+      "sectorId": "E",
+      "ciiu": "3600"
+    },
+    {
+      "id": "A2",
+      "name": "Sistemas de alcantarillado sanitario y combinados",
+      "description": "Sistemas de alcantarillado sanitario y combinados",
+      "sectorId": "E",
+      "ciiu": "3700"
+    },
+    {
+      "id": "A3",
+      "name": "Sistemas de tratamiento de aguas residuales",
+      "description": "Sistemas de tratamiento de aguas residuales",
+      "sectorId": "E",
+      "ciiu": "3700"
+    },
+    {
+      "id": "A4",
+      "name": "Inversiones para el uso eficiente del agua",
+      "description": "Inversiones para el uso eficiente del agua",
+      "sectorId": "E",
+      "ciiu": "3600"
+    },
+    {
+      "id": "T1",
+      "name": "Transporte público urbano",
+      "description": "Transporte público urbano",
+      "sectorId": "H",
+      "ciiu": "4911, 4921, 5021"
+    },
+    {
+      "id": "T2",
+      "name": "Micromovilidad",
+      "description": "Micromovilidad",
+      "sectorId": "H",
+      "ciiu": "4921"
+    },
+    {
+      "id": "T3",
+      "name": "Infraestructura para el transporte",
+      "description": "Infraestructura para el transporte",
+      "sectorId": "H",
+      "ciiu": "4210, 4290"
+    },
+    {
+      "id": "T4",
+      "name": "Transporte interurbano (carga y pasajeros)",
+      "description": "Transporte interurbano (carga y pasajeros)",
+      "sectorId": "H",
+      "ciiu": "4911, 4912, 4921, 4922, 4923"
+    },
+    {
+      "id": "T5",
+      "name": "Transporte de servicio particular",
+      "description": "Transporte de servicio particular",
+      "sectorId": "H",
+      "ciiu": "4921"
+    },
+    {
+      "id": "TIC1",
+      "name": "Procesamiento de datos, hosting y actividades relacionadas",
+      "description": "Procesamiento de datos, hosting y actividades relacionadas",
+      "sectorId": "J",
+      "ciiu": "6311"
+    },
+    {
+      "id": "TIC2",
+      "name": "Soluciones para la reducción de GEI basadas en datos",
+      "description": "Soluciones para la reducción de GEI basadas en datos",
+      "sectorId": "J",
+      "ciiu": "6201"
+    },
+    {
+      "id": "M1",
+      "name": "Manufactura para tecnologías bajas en carbono",
+      "description": "Manufactura para tecnologías bajas en carbono",
+      "sectorId": "C",
+      "ciiu": "22, 25, 26, 27 y 28"
+    },
+    {
+      "id": "M2",
+      "name": "Componentes para la fabricación de cemento",
+      "description": "Componentes para la fabricación de cemento",
+      "sectorId": "C",
+      "ciiu": "2394"
+    },
+    {
+      "id": "M3",
+      "name": "Componentes para la fabricación de aluminio",
+      "description": "Componentes para la fabricación de aluminio",
+      "sectorId": "C",
+      "ciiu": "2420"
+    },
+    {
+      "id": "M4",
+      "name": "Componentes para la fabricación de hierro y acero",
+      "description": "Componentes para la fabricación de hierro y acero",
+      "sectorId": "C",
+      "ciiu": "2410"
+    },
+    {
+      "id": "M5",
+      "name": "Componentes para la fabricación de cloro",
+      "description": "Componentes para la fabricación de cloro",
+      "sectorId": "C",
+      "ciiu": "2011"
+    },
+    {
+      "id": "M6",
+      "name": "Componentes para la fabricación de productos químicos de base orgánica",
+      "description": "Componentes para la fabricación de productos químicos de base orgánica",
+      "sectorId": "C",
+      "ciiu": "2011"
+    },
+    {
+      "id": "M7",
+      "name": "Componentes involucrados en la fabricación de plásticos en forma primaria",
+      "description": "Componentes involucrados en la fabricación de plásticos en forma primaria",
+      "sectorId": "C",
+      "ciiu": "2013"
+    }
+  ]
+}

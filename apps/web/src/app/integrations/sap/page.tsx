@@ -1,14 +1,23 @@
-import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../../lib/auth";
+"use client";
+
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTranslation } from "../../../hooks/useTranslation";
+import { useEffect } from "react";
 
-export default async function SAPIntegrationPage() {
-  const session = await getServerSession(authOptions);
+export default function SAPIntegrationPage() {
+  const { data: session, status: sessionStatus } = useSession();
+  const router = useRouter();
+  const { t } = useTranslation();
 
-  if (!session) {
-    redirect("/auth/login");
-  }
+  useEffect(() => {
+    if (sessionStatus === "loading") return;
+
+    if (!session) {
+      router.push("/auth/login");
+    }
+  }, [session, sessionStatus, router]);
 
   return (
     <main className="py-6 px-4 sm:px-6 lg:px-8 bg-black text-white min-h-screen">
@@ -33,7 +42,7 @@ export default async function SAPIntegrationPage() {
                 d="M10 19l-7-7m0 0l7-7m-7 7h18"
               />
             </svg>
-            Back to Integrations
+            {t("integrations.sap.back_to_integrations")}
           </Link>
         </div>
 
@@ -46,11 +55,10 @@ export default async function SAPIntegrationPage() {
               </div>
               <div className="ml-4">
                 <h2 className="text-2xl font-bold text-white">
-                  SAP Integration
+                  {t("integrations.sap.page.title")}
                 </h2>
                 <p className="mt-1 text-sm text-gray-400">
-                  Connect with your SAP system to automatically import expense
-                  data.
+                  {t("integrations.sap.page.subtitle")}
                 </p>
               </div>
             </div>
@@ -61,10 +69,10 @@ export default async function SAPIntegrationPage() {
         <div className="bg-cosmo-800 shadow overflow-hidden sm:rounded-lg mb-8 border border-cosmo-700">
           <div className="px-4 py-5 sm:px-6 border-b border-cosmo-700">
             <h3 className="text-lg leading-6 font-medium text-white">
-              Configuration Steps
+              {t("integrations.sap.page.steps.title")}
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-400">
-              Follow these steps to connect your SAP system with our platform.
+              {t("integrations.sap.page.steps.subtitle")}
             </p>
           </div>
           <div className="px-4 py-5 sm:p-6">
@@ -94,10 +102,10 @@ export default async function SAPIntegrationPage() {
                     </span>
                     <div className="ml-4 min-w-0">
                       <h4 className="text-lg font-medium text-white">
-                        Prerequisites
+                        {t("integrations.sap.page.steps.prerequisites.title")}
                       </h4>
                       <p className="mt-1 text-sm text-gray-400">
-                        Before starting, make sure you have:
+                        {t("integrations.sap.page.steps.prerequisites.description")}
                       </p>
                       <ul className="mt-2 text-sm text-gray-400 list-disc pl-5 space-y-1">
                         <li>Administrator access to your SAP system</li>

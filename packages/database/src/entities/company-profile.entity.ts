@@ -5,10 +5,11 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
+  OneToOne,
   JoinColumn,
   Index,
 } from "typeorm";
-import { User } from "./user.entity";
+import { Organization } from "./organization.entity";
 
 export enum ProfileVisibilityStatus {
   PRIVATE = "private",
@@ -33,9 +34,14 @@ export class CompanyProfile {
   @Index()
   userId!: string;
 
-  @ManyToOne(() => User)
+  @ManyToOne("User")
   @JoinColumn({ name: "user_id" })
-  user!: User;
+  user!: any;
+
+  // Relación con organización
+  @OneToOne(() => Organization, { nullable: true })
+  @JoinColumn({ name: "organization_id" })
+  organization?: Organization;
 
   // Estado de visibilidad
   @Column({

@@ -109,7 +109,6 @@ export const createRegisterSchema = (
         companyLegalName: z.string().optional(),
         taxId: z.string().optional(),
         companySize: z.string().optional(),
-        industry: z.string().optional(),
         website: z
           .string()
           .refine(
@@ -118,9 +117,9 @@ export const createRegisterSchema = (
           )
           .optional()
           .or(z.literal("")),
-        address: z.string().optional(),
 
-        // Taxonomía EU (opcional para empresas)
+        // Taxonomía multi-país (opcional para empresas)
+        selectedTaxonomyCountries: z.array(z.string()).optional(),
         euTaxonomySectorIds: z.array(z.number()).optional(),
         euTaxonomySectorNames: z.array(z.string()).optional(),
         euTaxonomyActivities: z
@@ -133,7 +132,6 @@ export const createRegisterSchema = (
               naceCodes: z.array(z.string()).optional(),
             })
           )
-          .max(3, "Solo puedes seleccionar hasta 3 actividades")
           .optional(),
 
         // Información de sostenibilidad (opcional para empresas)
@@ -265,7 +263,6 @@ export const createRegisterSchema = (
       companySize: z.string().optional(),
       industry: z.string().optional(),
       website: z.string().optional(),
-      address: z.string().optional(),
       euTaxonomySectorIds: z.array(z.number()).optional(),
       euTaxonomySectorNames: z.array(z.string()).optional(),
       euTaxonomyActivities: z.array(z.any()).optional(),

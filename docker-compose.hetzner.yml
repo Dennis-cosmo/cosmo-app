@@ -1,0 +1,192 @@
+services:
+  # Reverse Proxy - Nginx con SSL
+  nginx:
+    container_name: ${COMPOSE_PROJECT_NAME}-nginx
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.hetzner.ssl.conf:/etc/nginx/nginx.conf
+      # CAMBIO: Usar volúmenes externos para SSL y logs
+      - /mnt/hetzner-volume/ssl:/etc/ssl/certs
+      - /mnt/hetzner-volume/nginx/logs:/var/log/nginx
+      - /mnt/hetzner-volume/nginx/cache:/var/cache/nginx
+    depends_on:
+      - web
+      - api
+    restart: always
+    networks:
+      - cosmo-network
+    labels:
+      - "gdpr.service=proxy"
+      - "gdpr.data-location=EU"
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend - Next.js
+  web:
+    container_name: ${COMPOSE_PROJECT_NAME}-web
+    build:
+      context: .
+      dockerfile: ./docker/web.Dockerfile
+      args:
+        - NODE_ENV=production
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+        - NEXTAUTH_URL=${NEXTAUTH_URL}
+        - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}
+        - QUICKBOOKS_CLIENT_SECRET=${QUICKBOOKS_CLIENT_SECRET}
+        - QUICKBOOKS_REDIRECT_URI=${QUICKBOOKS_REDIRECT_URI}
+    env_file:
+      - .env
+    environment:
+      # Core Next.js
+      - NODE_ENV=${NODE_ENV}
+      - PORT=3000
+      - NEXTAUTH_URL=${NEXTAUTH_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+      - API_INTERNAL_URL=http://api:4000
+
+      # GDPR Compliance
+      - GDPR_ENABLED=${GDPR_ENABLED}
+      - DATA_PROCESSING_REGION=${DATA_PROCESSING_REGION}
+      - COOKIE_CONSENT_REQUIRED=${COOKIE_CONSENT_REQUIRED}
+
+      # QuickBooks Production
+      - QUICKBOOKS_CLIENT_ID=${QUICKBOOKS_CLIENT_ID}
+      - QUICKBOOKS_CLIENT_SECRET=${QUICKBOOKS_CLIENT_SECRET}
+      - QUICKBOOKS_REDIRECT_URI=${QUICKBOOKS_REDIRECT_URI}
+      - QUICKBOOKS_ENVIRONMENT=${QUICKBOOKS_ENVIRONMENT}
+
+      # Domain
+      - DOMAIN=${DOMAIN}
+    depends_on:
+      - api
+    restart: always
+    networks:
+      - cosmo-network
+    expose:
+      - "3000"
+    volumes: []
+    # NO volumes for web - rebuilds completely each deployment
+    labels:
+      - "gdpr.service=frontend"
+      - "gdpr.cookies=session-only"
+      - "gdpr.data-location=EU"
+
+  # Backend API - NestJS
+  api:
+    container_name: ${COMPOSE_PROJECT_NAME}-api
+    build:
+      context: .
+      dockerfile: ./docker/api.Dockerfile
+      args:
+        - NODE_ENV=production
+    env_file:
+      - .env
+    environment:
+      # Core API
+      - NODE_ENV=${NODE_ENV}
+      - PORT=${PORT}
+      - FRONTEND_URL=${FRONTEND_URL}
+
+      # Database
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_DB=${DATABASE_DB}
+
+      # Redis
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+
+      # Authentication
+      - JWT_SECRET=${JWT_SECRET}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+
+      # AI Services
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - DEEPSEEK_MODEL=${DEEPSEEK_MODEL}
+      - DEFAULT_AI_PROVIDER=${DEFAULT_AI_PROVIDER}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+
+      # Rate Limiting
+      - THROTTLE_TTL=${THROTTLE_TTL}
+      - THROTTLE_LIMIT=${THROTTLE_LIMIT}
+
+      # GDPR Compliance
+      - GDPR_ENABLED=${GDPR_ENABLED}
+      - DATA_PROCESSING_REGION=${DATA_PROCESSING_REGION}
+      - DATA_RETENTION_DAYS=${DATA_RETENTION_DAYS}
+      - LOG_RETENTION_DAYS=${LOG_RETENTION_DAYS}
+
+      # Monitoring
+      - LOG_LEVEL=${LOG_LEVEL}
+      - ENABLE_LOGGING=${ENABLE_LOGGING}
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: always
+    networks:
+      - cosmo-network
+    expose:
+      - "4000"
+    volumes: []
+    # NO volumes for api - rebuilds completely each deployment
+    labels:
+      - "gdpr.service=api"
+      - "gdpr.data-processing=EU-only"
+      - "gdpr.data-location=EU"
+
+  # Redis Cache - GDPR Compliant
+  redis:
+    container_name: ${COMPOSE_PROJECT_NAME}-redis
+    image: redis:7-alpine
+    command: >
+      redis-server 
+      --appendonly yes 
+      --requirepass ${REDIS_PASSWORD}
+      --maxmemory-policy allkeys-lru
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    volumes:
+      # CAMBIO: Usar volumen externo para persistencia
+      - /mnt/hetzner-volume/redis:/data
+      - /mnt/hetzner-volume/redis-logs:/var/log/redis
+    restart: always
+    networks:
+      - cosmo-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    expose:
+      - "6379"
+    labels:
+      - "gdpr.service=cache"
+      - "gdpr.session-storage=EU"
+      - "gdpr.data-location=EU"
+
+volumes:
+  # Los volúmenes se manejan externamente en /mnt/hetzner-volume/
+  # Solo se mantienen datos de redis (postgres ahora en AWS RDS)
+  {} # Necesario para sintaxis válida cuando no hay volúmenes definidos
+
+networks:
+  cosmo-network:
+    driver: bridge
+    labels:
+      - "gdpr.network=EU"
+      - "gdpr.isolation=production"

@@ -22,10 +22,16 @@ const languages = {
     locale: "en-US",
     shortName: "EN",
   },
+  de: {
+    name: "Deutsch",
+    code: "DE",
+    locale: "de-DE",
+    shortName: "DE",
+  },
 } as const;
 
 interface LanguageSelectorProps {
-  className?: string;
+  className?: string; 
   compact?: boolean;
   showIcon?: boolean;
   position?: "left" | "right";

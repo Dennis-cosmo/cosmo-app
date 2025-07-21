@@ -46,7 +46,14 @@
     "docker:dev:hot": "chmod +x scripts/docker-dev-hot.sh && ./scripts/docker-dev-hot.sh",
     "dev:docker": "docker-compose -f docker-compose.dev.yml up --build",
     "dev:docker:clean": "docker-compose -f docker-compose.dev.yml down -v && docker system prune -af",
-    "dev:docker:rebuild": "docker-compose -f docker-compose.dev.yml down -v && docker-compose -f docker-compose.dev.yml up --build --force-recreate"
+    "dev:docker:rebuild": "docker-compose -f docker-compose.dev.yml down -v && docker-compose -f docker-compose.dev.yml up --build --force-recreate",
+    "db:build": "cd packages/database && yarn build",
+    "db:migrate": "cd packages/database && yarn db:migrate",
+    "db:generate": "cd packages/database && yarn db:generate",
+    "db:revert": "cd packages/database && yarn db:revert",
+    "db:show": "cd packages/database && yarn db:show",
+    "db:create": "cd packages/database && yarn migration:create",
+    "db:setup": "yarn db:build && yarn db:migrate"
   },
   "devDependencies": {
     "@babel/plugin-proposal-class-properties": "^7.18.6",

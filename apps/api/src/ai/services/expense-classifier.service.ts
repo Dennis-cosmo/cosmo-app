@@ -3,6 +3,7 @@ import { AiService } from "./ai.service";
 import { AiCacheService } from "./ai-cache.service";
 import { TaxonomyClassificationResponse } from "../interfaces/ai-response.interface";
 import { ExpenseClassificationRequest } from "../interfaces/ai-request.interface";
+import { AI_PROMPTS, AI_SYSTEM_INSTRUCTIONS } from "@cosmo/shared";
 
 @Injectable()
 export class ExpenseClassifierService {
@@ -26,7 +27,7 @@ export class ExpenseClassifierService {
       const cachedResult =
         await this.aiCacheService.getCachedResult<TaxonomyClassificationResponse>(
           request.expense,
-          this.buildExpensePrompt()
+          AI_PROMPTS.EXPENSE_CLASSIFICATION
         );
 
       if (cachedResult) {
@@ -37,14 +38,10 @@ export class ExpenseClassifierService {
       }
 
       // Construir el prompt específico para clasificación de taxonomía verde
-      const prompt = this.buildExpensePrompt();
+      const prompt = AI_PROMPTS.EXPENSE_CLASSIFICATION;
 
       // Sistema de instrucciones específico para análisis de taxonomía
-      const systemInstruction = `Eres un experto en finanzas sostenibles y taxonomía verde de la UE. 
-        Tu tarea es analizar gastos financieros y clasificarlos según los criterios de la taxonomía verde de la UE.
-        Debes determinar si un gasto contribuye a objetivos ambientales como mitigación del cambio climático,
-        adaptación al cambio climático, uso sostenible del agua, economía circular, prevención de la contaminación,
-        o protección de la biodiversidad. Proporciona siempre un resultado estructurado con explicaciones claras.`;
+      const systemInstruction = AI_SYSTEM_INSTRUCTIONS.CLASSIFICATION_EXPERT;
 
       // Procesar con IA
       const result = await this.aiService.processWithAI<
@@ -122,41 +119,5 @@ export class ExpenseClassifierService {
     }
 
     return results;
-  }
-
-  /**
-   * Construye el prompt para análisis de taxonomía verde
-   */
-  private buildExpensePrompt(): string {
-    return `
-      Analiza el siguiente gasto financiero y determina si cumple con los criterios de la taxonomía verde de la Unión Europea.
-      
-      Instrucciones específicas:
-      1. Determina si el gasto contribuye a alguno de los siguientes objetivos ambientales:
-         - Mitigación del cambio climático
-         - Adaptación al cambio climático
-         - Uso sostenible y protección del agua
-         - Transición a una economía circular
-         - Prevención y control de la contaminación
-         - Protección y restauración de la biodiversidad y los ecosistemas
-      
-      2. Evalúa si el gasto cumple el principio de "no causar daño significativo" (DNSH) a los otros objetivos.
-      
-      3. Proporciona una explicación clara de la clasificación con referencias específicas a:
-         - Categoría de taxonomía aplicable
-         - Código de taxonomía si puedes identificarlo
-         - Razones para la clasificación
-      
-      4. Ofrece un puntaje de confianza entre 0 y 1, donde:
-         - 0.9-1.0: Muy alta confianza en la clasificación
-         - 0.7-0.9: Alta confianza
-         - 0.5-0.7: Confianza moderada
-         - 0.3-0.5: Baja confianza
-         - 0.0-0.3: Muy baja confianza / datos insuficientes
-      
-      5. Si el gasto NO es verde, sugiere alternativas más sostenibles.
-      
-      Proporciona tu análisis en formato JSON estructurado.
-    `;
   }
 }

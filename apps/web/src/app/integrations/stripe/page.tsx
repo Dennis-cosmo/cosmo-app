@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { useTranslation } from "../../../hooks/useTranslation";
 
 export default function StripeIntegrationPage() {
+  const { t } = useTranslation();
   return (
     <main className="py-6 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-deep-space min-h-screen">
       <div className="max-w-4xl mx-auto">
@@ -23,17 +25,16 @@ export default function StripeIntegrationPage() {
                 d="M15 19l-7-7 7-7"
               />
             </svg>
-            Volver a Integraciones
+            {t("integrations.stripe.back_to_integrations")}
           </Link>
           <div className="flex items-center">
             <span className="text-4xl mr-4">💳</span>
             <div>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Stripe Integration
+                {t("integrations.stripe.title")}
               </h1>
               <p className="text-gray-500 dark:text-gray-400">
-                Conecta tu cuenta de Stripe para analizar transacciones y
-                generar reportes ESG
+                {t("integrations.stripe.subtitle")}
               </p>
             </div>
           </div>
@@ -57,12 +58,11 @@ export default function StripeIntegrationPage() {
             </div>
             <div className="ml-3">
               <h3 className="text-sm font-medium text-blue-800 dark:text-blue-300">
-                Integración de Pagos
+                {t("integrations.stripe.status.title")}
               </h3>
               <div className="mt-2 text-sm text-blue-700 dark:text-blue-200">
                 <p>
-                  Analiza el impacto ambiental de tus transacciones de pago y
-                  mejora tu puntuación ESG.
+                  {t("integrations.stripe.status.description")}
                 </p>
               </div>
             </div>
@@ -73,31 +73,31 @@ export default function StripeIntegrationPage() {
         <div className="bg-black dark:bg-cosmo-800 shadow rounded-lg mb-8">
           <div className="px-4 py-5 sm:p-6">
             <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-              ¿Qué hace esta integración?
+              {t("integrations.stripe.details.title")}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">
-                  Datos de transacciones:
+                  {t("integrations.stripe.details.transaction_data.title")}
                 </h4>
                 <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                  <li>• Historial de pagos</li>
-                  <li>• Información de clientes</li>
-                  <li>• Categorías de productos/servicios</li>
-                  <li>• Montos y frecuencias</li>
-                  <li>• Métodos de pago</li>
+                  <li>• {t("integrations.stripe.details.transaction_data.items.0")}</li>
+                  <li>• {t("integrations.stripe.details.transaction_data.items.1")}</li>
+                  <li>• {t("integrations.stripe.details.transaction_data.items.2")}</li>
+                  <li>• {t("integrations.stripe.details.transaction_data.items.3")}</li>
+                  <li>• {t("integrations.stripe.details.transaction_data.items.4")}</li>
                 </ul>
               </div>
               <div>
                 <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">
-                  Análisis de sostenibilidad:
+                  {t("integrations.stripe.details.sustainability_analysis.title")}
                 </h4>
                 <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                  <li>• Huella de carbono por transacción</li>
-                  <li>• Impacto ambiental de productos vendidos</li>
-                  <li>• Métricas de consumo responsable</li>
-                  <li>• Tendencias de sostenibilidad de clientes</li>
-                  <li>• Reportes automáticos ESG</li>
+                  <li>• {t("integrations.stripe.details.sustainability_analysis.items.0")}</li>
+                  <li>• {t("integrations.stripe.details.sustainability_analysis.items.1")}</li>
+                  <li>• {t("integrations.stripe.details.sustainability_analysis.items.2")}</li>
+                  <li>• {t("integrations.stripe.details.sustainability_analysis.items.3")}</li>
+                  <li>• {t("integrations.stripe.details.sustainability_analysis.items.4")}</li>
                 </ul>
               </div>
             </div>

@@ -5,6 +5,7 @@ import { createContext, useContext, useState, useEffect } from "react";
 // Import translations directly
 import commonEs from "../locales/es/common.json";
 import commonEn from "../locales/en/common.json";
+import commonDe from "../locales/de/common.json";
 
 interface I18nContextType {
   currentLanguage: string;
@@ -32,6 +33,7 @@ export const useI18n = () => {
 const translations = {
   es: commonEs,
   en: commonEn,
+  de: commonDe,
 };
 
 // Get translation function for arrays
@@ -102,14 +104,14 @@ export function I18nProvider({ children }: I18nProviderProps) {
     // Only run on client side
     if (typeof window !== "undefined") {
       const savedLanguage = localStorage.getItem("cosmo-locale");
-      if (savedLanguage && (savedLanguage === "es" || savedLanguage === "en")) {
+      if (savedLanguage && (savedLanguage === "es" || savedLanguage === "en" || savedLanguage === "de")) {
         setCurrentLanguage(savedLanguage);
       }
     }
   }, []);
 
   const changeLanguage = (lng: string) => {
-    if (lng === "es" || lng === "en") {
+    if (lng === "es" || lng === "en" || lng === "de") {
       setCurrentLanguage(lng);
       if (typeof window !== "undefined") {
         localStorage.setItem("cosmo-locale", lng);

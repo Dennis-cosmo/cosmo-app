@@ -45,12 +45,13 @@ const authOptions: AuthOptions = {
       async authorize(credentials, _req) {
         console.log("Inicio de authorize en [...nextauth]/route.ts");
         console.log(`Intentando autenticar usuario: ${credentials?.email}`);
+
         const fullUrl = `${API_URL}/auth/login`;
         console.log(`URL completa para autenticación: ${fullUrl}`);
 
         try {
           console.log(
-            `Enviando credenciales a ${fullUrl}: email=${credentials?.email}, password=...`
+            `Enviando credenciales a ${fullUrl}: email=${credentials?.email}`
           );
           const res = await fetch(fullUrl, {
             method: "POST",

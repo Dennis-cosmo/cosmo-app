@@ -162,7 +162,7 @@ export class ExpensesService {
       })
     );
 
-    return results.filter((result): result is Expense => result !== null);
+    return results.filter((result: any): result is Expense => result !== null);
   }
 
   /**

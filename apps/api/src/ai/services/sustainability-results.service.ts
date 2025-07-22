@@ -264,52 +264,37 @@ export class SustainabilityResultsService {
         0
       );
 
-      // Calcular promedio de sostenibilidad y mejor score
-      let totalSustainableAmount = 0;
-      let totalAmount = 0;
+      // ✅ CALCULAR PROMEDIO REAL: promedio de porcentajes individuales de cada análisis
       let allActivities: any[] = [];
       let bestSustainabilityScore = 0;
+      let validScores: number[] = [];
 
       analyses.forEach((analysis) => {
+        // 1. Recolectar todas las actividades para encontrar la más sostenible
         if (
           analysis.activitiesAnalysis &&
           Array.isArray(analysis.activitiesAnalysis)
         ) {
-          let analysisSustainableAmount = 0;
-          let analysisTotalAmount = 0;
+          allActivities.push(...analysis.activitiesAnalysis);
+        }
 
-          analysis.activitiesAnalysis.forEach((activity: any) => {
-            if (
-              activity.sustainableTotal !== undefined &&
-              activity.nonSustainableTotal !== undefined
-            ) {
-              const sustainable = Number(activity.sustainableTotal || 0);
-              const nonSustainable = Number(activity.nonSustainableTotal || 0);
-              const activityTotal = sustainable + nonSustainable;
-
-              analysisSustainableAmount += sustainable;
-              analysisTotalAmount += activityTotal;
-
-              totalSustainableAmount += sustainable;
-              totalAmount += activityTotal;
-              allActivities.push(activity);
-            }
-          });
-
-          // Calcular el score de sostenibilidad para este análisis específico
-          if (analysisTotalAmount > 0) {
-            const analysisScore =
-              (analysisSustainableAmount / analysisTotalAmount) * 100;
-            bestSustainabilityScore = Math.max(
-              bestSustainabilityScore,
-              analysisScore
-            );
+        // 2. Usar el overallSustainabilityScore ya guardado en cada análisis
+        const analysisScore = (analysis as any).overallSustainabilityScore;
+        if (analysisScore !== null && analysisScore !== undefined) {
+          const score = Number(analysisScore);
+          if (!isNaN(score)) {
+            validScores.push(score);
+            bestSustainabilityScore = Math.max(bestSustainabilityScore, score);
           }
         }
       });
 
+      // PROMEDIO REAL: suma de porcentajes individuales / número de análisis
       const averageSustainabilityScore =
-        totalAmount > 0 ? (totalSustainableAmount / totalAmount) * 100 : 0;
+        validScores.length > 0
+          ? validScores.reduce((sum, score) => sum + score, 0) /
+            validScores.length
+          : 0;
 
       // Encontrar la actividad más sostenible
       let topSustainableActivity: string | null = null;
@@ -335,12 +320,14 @@ export class SustainabilityResultsService {
         topSustainableActivity,
       };
 
-      this.logger.debug(
-        `Calculadas estadísticas para usuario ${userId}: ${JSON.stringify({
-          ...stats,
-          latestAnalysisDate: stats.latestAnalysisDate?.toISOString(),
-        })}`
-      );
+      this.logger.debug(`✅ Estadísticas CORREGIDAS para usuario ${userId}:`, {
+        totalAnalyses: stats.totalAnalyses,
+        validScoresCount: validScores.length,
+        individualScores: validScores.map((s) => `${s.toFixed(1)}%`),
+        averageSustainabilityScore: `${stats.averageSustainabilityScore.toFixed(1)}%`,
+        bestScore: `${stats.bestScore.toFixed(1)}%`,
+        latestAnalysisDate: stats.latestAnalysisDate?.toISOString(),
+      });
 
       return stats;
     } catch (error: any) {

@@ -558,15 +558,22 @@ export class BatchAnalyzerService {
       }
     );
 
-    // Calcular score global de sostenibilidad
+    // Calcular score global de sostenibilidad CORREGIDO
+    // El porcentaje debe ser: gastos sostenibles / TODOS los gastos (no solo asignados)
+    const sustainableAmountFromActivities = finalActivitiesResults.reduce(
+      (sum, activity) => sum + activity.sustainableTotal,
+      0
+    );
+
     const overallSustainablePercentage =
-      assignedAmount > 0
-        ? (finalActivitiesResults.reduce(
-            (sum, activity) => sum + activity.sustainableTotal,
-            0
-          ) /
-            assignedAmount) *
-          100
+      totalAmountAnalyzed > 0
+        ? (sustainableAmountFromActivities / totalAmountAnalyzed) * 100
+        : 0;
+
+    // Calcular porcentaje de alineación (qué % de gastos están asignados a actividades)
+    const alignmentPercentage =
+      totalAmountAnalyzed > 0
+        ? (assignedAmount / totalAmountAnalyzed) * 100
         : 0;
 
     return {
@@ -582,6 +589,9 @@ export class BatchAnalyzerService {
         unassignedAmount: Math.round(unassignedAmount * 100) / 100,
         overallSustainablePercentage:
           Math.round(overallSustainablePercentage * 100) / 100,
+        alignmentPercentage: Math.round(alignmentPercentage * 100) / 100,
+        sustainableAmountFromActivities:
+          Math.round(sustainableAmountFromActivities * 100) / 100,
       },
       recommendations: {
         forActivities: Array.from(allRecommendations.forActivities),

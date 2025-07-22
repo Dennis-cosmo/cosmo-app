@@ -54,6 +54,8 @@ export interface ActivitiesAnalysisResult {
     assignedAmount?: number;
     unassignedAmount?: number;
     overallSustainablePercentage: number;
+    alignmentPercentage?: number; // Nuevo: % de gastos alineados a actividades
+    sustainableAmountFromActivities?: number; // Nuevo: monto sostenible solo de actividades
   };
   recommendations?: GeneralRecommendations;
   processingTimeMs?: number;
@@ -958,8 +960,10 @@ export const useSustainabilityAnalysisByActivities = () => {
             totalAmountAnalyzed: safeToNumber(
               latestAnalysis.totalAmountAnalyzed
             ),
-            overallSustainablePercentage:
-              calculateOverallSustainablePercentage(convertedActivities),
+            // CORREGIDO: Usar el valor del backend, no recalcular incorrectamente en frontend
+            overallSustainablePercentage: safeToNumber(
+              latestAnalysis.overallSustainablePercentage || 0
+            ),
           },
         };
 
@@ -1022,25 +1026,13 @@ export const useSustainabilityAnalysisByActivities = () => {
   }, [session?.accessToken]);
 
   /**
-   * Calcula el porcentaje de sostenibilidad general
+   * ❌ FUNCIÓN ELIMINADA: calculateOverallSustainablePercentage
+   *
+   * Esta función calculaba incorrectamente el porcentaje global usando solo gastos asignados a actividades,
+   * ignorando los gastos no asignados. Esto causaba porcentajes inflados (ej: 100% cuando debería ser 30%).
+   *
+   * CORRECCIÓN: Ahora usamos directamente el valor del backend que incluye TODOS los gastos en el cálculo.
    */
-  const calculateOverallSustainablePercentage = (
-    activities: ActivityAnalysisResult[]
-  ): number => {
-    if (!activities.length) return 0;
-
-    const totalSustainable = activities.reduce(
-      (sum, activity) => sum + activity.sustainableTotal,
-      0
-    );
-    const totalAmount = activities.reduce(
-      (sum, activity) =>
-        sum + activity.sustainableTotal + activity.nonSustainableTotal,
-      0
-    );
-
-    return totalAmount > 0 ? (totalSustainable / totalAmount) * 100 : 0;
-  };
 
   /**
    * Limpia el estado del hook

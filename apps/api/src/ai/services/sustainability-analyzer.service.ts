@@ -476,7 +476,9 @@ export class SustainabilityAnalyzerService {
           "totalAmountAnalyzed": suma_total_gastos_input,
           "assignedAmount": suma_gastos_asignados,
           "unassignedAmount": suma_gastos_no_asignados,
-          "overallSustainablePercentage": porcentaje_global_solo_gastos_asignados
+          "overallSustainablePercentage": "(suma_gastos_sostenibles_de_actividades / totalAmountAnalyzed) * 100",
+          "alignmentPercentage": "(assignedAmount / totalAmountAnalyzed) * 100",
+          "sustainableAmountFromActivities": suma_total_gastos_sostenibles_solo_de_actividades
         },
         "recommendations": {
           "forActivities": ["recomendaciones_para_actividades_actuales"],
@@ -491,6 +493,9 @@ export class SustainabilityAnalyzerService {
       - NO fuerces asignaciones que no tengan sentido
       - Es mejor reportar gastos como no alineados que hacer asignaciones forzadas incorrectas
       - La suma de assignedAmount + unassignedAmount = totalAmountAnalyzed
+      - overallSustainablePercentage debe calcularse como: (gastos sostenibles de actividades / TODOS los gastos) * 100
+      - alignmentPercentage debe calcularse como: (gastos asignados / TODOS los gastos) * 100
+      - Los gastos no asignados se consideran NO sostenibles para el cálculo global
       - Sé honesto: si los gastos no encajan, repórtalos como unassigned
     `;
   }

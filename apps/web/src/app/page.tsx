@@ -225,14 +225,6 @@ export default function Home() {
 
         <div className="container mx-auto relative z-10 w-full">
           <div className="max-w-5xl mx-auto text-center">
-            <div className="mb-6 sm:mb-8 transform transition-all duration-1000 hover:scale-105 flex items-center justify-center">
-              <LogoPrincipal
-                width={280}
-                height={62}
-                className="drop-shadow-[0_0_20px_rgba(165,206,58,0.8)] sm:w-[350px] sm:h-[78px] lg:w-[450px] lg:h-[100px]"
-              />
-            </div>
-
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight mb-6 sm:mb-8 transform transition-all duration-1000">
               <span className="text-white block mb-2 sm:mb-4 transform hover:scale-105 transition-transform duration-500">
                 {t("landing.hero.title")}

@@ -351,6 +351,7 @@ export class CompanyProfilesService {
     userId: string,
     metrics: {
       overallSustainabilityScore?: number;
+      globalAverageSustainabilityScore?: number;
       taxonomyAlignmentPercentage?: number;
       latestAnalysisId?: string;
       totalAnalysesCompleted?: number;
@@ -394,6 +395,7 @@ export class CompanyProfilesService {
       // Log del estado actual del perfil
       console.log(`🔍 Perfil actual para usuario ${userId}:`, {
         currentScore: profile.overallSustainabilityScore,
+        globalAverageScore: profile.globalAverageSustainabilityScore,
         currentAnalysesCount: profile.totalAnalysesCompleted,
         currentLatestAnalysisId: profile.latestAnalysisId,
       });
@@ -426,6 +428,7 @@ export class CompanyProfilesService {
 
       console.log(`✅ Métricas actualizadas para usuario ${userId}:`, {
         newScore: savedProfile.overallSustainabilityScore,
+        globalAverageScore: savedProfile.globalAverageSustainabilityScore,
         profileId: savedProfile.id,
         analysisId: savedProfile.latestAnalysisId,
         completionPercentage: savedProfile.profileCompletionPercentage,

@@ -9,7 +9,7 @@ import {
 } from "../../hooks/useCompanyProfile";
 import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
 import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
-import { CheckCircle, Building2, Phone, Leaf, DollarSign } from "lucide-react";
+import { CheckCircle, Building2, Phone, Leaf, DollarSign, RefreshCw, AlertCircle } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 
 // Opciones para los campos de selección
@@ -121,17 +121,16 @@ export default function CompanyProfilePage() {
   const router = useRouter();
   const { t, currentLanguage } = useTranslation();
   
-  // Debug: Verificar que las traducciones funcionen
-  console.log("Current language:", currentLanguage);
-  console.log("Test translation:", t("company_profile.page.title"));
-  
   const {
     profile,
     loading: profileLoading,
     error: profileError,
+    hasAttemptedLoad,
     createProfile,
     updateProfile,
     toggleVisibility,
+    clearError,
+    retryLoad,
     hasProfile,
     completionPercentage,
     canToggleVisibility,
@@ -254,7 +253,13 @@ export default function CompanyProfilePage() {
     }
   };
 
-  if (status === "loading" || profileLoading) {
+  const handleRetryLoad = () => {
+    clearError();
+    retryLoad();
+  };
+
+  // Mostrar loading mientras se carga la sesión o el perfil
+  if (status === "loading" || (profileLoading && !hasAttemptedLoad)) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <div className="text-center">
@@ -265,8 +270,94 @@ export default function CompanyProfilePage() {
     );
   }
 
+  // Mostrar error de autenticación
   if (status === "unauthenticated") {
-    return null;
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="text-center max-w-md mx-auto px-4">
+          <AlertCircle className="w-16 h-16 text-error-red mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-white mb-4">
+            {t("company_profile.page.auth_required.title")}
+          </h1>
+          <p className="text-gray-400 mb-6">
+            {t("company_profile.page.auth_required.description")}
+          </p>
+          <button
+            onClick={() => router.push("/auth/login")}
+            className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors duration-200 font-medium"
+          >
+            {t("company_profile.page.auth_required.login_button")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Mostrar error de carga del perfil solo si es un error real
+  if (hasAttemptedLoad && profileError && !profile) {
+    return (
+      <div className="min-h-screen bg-black text-white">
+        {/* Header */}
+        <header className="w-full py-8 px-6 border-b border-border-subtle bg-black">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center">
+                <LogoPrincipal
+                  width={120}
+                  height={30}
+                  className="text-primary-green drop-shadow-[0_0_15px_rgba(165,206,58,0.5)]"
+                />
+                <IconPrincipal width={32} height={32} className="ml-2" />
+              </div>
+              <span className="text-2xl font-semibold tracking-tight">
+                {t("company_profile.page.title")}
+              </span>
+            </div>
+            <div className="flex gap-3 mt-4 md:mt-0">
+              <button
+                onClick={() => router.push("/dashboard")}
+                className="px-5 py-2 rounded-md bg-gray-700 hover:bg-gray-600 text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
+              >
+                {t("company_profile.page.back_to_dashboard")}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Error Content */}
+        <main className="max-w-2xl mx-auto px-4 py-12">
+          <div className="bg-gradient-to-r from-red-950 to-red-900 p-8 rounded-lg border border-red-500/30 text-center">
+            <AlertCircle className="w-16 h-16 text-error-red mx-auto mb-6" />
+            <h2 className="text-2xl font-bold text-white mb-4">
+              {t("company_profile.page.error.title")}
+            </h2>
+            <p className="text-gray-300 mb-6">
+              {profileError}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={handleRetryLoad}
+                disabled={profileLoading}
+                className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {profileLoading ? (
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="w-4 h-4" />
+                )}
+                {profileLoading ? t("company_profile.page.error.retrying") : t("company_profile.page.error.retry")}
+              </button>
+              <button
+                onClick={() => router.push("/dashboard")}
+                className="px-6 py-3 bg-gray-600 hover:bg-gray-500 text-white rounded-lg transition-colors duration-200 font-medium"
+              >
+                {t("company_profile.page.error.back_to_dashboard")}
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   return (
@@ -326,49 +417,66 @@ export default function CompanyProfilePage() {
             </div>
 
             {/* Visibility Status */}
-            <div className="mt-4 pt-4 border-t border-border-subtle">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="text-sm text-gray-400">{t("company_profile.page.visibility.status")}</span>
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      isVisible
-                        ? "bg-primary-green/20 text-primary-green border border-primary-green/30"
-                        : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
-                    }`}
-                  >
-                    {isVisible ? t("company_profile.page.visibility.visible") : t("company_profile.page.visibility.private")}
-                  </span>
-                </div>
+            {hasProfile && (
+              <div className="mt-4 pt-4 border-t border-border-subtle">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-gray-400">{t("company_profile.page.visibility.status")}</span>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        isVisible
+                          ? "bg-primary-green/20 text-primary-green border border-primary-green/30"
+                          : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
+                      }`}
+                    >
+                      {isVisible ? t("company_profile.page.visibility.visible") : t("company_profile.page.visibility.private")}
+                    </span>
+                  </div>
 
-                {canToggleVisibility && (
-                  <button
-                    onClick={handleToggleVisibility}
-                    disabled={saving}
-                    className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium shadow-[0_0_10px_rgba(165,206,58,0.3)] hover:shadow-[0_0_15px_rgba(165,206,58,0.5)]"
-                  >
-                    {saving
-                      ? isVisible
-                        ? t("company_profile.page.visibility.hiding")
-                        : t("company_profile.page.visibility.publishing")
-                      : t("company_profile.page.visibility.toggle_visibility")}
-                  </button>
-                )}
+                  {canToggleVisibility && (
+                    <button
+                      onClick={handleToggleVisibility}
+                      disabled={saving}
+                      className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium shadow-[0_0_10px_rgba(165,206,58,0.3)] hover:shadow-[0_0_15px_rgba(165,206,58,0.5)]"
+                    >
+                      {saving
+                        ? isVisible
+                          ? t("company_profile.page.visibility.hiding")
+                          : t("company_profile.page.visibility.publishing")
+                        : t("company_profile.page.visibility.toggle_visibility")}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
         {/* Error/Success Messages */}
         {profileError && (
           <div className="mb-6 p-4 bg-error-red/20 border border-error-red/30 rounded-lg text-error-red">
-            {profileError}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-5 h-5" />
+                <span>{profileError}</span>
+              </div>
+              <button
+                onClick={handleRetryLoad}
+                disabled={profileLoading}
+                className="text-sm underline hover:no-underline disabled:opacity-50"
+              >
+                {profileLoading ? t("company_profile.page.error.retrying") : t("company_profile.page.error.retry")}
+              </button>
+            </div>
           </div>
         )}
 
         {saveError && (
           <div className="mb-6 p-4 bg-error-red/20 border border-error-red/30 rounded-lg text-error-red">
-            {saveError}
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-5 h-5" />
+              <span>{saveError}</span>
+            </div>
           </div>
         )}
 
@@ -376,6 +484,16 @@ export default function CompanyProfilePage() {
           <div className="mb-6 p-4 bg-primary-green/20 border border-primary-green/30 rounded-lg text-primary-green">
             <CheckCircle className="w-5 h-5 inline mr-2" />
             {t("company_profile.actions.saved")}
+          </div>
+        )}
+
+        {/* Mensaje informativo cuando no existe perfil */}
+        {hasAttemptedLoad && !profile && !profileError && (
+          <div className="mb-6 p-4 bg-blue-500/20 border border-blue-500/30 rounded-lg text-blue-400">
+            <div className="flex items-center gap-2">
+              <Building2 className="w-5 h-5" />
+              <span>{t("company_profile.page.create_new_profile")}</span>
+            </div>
           </div>
         )}
 

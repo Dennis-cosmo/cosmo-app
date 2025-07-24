@@ -754,6 +754,27 @@
                     "label": "Compliance Rate",
                     "value": "99.8%"
                 }
+            },
+            "dashboard": {
+                "title": "Green Tracking Dashboard",
+                "green_capex": {
+                    "title": "Green CAPEX",
+                    "description": "Sustainable asset investments",
+                    "value": "$2.3M",
+                    "change": "+12.5%"
+                },
+                "sustainable_opex": {
+                    "title": "Sustainable OPEX",
+                    "description": "Green operational expenses",
+                    "value": "$890K",
+                    "change": "+8.2%"
+                },
+                "taxonomy_alignment": {
+                    "title": "Taxonomy Alignment",
+                    "description": "Regulatory compliance",
+                    "value": "94.2%",
+                    "status": "Compliant"
+                }
             }
         },
         "segments": {
@@ -1095,6 +1116,175 @@
             "climate_adaptation": "Climate Adaptation",
             "water_resources": "Water Resources",
             "pollution_control": "Pollution Control"
+        }
+    },
+    "company_profile": {
+        "page": {
+            "title": "Company Profile",
+            "back_to_dashboard": "← Back to Dashboard",
+            "loading": "Loading company profile...",
+            "completion": {
+                "title": "Profile Completion",
+                "description": "Complete your profile to share with investors (minimum 70% required)",
+                "percentage": "%"
+            },
+            "visibility": {
+                "status": "Status:",
+                "visible": "Visible to investors",
+                "private": "Private",
+                "hiding": "Hiding...",
+                "publishing": "Publishing...",
+                "toggle_visibility": "Toggle visibility"
+            },
+            "auth_required": {
+                "title": "Authentication Required",
+                "description": "You need to sign in to access the company profile",
+                "login_button": "Sign In"
+            },
+            "error": {
+                "title": "Error Loading Profile",
+                "retry": "Retry",
+                "retrying": "Retrying...",
+                "back_to_dashboard": "Back to Dashboard"
+            },
+            "create_new_profile": "Complete your company information to create your profile"
+        },
+        "form": {
+            "basic_info": {
+                "title": "Basic Information",
+                "company_name": "Company Name",
+                "company_name_placeholder": "Your company's trade name",
+                "legal_name": "Legal Name",
+                "legal_name_placeholder": "Full legal/tax name",
+                "tax_id": "Tax Identification Number",
+                "tax_id_placeholder": "Company tax ID",
+                "website": "Website",
+                "website_placeholder": "https://yourcompany.com",
+                "description": "Company Description",
+                "description_placeholder": "Describe your company, mission and main activities..."
+            },
+            "contact": {
+                "title": "Contact Information",
+                "email": "Email",
+                "email_placeholder": "contact@yourcompany.com",
+                "phone": "Phone",
+                "phone_placeholder": "+1 555 000 0000",
+                "person": "Contact Person",
+                "person_placeholder": "Full name of main contact",
+                "position": "Position",
+                "position_placeholder": "Director, Manager, etc.",
+                "address": "Address",
+                "address_placeholder": "Complete company address",
+                "country": "Country"
+            },
+            "business": {
+                "title": "Business Information",
+                "industry": "Industry",
+                "company_size": "Company Size",
+                "revenue_range": "Revenue Range"
+            },
+            "sustainability": {
+                "title": "Sustainability Profile",
+                "maturity_level": "Sustainability Maturity Level",
+                "budget": "Annual Sustainability Budget",
+                "notes": "Additional Notes",
+                "notes_placeholder": "Tell us more about your sustainability initiatives, challenges or future plans..."
+            },
+            "investment": {
+                "title": "Investment Information",
+                "funding_stage": "Funding Stage",
+                "investment_amount": "Investment Amount Needed",
+                "investment_purpose": "Investment Purpose"
+            }
+        },
+        "options": {
+            "select": "Select...",
+            "company_size": {
+                "1-10": "1-10 employees",
+                "11-50": "11-50 employees",
+                "51-200": "51-200 employees",
+                "201-1000": "201-1000 employees",
+                "1000+": "More than 1000 employees"
+            },
+            "industry": {
+                "technology": "Technology",
+                "manufacturing": "Manufacturing",
+                "retail": "Retail",
+                "finance": "Financial Services",
+                "healthcare": "Healthcare",
+                "education": "Education",
+                "energy": "Energy",
+                "transportation": "Transportation",
+                "agriculture": "Agriculture",
+                "construction": "Construction",
+                "consulting": "Consulting",
+                "other": "Other"
+            },
+            "countries": {
+                "spain": "Spain",
+                "france": "France",
+                "germany": "Germany",
+                "italy": "Italy",
+                "portugal": "Portugal",
+                "netherlands": "Netherlands",
+                "belgium": "Belgium",
+                "austria": "Austria",
+                "poland": "Poland",
+                "colombia": "Colombia",
+                "costa_rica": "Costa Rica",
+                "panama": "Panama",
+                "mexico": "Mexico",
+                "other": "Other"
+            },
+            "sustainability_maturity": {
+                "beginner": "Beginner - Starting sustainability journey",
+                "developing": "Developing - Implementing basic practices",
+                "intermediate": "Intermediate - Established practices",
+                "advanced": "Advanced - Sector leader",
+                "leader": "Leader - Role model"
+            },
+            "revenue_range": {
+                "under_100k": "Less than 100,000 €",
+                "100k_500k": "100,000 € - 500,000 €",
+                "500k_1m": "500,000 € - 1,000,000 €",
+                "1m_5m": "1,000,000 € - 5,000,000 €",
+                "5m_10m": "5,000,000 € - 10,000,000 €",
+                "10m_50m": "10,000,000 € - 50,000,000 €",
+                "over_50m": "More than 50,000,000 €"
+            },
+            "funding_stage": {
+                "bootstrap": "Bootstrap",
+                "seed": "Seed",
+                "series-a": "Series A",
+                "series-b": "Series B",
+                "series-c": "Series C+",
+                "ipo": "Public",
+                "acquired": "Acquired"
+            },
+            "investment_amount": {
+                "under_100k": "Less than 100,000 €",
+                "100k_500k": "100,000 € - 500,000 €",
+                "500k_1m": "500,000 € - 1,000,000 €",
+                "1m_5m": "1,000,000 € - 5,000,000 €",
+                "5m_10m": "5,000,000 € - 10,000,000 €",
+                "over_10m": "More than 10,000,000 €",
+                "not_seeking": "Not seeking investment"
+            },
+            "budget_ranges": {
+                "under_5000": "Less than 5,000 € per year",
+                "5000_20000": "Between 5,000 € and 20,000 € per year",
+                "20000_50000": "Between 20,000 € and 50,000 € per year",
+                "50000_100000": "Between 50,000 € and 100,000 € per year",
+                "over_100000": "More than 100,000 € per year"
+            }
+        },
+        "actions": {
+            "save": "Save Profile",
+            "saving": "Saving...",
+            "saved": "Profile saved successfully!",
+            "create": "Create Profile",
+            "update": "Update Profile",
+            "error": "Error saving profile"
         }
     },
     "reports": {

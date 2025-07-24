@@ -602,7 +602,8 @@
                     "privacy_link": "Datenschutzrichtlinie",
                     "completion_info_title": "Fast fertig!",
                     "completion_info_description": "Sobald Sie die Registrierung abschließen, erhalten Sie eine Bestätigungs-E-Mail und können sofort auf Ihr Dashboard zugreifen."
-                            }
+                }
+            }
         }
     },
     "integrations": {
@@ -1042,7 +1043,19 @@
                 "hiding": "Wird versteckt...",
                 "publishing": "Wird veröffentlicht...",
                 "toggle_visibility": "Sichtbarkeit umschalten"
-            }
+            },
+            "auth_required": {
+                "title": "Authentifizierung erforderlich",
+                "description": "Sie müssen sich anmelden, um auf das Unternehmensprofil zuzugreifen",
+                "login_button": "Anmelden"
+            },
+            "error": {
+                "title": "Fehler beim Laden des Profils",
+                "retry": "Wiederholen",
+                "retrying": "Wird wiederholt...",
+                "back_to_dashboard": "Zurück zum Dashboard"
+            },
+            "create_new_profile": "Vervollständigen Sie Ihre Unternehmensinformationen, um Ihr Profil zu erstellen"
         },
         "form": {
             "basic_info": {
@@ -1352,26 +1365,6 @@
         "turnover": "Jahresumsatz oder Verkäufe",
         "dnsh": "Do No Significant Harm - EU-Taxonomie-Kriterien",
         "taxonomy": "EU-Taxonomie für nachhaltige Aktivitäten"
-    }
-},
-    "header": {
-        "hello": "Hallo"
-    },
-    "errors": {
-        "notFound": "Nicht gefunden",
-        "unauthorized": "Nicht autorisiert",
-        "forbidden": "Verboten",
-        "serverError": "Serverfehler",
-        "networkError": "Netzwerkfehler",
-        "validation_error": "Validierungsfehler",
-        "required_field": "Dieses Feld ist erforderlich",
-        "invalid_email": "Ungültiges E-Mail-Format",
-        "password_too_short": "Passwort zu kurz",
-        "passwords_not_match": "Passwörter stimmen nicht überein",
-        "something_went_wrong": "Etwas ist schiefgelaufen",
-        "please_try_again": "Bitte versuchen Sie es erneut",
-        "operation_failed": "Operation fehlgeschlagen",
-        "access_denied": "Zugriff verweigert"
     },
     "footer": {
         "terms": "Geschäftsbedingungen",
@@ -1400,6 +1393,9 @@
         "legal": "Rechtliches",
         "sales": "Vertrieb",
         "demo": "Demo"
+    },
+    "header": {
+        "hello": "Hallo"
     },
     "landing": {
         "hero": {
@@ -1501,6 +1497,27 @@
                 "compliance_rate": {
                     "label": "Compliance-Rate",
                     "value": "99,8%"
+                }
+            },
+            "dashboard": {
+                "title": "Grünes Tracking-Dashboard",
+                "green_capex": {
+                    "title": "Grünes CAPEX",
+                    "description": "Nachhaltige Asset-Investitionen",
+                    "value": "2,3 Mio. €",
+                    "change": "+12,5%"
+                },
+                "sustainable_opex": {
+                    "title": "Nachhaltiges OPEX",
+                    "description": "Grüne operative Ausgaben",
+                    "value": "890.000 €",
+                    "change": "+8,2%"
+                },
+                "taxonomy_alignment": {
+                    "title": "Taxonomie-Ausrichtung",
+                    "description": "Regulatorische Compliance",
+                    "value": "94,2%",
+                    "status": "Konform"
                 }
             }
         },
@@ -1845,6 +1862,163 @@
             "pollution_control": "Verschmutzungskontrolle"
         }
     },
+    "company_profile": {
+        "page": {
+            "title": "Unternehmensprofil",
+            "back_to_dashboard": "← Zurück zum Dashboard",
+            "loading": "Unternehmensprofil wird geladen...",
+            "completion": {
+                "title": "Profilvollständigkeit",
+                "description": "Vervollständigen Sie Ihr Profil, um es mit Investoren zu teilen (mindestens 70% erforderlich)",
+                "percentage": "%"
+            },
+            "visibility": {
+                "status": "Status:",
+                "visible": "Für Investoren sichtbar",
+                "private": "Privat",
+                "hiding": "Wird versteckt...",
+                "publishing": "Wird veröffentlicht...",
+                "toggle_visibility": "Sichtbarkeit umschalten"
+            }
+        },
+        "form": {
+            "basic_info": {
+                "title": "Grundinformationen",
+                "company_name": "Unternehmensname",
+                "company_name_placeholder": "Handelsname Ihres Unternehmens",
+                "legal_name": "Rechtlicher Name",
+                "legal_name_placeholder": "Vollständiger rechtlicher/steuerlicher Name",
+                "tax_id": "Steuernummer",
+                "tax_id_placeholder": "Unternehmenssteuernummer",
+                "website": "Website",
+                "website_placeholder": "https://ihrunternehmen.com",
+                "description": "Unternehmensbeschreibung",
+                "description_placeholder": "Beschreiben Sie Ihr Unternehmen, Mission und Hauptaktivitäten..."
+            },
+            "contact": {
+                "title": "Kontaktinformationen",
+                "email": "E-Mail",
+                "email_placeholder": "kontakt@ihrunternehmen.com",
+                "phone": "Telefon",
+                "phone_placeholder": "+49 30 0000000",
+                "person": "Kontaktperson",
+                "person_placeholder": "Vollständiger Name des Hauptkontakts",
+                "position": "Position",
+                "position_placeholder": "Direktor, Manager, etc.",
+                "address": "Adresse",
+                "address_placeholder": "Vollständige Unternehmensadresse",
+                "country": "Land"
+            },
+            "business": {
+                "title": "Geschäftsinformationen",
+                "industry": "Branche",
+                "company_size": "Unternehmensgröße",
+                "revenue_range": "Umsatzbereich"
+            },
+            "sustainability": {
+                "title": "Nachhaltigkeitsprofil",
+                "maturity_level": "Nachhaltigkeitsreifegrad",
+                "budget": "Jährliches Nachhaltigkeitsbudget",
+                "notes": "Zusätzliche Notizen",
+                "notes_placeholder": "Erzählen Sie uns mehr über Ihre Nachhaltigkeitsinitiativen, Herausforderungen oder zukünftige Pläne..."
+            },
+            "investment": {
+                "title": "Investitionsinformationen",
+                "funding_stage": "Finanzierungsphase",
+                "investment_amount": "Benötigter Investitionsbetrag",
+                "investment_purpose": "Investitionszweck"
+            }
+        },
+        "options": {
+            "select": "Auswählen...",
+            "company_size": {
+                "1-10": "1-10 Mitarbeiter",
+                "11-50": "11-50 Mitarbeiter",
+                "51-200": "51-200 Mitarbeiter",
+                "201-1000": "201-1000 Mitarbeiter",
+                "1000+": "Mehr als 1000 Mitarbeiter"
+            },
+            "industry": {
+                "technology": "Technologie",
+                "manufacturing": "Fertigung",
+                "retail": "Einzelhandel",
+                "finance": "Finanzdienstleistungen",
+                "healthcare": "Gesundheitswesen",
+                "education": "Bildung",
+                "energy": "Energie",
+                "transportation": "Transport",
+                "agriculture": "Landwirtschaft",
+                "construction": "Bauwesen",
+                "consulting": "Beratung",
+                "other": "Andere"
+            },
+            "countries": {
+                "spain": "Spanien",
+                "france": "Frankreich",
+                "germany": "Deutschland",
+                "italy": "Italien",
+                "portugal": "Portugal",
+                "netherlands": "Niederlande",
+                "belgium": "Belgien",
+                "austria": "Österreich",
+                "poland": "Polen",
+                "colombia": "Kolumbien",
+                "costa_rica": "Costa Rica",
+                "panama": "Panama",
+                "mexico": "Mexiko",
+                "other": "Andere"
+            },
+            "sustainability_maturity": {
+                "beginner": "Anfänger - Beginn der Nachhaltigkeitsreise",
+                "developing": "Entwickelnd - Implementierung grundlegender Praktiken",
+                "intermediate": "Fortgeschritten - Etablierte Praktiken",
+                "advanced": "Erweitert - Sektorführer",
+                "leader": "Führer - Vorbild"
+            },
+            "revenue_range": {
+                "under_100k": "Weniger als 100.000 €",
+                "100k_500k": "100.000 € - 500.000 €",
+                "500k_1m": "500.000 € - 1.000.000 €",
+                "1m_5m": "1.000.000 € - 5.000.000 €",
+                "5m_10m": "5.000.000 € - 10.000.000 €",
+                "10m_50m": "10.000.000 € - 50.000.000 €",
+                "over_50m": "Mehr als 50.000.000 €"
+            },
+            "funding_stage": {
+                "bootstrap": "Eigenfinanziert",
+                "seed": "Seed",
+                "series-a": "Series A",
+                "series-b": "Series B",
+                "series-c": "Series C+",
+                "ipo": "Börsennotiert",
+                "acquired": "Übernommen"
+            },
+            "investment_amount": {
+                "under_100k": "Weniger als 100.000 €",
+                "100k_500k": "100.000 € - 500.000 €",
+                "500k_1m": "500.000 € - 1.000.000 €",
+                "1m_5m": "1.000.000 € - 5.000.000 €",
+                "5m_10m": "5.000.000 € - 10.000.000 €",
+                "over_10m": "Mehr als 10.000.000 €",
+                "not_seeking": "Suche keine Investition"
+            },
+            "budget_ranges": {
+                "under_5000": "Weniger als 5.000 € pro Jahr",
+                "5000_20000": "Zwischen 5.000 € und 20.000 € pro Jahr",
+                "20000_50000": "Zwischen 20.000 € und 50.000 € pro Jahr",
+                "50000_100000": "Zwischen 50.000 € und 100.000 € pro Jahr",
+                "over_100000": "Mehr als 100.000 € pro Jahr"
+            }
+        },
+        "actions": {
+            "save": "Profil speichern",
+            "saving": "Speicherung läuft...",
+            "saved": "Profil erfolgreich gespeichert!",
+            "create": "Profil erstellen",
+            "update": "Profil aktualisieren",
+            "error": "Fehler beim Speichern des Profils"
+        }
+    },
     "reports": {
         "title": "Nachhaltigkeitsberichte",
         "generate": {
@@ -1907,4 +2081,4 @@
             }
         }
     }
-} 
+}

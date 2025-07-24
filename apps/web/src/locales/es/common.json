@@ -701,6 +701,27 @@
                     "label": "Tasa de Cumplimiento",
                     "value": "99.8%"
                 }
+            },
+            "dashboard": {
+                "title": "Dashboard de Seguimiento Verde",
+                "green_capex": {
+                    "title": "CAPEX Verde",
+                    "description": "Inversiones en activos sostenibles",
+                    "value": "$2.3M",
+                    "change": "+12.5%"
+                },
+                "sustainable_opex": {
+                    "title": "OPEX Sostenible",
+                    "description": "Gastos operativos verdes",
+                    "value": "$890K",
+                    "change": "+8.2%"
+                },
+                "taxonomy_alignment": {
+                    "title": "Alineación Taxonomía",
+                    "description": "Cumplimiento regulatorio",
+                    "value": "94.2%",
+                    "status": "Cumple"
+                }
             }
         },
         "segments": {
@@ -1043,6 +1064,367 @@
             "climate_adaptation": "Adaptación Climática",
             "water_resources": "Recursos Hídricos",
             "pollution_control": "Control Contaminación"
+        }
+    },
+    "company_profile": {
+        "page": {
+            "title": "Perfil de Empresa",
+            "back_to_dashboard": "← Volver al Dashboard",
+            "loading": "Cargando perfil de empresa...",
+            "completion": {
+                "title": "Completitud del Perfil",
+                "description": "Completa tu perfil para compartirlo con inversores (mínimo 70% requerido)",
+                "percentage": "%"
+            },
+            "visibility": {
+                "status": "Estado:",
+                "visible": "Visible para inversores",
+                "private": "Privado",
+                "hiding": "Ocultando...",
+                "publishing": "Publicando...",
+                "toggle_visibility": "Cambiar visibilidad"
+            },
+            "auth_required": {
+                "title": "Autenticación Requerida",
+                "description": "Necesitas iniciar sesión para acceder al perfil de empresa",
+                "login_button": "Iniciar Sesión"
+            },
+            "error": {
+                "title": "Error al Cargar el Perfil",
+                "retry": "Reintentar",
+                "retrying": "Reintentando...",
+                "back_to_dashboard": "Volver al Dashboard"
+            },
+            "create_new_profile": "Completa la información de tu empresa para crear tu perfil"
+        },
+        "form": {
+            "basic_info": {
+                "title": "Información Básica",
+                "company_name": "Nombre de la Empresa",
+                "company_name_placeholder": "Ej: Tecnologías Verdes S.L.",
+                "legal_name": "Razón Social",
+                "legal_name_placeholder": "Nombre legal completo",
+                "tax_id": "CIF/NIF",
+                "tax_id_placeholder": "B12345678",
+                "website": "Sitio Web",
+                "website_placeholder": "www.tuempresa.com o tuempresa.com",
+                "description": "Descripción de la Empresa",
+                "description_placeholder": "Describe tu empresa, su misión, productos/servicios principales y lo que la hace única..."
+            },
+            "contact": {
+                "title": "Información de Contacto",
+                "email": "Email de Contacto",
+                "email_placeholder": "contacto@tuempresa.com",
+                "phone": "Teléfono de Contacto",
+                "phone_placeholder": "+34 xxx xxx xxx",
+                "person": "Persona de Contacto",
+                "person_placeholder": "Nombre y apellidos",
+                "position": "Cargo/Posición",
+                "position_placeholder": "Ej: CEO, Director General, etc.",
+                "address": "Dirección",
+                "address_placeholder": "Dirección completa",
+                "city": "Ciudad",
+                "country": "País"
+            },
+            "business": {
+                "title": "Información Empresarial",
+                "industry": "Sector",
+                "company_size": "Tamaño de la Empresa",
+                "revenue_range": "Rango de Ingresos Anuales",
+                "founding_year": "Año de Fundación"
+            },
+            "sustainability": {
+                "title": "Perfil de Sostenibilidad",
+                "maturity_level": "Nivel de Madurez en Sostenibilidad",
+                "budget": "Presupuesto Anual de Sostenibilidad",
+                "notes": "Notas sobre Sostenibilidad",
+                "notes_placeholder": "Describe tus iniciativas actuales, certificaciones, objetivos de sostenibilidad, etc.",
+                "esg_focus": "Áreas de Enfoque ESG",
+                "certifications": "Certificaciones",
+                "sustainability_goals": "Objetivos de Sostenibilidad"
+            },
+            "investment": {
+                "title": "Información Financiera e Inversión",
+                "funding_stage": "Etapa de Financiación",
+                "investment_purpose": "Propósito de la Inversión (selecciona todos los que apliquen)",
+                "investment_amount": "Necesidad de Inversión",
+                "use_of_funds": "Uso de Fondos"
+            }
+        },
+        "options": {
+            "select": "Seleccionar...",
+            "company_size": {
+                "1-10": "1-10 empleados",
+                "11-50": "11-50 empleados",
+                "51-200": "51-200 empleados",
+                "201-1000": "201-1000 empleados",
+                "1000+": "Más de 1000 empleados"
+            },
+            "industry": {
+                "technology": "Tecnología",
+                "manufacturing": "Manufactura",
+                "retail": "Comercio minorista",
+                "finance": "Servicios financieros",
+                "healthcare": "Salud",
+                "education": "Educación",
+                "energy": "Energía",
+                "transportation": "Transporte",
+                "agriculture": "Agricultura",
+                "construction": "Construcción",
+                "consulting": "Consultoría",
+                "other": "Otro"
+            },
+            "countries": {
+                "spain": "España",
+                "france": "Francia",
+                "germany": "Alemania",
+                "italy": "Italia",
+                "portugal": "Portugal",
+                "netherlands": "Países Bajos",
+                "belgium": "Bélgica",
+                "austria": "Austria",
+                "poland": "Polonia",
+                "colombia": "Colombia",
+                "costa_rica": "Costa Rica",
+                "panama": "Panamá",
+                "mexico": "México",
+                "other": "Otro"
+            },
+            "sustainability_maturity": {
+                "beginner": "Principiante - Iniciando en sostenibilidad",
+                "developing": "En desarrollo - Implementando prácticas básicas",
+                "intermediate": "Intermedio - Prácticas establecidas",
+                "advanced": "Avanzado - Líderes en el sector",
+                "leader": "Líder - Modelo a seguir"
+            },
+            "revenue_range": {
+                "under_100k": "Menos de €100,000",
+                "100k_500k": "€100,000 - €500,000",
+                "500k_1m": "€500,000 - €1,000,000",
+                "1m_5m": "€1,000,000 - €5,000,000",
+                "5m_10m": "€5,000,000 - €10,000,000",
+                "10m_50m": "€10,000,000 - €50,000,000",
+                "over_50m": "Más de €50,000,000"
+            },
+            "funding_stage": {
+                "bootstrap": "Autofinanciada",
+                "seed": "Seed",
+                "series-a": "Serie A",
+                "series-b": "Serie B",
+                "series-c": "Serie C+",
+                "ipo": "Cotizada en bolsa",
+                "acquired": "Adquirida"
+            },
+            "investment_amount": {
+                "under_100k": "Menos de €100,000",
+                "100k_500k": "€100,000 - €500,000",
+                "500k_1m": "€500,000 - €1,000,000",
+                "1m_5m": "€1,000,000 - €5,000,000",
+                "5m_10m": "€5,000,000 - €10,000,000",
+                "over_10m": "Más de €10,000,000",
+                "not_seeking": "No buscamos inversión"
+            },
+            "budget_ranges": {
+                "under_5000": "Menos de €5,000",
+                "5000_20000": "€5,000 - €20,000",
+                "20000_50000": "€20,000 - €50,000",
+                "50000_100000": "€50,000 - €100,000",
+                "over_100000": "Más de €100,000"
+            },
+            "investment_purpose": {
+                "expansion": "Expansión de negocio",
+                "sustainability": "Proyectos de sostenibilidad",
+                "technology": "Desarrollo tecnológico",
+                "infrastructure": "Infraestructura",
+                "talent": "Contratación de talento",
+                "marketing": "Marketing y ventas",
+                "research": "Investigación y desarrollo"
+            }
+        },
+        "actions": {
+            "save": "Guardar Perfil",
+            "saving": "Guardando...",
+            "saved": "¡Perfil guardado exitosamente!",
+            "update": "Actualizar Perfil",
+            "create": "Crear Perfil",
+            "error": "Error al guardar el perfil"
+        }
+    },
+    "investors": {
+        "page": {
+            "title": "Portfolio de Inversión",
+            "subtitle": "Dashboard de Sostenibilidad",
+            "description": "Explora oportunidades de inversión sostenible",
+            "loading": "Cargando oportunidades de inversión..."
+        },
+        "welcome": {
+            "bank": {
+                "title": "Bienvenido, {name}",
+                "subtitle": "{organization} - Dashboard Bancario",
+                "description": "Explora oportunidades de financiación verde y productos estructurados sostenibles para tu cartera bancaria."
+            },
+            "investment": {
+                "title": "Bienvenido, {name}",
+                "subtitle": "{organization} - Portfolio de Inversión",
+                "description": "Descubre empresas alineadas con los objetivos ESG para construir un portfolio de inversión sostenible."
+            },
+            "default": {
+                "title": "Portfolio de Inversión",
+                "subtitle": "Dashboard de Sostenibilidad",
+                "description": "Explora oportunidades de inversión sostenible"
+            }
+        },
+        "metrics": {
+            "companies_analyzed": {
+                "label": "Compañías Analizadas",
+                "value": "500+",
+                "description": "Empresas evaluadas"
+            },
+            "sustainable_activities": {
+                "label": "Actividades Sostenibles",
+                "value": "150+",
+                "description": "Según taxonomía EU"
+            },
+            "countries_covered": {
+                "label": "Países Cubiertos",
+                "value": "30+",
+                "description": "Mercados europeos"
+            },
+            "green_products": {
+                "label": "Productos Verdes",
+                "value": "25+",
+                "description": "Instrumentos financieros"
+            },
+            "green_volume": {
+                "label": "Volumen Verde",
+                "value": "€2.5B+",
+                "description": "Financiación total"
+            },
+            "esg_aligned": {
+                "label": "ESG Alineado",
+                "value": "85%",
+                "description": "Alineación del portfolio"
+            },
+            "risk_managed": {
+                "label": "Riesgo Gestionado",
+                "value": "92%",
+                "description": "Retornos ajustados al riesgo"
+            }
+        },
+        "filters": {
+            "search": "Buscar empresas...",
+            "country": "País",
+            "sector": "Sector",
+            "min_score": "Puntuación Mínima",
+            "funding_stage": "Etapa de Financiación",
+            "revenue_range": "Rango de Ingresos",
+            "all": "Todos"
+        },
+        "company_card": {
+            "risk_level": "Nivel de Riesgo",
+            "esg_score": "Puntuación ESG",
+            "aligned": "Alineado",
+            "eligible": "Elegible",
+            "view_profile": "Ver Perfil"
+        },
+        "tools": {
+            "bank": {
+                "title": "Herramientas Bancarias",
+                "specialized_tools": "Herramientas Bancarias Especializadas",
+                "credit_risk": "Evaluación de riesgo crediticio ESG",
+                "green_products": "Productos de financiación verde",
+                "eu_compliance": "Cumplimiento regulatorio EU Taxonomy",
+                "green_bonds": "Bonos verdes y préstamos sostenibles"
+            },
+            "investment": {
+                "title": "Herramientas de Inversión",
+                "esg_tools": "Herramientas de Inversión ESG",
+                "environmental_impact": "Análisis de impacto ambiental",
+                "sustainability_metrics": "Métricas de sostenibilidad en tiempo real",
+                "portfolio_transition": "Portfolio de transición energética",
+                "impact_reports": "Reportes de impacto para inversores"
+            }
+        },
+        "companies": {
+            "title": "Empresas Sostenibles Disponibles",
+            "description": "Empresas que han compartido su perfil de sostenibilidad con inversionistas",
+            "roi_esg": {
+                "label": "ROI Promedio ESG",
+                "value": "12.5%",
+                "description": "Retorno anual"
+            },
+            "available_funds": {
+                "label": "Fondos Disponibles",
+                "value": "45+",
+                "description": "Opciones de inversión"
+            }
+        },
+        "quick_actions": {
+            "green_loans": "Préstamos Verdes",
+            "risk_assessment": "Risk Assessment",
+            "sustainable_bonds": "Bonos Sostenibles",
+            "compliance_eu": "Compliance EU",
+            "portfolio_builder": "Portfolio Builder",
+            "impact_analysis": "Impact Analysis",
+            "esg_screening": "ESG Screening",
+            "risk_monitor": "Risk Monitor"
+        }
+    },
+    "profile": {
+        "title": "Configuración de Perfil",
+        "back_to_dashboard": "← Volver al Dashboard",
+        "personal_info": {
+            "title": "Información Personal",
+            "name": "Nombre",
+            "email": "Correo Electrónico",
+            "registration_type": "Tipo de Registro",
+            "organization": "Organización",
+            "status": "Estado",
+            "active": "Activo"
+        },
+        "account_settings": {
+            "title": "Configuración de Cuenta",
+            "company_profile": {
+                "title": "Perfil de Empresa",
+                "description": "Gestionar información de la empresa"
+            },
+            "connected_services": {
+                "title": "Servicios Conectados",
+                "description": "Conectar servicios externos"
+            }
+        },
+        "security": {
+            "title": "Seguridad de la Cuenta",
+            "two_factor": {
+                "title": "Autenticación de Dos Factores (2FA)",
+                "description": "Agrega una capa adicional de seguridad a tu cuenta",
+                "enabled": "2FA Activado",
+                "disabled": "2FA Desactivado",
+                "backup_codes": "códigos de respaldo disponibles",
+                "setup": "Configurar 2FA",
+                "view_codes": "Ver Códigos",
+                "disable": "Desactivar",
+                "disable_prompt": "Ingresa tu código 2FA para desactivar la autenticación de dos factores:",
+                "disable_error": "Error al desactivar 2FA",
+                "load_error": "Error al cargar estado 2FA",
+                "regenerate_error": "Error al regenerar códigos"
+            }
+        },
+        "danger_zone": {
+            "title": "Zona de Peligro",
+            "delete_account": {
+                "title": "Eliminar Cuenta",
+                "description": "Esta acción eliminará permanentemente tu cuenta y todos los datos asociados. Esta acción no se puede deshacer.",
+                "button": "Eliminar Cuenta",
+                "confirm_title": "Eliminar Cuenta",
+                "confirm_description": "Esta acción eliminará permanentemente tu cuenta y todos los datos asociados. No podrás recuperar tu información una vez eliminada.",
+                "confirm_text": "Para confirmar, escribe",
+                "confirm_placeholder": "Escriba ELIMINAR",
+                "cancel": "Cancelar",
+                "deleting": "Eliminando...",
+                "delete_button": "Eliminar Cuenta",
+                "error_message": "Error al eliminar la cuenta. Por favor intenta nuevamente."
+            }
         }
     },
     "reports": {
@@ -1526,355 +1908,6 @@
                 "email_placeholder": "Ingresa tu email",
                 "subscribe_button": "Suscribirse",
                 "success_message": "¡Te has suscrito exitosamente!"
-            }
-        }
-    },
-    "company_profile": {
-        "page": {
-            "title": "Perfil de Empresa",
-            "back_to_dashboard": "← Volver al Dashboard",
-            "loading": "Cargando perfil de empresa...",
-            "completion": {
-                "title": "Completitud del Perfil",
-                "description": "Completa tu perfil para compartirlo con inversionistas (mínimo 70% requerido)",
-                "percentage": "%"
-            },
-            "visibility": {
-                "status": "Estado:",
-                "visible": "Visible para inversionistas",
-                "private": "Privado",
-                "hiding": "Ocultando...",
-                "publishing": "Publicando...",
-                "toggle_visibility": "Cambiar Visibilidad"
-            }
-        },
-        "form": {
-            "basic_info": {
-                "title": "Información Básica de la Empresa",
-                "company_name": "Nombre de la Empresa",
-                "company_name_placeholder": "Ej: Tecnologías Verdes S.L.",
-                "legal_name": "Razón Social",
-                "legal_name_placeholder": "Nombre legal completo",
-                "tax_id": "CIF/NIF",
-                "tax_id_placeholder": "B12345678",
-                "website": "Sitio Web",
-                "website_placeholder": "www.tuempresa.com o tuempresa.com",
-                "description": "Descripción de la Empresa",
-                "description_placeholder": "Describe tu empresa, su misión, productos/servicios principales y lo que la hace única..."
-            },
-            "contact": {
-                "title": "Información de Contacto",
-                "email": "Email de Contacto",
-                "email_placeholder": "contacto@tuempresa.com",
-                "phone": "Teléfono de Contacto",
-                "phone_placeholder": "+34 xxx xxx xxx",
-                "person": "Persona de Contacto",
-                "person_placeholder": "Nombre y apellidos",
-                "position": "Cargo/Posición",
-                "position_placeholder": "Ej: CEO, Director General, etc.",
-                "address": "Dirección",
-                "address_placeholder": "Dirección completa",
-                "city": "Ciudad",
-                "country": "País"
-            },
-            "business": {
-                "title": "Información Empresarial",
-                "industry": "Sector",
-                "company_size": "Tamaño de la Empresa",
-                "revenue_range": "Rango de Ingresos Anuales",
-                "founding_year": "Año de Fundación"
-            },
-            "sustainability": {
-                "title": "Perfil de Sostenibilidad",
-                "maturity_level": "Nivel de Madurez en Sostenibilidad",
-                "budget": "Presupuesto Anual de Sostenibilidad",
-                "notes": "Notas sobre Sostenibilidad",
-                "notes_placeholder": "Describe tus iniciativas actuales, certificaciones, objetivos de sostenibilidad, etc.",
-                "esg_focus": "Áreas de Enfoque ESG",
-                "certifications": "Certificaciones",
-                "sustainability_goals": "Objetivos de Sostenibilidad"
-            },
-            "investment": {
-                "title": "Información Financiera e Inversión",
-                "funding_stage": "Etapa de Financiación",
-                "investment_purpose": "Propósito de la Inversión (selecciona todos los que apliquen)",
-                "investment_amount": "Necesidad de Inversión",
-                "use_of_funds": "Uso de Fondos"
-            }
-        },
-        "options": {
-            "select": "Seleccionar...",
-            "company_size": {
-                "1-10": "1-10 empleados",
-                "11-50": "11-50 empleados",
-                "51-200": "51-200 empleados",
-                "201-1000": "201-1000 empleados",
-                "1000+": "Más de 1000 empleados"
-            },
-            "industry": {
-                "technology": "Tecnología",
-                "manufacturing": "Manufactura",
-                "retail": "Comercio minorista",
-                "finance": "Servicios financieros",
-                "healthcare": "Salud",
-                "education": "Educación",
-                "energy": "Energía",
-                "transportation": "Transporte",
-                "agriculture": "Agricultura",
-                "construction": "Construcción",
-                "consulting": "Consultoría",
-                "other": "Otro"
-            },
-            "countries": {
-                "spain": "España",
-                "france": "Francia",
-                "germany": "Alemania",
-                "italy": "Italia",
-                "portugal": "Portugal",
-                "netherlands": "Países Bajos",
-                "belgium": "Bélgica",
-                "austria": "Austria",
-                "poland": "Polonia",
-                "colombia": "Colombia",
-                "costa_rica": "Costa Rica",
-                "panama": "Panamá",
-                "mexico": "México",
-                "other": "Otro"
-            },
-            "sustainability_maturity": {
-                "beginner": "Principiante - Iniciando en sostenibilidad",
-                "developing": "En desarrollo - Implementando prácticas básicas",
-                "intermediate": "Intermedio - Prácticas establecidas",
-                "advanced": "Avanzado - Líderes en el sector",
-                "leader": "Líder - Modelo a seguir"
-            },
-            "revenue_range": {
-                "under_100k": "Menos de €100,000",
-                "100k_500k": "€100,000 - €500,000",
-                "500k_1m": "€500,000 - €1,000,000",
-                "1m_5m": "€1,000,000 - €5,000,000",
-                "5m_10m": "€5,000,000 - €10,000,000",
-                "10m_50m": "€10,000,000 - €50,000,000",
-                "over_50m": "Más de €50,000,000"
-            },
-            "funding_stage": {
-                "bootstrap": "Autofinanciada",
-                "seed": "Seed",
-                "series-a": "Serie A",
-                "series-b": "Serie B",
-                "series-c": "Serie C+",
-                "ipo": "Cotizada en bolsa",
-                "acquired": "Adquirida"
-            },
-            "investment_amount": {
-                "under_100k": "Menos de €100,000",
-                "100k_500k": "€100,000 - €500,000",
-                "500k_1m": "€500,000 - €1,000,000",
-                "1m_5m": "€1,000,000 - €5,000,000",
-                "5m_10m": "€5,000,000 - €10,000,000",
-                "over_10m": "Más de €10,000,000",
-                "not_seeking": "No buscamos inversión"
-            },
-            "budget_ranges": {
-                "under_5000": "Menos de €5,000",
-                "5000_20000": "€5,000 - €20,000",
-                "20000_50000": "€20,000 - €50,000",
-                "50000_100000": "€50,000 - €100,000",
-                "over_100000": "Más de €100,000"
-            },
-            "investment_purpose": {
-                "expansion": "Expansión de negocio",
-                "sustainability": "Proyectos de sostenibilidad",
-                "technology": "Desarrollo tecnológico",
-                "infrastructure": "Infraestructura",
-                "talent": "Contratación de talento",
-                "marketing": "Marketing y ventas",
-                "research": "Investigación y desarrollo"
-            }
-        },
-        "actions": {
-            "save": "Guardar Perfil",
-            "saving": "Guardando...",
-            "saved": "¡Perfil guardado exitosamente!",
-            "update": "Actualizar Perfil",
-            "create": "Crear Perfil",
-            "error": "Error al guardar el perfil"
-        }
-    },
-    "investors": {
-        "page": {
-            "title": "Portfolio de Inversión",
-            "subtitle": "Dashboard de Sostenibilidad",
-            "description": "Explora oportunidades de inversión sostenible",
-            "loading": "Cargando oportunidades de inversión..."
-        },
-        "welcome": {
-            "bank": {
-                "title": "Bienvenido, {name}",
-                "subtitle": "{organization} - Dashboard Bancario",
-                "description": "Explora oportunidades de financiación verde y productos estructurados sostenibles para tu cartera bancaria."
-            },
-            "investment": {
-                "title": "Bienvenido, {name}",
-                "subtitle": "{organization} - Portfolio de Inversión",
-                "description": "Descubre empresas alineadas con los objetivos ESG para construir un portfolio de inversión sostenible."
-            },
-            "default": {
-                "title": "Portfolio de Inversión",
-                "subtitle": "Dashboard de Sostenibilidad",
-                "description": "Explora oportunidades de inversión sostenible"
-            }
-        },
-        "metrics": {
-            "companies_analyzed": {
-                "label": "Compañías Analizadas",
-                "value": "500+",
-                "description": "Empresas evaluadas"
-            },
-            "sustainable_activities": {
-                "label": "Actividades Sostenibles",
-                "value": "150+",
-                "description": "Según taxonomía EU"
-            },
-            "countries_covered": {
-                "label": "Países Cubiertos",
-                "value": "30+",
-                "description": "Mercados europeos"
-            },
-            "green_products": {
-                "label": "Productos Verdes",
-                "value": "25+",
-                "description": "Instrumentos financieros"
-            },
-            "green_volume": {
-                "label": "Volumen Verde",
-                "value": "€2.5B+",
-                "description": "Financiación total"
-            },
-            "esg_aligned": {
-                "label": "ESG Alineado",
-                "value": "85%",
-                "description": "Alineación del portfolio"
-            },
-            "risk_managed": {
-                "label": "Riesgo Gestionado",
-                "value": "92%",
-                "description": "Retornos ajustados al riesgo"
-            }
-        },
-        "filters": {
-            "search": "Buscar empresas...",
-            "country": "País",
-            "sector": "Sector",
-            "min_score": "Puntuación Mínima",
-            "funding_stage": "Etapa de Financiación",
-            "revenue_range": "Rango de Ingresos",
-            "all": "Todos"
-        },
-        "company_card": {
-            "risk_level": "Nivel de Riesgo",
-            "esg_score": "Puntuación ESG",
-            "aligned": "Alineado",
-            "eligible": "Elegible",
-            "view_profile": "Ver Perfil"
-        },
-        "tools": {
-            "bank": {
-                "title": "Herramientas Bancarias",
-                "specialized_tools": "Herramientas Bancarias Especializadas",
-                "credit_risk": "Evaluación de riesgo crediticio ESG",
-                "green_products": "Productos de financiación verde",
-                "eu_compliance": "Cumplimiento regulatorio EU Taxonomy",
-                "green_bonds": "Bonos verdes y préstamos sostenibles"
-            },
-            "investment": {
-                "title": "Herramientas de Inversión",
-                "esg_tools": "Herramientas de Inversión ESG",
-                "environmental_impact": "Análisis de impacto ambiental",
-                "sustainability_metrics": "Métricas de sostenibilidad en tiempo real",
-                "portfolio_transition": "Portfolio de transición energética",
-                "impact_reports": "Reportes de impacto para inversores"
-            }
-        },
-        "companies": {
-            "title": "Empresas Sostenibles Disponibles",
-            "description": "Empresas que han compartido su perfil de sostenibilidad con inversionistas",
-            "roi_esg": {
-                "label": "ROI Promedio ESG",
-                "value": "12.5%",
-                "description": "Retorno anual"
-            },
-            "available_funds": {
-                "label": "Fondos Disponibles",
-                "value": "45+",
-                "description": "Opciones de inversión"
-            }
-        },
-        "quick_actions": {
-            "green_loans": "Préstamos Verdes",
-            "risk_assessment": "Risk Assessment",
-            "sustainable_bonds": "Bonos Sostenibles",
-            "compliance_eu": "Compliance EU",
-            "portfolio_builder": "Portfolio Builder",
-            "impact_analysis": "Impact Analysis",
-            "esg_screening": "ESG Screening",
-            "risk_monitor": "Risk Monitor"
-        }
-    },
-    "profile": {
-        "title": "Configuración de Perfil",
-        "back_to_dashboard": "← Volver al Dashboard",
-        "personal_info": {
-            "title": "Información Personal",
-            "name": "Nombre",
-            "email": "Correo Electrónico",
-            "registration_type": "Tipo de Registro",
-            "organization": "Organización",
-            "status": "Estado",
-            "active": "Activo"
-        },
-        "account_settings": {
-            "title": "Configuración de Cuenta",
-            "company_profile": {
-                "title": "Perfil de Empresa",
-                "description": "Gestionar información de la empresa"
-            },
-            "connected_services": {
-                "title": "Servicios Conectados",
-                "description": "Conectar servicios externos"
-            }
-        },
-        "security": {
-            "title": "Seguridad de la Cuenta",
-            "two_factor": {
-                "title": "Autenticación de Dos Factores (2FA)",
-                "description": "Agrega una capa adicional de seguridad a tu cuenta",
-                "enabled": "2FA Activado",
-                "disabled": "2FA Desactivado",
-                "backup_codes": "códigos de respaldo disponibles",
-                "setup": "Configurar 2FA",
-                "view_codes": "Ver Códigos",
-                "disable": "Desactivar",
-                "disable_prompt": "Ingresa tu código 2FA para desactivar la autenticación de dos factores:",
-                "disable_error": "Error al desactivar 2FA",
-                "load_error": "Error al cargar estado 2FA",
-                "regenerate_error": "Error al regenerar códigos"
-            }
-        },
-        "danger_zone": {
-            "title": "Zona de Peligro",
-            "delete_account": {
-                "title": "Eliminar Cuenta",
-                "description": "Esta acción eliminará permanentemente tu cuenta y todos los datos asociados. Esta acción no se puede deshacer.",
-                "button": "Eliminar Cuenta",
-                "confirm_title": "Eliminar Cuenta",
-                "confirm_description": "Esta acción eliminará permanentemente tu cuenta y todos los datos asociados. No podrás recuperar tu información una vez eliminada.",
-                "confirm_text": "Para confirmar, escribe",
-                "confirm_placeholder": "Escriba ELIMINAR",
-                "cancel": "Cancelar",
-                "deleting": "Eliminando...",
-                "delete_button": "Eliminar Cuenta",
-                "error_message": "Error al eliminar la cuenta. Por favor intenta nuevamente."
             }
         }
     },

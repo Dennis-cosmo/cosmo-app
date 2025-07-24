@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@cosmo/web/lib/auth";
 
-// Force dynamic rendering to prevent static generation errors
-export const dynamic = 'force-dynamic';
-
 const API_BASE_URL =
   process.env.API_INTERNAL_URL ||
   process.env.NEXT_PUBLIC_API_URL ||

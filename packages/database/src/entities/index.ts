@@ -10,3 +10,6 @@ export * from "./company-profile.entity";
 export * from "./investor-interaction.entity";
 export * from "./organization.entity";
 export * from "./organization-taxonomy.entity";
+export * from "./portfolio.entity";
+export * from "./portfolio-company.entity";
+export * from "./portfolio-kpi.entity";

@@ -12,6 +12,9 @@ import {
   TaxonomySyncLog,
   Organization,
   OrganizationTaxonomy,
+  Portfolio,
+  PortfolioCompany,
+  PortfolioKPI,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
 import { CompanyProfile } from "./company-profiles/entities/company-profile.entity";
@@ -31,6 +34,7 @@ import { IntegrationsModule } from "./integrations/integrations.module";
 import { SyncModule } from "./sync/sync.module";
 import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
 import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
+import { PortfolioModule } from "./portfolios/portfolios.module";
 
 @Module({
   imports: [
@@ -93,6 +97,9 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
                 InvestorInteraction,
                 Organization,
                 OrganizationTaxonomy,
+                Portfolio,
+                PortfolioCompany,
+                PortfolioKPI,
               ],
               synchronize: false, // Deshabilitado - usar solo migraciones
               logging: configService.get<string>("NODE_ENV") === "development",
@@ -161,22 +168,25 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
                     rejectUnauthorized: false, // For AWS RDS
                   }
                 : false,
-            entities: [
-              User,
-              Expense,
-              Report,
-              CompanyLead,
-              SyncLog,
-              TaxonomySector,
-              TaxonomyActivity,
-              TaxonomySyncLog,
-              SustainabilityAnalysisResult,
-              AiCache,
-              CompanyProfile,
-              InvestorInteraction,
-              Organization,
-              OrganizationTaxonomy,
-            ],
+                          entities: [
+                User,
+                Expense,
+                Report,
+                CompanyLead,
+                SyncLog,
+                TaxonomySector,
+                TaxonomyActivity,
+                TaxonomySyncLog,
+                SustainabilityAnalysisResult,
+                AiCache,
+                CompanyProfile,
+                InvestorInteraction,
+                Organization,
+                OrganizationTaxonomy,
+                Portfolio,
+                PortfolioCompany,
+                PortfolioKPI,
+              ],
             synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
           };
@@ -204,6 +214,7 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
     IntegrationsModule,
     SyncModule,
     CompanyProfilesModule,
+    PortfolioModule,
   ],
   controllers: [AppController],
   providers: [

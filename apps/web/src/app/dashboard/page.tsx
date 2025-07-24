@@ -10,7 +10,6 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
@@ -31,8 +30,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Users,
-  CheckCircle,
-  XCircle,
 } from "lucide-react";
 
 // Nuevos imports para análisis de sostenibilidad
@@ -42,7 +39,9 @@ import { SavedAnalysesList } from "../../components/sustainability/SavedAnalyses
 import { CompanyProfileVisibilityButton } from "../../components/sustainability/CompanyProfileVisibilityButton";
 import LogoPrincipal from "../../components/logos/LogoPrincipal";
 import IconPrincipal from "../../components/logos/IconPrincipal";
-import { Button } from "../../components/ui/Button";
+
+// Import GHG Calculator
+import { GhgCalculator } from "../../components/ghg/GhgCalculator";
 
 // Datos estáticos para gráficos
 const pieData = [
@@ -61,7 +60,7 @@ const barData = [
 export default function DashboardUpdated() {
   const { data: session } = useSession();
   const router = useRouter();
-  const { profile, loading, error } = useUserProfile();
+  const { profile } = useUserProfile();
 
   // Dashboard State
   const [activeTab, setActiveTab] = useState("overview");
@@ -193,6 +192,7 @@ export default function DashboardUpdated() {
     { id: "overview", label: "Resumen", icon: BarChart3 },
     { id: "activities", label: "Actividades", icon: Target },
     { id: "sustainability", label: "Sostenibilidad", icon: Leaf },
+    { id: "ghg", label: "Calculadora GHG", icon: Factory },
     { id: "reports", label: "Informes", icon: FileText },
     { id: "analytics", label: "Análisis", icon: TrendingUp },
   ];
@@ -698,6 +698,28 @@ export default function DashboardUpdated() {
     </div>
   );
 
+  const renderGhgTab = () => (
+    <div className="space-y-6">
+      <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 bg-primary-green/20 rounded-lg">
+            <Factory className="w-6 h-6 text-primary-green" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-white">
+              Calculadora de Emisiones GHG
+            </h2>
+            <p className="text-gray-400">
+              Calcula y gestiona las emisiones de gases de efecto invernadero
+              según el Protocolo GHG
+            </p>
+          </div>
+        </div>
+        <GhgCalculator />
+      </div>
+    </div>
+  );
+
   const renderAnalyticsTab = () => (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -734,7 +756,7 @@ export default function DashboardUpdated() {
               </h4>
               <ul className="list-disc list-inside text-gray-400 text-sm space-y-1">
                 <li>Composición de la junta</li>
-                <li>Compensación ejecutiva</li>
+                <li>Programas de equidad e inclusión</li>
                 <li>Prácticas éticas</li>
                 <li>Derechos de accionistas</li>
               </ul>
@@ -762,7 +784,7 @@ export default function DashboardUpdated() {
     <div className="min-h-screen bg-black text-white flex">
       {/* Sidebar */}
       <div
-        className={`bg-gray-900/70 border-r border-gray-700/50 transition-all duration-300 ${
+        className={`bg-gray-900/70 border-r border-gray-700/50 transition-all duration-300 flex flex-col h-screen ${
           sidebarCollapsed ? "w-16" : "w-64"
         }`}
       >
@@ -793,7 +815,7 @@ export default function DashboardUpdated() {
         </div>
 
         {/* Navigation */}
-        <nav className="p-4 space-y-2">
+        <nav className="p-4 space-y-2 flex-1 overflow-y-auto">
           {sidebarItems.map((item) => {
             const IconComponent = item.icon;
             return (
@@ -817,7 +839,7 @@ export default function DashboardUpdated() {
 
         {/* Company Info */}
         {!sidebarCollapsed && (
-          <div className="absolute bottom-4 left-4 right-4">
+          <div className="p-4 border-t border-gray-700/50 mt-auto">
             <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700/50">
               <div className="text-sm font-medium text-white truncate">
                 {companyInfo.organizationName}
@@ -866,6 +888,7 @@ export default function DashboardUpdated() {
           {activeTab === "overview" && renderOverviewTab()}
           {activeTab === "activities" && renderActivitiesTab()}
           {activeTab === "sustainability" && renderSustainabilityTab()}
+          {activeTab === "ghg" && renderGhgTab()}
           {activeTab === "reports" && renderReportsTab()}
           {activeTab === "analytics" && renderAnalyticsTab()}
         </main>

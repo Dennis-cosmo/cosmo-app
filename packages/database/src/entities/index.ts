@@ -7,3 +7,9 @@ export * from "./taxonomy-activity.entity";
 export * from "./sustainability-analysis-result.entity";
 export * from "./company-profile.entity";
 export * from "./investor-interaction.entity";
+
+// GHG Entities
+export * from "./ghg-emission-factor.entity";
+export * from "./ghg-activity-data.entity";
+export * from "./ghg-calculation.entity";
+export * from "./ghg-report.entity";

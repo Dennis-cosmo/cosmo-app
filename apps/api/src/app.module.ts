@@ -26,7 +26,8 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { IntegrationsModule } from "./integrations/integrations.module";
 import { SyncModule } from "./sync/sync.module";
 import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
-import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
+import { GhgModule } from "./ghg/ghg.module";
+import { TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, GhgCalculation, GhgReport } from "@cosmo/database";
 
 @Module({
   imports: [
@@ -86,6 +87,10 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
                 AiCache,
                 CompanyProfile,
                 InvestorInteraction,
+                GhgEmissionFactor,
+                GhgActivityData,
+                GhgCalculation,
+                GhgReport,
               ],
               synchronize:
                 configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -112,6 +117,10 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              GhgEmissionFactor,
+              GhgActivityData,
+              GhgCalculation,
+              GhgReport,
             ],
             synchronize:
               configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -167,6 +176,10 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              GhgEmissionFactor,
+              GhgActivityData,
+              GhgCalculation,
+              GhgReport,
             ],
             synchronize:
               configService.get<string>("ENABLE_DB_SYNC") === "true" ||
@@ -197,6 +210,7 @@ import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
     IntegrationsModule,
     SyncModule,
     CompanyProfilesModule,
+    GhgModule,
   ],
   controllers: [AppController],
   providers: [

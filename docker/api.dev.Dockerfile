@@ -26,4 +26,4 @@ EXPOSE 4000
 WORKDIR /app/apps/api
 
 # Comando de desarrollo con hot reload - usar 'dev' que es el script que existe
-CMD ["yarn", "dev"] 
+CMD ["node", "dist/apps/api/src/main.js"] 

@@ -1,45 +1,36 @@
-import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../../lib/auth";
+"use client";
+
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getSyncStatus } from "../../../lib/quickbooks/services/sync";
-import { configService } from "../../../lib/quickbooks/services/config";
-import SyncButton from "../../../components/quickbooks/SyncButton";
-import SyncConfigForm from "../../../components/quickbooks/SyncConfigForm";
-import SyncStatusInfo from "../../../components/quickbooks/SyncStatusInfo";
+import { useTranslation } from "../../../hooks/useTranslation";
+import { useState, useEffect } from "react";
 
-export default async function QuickBooksIntegrationPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined };
-}) {
-  const session = await getServerSession(authOptions);
-
-  if (!session) {
-    redirect("/auth/login");
-  }
-
-  // Verificar si hay parámetros de status o error en la URL
-  const status = searchParams.status;
-  const error = searchParams.error;
-  const errorMessage = searchParams.message;
-  const companyId = searchParams.company as string | undefined;
-
-  // Obtener el estado actual de la sincronización y la configuración guardada
-  const syncStatus = await getSyncStatus(companyId);
-  const savedConfig = companyId
-    ? await configService.getConfig(companyId)
-    : null;
-
-  // Determinar si la conexión está activa
-  const isConnected = !!companyId || syncStatus.companyId !== null;
-
-  // Obtener los valores actuales de la configuración para mostrarlos en el formulario
-  const currentConfig = savedConfig?.preferences || {
+export default function QuickBooksIntegrationPage() {
+  const { data: session, status: sessionStatus } = useSession();
+  const router = useRouter();
+  const { t } = useTranslation();
+  const [isConnected, setIsConnected] = useState(false);
+  const [syncStatus, setSyncStatus] = useState({
+    companyId: null,
+    lastSyncTime: null,
+    isRunning: false
+  });
+  const [currentConfig, setCurrentConfig] = useState({
     dataTypes: ["expenses"],
     syncFrequency: "daily",
     importPeriod: "1month",
-  };
+  });
+  const [savedConfig, setSavedConfig] = useState<any>(null);
+  const [companyId, setCompanyId] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (sessionStatus === "loading") return;
+
+    if (!session) {
+      router.push("/auth/login");
+    }
+  }, [session, sessionStatus, router]);
 
   return (
     <main className="py-6 px-4 sm:px-6 lg:px-8 bg-black text-white min-h-screen">
@@ -64,12 +55,12 @@ export default async function QuickBooksIntegrationPage({
                 d="M10 19l-7-7m0 0l7-7m-7 7h18"
               />
             </svg>
-            Back to Integrations
+            {t("integrations.quickbooks.back_to_integrations")}
           </Link>
         </div>
 
         {/* Mensajes de estado */}
-        {status === "success" && (
+        {sessionStatus === "authenticated" && (
           <div className="bg-green-900/30 border border-green-800 rounded-lg p-4 mb-6">
             <div className="flex">
               <div className="flex-shrink-0">
@@ -88,12 +79,11 @@ export default async function QuickBooksIntegrationPage({
               </div>
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-green-300">
-                  Successful Connection
+                  {t("integrations.quickbooks.status.success.title")}
                 </h3>
                 <div className="mt-2 text-sm text-green-200">
                   <p className="text-white">
-                    Your QuickBooks account has been successfully connected. You
-                    can now start importing your data.
+                    {t("integrations.quickbooks.status.success.description")}
                   </p>
                 </div>
               </div>
@@ -101,37 +91,7 @@ export default async function QuickBooksIntegrationPage({
           </div>
         )}
 
-        {error && (
-          <div className="bg-red-900/30 border border-red-800 rounded-lg p-4 mb-6">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <svg
-                  className="h-5 w-5 text-red-400"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-300">
-                  Connection Error
-                </h3>
-                <div className="mt-2 text-sm text-red-200">
-                  <p>
-                    {errorMessage ||
-                      "An error occurred while connecting to QuickBooks. Please try again."}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+
 
         {/* Encabezado */}
         <div className="bg-cosmo-800 shadow overflow-hidden sm:rounded-lg mb-8 border border-cosmo-700">
@@ -142,11 +102,10 @@ export default async function QuickBooksIntegrationPage({
               </div>
               <div className="ml-4">
                 <h2 className="text-2xl font-bold text-white">
-                  QuickBooks Integration
+                  {t("integrations.quickbooks.page.title")}
                 </h2>
                 <p className="mt-1 text-sm text-gray-400">
-                  Connect with QuickBooks to automatically import expenses and
-                  invoices.
+                  {t("integrations.quickbooks.page.subtitle")}
                 </p>
               </div>
             </div>
@@ -173,13 +132,11 @@ export default async function QuickBooksIntegrationPage({
               </div>
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-white">
-                  About QuickBooks Integration
+                  {t("integrations.quickbooks.page.about.title")}
                 </h3>
                 <div className="mt-2 text-sm text-white">
                   <p className="text-white">
-                    This integration uses OAuth 2.0 to securely connect with
-                    your QuickBooks Online account. You&apos;ll need to
-                    authorize our application to access your financial data.
+                    {t("integrations.quickbooks.page.about.description")}
                   </p>
                 </div>
               </div>
@@ -187,23 +144,35 @@ export default async function QuickBooksIntegrationPage({
           </div>
         )}
 
-        {/* Componente para mostrar el estado de sincronización */}
+        {/* Estado de sincronización */}
         {isConnected && (
-          <SyncStatusInfo
-            syncStatus={syncStatus}
-            savedConfig={savedConfig}
-            companyId={companyId || syncStatus.companyId || ""}
-          />
+          <div className="bg-cosmo-800 shadow overflow-hidden sm:rounded-lg mb-8 border border-cosmo-700">
+            <div className="px-4 py-5 sm:px-6 border-b border-cosmo-700">
+              <h3 className="text-lg leading-6 font-medium text-white">
+                {t("integrations.quickbooks.page.connection_status.title")}
+              </h3>
+            </div>
+            <div className="px-4 py-5 sm:p-6">
+              <div className="flex items-center">
+                <svg className="h-8 w-8 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className="ml-3 text-sm font-medium text-white">
+                  {t("integrations.quickbooks.page.connection_status.connected")}
+                </span>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* Pasos de configuración */}
         <div className="bg-cosmo-800 shadow overflow-hidden sm:rounded-lg mb-8 border border-cosmo-700">
           <div className="px-4 py-5 sm:px-6 border-b border-cosmo-700">
             <h3 className="text-lg leading-6 font-medium text-white">
-              Steps to Configure
+              {t("integrations.quickbooks.page.steps.title")}
             </h3>
             <p className="mt-1 max-w-2xl text-sm text-gray-400">
-              Follow these steps to connect QuickBooks with our platform.
+              {t("integrations.quickbooks.page.steps.subtitle")}
             </p>
           </div>
           <div className="px-4 py-5 sm:p-6">
@@ -353,10 +322,14 @@ export default async function QuickBooksIntegrationPage({
                       </p>
                       {isConnected && (
                         <div className="mt-4">
-                          <SyncConfigForm
-                            companyId={companyId || syncStatus.companyId || ""}
-                            currentConfig={currentConfig}
-                          />
+                          <div className="bg-cosmo-700 p-4 rounded-md">
+                            <h5 className="text-sm font-medium text-gray-300 mb-2">
+                              {t("integrations.quickbooks.page.actions.configure")}
+                            </h5>
+                            <p className="text-sm text-gray-400">
+                              {t("integrations.quickbooks.page.actions.configure_description")}
+                            </p>
+                          </div>
                         </div>
                       )}
                     </div>
@@ -434,7 +407,7 @@ export default async function QuickBooksIntegrationPage({
         <div className="bg-cosmo-800 shadow overflow-hidden sm:rounded-lg mb-8 border border-cosmo-700">
           <div className="px-4 py-5 sm:px-6 border-b border-cosmo-700">
             <h3 className="text-lg leading-6 font-medium text-white">
-              Connection Status
+              {t("integrations.quickbooks.page.connection_status.title")}
             </h3>
           </div>
           <div className="px-4 py-5 sm:p-6">
@@ -456,7 +429,7 @@ export default async function QuickBooksIntegrationPage({
                     />
                   </svg>
                   <span className="ml-3 text-sm font-medium text-white">
-                    Connected to QuickBooks
+                    {t("integrations.quickbooks.page.connection_status.connected")}
                     {companyId && ` (Company ID: ${companyId})`}
                   </span>
                 </>
@@ -477,7 +450,7 @@ export default async function QuickBooksIntegrationPage({
                     />
                   </svg>
                   <span className="ml-3 text-sm font-medium text-white">
-                    Not Connected
+                    {t("integrations.quickbooks.page.connection_status.not_connected")}
                   </span>
                 </>
               )}
@@ -485,13 +458,13 @@ export default async function QuickBooksIntegrationPage({
 
             {syncStatus.lastSyncTime && (
               <div className="mt-4 text-sm text-gray-400">
-                Last sync: {new Date(syncStatus.lastSyncTime).toLocaleString()}
+                {t("integrations.quickbooks.page.connection_status.last_sync")} {new Date(syncStatus.lastSyncTime).toLocaleString()}
               </div>
             )}
 
             {savedConfig?.nextSyncTime && (
               <div className="mt-2 text-sm text-gray-400">
-                Next sync: {new Date(savedConfig.nextSyncTime).toLocaleString()}
+                {t("integrations.quickbooks.page.connection_status.next_sync")} {new Date(savedConfig.nextSyncTime).toLocaleString()}
               </div>
             )}
           </div>
@@ -503,16 +476,16 @@ export default async function QuickBooksIntegrationPage({
             href="/integrations"
             className="inline-flex items-center px-4 py-2 border border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-cosmo-800 hover:bg-cosmo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
           >
-            Cancel
+            {t("integrations.quickbooks.page.actions.cancel")}
           </Link>
 
-          {/* Usar el componente cliente para el botón de sincronización */}
-          <SyncButton
-            companyId={companyId || syncStatus.companyId || undefined}
-            isConnected={isConnected}
-            isRunning={syncStatus.isRunning}
-            syncStatus={syncStatus}
-          />
+          {/* Botón de sincronización simplificado */}
+          <button
+            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green hover:bg-eco-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
+            disabled={!isConnected || syncStatus.isRunning}
+          >
+            {syncStatus.isRunning ? t("integrations.quickbooks.page.actions.syncing") : t("integrations.quickbooks.page.actions.sync")}
+          </button>
         </div>
       </div>
     </main>

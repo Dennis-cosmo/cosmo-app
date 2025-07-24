@@ -5,6 +5,9 @@ import path from "path";
 // Entidades
 export * from "./entities";
 
+// Enums comunes
+export * from "./common/enums";
+
 // Módulo de base de datos
 export * from "./database.module";
 

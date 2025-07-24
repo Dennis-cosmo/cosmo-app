@@ -1,6 +1,5 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import LogoPrincipal from "../components/logos/LogoPrincipal";
 import { Button } from "../components/ui/Button";
 import { useTranslation } from "../hooks/useTranslation";
 

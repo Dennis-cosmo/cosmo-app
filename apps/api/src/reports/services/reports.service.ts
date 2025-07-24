@@ -48,7 +48,7 @@ export class ReportsService {
       const analysisDate = latestAnalysis.analysisDate || new Date();
       const reportData: ReportData = {
         companyName:
-          user.organizationName || user.firstName + " " + user.lastName,
+          user.organization?.name || user.firstName + " " + user.lastName,
         reportDate: new Date(),
         periodStart: new Date(
           analysisDate.getTime() - 30 * 24 * 60 * 60 * 1000

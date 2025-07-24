@@ -1,9 +1,9 @@
 import SustainabilityReportPage from "../../components/reports/SustainabilityReportPage";
 
 export const metadata = {
-  title: "Reportes de Sostenibilidad | Cosmo",
+  title: "Sustainability Reports | Cosmo",
   description:
-    "Análisis detallado del desempeño ambiental y métricas de sostenibilidad de tu empresa.",
+    "Detailed analysis of your company's environmental performance and sustainability metrics.",
 };
 
 export default function ReportsPage() {

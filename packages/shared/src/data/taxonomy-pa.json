@@ -1,0 +1,504 @@
+{
+  "country": "PA",
+  "name": "Taxonomía Verde Panamá",
+  "version": "2023",
+  "sectors": [
+    {
+      "id": "D",
+      "name": "Suministro de Electricidad,  Gas, Vapor y Aire acondicionado",
+      "description": "Suministro de electricidad, gas, vapor y aire acondicionado"
+    },
+    {
+      "id": "H",
+      "name": "Transporte, Almacenamiento y Correo",
+      "description": "Transporte"
+    },
+    {
+      "id": "F",
+      "name": "Construcción",
+      "description": "Construcción"
+    },
+    {
+      "id": "E",
+      "name": "Suministro de Agua;\nAlcantarillado, Gestión de desechos y Actividades de Saneamiento",
+      "description": "Gestión de residuos y captura de emisiones / Suministro y tratamiento de agua"
+    },
+    {
+      "id": "C",
+      "name": "Industrias Manufactureras",
+      "description": "Manufactura"
+    },
+    {
+      "id": "J",
+      "name": "Información y Comunicación",
+      "description": "Tecnologías de la información y la comunicación (TIC)"
+    },
+    {
+      "id": "K",
+      "name": "Actividades Financieras y de Seguros",
+      "description": "Actividades Financieras y de Seguros"
+    },
+    {
+      "id": "A",
+      "name": "Agricultura, Ganadería, Caza, Silvicultura, Pesca y actividades de Servicio conexas",
+      "description": "Usos del suelo (agricultura, ganadería y forestal)"
+    }
+  ],
+  "activities": [
+    {
+      "id": "EGE1",
+      "name": "Generación de electricidad a partir de energía solar fotovoltaica",
+      "description": "La producción de electricidad a partir de energía solar fotovoltaica constituye una contribución sustancial para la mitigación del cambio climático, ya que no genera emisiones directas en su proceso operativo. Debido a esto, dicha actividad resulta ser una alternativa sostenible para desplazar el uso de los combustibles fósiles.",
+      "sectorId": "D",
+      "cinu": "3510 y 4220"
+    },
+    {
+      "id": "EGE2",
+      "name": "Generación de electricidad a partir de energía solar concentrada",
+      "description": "La Energía Solar Térmica Concentrada (CSP, por sus siglas en inglés, Concentrated Solar Power), también llamada energía solar térmica, produce electricidad al concentrar los rayos del sol que calientan un medio (generalmente un líquido o gas) para luego mover una turbina de vapor o gas e impulsar un generador eléctrico.",
+      "sectorId": "D",
+      "cinu": "3510 y 4220"
+    },
+    {
+      "id": "EGE3",
+      "name": "Generación de electricidad a partir de energía eólica",
+      "description": "La energía eólica es una fuente de energía renovable que se obtiene de la energía cinética del viento que mueve las palas de un aerogenerador el cual a su vez pone en funcionamiento una turbina que la convierte en energía eléctrica.",
+      "sectorId": "D",
+      "cinu": "3510 y 4220"
+    },
+    {
+      "id": "EGE4",
+      "name": "Generación de electricidad a partir de energía oceánica",
+      "description": "La energía mareomotriz, también llamada energía oceánica, es un tipo de energía renovable que es capaz de aprovechar el movimiento de las mareas y transformarlo en energía eléctrica.",
+      "sectorId": "D",
+      "cinu": "3510 y 4220"
+    },
+    {
+      "id": "EGE5",
+      "name": "Generación de electricidad a partir de energía hidroeléctrica",
+      "description": "La energía hidroeléctrica es aquella que se genera al transformar la fuerza del agua en energía eléctrica. Para aprovechar dicha fuerza, se construyen grandes infraestructuras hidráulicas capaces de extraer el máximo potencial de este recurso renovable, autóctono y libre de emisiones. De acuerdo con sus características operativas, existen tres tipologías de centrales de energía hidráulica (IBERDROLA, s.f.):\n- Centrales de agua fluyente o a filo de agua: Se adapta totalmente y en todo momento al régimen de caudales que discurre por un río, sin alterarlo. Estas centrales no poseen, por tanto, una capacidad significativa de almacenamiento y tienen un funcionamiento continuo, aunque variable a lo largo del año.\n- Centrales de regulación: Bajo esta configuración, es posible almacenar agua y regular su funcionamiento para atender las necesidades de gestión de la demanda. La capacidad de almacenamiento se consigue mediante un embalse situado aguas arriba de la central.\n-  Centrales reversibles o de bombeo: Estas instalaciones, además de generar energía, son capaces de acumular energía eléctrica bombeando agua a un embalse superior.",
+      "sectorId": "D",
+      "cinu": "3510 y 4220"
+    },
+    {
+      "id": "EGE6",
+      "name": "Generación de electricidad a partir de energía geotérmica",
+      "description": "La energía geotérmica para generación eléctrica o generación eléctrica y térmica en una misma instalación aprovecha recursos geotérmicos de alta temperatura (superior a los 100°C), que en general se encuentran en forma de fluidos subterráneos calientes, para generar electricidad.",
+      "sectorId": "D",
+      "cinu": "3510 y 4220"
+    },
+    {
+      "id": "EGE7",
+      "name": "Generación de electricidad a partir de bioenergía (biomasa, biogás y biocombustibles)",
+      "description": "La bioenergía es referente a un tipo de energía renovable que procede del aprovechamiento de la energía de biomasa; materia industrial u orgánica. Debido a sus procesos de transformación, se presenta la siguiente clasificación (OVACEN, s.f.):\n- Biocombustibles: Son principalmente los residuos forestales; la leña, el carbón vegetal, y por ejemplo desechos agrícolas como la paja y otros sólidos. Tienen amplio uso tanto en el sector industrial (producir calor o electricidad) como más doméstica; calentar agua, para la cocina, etc.\n- Biocarburantes: Provienen de una variedad importante de cultivos: caña de azúcar, colza, maíz, betabel, la soya, palma de aceite, etc., así como de residuos agroindustriales. Donde por procesos industriales se obtienen aceites vegetales puros que se transforman en biodiesel y también en bioetanol.\n- Biogás: Es producido por le producto fermentación de residuos orgánicos de bosques, de los campos agrícolas y de los desechos de animales de crianza. El metano extraído se emplea para producir energía térmica, mecánica o simplemente eléctrica.",
+      "sectorId": "D",
+      "cinu": "3520"
+    },
+    {
+      "id": "EDT8",
+      "name": "Transmisión y distribución de electricidad",
+      "description": "El transporte de electricidad permite transferir la energía producida en las centrales hasta los centros de consumo. Dicho de otra manera, es el camino que realiza la electricidad desde que se genera hasta que comienza a distribuirse. Éste se efectúa a través de líneas de transporte a tensiones elevadas que, junto con las subestaciones eléctricas, forman la red de transporte (ENDESA, s.f.).",
+      "sectorId": "D",
+      "cinu": "3510"
+    },
+    {
+      "id": "EA9",
+      "name": "Almacenamiento de electricidad",
+      "description": "El almacenamiento energético consiste en conservar energía generada sobrante para liberarla cuando se produzca una demanda del mercado en la misma manera en que se almacenó o en otra forma diferente. Esta actividad puede apoyar la integración de sistemas de energía renovable en la transmisión y distribución de electricidad. Puede, además, equilibrar la generación de electricidad centralizada y distribuida, al tiempo que se contribuye a la seguridad energética, complementando la respuesta a la demanda, la generación flexible y el desarrollo de la red.",
+      "sectorId": "D",
+      "cinu": "-"
+    },
+    {
+      "id": "EA10",
+      "name": "Almacenamiento de energía térmica",
+      "description": "Los sistemas de almacenamiento de energía térmica (TES) pueden almacenar calor o frío para ser utilizados posteriormente bajo condiciones variables como la temperatura, la ubicación (cuando se transporta) o la potencia. En estos sistemas, la energía realiza un ciclo completo basado en la carga, el almacenamiento y la descarga energética, y deben cumplir una serie de requisitos como que el material de almacenamiento tenga una alta densidad de energía, una buena conductividad térmica, estabilidad química y mecánica, reversibilidad completa de los ciclos y bajas pérdidas térmicas durante el periodo de almacenamiento.",
+      "sectorId": "D",
+      "cinu": "-"
+    },
+    {
+      "id": "EP11",
+      "name": "Producción de hidrógeno bajo en carbono",
+      "description": "La producción de hidrógeno puede contribuir positivamente al objetivo de mitigación climática. Los umbrlaes reflejan el rendimiento de la electrólisis con energía baja en cabono, como se define en las actividades de generación de electricidad, al igual que, están en línea con las mejores prácticas actuales del mercado para el hidrógeno bajo en carbono. El hidrógeno bajo en carbono puede descarbonizar actividades en varios sectores como energía, transporte e industria.",
+      "sectorId": "D",
+      "cinu": "3510 y 4220"
+    },
+    {
+      "id": "EA12",
+      "name": "Almacenamiento de hidrógeno bajo en carbono",
+      "description": "El almacenamiento de hidrógeno se refiere a la metodología para almacenar H2 con el objetivo de utilizarlo posteriormente. Esto constituye una actividad clave en el camino hacia la descarbonización ya que apoya el desarrollo de actividades relacionadas con reducción de emisiones de flotas de vehículos, contribuyendo con esto a la transición hacia un sector sin emisiones directas.",
+      "sectorId": "D",
+      "cinu": "-"
+    },
+    {
+      "id": "EDT13",
+      "name": "Distritos térmicos",
+      "description": "La organización ejecutora de la actividad económica o proyecto debe demostrar el cumplimiento de los requisitos de cumplimiento generales de la taxonomía.",
+      "sectorId": "D",
+      "cinu": "3530"
+    },
+    {
+      "id": "ETD14",
+      "name": "Redes de transmisión y distribución para gases renovables y bajos en carbono",
+      "description": "Esta actividad se refiere a la conversión, reutilización o readaptación de las redes actuales de gas para utilizarlas en el transporte y la distribución de gases renovables y bajos en carbono (ejemplo: hidrógeno bajo en carbono).",
+      "sectorId": "D",
+      "cinu": "3520"
+    },
+    {
+      "id": "ECG15",
+      "name": "Cogeneración y producción de calor/frío y energía a partir de energía solar concentrada",
+      "description": "La cogeneración se refiere a la producción conjunta, en proceso secuencial, de energía eléctrica o mecánica y de energía térmica útil, a partir de la misma fuente de energía primaria. La fuente principal de esta actividad corresponde a la energía solar concentrada y con ella se obtiene un rendimiento energético global superior a la generación por separado de electricidad y calor.",
+      "sectorId": "D",
+      "cinu": "3510 y 3530"
+    },
+    {
+      "id": "ECG16",
+      "name": "Cogeneración y producción de calor/frío y energía a partir de energía geotérmica",
+      "description": "La cogeneración se refiere a la producción conjunta, en proceso secuencial, de energía eléctrica o mecánica y de energía térmica útil, a partir de la misma fuente de energía primaria. La fuente principal de esta actividad corresponde a la energía geotérmica y con ella se obtiene un rendimiento energético global superior a la generación por separado de electricidad y calor. En esta actividad es importante asegurar que la actividad no tenga impactos en su ciclo de vida.",
+      "sectorId": "D",
+      "cinu": "3510 y 3530"
+    },
+    {
+      "id": "ECG17",
+      "name": "Cogeneración y producción de calor/frío y energía a partir de bioenergía (biomasa, biocombustibles y biogás)",
+      "description": "La cogeneración se refiere a la producción conjunta, en proceso secuencial, de energía eléctrica o mecánica y de energía térmica útil, a partir de la misma fuente de energía primaria. La fuente principal de esta actividad corresponde a la energía a partir de bioenergía y con ella se obtiene un rendimiento energético global superior a la generación por separado de electricidad y calor. En esta actividad es importante asegurar que la actividad no tenga impactos en su ciclo de vida y que la biomasa provenga de fuentes sostenibles.",
+      "sectorId": "D",
+      "cinu": "3530"
+    },
+    {
+      "id": "EP18",
+      "name": "Producción de calor/frío y energía mediante calor residual",
+      "description": "La necesidad de mejorar la eficiencia energética en la industria es uno de los retos principales en el proceso de transición energética actual hacia un modelo económico bajo en carbono. Las industrias intensivas energéticamente consumen importantes volúmenes de energía para sus procesos mecánicos, físicos o químicos. Gran cantidad de esta energía consumida – entre un 20 y un 50% – no se aprovecha y es emitida al medio ambiente en forma de calor residual. El calor residual contenido en los productos y subproductos de un proceso se puede aprovechar para mejorar las eficiencias y así ayudar en disminuir la huella de carbono de otras actividades.",
+      "sectorId": "D",
+      "cinu": "3530"
+    },
+    {
+      "id": "T1",
+      "name": "Transporte público urbano",
+      "description": "El transporte público es un sistema integral de diferentes medios de transporte que dan solución a las necesidades de desplazamiento de las personas. Dentro del transporte público existen diversos medios de transporte tales como autobuses, taxis, bicicletas, tranvías, trolebuses, trenes y vehículos acuáticos. Debido a que el sector del transporte es una fuente importante de emisiones de GEI(CO2, CH4 y N2O), los sistemas de transporte público deben promover los modos de transporte sostenibles que articulen los sistemas de movilidad con la estructura urbana, favoreciendo la movilización de un mayor número de pasajeros. En este sentido, el transporte público urbano debe apuntar a lo siguiente\n- Aumentar o renovar la flota de vehículos de bajas o cero emisiones, mejorando así la eficiencia del sistema de transporte público urbano con una menor huella de carbono.\n- Estar alineado con los planes de descarbonización sectoriales con los que cuente el país, así como con los instrumentos o planes de movilidad sostenibles como la ley 295 del 25 de abril de 2022 la cual incentiva la movilidad eléctrica en el transporte terrestre y adopta medidas para disminuir el impacto de la emisión de gases.",
+      "sectorId": "H",
+      "cinu": "4911, 4921,\n4922 y 7710"
+    },
+    {
+      "id": "T2",
+      "name": "Micromovilidad",
+      "description": "La micromovilidad se refiere a una opción de transporte en vehículos pequeños y ligeros, que operan usualmente a velocidades de menos de 25 kilómetros por hora y son ideales para viajes de hasta 10 kilómetros (ITDP, 2020). Esta es una opción de transporte que puede ser de propulsión humana o eléctricos, y ser usados de forma individual, o compartidos por varias personas. Las soluciones de micromovilidad actuales incluyen una variedad de vehículos ligeros tales como ciclomotor, tricimoto y cuadriciclo (patinetas, aerotablas, patines, segways, monopatines, entre otros), y otros medios de transporte de reducido tamaño, que normalmente son eléctricos y que por sus características técnicas, funcionales y ambientales se configuran en una solución de transporte favorable para la sostenibilidad ambiental.",
+      "sectorId": "H",
+      "cinu": "7710 y 7721"
+    },
+    {
+      "id": "T3",
+      "name": "Infraestructura para el transporte",
+      "description": "Las infraestructuras con bajas emisiones de carbono son aquellas que generan las menores emisiones de carbono (CO2) en comparación con las alternativas de infraestructura posibles para la prestación de un servicio de transporte específico en unas condiciones nacionales. Las acciones que propendan a la construcción, rehabilitación, operación y mantenimiento de la infraestructura para el transporte son elegibles por ser determinantes para promover y habilitar medios de transporte más sostenibles y eficientes. Por tanto, la infraestructura sostenible debe ser resistente al cambio climático, socialmente inclusiva, tecnológicamente avanzada, productiva y flexible.\nDentro de la actividad se incluye infraestructura, maquinaria y equipos requeridos para promover los medios de transporte sostenibles, así como equipos informáticos para la prestación de servicios de control e instalaciones de mantenimiento.",
+      "sectorId": "H",
+      "cinu": "4210, 7110 y\n7120"
+    },
+    {
+      "id": "T4",
+      "name": "Transporte interurbano (carga y pasajeros)",
+      "description": "El transporte interurbano es el que se realiza entre núcleos urbanos pertenecientes a distintos términos municipales y puede ser servicios carreteros, ferroviarios, fluviales/marítimos de carga y pasajeros interurbano. Esta actividad hace referencia al desplazamiento de mercancías o de pasajeros a través de carreteras públicas. Su propósito es demostrar una reducción sustancial de las emisiones de GEI al:\n- Aumentar el número de vehículos de emisión baja y cero, y mejorar la eficiencia de los vehículos.\n- Aumentar la sustitución de combustibles fósiles con combustibles alternativos\nsostenibles y de cero emisiones netas de carbono.",
+      "sectorId": "H",
+      "cinu": "4911, 4912,\n4921, 4922 y\n4923"
+    },
+    {
+      "id": "T5",
+      "name": "Transporte particular",
+      "description": "Los vehículos eléctricos para el transporte particular son considerados directamente elegibles. Asimismo, los que se han desarrollado con otras alternativas renovables como el hidrógeno bajo en carbono, también son directamente elegibles al no emitir emisiones.\nEstos vehículos pueden desempeñar un papel importante en la reducción de las emisiones de GEI y surgir como un mercado emergente en las economías de los países.",
+      "sectorId": "H",
+      "cinu": "4921 y 4922"
+    },
+    {
+      "id": "T6",
+      "name": "Transporte fluvial/ marítimo de carga",
+      "description": "El transporte fluvial/marítimo es un modo de transporte que se utiliza para movilizar carga y pasajeros, principalmente por la red de vías navegables internas tales como ríos y lagos naturales, así como por canales y embalses artificiales. El traslado puede ser tanto nacional como internacional. El propósito de la actividad es demostrar una reducción sustancial de las emisiones de GEI al:\n- Aumentar el número de equipos flotantes de emsiones bajas y cero, y mejorar la eficiencia de las flotas.\n- Aumentar la sustitución de combustibles fósiles por combustibles alternativos sostenibles y con cero emisiones netas de carbono.\n- Mejorar la eficiencia del sistema general de transporte/movilidad.",
+      "sectorId": "H",
+      "cinu": "5011,5012,\n5021 y 5022"
+    },
+    {
+      "id": "C1",
+      "name": "Construcción de nuevas edificaciones",
+      "description": "El diseño y construcción de edificios nuevas pesentan una oportunidad para potencial el ahorro de energía y, a su vez, mitigar emisiones de GEI en la futura operación del mismo, al utilizar un diseño, materiales y estándares que garanticen la mayor eficiencia en el uso de los recursos naturales y los materiales sostenibles, así como el reciclaje de desechos. Esta actividad puede hacer una contribución sustancial a la mitigación del cambio climático frente a los edificios de diseño convencional.\nLos criterios de elegibilidad de la actividad buscan garantizar un desempeño superior en comparación a los estándares nacionales de construcción sostenible, por lo tanto, estos criterios toman como base el Reglamento de Edificación Sostenible (RES) versión 2.0 aprobado bajo la Resolución No. 002 del 13 de enero de 2023 de la Junta Técnica de Ingeniería y Arquitectura (JTIA), o la norma existente que sustituya, adicione o modifique este reglamento. Adicionalmente, los criterios de elegibilidad han sido expresados en porcentajes relativos con respecto al lineamiento dado en la Guía de Construcción Sostenible cuyo propósito es el ahorro de energía en edificaciones y medidas para el uso racional y eficiente de la energía para la construcción de nuevas edificaciones, la cual fue establecida por la Resolución No. 3142 del 2016 y es adoptada por el Reglamento de Edificación de Sostenible ES.",
+      "sectorId": "F",
+      "cinu": "4100"
+    },
+    {
+      "id": "C2",
+      "name": "Renovación de edificaciones",
+      "description": "La renovación de edificaciones es parte de las soluciones sostenibles dentro del sector construcción porque por su propia vocación se reutiliza un edificio existente, que se mejora en lugar de demolerse. La renovación puede, además de mejorar la eficiencia, plantear la inclusión de sistemas de generación de energía, la instalación de puntos de carga para vehículos eléctricos y la integración de sistemas de almacenamiento de energía. Las edificaciones anteriores tienen la necesidad de adaptarse a las nuevas normativas y de esta forma alinearse a los compromisos y metas del país para hacer frente al cambio climático.",
+      "sectorId": "F",
+      "cinu": "4100 y 43"
+    },
+    {
+      "id": "C3",
+      "name": "Medidas individuales y servicios profesionales",
+      "description": "La inclusión de medidas individuales y servicios profesionales es una actividad de apoyo fundamental y transversal en la construcción y renovación de nuevas edificaciones al permitir alcanzar los porcentajes mínimos de ahorro de energía señalados en esta taxonomía. Las medidas propuestas propenden por el aprovechamiento de las condiciones ambientales del entorno, maximizando las fuentes de control térmico, ventilación y reducción energética naturales para crear condiciones de confort para sus ocupantes; así como también promueven el uso de sistemas mecánicos y/o eléctricos para crear condiciones de confort al interior de las edificaciones, tales como calderas (en Panamá no aplican calderas/calefacción por las temperaturas locales) y aire acondicionado, ventilación mecánica, iluminación eléctrica, entre otras.\nDichas medidas pueden ser implementadas a nivel de edificio como a nivel de ciudad, municipio o localidad, por lo que su transversalidad facilita su adopción. Estas están relacionadas con las actividades:\n- C1. Construcción de nuevas edificaciones e infraestructura\n- C2. Renovación de edificaciones.",
+      "sectorId": "F",
+      "cinu": "27 y 4220"
+    },
+    {
+      "id": "C4",
+      "name": "Adquisición y propiedad de edificaciones",
+      "description": "Promover la eficiencia energética y la disminución de emisiones de GEI en las edificaciones existentes a través de la adquisición y propiedad contribuye a evitar los impactos generados por la construcción de nuevas edificaciones, a aumentar la demanda y generar incentivos para que propietarios renueven edificaciones con niveles de eficiencia superiores y a posicionar la adquisición de edificaciones como un mercado de valor emergente.",
+      "sectorId": "F",
+      "cinu": "6810"
+    },
+    {
+      "id": "RC1",
+      "name": "Digestión anaeróbica de lodos de aguas residuales",
+      "description": "Los lodos generados por las plantas de tratamiento de aguas residuales a través de procesos biológicos contienen carga orgánica y pueden ser tratados mediante la digestión anaeróbica y, en algunos casos, la aeróbica. Durante la digestión anaeróbica de lodos se genera biogás, que puede ser aprovechado para generar energía, donde el digestato puede ser procesado en sistemas aeróbicos para ser utilizado como fertilizante, mejorador del suelo degradado, entre otros.",
+      "sectorId": "E",
+      "cinu": "3700 y 4220"
+    },
+    {
+      "id": "RC2",
+      "name": "Recolección y transporte de residuos no peligrosos en la fracción segregada en origen",
+      "description": "La recolección y transporte selectivo de residuos no peligrosos es una actividad previa a la reutilización y reciclaje de estos. La actividad incluye la segregación en origen de los residuos tanto en los hogares como las empresas, y su transporte para recuperar los materiales aprovechables y hacer el tratamiento correspondiente. Esto puede incluir el uso de: contenedores, vehículos de recolección y transporte, equipos tecnológicos auxiliares y sistemas de tecnologías de la información, entre otros servicios útiles para separar la recolección de residuos (p. ej., material de información, campañas, actividades con asesores de residuos), así como infraestructura relacionada (como centros de servicios cívicos, almacenamiento temporal e instalaciones de transferencia).",
+      "sectorId": "E",
+      "cinu": "3811"
+    },
+    {
+      "id": "RC3",
+      "name": "Digestión anaerobia (DA) de residuos orgánicos",
+      "description": "La digestión anaeróbica se trata de la transformación de la materia orgánica en sustancias menos contaminantes debido a la descomposición que realizan los microorganismos en ambientes sin presencia del oxígeno. Como parte de un sistema integrado de gestión de residuos, la digestión anaeróbica es una ruta válida para desviar los residuos biodegradables de los rellenos y así reducir las emisiones incontroladas de gas en estos espacios; en particular, de metano. En condiciones controladas, el proceso de DA produce biogás rico en metano y un residuo líquido, similar a un lodo, denominado digestato.\nAlgunos beneficios que se pueden obtener gracias a este sistema son:\n- Minimización de los gases de efecto invernadero que se generan en los sitios de disposición final producto de la materia orgánica.\n- Generación de abono y fertilizantes para diferentes tipos de cultivos, en donde se aumenta la captura del carbono.\n- Generación de biogás para diversas actividades como fuente de combustible para preparar alimentos y generación de energía.\nEl biogás se puede utilizar en múltiples formas y aplicaciones que desplazan a los combustibles fósiles. El digestato se usa típicamente en tierras agrícolas como fertilizante orgánico, directamente o después de un paso de compostaje. El uso de digestato en lugar de fertilizantes sintéticos derivados de subproductos de la industria del petróleo ahorra energía y reduce el consumo de combustibles fósiles.\nPara el tratamiento de desperdicios de comida y cocina, así como otros biorresiduos similares, la digestión anaeróbica presenta el mejor desempeño en mitigación del cambio climático y ambiental, en comparación con otras formas de tratamiento biológico; por lo tanto, se recomienda darle preferencia en la medida en que sea técnica y económicamente viable.",
+      "sectorId": "E",
+      "cinu": "3821 y 4220"
+    },
+    {
+      "id": "RC4",
+      "name": "Digestión aeróbica de residuos orgánicos (compostaje)",
+      "description": "La digestión aeróbica se destaca por utilizar a los microorganismos que utilizan el oxígeno como fuente principal para transformar a la materia orgánica en un compuesto menos peligroso. La digestión aeróbica de los residuos orgánicos domésticos, basado en la definición de residuos domésticos, establecida en la ley No. 276 de 30 de diciembre del 2021 contempla: “Aquellos residuos de carácter domésticos generados en viviendas y en cualquier otra fuente que presente composiciones similares a los de viviendas”. Esta definición ayuda a conocer que residuos pueden tomarse a consideración para esta iniciativa.\nEntre los grandes beneficios que tiene esta actividad están (Agencia de residuos de Catalunya, 2004):\n- Estabilización de la materia orgánica y reducción de malos olores.\n- Reducción de la carga orgánica.\n- Minimización de los gases de efecto invernadero.\n- Generación de productos para diferentes actividades.\nEl compostaje es el proceso por el que microorganismos descomponen los residuos biodegradables en presencia de oxígeno, por lo que a veces también se lo denomina digestión aeróbica. Siendo parte de un sistema integrado de gestión de residuos, el compostaje sirve para desviar los residuos biodegradables del relleno sanitario y así reducir las emisiones incontroladas de GEI en el proceso de descomposición biológica, especialmente de metano.",
+      "sectorId": "E",
+      "cinu": "3821 y 4220"
+    },
+    {
+      "id": "RC5",
+      "name": "Aprovechamiento y generación de materia prima a partir de residuos no peligrosos o material recuperable",
+      "description": "La generación de materia prima para la realización de diferentes productos se realiza a menudo en diferentes regiones, pero es importante utilizar algunos materiales recuperables con el objetivo de minimizar los efectos negativos que estos generan a nuestro ecosistema. Gracias a esta actividad se pueden obtener los siguientes beneficios:\n- Minimización de gases de efecto invernadero (GEI),\n- Minimización de impacto ambiental por la extracción de recursos naturales,\n- Reducción de costos dentro del lugar,\n- Ahorro energético,\n- Reducción de residuos sólidos con valor productivo enviados a disposición final,\n- Fomento a la innovación empresarial y el emprendimiento dentro sector de Economía Circular, y/o\n- Generación de nuevos empleos.\nLa clasificación y el procesamiento de los desechos recolectados por separado son actividades necesarias para la recuperación del material aprovechable de los desechos. Las emisiones de GEI adicionales que resultan de tales actividades son mínimas en comparación con la reducción total de emisiones de GEI generadas por la recuperación de material, al evitar la producción primaria.",
+      "sectorId": "E",
+      "cinu": "3830 y 4220"
+    },
+    {
+      "id": "RC6",
+      "name": "Captura y utilización de gas de rellenos sanitarios",
+      "description": "La actividad generalmente se lleva a cabo como parte o complemento al cierre y remediación de antiguos rellenos. La recolección de gas del relleno sanitario y su utilización energética contribuye a la mitigación del cambio climático al:\n- Reducir las emisiones de metano a la atmósfera provenientes de los residuos biodegradables previamente depositados en el relleno sanitario.\n- Al desplazar el uso de combustibles fósiles a través de diversas formas y aplicaciones.",
+      "sectorId": "E",
+      "cinu": "3821"
+    },
+    {
+      "id": "RC7",
+      "name": "Captura artificial, transporte, almacenamiento y uso de GEI",
+      "description": "La Tecnología de CCUS (Carbon Capture, Use and Storage, por sus siglas en inglés) es un conjunto de procesos tecnológicos con el propósito de reducir las emisiones de carbono en la atmósfera, capturando el CO2 generado a grandes escalas en fuentes fijas. Esta actividad propone eliminar el CO2 liberado ya en la atmósfera, capturándolo y convirtiéndolo en materia prima para productos útiles no contaminantes o almacenándolo en el subsuelo de manera segura y permanente.",
+      "sectorId": "E",
+      "cinu": "4220 y 4930"
+    },
+    {
+      "id": "M1",
+      "name": "Fabricación de tecnologías bajas en carbono",
+      "description": "Las tecnologías bajas en carbono son aquellas tecnologías que utilizan energía renovable, proporciona un aumento en la eficiencia del consumo energético y emiten niveles bajos de dióxido de carbono (CO2). La fabricación y el desarrollo de tecnologías más eficientes y menos contaminantes promueven la innovación, la competitividad, la creación de empleo y aportan significativamente al cumplimiento de los objetivos en otros sectores. Esta actividad es clave para abordar el cambio climático de forma más integral.",
+      "sectorId": "C",
+      "cinu": "22, 25, 26, 27\ny 28"
+    },
+    {
+      "id": "M2",
+      "name": "Componentes para la fabricación de cemento",
+      "description": "Disminuir las emisiones de la fabricación de cemento es una actividad fundamental dado que esta es responsable de emitir aproximadamente el 8% de las emisiones de CO2 del mundo (Cheng, Reiner, & Yang, 2023). En el caso de Panamá, en 2019, la industria del cemento representó un 40% de las emisiones de GEI de la categoría IPPU, incrementándose en un 77.8% desde el año 2000. Esto tiene directa relación con la ejecución de proyectos de infraestructura pública. Normalmente, un período con fuertes inversiones en obras de infraestructura se traduce en fuertes incrementos de la producción de materiales de construcción (principalmente cemento) y, por ende, mayor producción de clínker. Panamá exportó más de 3 millones de toneladas de cemento en 2022 y es una industria de alta importancia para el comercio (MICI, 2022).\nEsta actividad propone minimizar las emisiones del proceso a través de mejoras en la eficiencia energética, aumentando el uso de combustibles alternativos y el coprocesamiento de materiales para la producción de energía, así como promoviendo la reducción del factor clínker de cemento. El enfoque que se ha propuesto para esta actividad es el de rendimiento absoluto, con el fin de identificar la intensidad máxima aceptable de carbono que la actividad debe cumplir para poder contribuir de manera decisiva al objetivo de mitigación.",
+      "sectorId": "C",
+      "cinu": "2394"
+    },
+    {
+      "id": "M3",
+      "name": "Fabricación de aluminio",
+      "description": "Las emisiones de GEI producidas por la fabricación de aluminio están relacionadas principalmente con el consumo intensivo de energía, por lo tanto, la descarbonización de este sector puede ocurrir principalmente con una promoción de electricidad baja en carbono lo cual resultaría en menos emisiones directas. Esta actividad busca proporcionar criterios relacionados con la fabricación de aluminio primario, así como secundario; por otra parte, se considera que el reciclaje de aluminio contribuye sustancialmente a la mitigación del cambio climático debido a su asociación con emisiones mucho menores que la producción primaria. Sin embargo, de acuerdo con geólogos expertos, no se cuenta con información de yacimientos con capacidad extractiva en Panamá para Aluminio.",
+      "sectorId": "C",
+      "cinu": "2420 y 2432"
+    },
+    {
+      "id": "M4",
+      "name": "Fabricación de hierro y acero",
+      "description": "Para contribuir sustancialmente a la mitigación del cambio climático, la inclusión de la actividad busca promover altos niveles de eficiencia energética y consumo de energía a partir de fuentes de energía renovables debido a que la fabricación de hierro y aluminio consumen una gran cantidad de electricidad, lo que resulta en la emisión de grandes cantidades de gases de efecto invernadero. Esta actividad contempla como directamente elegible la producción secundaria de acero, es decir, el uso de acero chatarra reciclado debido a que sus emisiones son significativamente menores a las de su producción primaria y aporta en la economía circular.\nSe espera que la industria de hierro y acero a futuro busque implementar tecnologías caracterizadas por emisiones ultra bajas de CO2 que incluyan el reciclaje de gas superior de alto horno con captura y almacenamiento de carbono, procesos directos de reducción de la fundición, electrólisis directa de mineral de hierro, entre otras. Para ese entonces, los umbrales propuestos deberán revisarse a fin de reflejar los valores de emisión específicos más ambiciosos alcanzables.",
+      "sectorId": "C",
+      "cinu": "2410, 2431"
+    },
+    {
+      "id": "M5",
+      "name": "Fabricación de cloro",
+      "description": "Los productos químicos inorgánicos como el carbono negro, la ceniza de soda y el cloro son algunos productos químicos básicos. La fabricación de estos productos con altos niveles de eficiencia o que usen fuentes de energía renovable, contribuye sustancialmente\nal objetivo de mitigación del cambio climático. Los procesos de fabricación de estos productos químicos son altamente intensivos en el uso de energía, por tanto, deben ser atendidos. Para ello se propuso un enfoque de rendimiento absoluto, con el fin de identificar el umbral de intensidad de energía.",
+      "sectorId": "C",
+      "cinu": "2011"
+    },
+    {
+      "id": "M6",
+      "name": "Fabricación de otros productos químicos básicos orgánicos",
+      "description": "Se considera que la fabricación de productos químicos de base orgánica con altos niveles de eficiencia, o la que utiliza fuentes de energía renovables, contribuye sustancialmente al objetivo de mitigación del cambio climático. Para la fabricación de otros productos químicos básicos orgánicos se ha propuesto el enfoque de rendimiento absoluto, en aras de identificar la intensidad máxima acptable de carbono que la actividad debe cumplir para poder contribuir sustancialmente al objetivo de mitigación. La actividad contempla productos químicos básicos orgánicos, como ácidos, anhídridos, alcoholes de uso industrial, cetonas, aldehídos, ácidos grasos, aguarrás, colofonia, colorantes naturales no\ncomestibles, productos destilados de la madera como gomas y resinas, y otros productos básicos orgánicos no clasificados en otra parte.",
+      "sectorId": "C",
+      "cinu": "2011"
+    },
+    {
+      "id": "M7",
+      "name": "Fabricación de ácido nítrico",
+      "description": "Si bien el ácido nítrico es un producto importante para la industria química. La mayoría de la producción mundial de ácido nítrico se emplea para la fabricación de nitrato de amonio, usado bien como fertilizante (S&P Global, 2023). Panamá consumo más de 100mil toneladas de fertilizantes anualmente y es una actividad de alta importancia para la economía (P. Rodriguez, 2021). Su proceso de fabricación emite N2O, un gas de efecto invernadero con un potencial de calentamiento global en 100 años equivalente a 265 veces el potencial de calentamiento global del dióxido de carbono (CO2) en el mismo periodo (IPCC, 2021). Este componente es un líquido incoloro que se descompone fácilmente. Genera vapores tóxicos de olor sofocante, además es cáustico y corrosivo. Dado su alto impacto, la actividad tiene un potencial y urgencia de mitigación.",
+      "sectorId": "C",
+      "cinu": "2012"
+    },
+    {
+      "id": "M8",
+      "name": "Fabricación de plásticos en forma primaria",
+      "description": "La fabricación de plásticos está asociada a importantes emisiones de CO2 durante su ciclo de vida. Hay muchos tipos de plásticos que se utilizan en la producción de múltiples productos finales. La Taxonomía trata de evitar incluir la fabricación de productos que no tienen un impacto positivo en la mitigación de las emisiones GEI, y los productos de plástico desechables socavan los esfuerzos para contribuir a este objetivo. En este contexto, la fabricación de plástico debe considerarse cuando al menos el 90% del plástico final no se utiliza para productos de consumo de un solo uso, entendiéndose como plásticos de un solo uso aquellos que están diseñados para ser desechados después de haber sido utilizados una única vez sin considerar su potencial reutilización (ej., botellas de plástico para bebidas, envoltorios de comida, tapas de botellas, bolsas de plástico, entre otros). Esto debe confirmarse a partir de investigaciones/estudios científicos, entre otros.",
+      "sectorId": "C",
+      "cinu": "2013"
+    },
+    {
+      "id": "TIC1",
+      "name": "Procesamiento de datos, alojamiento y actividades conexas",
+      "description": "Las TIC han demostrado ser clave para conseguir una reducción drástica del consumo energético y, en general, para reducir la demanda de materias primas y de emisiones de GEI, por tanto, contribuir sustancialmente a los objetivos de mitigación y adaptación al cambio climático. Esta actividad busca promover en los centros de datos prácticas de eficiencia energética a través de redes bajas en carbono, servidores consolidados y virtualizaciones que permitan reducir la cantidad física de dispositivos y, por tanto, el consumo de energía, permitiendo reducir las emisiones de GEI.",
+      "sectorId": "J",
+      "cinu": "6311"
+    },
+    {
+      "id": "TIC2",
+      "name": "Soluciones basadas en datos para la Mitigación o Adaptación al cambio climático",
+      "description": "El papel que pueden llegar a desempeñar las Tecnologías de la Información y las Comunicaciones (TIC) en el reto del cambio climático va a ser esencial en todo el proceso de transformación. Esta actividad busca promover la recolección, transmisión, almacenamiento y modelación de datos a fin de facilitar el análisis y toma de decisiones, ya sea por parte del sector público o el privado, que permitan actuar de manera oportunidad ante las vulnerabilidades climáticas. El sector TIC es fundamental para lograr la descarbonización y la resiliencia en actividades económicas de otros sectores por lo que la actividad contempla aplicaciones, equipos y sistemas integrados que apoyen estas\nfunciones.",
+      "sectorId": "J",
+      "cinu": "61, 62 y 6311"
+    },
+    {
+      "id": "TIC3",
+      "name": "Sistemas de Telecomunicación",
+      "description": "Los sistemas de telecomunicaciones, como las torres de comunicación para redes móviles y de Internet, son cruciales para establecer conexiones durante las emergencias climáticas y para permitir servicios digitales a las comunidades. Estos sistemas a menudo utilizan generadores de combustibles fósiles independientes para operar energía y la transición a energía baja en carbono ayudaría a reducir las emisiones de GEI. Además, garantizar la cobertura de las redes de comunicación es clave para la adaptación al cambio climático y para tomar medidas durante los desastres.",
+      "sectorId": "J",
+      "cinu": "61"
+    },
+    {
+      "id": "A1",
+      "name": "Captación, tratamiento y suministro de agua",
+      "description": "Los sistemas de acueductos permiten conducir el agua potable desde la fuente de captación hasta la planta de tratamiento, y de ésta hasta los tanques de almacenamiento a partir de los cuales se alimenta el sistema de distribución (Comisión de Regulación de Agua Potable y Saneamiento Básico CRA, s.f). En un sistema de suministro de agua es posible disminuir el consumo específico de energía, permitiendo así significativas reducciones de las emisiones de GEI. Algunas de las alternativas para lograr esto son:\nUtilizar fuentes más eficientes en sustitución de otras que demandan menos energía, implementar fuentes de bombeo más eficientes, gestionar las pérdidas técnicas de agua, entre otros.\nAlgunas de las medidas de eficiencia energética pueden reducir directamente el consumo de energía en un sistema de suministro de agua, permitiendo significativas reducciones de las emisiones de GEI. Estas son, entre otras:\n- Utilizar fuentes más eficientes en sustitución de otras que demandan más energía (. ej. Usar fuentes superficiales en lugar de fuentes de agua subterránea, mediante cosecha de agua).\n- Usar sustemas de bombeo más eficientes.\n- Emplear variadores de frecuencia.\n- Hacer digitalización y automatización.\nPara los sistemas de distribución, entre las medidas de gestión de pérdidas de agua se encuentran:\n- Control activo de fugas.\n- Gestión del caudal y de la presión.\n- Rapidez y calidad de reparaciones.\n- Gestión de infraestructura y activos (incluido el mantenimiento).\n- Medición y micro medición.\n- Monitoreo y reporte.\n- Digitalización y automatización.",
+      "sectorId": "E",
+      "cinu": "3600 y 4930"
+    },
+    {
+      "id": "A2",
+      "name": "Sistemas de alcantarillado sanitario",
+      "description": "Los sistemas de alcantarillado sanitario buscan darle cobertura a la captación de aguas residuales para su posterior tratamiento. Esta actividad debe enfocar los esfuerzos en tener una mayor eficiencia que permita disminuir el consumo de energía y aumentar la captación de aguas residuales, para así reducir las emisiones generadas por descargas sin tratamiento a cuerpos de agua. Estos sistemas que están conectados a sistemas de tratamientos apoyan la cobertura de servicios de tratamiento de aguas residuales y, por consecuencia contribuyen a la mitigación de emisiones de GEI.",
+      "sectorId": "E",
+      "cinu": "3700 y 4930"
+    },
+    {
+      "id": "A3",
+      "name": "Sistemas de tratamiento de aguas residuales",
+      "description": "El tratamiento de aguas residuales, o depuración de aguas residuales, consiste en una serie de procesos físicos, químicos y biológicos que buscan eliminar los contaminantes presentes en el agua resultante del uso humano o de otros usos. Sin embargo, esta actividad genera entre un 3% y un 7% de todas las emisiones contaminantes de GEI, y se estima que, entre el 80% y el 90 % de éstas se liberan al medio ambiente sin ningún tipo de tratamiento (UN Water, 2020). \nEn ese sentido, esta actividad puede contribuir a disminuir estos impactos al aumentar los volúmenes de agua tratados y mejorar la eficiencia de remoción de contaminantes al incluir componentes de innovación que permitan construir, ampliar y optimizar los sistemas de tratamiento de aguas residuales domésticas e industriales.\nNota: La captura de metano de lodos provenientes del tratamiento de aguas residuales se ha cubierto en una actividad del Sector Residuos.",
+      "sectorId": "E",
+      "cinu": "3700 y 4930"
+    },
+    {
+      "id": "A4",
+      "name": "Inversiones para el uso eficiente del agua",
+      "description": "El uso eficiente de agua reduce la demanda de agua potable bruta de las fuentes de este recurso y aumenta la eficiencia en los sistemas de acueducto y alcantarillado. El ahorro en el consumo de agua resulta en una menor demanda de agua dulce, reduciendo así\nlas emisiones asociadas con la extracción, el suministro y el tratamiento del agua. Esto genera una reducción de las emisiones de GEI, además de aminorar la carga sobre los recursos hídricos.",
+      "sectorId": "E",
+      "cinu": "3600, 3700 y\n4930"
+    },
+    {
+      "id": "A5",
+      "name": "Inversión en proyectos de mejoramiento de ecosistemas en zonas de captación de agua",
+      "description": "Estos tipos de proyectos tienen la finalidad de poder generar mejores condiciones para las zonas de captación de agua cruda para el abastecimiento de la población. Se integran actividades como la conservación de cuencas, aumento de la cobertura boscosa y monitoreo de la calidad del agua del sitio, entre otras acciones cuyo objetivo principal es mejorar la calidad del suelo para proporcionar el abastecimiento y la filtración de agua hacia los mantos acuíferos, además de contribuir a la generación de sumideros de carbono.",
+      "sectorId": "E",
+      "cinu": "2"
+    },
+    {
+      "id": "A6",
+      "name": "Gestión de aguas pluviales",
+      "description": "Las aguas pluviales son las aguas de lluvia de precipitación natural. En áreas urbanas, las aguas pluviales urbanas son agua de lluvia que no absorbe el suelo y escurre por edificios, calles, estacionamientos, y otras superficies. Fluyen hasta las alcantarillas y el sistema de drenaje pluvial de cada ciudad. La gestión eficaz de las aguas pluviales se basa en la provisión adecuada para la mitigación y el transporte de la escorrentía de las aguas pluviales y el tratamiento de la calidad del agua según un estándar apropiado.",
+      "sectorId": "E",
+      "cinu": "3600 y 4930"
+    },
+    {
+      "id": "A7",
+      "name": "Sistemas basados en la naturaleza para prevención y/o protección contra sequía o inundación",
+      "description": "Sistemas de gestión de recursos hídricos basados en la naturaleza que se gestionan para recoger, almacenar, tratar o distribuir agua o para amortiguar inundaciones o sequías. Estos sistemas incluyen características, procesos, funciones naturales y basados en la naturaleza como parte integrante de la respuesta a las necesidades relacionadas con el agua. Las soluciones basadas en la naturaleza (SBN) para la gestión de los recursos hídricos implican el uso planificado y deliberado de los servicios ecosistémicos para mejorar la cantidad y calidad del agua y aumentar la resistencia al cambio climático. Suelen adoptarse junto con infraestructuras hídricas convencionales para lograr resultados más sostenibles.",
+      "sectorId": "E",
+      "cinu": "3600 y 4930"
+    },
+    {
+      "id": "A8",
+      "name": "Restauración de humedales",
+      "description": "La restauración de humedales permite la recuperación de estas comunidades para diversos fines: conservación de la diversidad, creación de hábitat, mejoramiento de la calidad de agua, protección de zonas costeras e incluso proyectos productivos. Para algunos de estos fines el restablecimiento de las condiciones físicas del sitio puede ser suficiente para permitir que se establezca la vegetación hidrófila, en otros casos se requiere de modificar un mayor número de parámetros incluyendo la topografía, las características del sustrato e incluso la introducción de especies.",
+      "sectorId": "E",
+      "cinu": "-"
+    },
+    {
+      "id": "A9",
+      "name": "Sistemas Urbanos de Drenaje Sostenible (SUDS)",
+      "description": "Los sistemas urbanos de drenaje sostenible (SUDS) son técnicas de gestión de aguas pluviales y planeamiento urbano. Estos sistemas pretenden reducir la cantidad de agua del vertido final y mejorar la calidad del agua vertida al medio natural, consiguiendo soluciones de gestión integrada del ciclo del agua ligadas a la protección medioambiental de las aguas receptoras. Esta actividad incluye la construcción, ampliación, explotación, y renovación de instalaciones de estos sistemas.\nAsimismo, se considera la inclusión de SUDS que promueven la infiltración, la evaporación y otros tratamientos de las aguas pluviales (incluidos los colectores de agua, el diseño y la gestión de emplazamientos, los pavimentos permeables, los drenajes filtrantes, las cunetas, las bandas filtrantes, los estanques, los humedales, los pozos de absorción, las zanjas y cuencas de infiltración, los tejados verdes, zonas de techos verdes, zonas de bioretención y dispositivos de pretratamiento de aguas pluviales, incluidos filtros de arena o dispositivos de eliminación de sedimentos) y otros sistemas innovadores.",
+      "sectorId": "E",
+      "cinu": "3600"
+    },
+    {
+      "id": "SG1",
+      "name": "Seguros no vida: suscripción de riesgos relacionados con el clima",
+      "description": "Este seguro se enfoca en brindar protección a los bienes materiales de las personas ante  fenómenos catastróficos desatados por el clima, los cuales son impredecibles. Los seguros climáticos proporcionan resiliencia financiera, ya que genera un flujo de capital que se apoya en la respuesta y en la recuperación de los desastres climáticos. Estos seguros representan un elemento importante para la adaptación al cambio climático, ya\nque no sólo apoya el reparto de riesgos, sino que también funciona a lo largo del ciclo de gestión de riesgos (identificar, analizar, planificar, aplicar y evaluar) y el ciclo de gestión de catástrofes (prevenir y proteger, preparar, responder y recuperar).",
+      "sectorId": "K",
+      "cinu": "6512"
+    },
+    {
+      "id": "SG2",
+      "name": "Reaseguros",
+      "description": "Se entiende por reaseguro un contrato por el que una compañía de seguros (en adelante, la reaseguradora) asume parte del riesgo que corre otra aseguradora al ofrecer cobertura a una empresa o a una persona frente a determinados supuestos. El reaseguro, es, por tanto, lo que asegura un contrato de seguro.",
+      "sectorId": "K",
+      "cinu": "6520"
+    },
+    {
+      "id": "US G1",
+      "name": "Ganadería",
+      "description": "Ganadería",
+      "sectorId": "A",
+      "cinu": "14"
+    },
+    {
+      "id": "US AG2",
+      "name": "Agricultura",
+      "description": "Agricultura",
+      "sectorId": "A",
+      "cinu": "1"
+    },
+    {
+      "id": "US F3",
+      "name": "Forestal",
+      "description": "Forestal",
+      "sectorId": "A",
+      "cinu": "2"
+    },
+    {
+      "id": "US F3.1",
+      "name": "Inversiones para el fortalecimiento del sector forestal sostenible",
+      "description": "Inversiones para el fortalecimiento del sector forestal sostenible",
+      "sectorId": "A",
+      "cinu": "2"
+    },
+    {
+      "id": "US F3.2",
+      "name": "Inversiones directas en los territorios",
+      "description": "Inversiones directas en los territorios",
+      "sectorId": "A",
+      "cinu": "-"
+    },
+    {
+      "id": "US F3.2.1",
+      "name": "Restauración de suelos forestales degradados",
+      "description": "Restauración de suelos forestales degradados",
+      "sectorId": "A",
+      "cinu": "2"
+    },
+    {
+      "id": "US F3.2.2",
+      "name": "Conservación, manejo y aprovechamiento sostenible de los bosques naturales",
+      "description": "Conservación, manejo y aprovechamiento sostenible de los bosques naturales",
+      "sectorId": "A",
+      "cinu": "2"
+    },
+    {
+      "id": "US F3.2.3",
+      "name": "Reforestación con fines comerciales",
+      "description": "Reforestación con fines comerciales",
+      "sectorId": "A",
+      "cinu": "2"
+    }
+  ]
+}

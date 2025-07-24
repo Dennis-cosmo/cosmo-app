@@ -5,49 +5,19 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  ManyToOne,
+  JoinColumn,
+  Index,
 } from "typeorm";
 import { Expense } from "./expense.entity";
 import { Report } from "./report.entity";
 import { SyncLog } from "./sync-log.entity";
-
-export enum CompanySize {
-  MICRO = "1-10",
-  SMALL = "11-50",
-  MEDIUM = "51-200",
-  LARGE = "201-1000",
-  ENTERPRISE = "1000+",
-}
-
-export enum TaxonomyType {
-  EU = "EU",
-  LATAM = "LATAM",
-}
-
-export enum SustainabilityLevel {
-  BEGINNER = "beginner",
-  INTERMEDIATE = "intermediate",
-  ADVANCED = "advanced",
-  LEADER = "leader",
-}
+import { Organization } from "./organization.entity";
 
 export enum RegistrationType {
   COMPANY = "company",
   BANK = "bank",
   INVESTMENT = "investment",
-}
-
-export enum InvestmentType {
-  SUSTAINABLE = "Sostenible",
-  TRANSITION = "Transición",
-}
-
-// Interfaz para almacenar información de actividades económicas según la taxonomía de la UE
-export interface EconomicActivity {
-  id: number; // ID de la actividad
-  name: string; // Nombre de la actividad
-  naceCodes?: string[]; // Códigos NACE asociados
-  sectorId: number; // ID del sector al que pertenece
-  sectorName?: string; // Nombre del sector al que pertenece
 }
 
 @Entity("users")
@@ -56,6 +26,7 @@ export class User {
   id!: string;
 
   @Column({ unique: true, type: "varchar" })
+  @Index()
   email!: string;
 
   @Column({ type: "varchar" })
@@ -73,107 +44,19 @@ export class User {
   @Column({ default: "active", type: "varchar" })
   status!: "active" | "inactive" | "suspended";
 
-  // Tipo de registro
+  // Relación con organización
+  @ManyToOne(() => Organization, { nullable: true, eager: false })
+  @JoinColumn({ name: "organization_id" })
+  @Index()
+  organization?: Organization;
+
+  // Tipo de registro (útil para lógica de negocio)
   @Column({
     type: "enum",
     enum: RegistrationType,
     default: RegistrationType.COMPANY,
   })
   registrationType!: RegistrationType;
-
-  @Column({ nullable: true, type: "varchar" })
-  organizationName?: string;
-
-  // Información adicional de la empresa (solo para tipo COMPANY)
-  @Column({ nullable: true, type: "varchar" })
-  companyLegalName?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  taxId?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  companySize?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  industry?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  website?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  country?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  address?: string;
-
-  // Taxonomía
-  @Column({ nullable: true, type: "varchar", enum: TaxonomyType })
-  taxonomyType?: TaxonomyType;
-
-  // Taxonomía de la UE
-  @Column({ nullable: true, type: "simple-array" })
-  euTaxonomySectorIds?: number[];
-
-  @Column({ nullable: true, type: "simple-array" })
-  euTaxonomySectorNames?: string[];
-
-  @Column({ nullable: true, type: "json" })
-  euTaxonomyActivities?: EconomicActivity[];
-
-  // Información de sostenibilidad
-  @Column({
-    nullable: true,
-    type: "varchar",
-    default: SustainabilityLevel.BEGINNER,
-  })
-  sustainabilityLevel?: string;
-
-  @Column({ nullable: true, type: "simple-array" })
-  sustainabilityGoals?: string[];
-
-  @Column({ nullable: true, type: "simple-array" })
-  certifications?: string[];
-
-  @Column({ nullable: true, type: "varchar" })
-  sustainabilityBudgetRange?: string;
-
-  @Column({ nullable: true, type: "text" })
-  sustainabilityNotes?: string;
-
-  // CAMPOS COMUNES PARA TODOS LOS TIPOS DE REGISTRO
-  @Column({ nullable: true, type: "simple-array" })
-  operatingCountries?: string[];
-
-  // CAMPO COMÚN PARA BANCOS E INVERSIONES
-  @Column({ nullable: true, type: "varchar" })
-  representativeName?: string;
-
-  // CAMPOS ESPECÍFICOS PARA BANCOS (BANK)
-  @Column({ nullable: true, type: "varchar" })
-  representativePosition?: string;
-
-  @Column({ nullable: true, type: "simple-array" })
-  structuredProducts?: string[];
-
-  @Column({ nullable: true, type: "varchar" })
-  regulatoryLicense?: string;
-
-  // CAMPOS ESPECÍFICOS PARA INVERSIONES (INVESTMENT)
-  @Column({
-    nullable: true,
-    type: "enum",
-    enum: InvestmentType,
-  })
-  investmentType?: InvestmentType;
-
-  @Column({ nullable: true, type: "varchar" })
-  legalEntityRegistration?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  ultimateBeneficiaryOwner?: string;
-
-  @Column({ nullable: true, type: "varchar" })
-  esgCertificationPath?: string;
 
   // Configuración y verificación
   @Column({ default: false, type: "boolean" })
@@ -213,6 +96,7 @@ export class User {
   @Column({ default: true, type: "boolean" })
   isActive!: boolean;
 
+  // Relaciones
   @OneToMany(() => Expense, (expense) => expense.user)
   expenses!: Expense[];
 
@@ -227,4 +111,32 @@ export class User {
 
   @UpdateDateColumn({ type: "timestamp" })
   updatedAt!: Date;
+
+  // Getter para obtener el nombre de la organización
+  get organizationName(): string | undefined {
+    return this.organization?.name;
+  }
+
+  // Métodos útiles
+  get fullName(): string {
+    return `${this.firstName || ''} ${this.lastName || ''}`.trim() || this.email;
+  }
+
+  get isVerified(): boolean {
+    return this.emailVerified && this.status === 'active';
+  }
+
+  get canLogin(): boolean {
+    return this.isVerified && this.isActive;
+  }
+
+  // Método para verificar si el usuario es de un tipo específico
+  isType(type: RegistrationType): boolean {
+    return this.registrationType === type;
+  }
+
+  // Método para verificar si el usuario es admin
+  get isAdminUser(): boolean {
+    return this.isAdmin;
+  }
 }

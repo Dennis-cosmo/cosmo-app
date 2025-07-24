@@ -102,13 +102,13 @@ export class CompanyProfile {
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
   taxonomyAlignmentPercentage?: number;
 
-  @Column({ nullable: true })
+  @Column({ name: "latest_analysis_id", nullable: true })
   latestAnalysisId?: string;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ name: "latest_analysis_date", type: "timestamp", nullable: true })
   latestAnalysisDate?: Date;
 
-  @Column({ type: "int", default: 0 })
+  @Column({ name: "totalAnalysesCompleted", type: "int", default: 0 })
   totalAnalysesCompleted!: number;
 
   // KPIs ambientales (estimaciones)
@@ -155,28 +155,28 @@ export class CompanyProfile {
   investmentPurpose?: string[];
 
   // Metadatos del perfil
-  @Column({ type: "int", nullable: true })
+  @Column({ name: "profile_completion_percentage", type: "int", nullable: true })
   profileCompletionPercentage?: number;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ name: "last_updated_by_user", type: "timestamp", nullable: true })
   lastUpdatedByUser?: Date;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ name: "approval_requested_at", type: "timestamp", nullable: true })
   approvalRequestedAt?: Date;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ name: "approved_at", type: "timestamp", nullable: true })
   approvedAt?: Date;
 
   // Estadísticas de interacción
-  @Column({ type: "int", default: 0 })
+  @Column({ name: "views_count", type: "int", default: 0 })
   viewsCount!: number;
 
-  @Column({ type: "int", default: 0 })
+  @Column({ name: "inquiries_count", type: "int", default: 0 })
   inquiriesCount!: number;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: "created_at" })
   createdAt!: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: "updated_at" })
   updatedAt!: Date;
 }

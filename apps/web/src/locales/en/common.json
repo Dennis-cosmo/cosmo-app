@@ -23,8 +23,8 @@
         "analytics": "Analytics",
         "integrations": "Integrations",
         "investors": "Investors",
-        "settings": "Settings",
         "profile": "Profile",
+        "settings": "Settings",
         "support": "Support",
         "help": "Help",
         "documentation": "Documentation",
@@ -254,16 +254,13 @@
             },
             "registration_types": {
                 "company": {
-                    "title": "Company Registration",
-                    "description": "For companies looking to classify and report their activities according to EU taxonomy"
+                    "title": "Company Registration"
                 },
                 "bank": {
-                    "title": "Bank Registration",
-                    "description": "For financial institutions offering sustainable structured products"
+                    "title": "Bank Registration"
                 },
                 "investment": {
-                    "title": "Investment Registration",
-                    "description": "For investment funds and managers specialized in sustainable investment"
+                    "title": "Investment Registration"
                 }
             },
             "form_labels": {
@@ -297,6 +294,7 @@
                 "email": "your@email.com",
                 "password": "••••••••",
                 "company_name": "Commercial name",
+                "company_legal_name": "Legal company name",
                 "bank_name": "Bank name",
                 "fund_name": "Fund name",
                 "legal_name": "Legal/fiscal name",
@@ -309,7 +307,8 @@
                 "investment_fund": "Investment fund name",
                 "legal_registration": "Legal regulator registration number",
                 "beneficial_owner": "Full name of ultimate beneficiary",
-                "esg_certification": "Describe your ESG certification strategy and standards you follow"
+                "esg_certification": "Describe your ESG certification strategy and standards you follow",
+                "select_company_size": "Select company size"
             },
             "buttons": {
                 "previous": "Previous",
@@ -468,32 +467,62 @@
                     "description": "Provide your investment fund details"
                 },
                 "taxonomy": {
-                    "title": "EU Taxonomy",
-                    "description": "Classify your company's activities according to EU taxonomy",
+                    "title": "Taxonomy Classification",
+                    "title_eu": "EU Taxonomy",
+                    "title_co": "Colombia Taxonomy",
+                    "title_cr": "Costa Rica Taxonomy",
+                    "title_pa": "Panama Taxonomy",
+                    "title_custom": "Custom Taxonomy",
+                    "description": "Classify your company's activities according to the selected taxonomy",
                     "info_title": "Taxonomy information",
-                    "info_description": "You can select up to 3 activities that best describe your company's main operations. This will help us provide more accurate reports.",
-                    "main_title": "Economic Activities according to EU Taxonomy",
+                    "info_description": "Select activities that best describe your company's main operations. This will help us provide more accurate reports.",
+                    "main_title": "Economic Activities according to Taxonomy",
                     "sectors": {
                         "title": "Economic sectors",
+                        "label": "Sectors",
                         "selected_count": "selected",
+                        "no_sectors": "No sectors available",
                         "help_text": "Select the economic sectors that apply to your company according to the EU Sustainable Finance Taxonomy."
                     },
                     "activities": {
                         "title": "Economic activities",
-                        "subtitle": "Select up to 3 activities from the chosen sectors",
+                        "subtitle": "Select activities from the chosen sectors",
+                        "subtitle_with_limit": "Select up to {count} activities from the chosen sectors",
+                        "subtitle_no_limit": "Select activities from the chosen sectors (no limit)",
                         "sectors_label": "Sectors",
                         "selected_label": "selected",
+                        "selected_count": "selected",
                         "search_placeholder": "Search economic activities...",
                         "help_text": "Select up to {count} economic activities that best represent your company.",
+                        "help_text_no_limit": "Select economic activities that best represent your company.",
                         "loading": "Loading activities...",
                         "searching": "Searching activities...",
                         "no_results": "No activities found with this search.",
                         "no_activities_for_sectors": "No activities available for the selected sectors.",
+                        "no_activities": "No activities available",
                         "select_sectors_first": "Select at least one sector to view activities.",
                         "results_found": "results found",
                         "results_in_sectors": "results in selected sectors",
-                        "max_reached_alert": "You have already selected the maximum number of {count} activities. Please deselect an existing activity before selecting a new one."
+                        "max_reached_alert": "You have already selected the maximum number of {count} activities. Please deselect an existing activity before selecting a new one.",
+                        "max_limit": "Maximum {count} activities"
                     },
+                "country_selector": {
+                    "label": "Select country and taxonomy",
+                    "placeholder": "Choose a country to see available taxonomies",
+                    "available_taxonomies": "Available taxonomies",
+                    "other_countries": "Other countries",
+                    "help_text": "Select your country to access the appropriate taxonomy for your region.",
+                    "country_not_available": "Taxonomy for {country} is not yet available. Please select another country or contact support."
+                },
+                "countries": {
+                    "label": "Taxonomy countries",
+                    "help_text": "Select up to {count} countries to access their specific taxonomies.",
+                    "max_reached_alert": "You have already selected the maximum number of {count} countries. Please deselect an existing country before selecting a new one.",
+                    "selected_countries": "Selected countries",
+                    "selected_countries_count": "{count} countries selected",
+                    "no_countries_selected": "Select countries to start",
+                    "no_countries_selected_description": "Choose one or more countries to access their specific taxonomies and select sectors and activities."
+                },
                     "empty_state": {
                         "title": "No sectors selected",
                         "description": "Select one or more economic sectors to view available activities."
@@ -502,6 +531,28 @@
                         "label": "NACE Codes",
                         "none": "No NACE codes",
                         "sector_label": "Sector"
+                    },
+                    "ciiu_codes": {
+                        "label": "CIIU codes",
+                        "none": "No CIIU codes"
+                    },
+                    "countries_info": {
+                        "eu": {
+                            "name": "European Union",
+                            "description": "EU Sustainable Finance Taxonomy"
+                        },
+                        "co": {
+                            "name": "Colombia",
+                            "description": "Colombia Green Taxonomy"
+                        },
+                        "cr": {
+                            "name": "Costa Rica",
+                            "description": "Costa Rica Green Taxonomy"
+                        },
+                        "pa": {
+                            "name": "Panama",
+                            "description": "Panama Green Taxonomy"
+                        }
                     },
                     "loading": {
                         "sectors": "Loading sectors..."
@@ -543,8 +594,10 @@
                         "fund": "Fund:",
                         "countries": "Countries:"
                     },
-                    "accept_terms": "I accept the {terms} of use of the platform",
-                    "accept_privacy": "I accept the {privacy} and the processing of my personal data",
+                    "accept_terms_text": "I accept the",
+                    "accept_terms_suffix": "of use of the platform",
+                    "accept_privacy_text": "I accept the",
+                    "accept_privacy_suffix": "and the processing of my personal data",
                     "terms_link": "terms and conditions",
                     "privacy_link": "privacy policy",
                     "completion_info_title": "Almost done!",
@@ -703,24 +756,24 @@
                 }
             },
             "dashboard": {
-                "title": "Sample CAPEX/OPEX Dashboard",
+                "title": "Green Tracking Dashboard",
                 "green_capex": {
                     "title": "Green CAPEX",
-                    "description": "Clean technology investments",
-                    "value": "$2.4M",
-                    "change": "+12% vs Q3"
+                    "description": "Sustainable asset investments",
+                    "value": "$2.3M",
+                    "change": "+12.5%"
                 },
                 "sustainable_opex": {
                     "title": "Sustainable OPEX",
-                    "description": "Operational green expenses",
-                    "value": "$850K",
-                    "change": "+8% vs Q3"
+                    "description": "Green operational expenses",
+                    "value": "$890K",
+                    "change": "+8.2%"
                 },
                 "taxonomy_alignment": {
                     "title": "Taxonomy Alignment",
-                    "description": "EU & Colombia standards",
-                    "value": "87%",
-                    "status": "Fully compliant"
+                    "description": "Regulatory compliance",
+                    "value": "94.2%",
+                    "status": "Compliant"
                 }
             }
         },
@@ -838,5 +891,1212 @@
             "title": "Why choose Cosmo?",
             "subtitle": "Our comprehensive platform transforms how companies manage their sustainable finances"
         }
+    },
+    "dashboard": {
+        "title": "Sustainability Dashboard",
+        "overview": "Overview",
+        "sustainability": "Sustainability",
+        "reports_tab": "Reports",
+        "reports": "Reports",
+        "activities": "Activities",
+        "analytics": "Analytics",
+        "company_info": {
+            "loading": "Loading...",
+            "your_company": "Your Company",
+            "period": "Q1 2025",
+            "sustainability_score": "RATIO: 2:4"
+        },
+        "metrics": {
+            "analyzed_amount": "Analyzed Amount",
+            "sustainability": "Sustainability",
+            "activities": "Activities",
+            "total": "Total"
+        },
+        "quick_actions": {
+            "title": "Quick Actions",
+            "upload_expenses": "Upload Expenses",
+            "generate_report": "Generate Report",
+            "generating": "Generating...",
+            "integrations": "Integrations",
+            "company_profile": "Company Profile"
+        },
+        "sustainability_tab": {
+            "investor_visibility": {
+                "title": "Investor Visibility",
+                "description": "Share your sustainability profile with banks and investors interested in companies committed to sustainability"
+            },
+            "analysis": {
+                "title": "Sustainability Analysis",
+                "description": "Perform your first analysis to see sustainability metrics",
+                "start_analysis": "Start Analysis"
+            }
+        },
+        "reports_tab": {
+            "no_reports": "No reports available",
+            "description": "Once you perform analyses, they will appear here"
+        },
+        "activities_tab": {
+            "title": "Economic Activities Analysis",
+            "description": "Detailed breakdown of your expenses by economic activities",
+            "no_activities": "No activities found",
+            "no_activities_description": "Upload expenses to see your economic activities breakdown"
+        },
+        "analytics_tab": {
+            "social_data": {
+                "title": "Social Data",
+                "diversity_equity_inclusion": "Diversity, Equity & Inclusion",
+                "diversity_metrics": "Diversity metrics",
+                "equity_inclusion_programs": "Equity and inclusion programs",
+                "employee_turnover": "Employee turnover",
+                "health_safety": "Health and safety"
+            },
+            "governance_data": {
+                "title": "Governance Data",
+                "board_executives": "Board & Executives",
+                "board_composition": "Board composition",
+                "executive_compensation": "Executive compensation",
+                "ethical_practices": "Ethical practices",
+                "shareholder_rights": "Shareholder rights"
+            }
+        },
+        "charts": {
+            "ghg_emissions": "GHG Emissions",
+            "environmental_metrics": "Environmental Metrics",
+            "energy": "Energy",
+            "water": "Water",
+            "biodiversity": "Biodiversity",
+            "renewable": "Renewable",
+            "non_renewable": "Non-Renewable",
+            "usage": "Usage",
+            "impact": "Impact"
+        },
+        "activities": {
+            "economic_activities": "Economic Activities",
+            "select_activity": "Select an Activity",
+            "select_activity_description": "Click on an activity from the list to see its details",
+            "no_activities_available": "No activities available",
+            "no_activities_description": "You need to upload expenses and perform a sustainability analysis first",
+            "upload_expenses": "Upload Expenses",
+            "view_details": "View Details",
+            "code": "Code",
+            "activity_without_name": "Activity without name",
+            "total_analyses": "Total",
+            "analyses": "Analyses",
+            "activities_count": "activities"
+        }
+    },
+    "expenses": {
+        "title": "Expenses Management",
+        "upload": {
+            "title": "Upload Expenses",
+            "subtitle": "Upload your expense data to analyze sustainability",
+            "csv_upload": "Upload CSV",
+            "quickbooks_sync": "QuickBooks Sync",
+            "drag_drop": "Drag and drop your file here, or click to select",
+            "supported_formats": "Supported formats: CSV, Excel",
+            "processing": "Processing...",
+            "success": "File uploaded successfully!",
+            "error": "Error uploading file"
+        },
+        "analysis": {
+            "title": "Sustainability Analysis",
+            "analyze_button": "Analyze Sustainability",
+            "analyzing": "Analyzing...",
+            "save_analysis": "Save Analysis",
+            "saving": "Saving...",
+            "analysis_complete": "Analysis Complete",
+            "no_expenses": "No expenses found to analyze"
+        },
+        "results": {
+            "sustainable": "Sustainable",
+            "non_sustainable": "Non-Sustainable",
+            "capex": "CapEx",
+            "opex": "OpEx",
+            "turnover": "Turnover",
+            "estimated_annual_revenue": "Estimated annual revenue",
+            "elements": "elements",
+            "sustainability_score": "Sustainability Score",
+            "total_analyzed": "Total Analyzed",
+            "recommendations": "Recommendations"
+        },
+        "sync_status": {
+            "connected": "Connected to QuickBooks",
+            "not_connected": "Not connected to QuickBooks",
+            "sync_now": "Sync Now",
+            "syncing": "Syncing...",
+            "last_sync": "Last sync",
+            "never": "Never"
+        },
+        "page": {
+            "title": "Expenses Management",
+            "subtitle": "Monitor, classify and analyze all your business expenses.",
+            "analyze_by_activities": "Analyze by Activities",
+            "analyzing": "Analyzing...",
+            "sync_quickbooks": "Sync QuickBooks",
+            "reload_quickbooks": "Reload QuickBooks",
+            "loading": "Loading...",
+            "clear_data": "Clear Data",
+            "clear": "Clear",
+            "showing_csv_data": "Showing data loaded from CSV",
+            "expenses_count": "expenses",
+            "no_expenses_loaded": "No expenses loaded",
+            "upload_csv_or_sync": "Upload a CSV file or sync with QuickBooks to see your expenses.",
+            "load_from_quickbooks": "Load from QuickBooks",
+            "configuration_required": "Configuration Required",
+            "configure_activities_first": "To perform sustainability analysis, you need to configure your economic activities first.",
+            "configure_activities": "Configure Activities",
+            "analysis_error": "Analysis Error",
+            "retry": "Retry",
+            "saved_analyses": "Saved Analyses",
+            "stats": {
+                "total": "Total",
+                "categories": "Categories",
+                "items": "Items",
+                "source": "Source",
+                "none": "None"
+            },
+            "toasts": {
+                "csv_loaded": "CSV data loaded successfully",
+                "expenses_ready": "expenses ready to analyze",
+                "analysis_started": "Starting sustainability analysis",
+                "analyzing_expenses": "Analyzing expenses with economic activities according to EU taxonomy...",
+                "analysis_complete": "Analysis completed!",
+                "sustainability_score": "Sustainability score",
+                "check_results": "Check results and save analysis.",
+                "analysis_saved": "Analysis saved successfully!",
+                "profile_updated": "Profile updated: Your sustainability score has been synchronized with your company profile and will be visible to investors.",
+                "save_error": "Error saving: Could not save analysis. Try again.",
+                "no_data": "No data. You must load expenses first to analyze",
+                "no_activities": "Required configuration: You need to configure your economic activities first",
+                "analysis_error": "Analysis error",
+                "could_not_complete": "Could not complete sustainability analysis",
+                "data_cleared": "Data cleared",
+                "all_expenses_removed": "All expenses have been removed. You can load new data."
+            }
+        }
+    },
+    "sustainability": {
+        "analysis": {
+            "title": "Sustainability Analysis",
+            "subtitle": "Analyze your expenses for sustainability alignment",
+            "start_analysis": "Start Analysis",
+            "view_results": "View Results",
+            "save_results": "Save Results",
+            "analysis_in_progress": "Analysis in Progress",
+            "analysis_complete": "Analysis Complete"
+        },
+        "metrics": {
+            "overall_score": "Overall Sustainability Score",
+            "sustainable_percentage": "Sustainable Percentage",
+            "total_activities": "Total Activities",
+            "total_amount": "Total Amount",
+            "green_expenses": "Green Expenses",
+            "non_green_expenses": "Non-Green Expenses"
+        },
+        "activities": {
+            "title": "Economic Activities",
+            "activity_details": "Activity Details",
+            "sector": "Sector",
+            "code": "Code",
+            "opex": "OpEx",
+            "capex": "CapEx",
+            "turnover": "Turnover",
+            "sustainability_score": "Sustainability Score",
+            "recommendations": "Recommendations"
+        },
+        "dnsh_indicators": {
+            "title": "DNSH Indicators",
+            "climate_change_mitigation": "Climate Change Mitigation",
+            "climate_change_adaptation": "Climate Change Adaptation",
+            "water": "Water",
+            "circular_economy": "Circular Economy",
+            "pollution": "Pollution",
+            "biodiversity": "Biodiversity",
+            "climate_mitigation": "Climate Mitigation",
+            "climate_adaptation": "Climate Adaptation",
+            "water_resources": "Water Resources",
+            "pollution_control": "Pollution Control"
+        }
+    },
+    "company_profile": {
+        "page": {
+            "title": "Company Profile",
+            "back_to_dashboard": "← Back to Dashboard",
+            "loading": "Loading company profile...",
+            "completion": {
+                "title": "Profile Completion",
+                "description": "Complete your profile to share with investors (minimum 70% required)",
+                "percentage": "%"
+            },
+            "visibility": {
+                "status": "Status:",
+                "visible": "Visible to investors",
+                "private": "Private",
+                "hiding": "Hiding...",
+                "publishing": "Publishing...",
+                "toggle_visibility": "Toggle visibility"
+            },
+            "auth_required": {
+                "title": "Authentication Required",
+                "description": "You need to sign in to access the company profile",
+                "login_button": "Sign In"
+            },
+            "error": {
+                "title": "Error Loading Profile",
+                "retry": "Retry",
+                "retrying": "Retrying...",
+                "back_to_dashboard": "Back to Dashboard"
+            },
+            "create_new_profile": "Complete your company information to create your profile"
+        },
+        "form": {
+            "basic_info": {
+                "title": "Basic Information",
+                "company_name": "Company Name",
+                "company_name_placeholder": "Your company's trade name",
+                "legal_name": "Legal Name",
+                "legal_name_placeholder": "Full legal/tax name",
+                "tax_id": "Tax Identification Number",
+                "tax_id_placeholder": "Company tax ID",
+                "website": "Website",
+                "website_placeholder": "https://yourcompany.com",
+                "description": "Company Description",
+                "description_placeholder": "Describe your company, mission and main activities..."
+            },
+            "contact": {
+                "title": "Contact Information",
+                "email": "Email",
+                "email_placeholder": "contact@yourcompany.com",
+                "phone": "Phone",
+                "phone_placeholder": "+1 555 000 0000",
+                "person": "Contact Person",
+                "person_placeholder": "Full name of main contact",
+                "position": "Position",
+                "position_placeholder": "Director, Manager, etc.",
+                "address": "Address",
+                "address_placeholder": "Complete company address",
+                "country": "Country"
+            },
+            "business": {
+                "title": "Business Information",
+                "industry": "Industry",
+                "company_size": "Company Size",
+                "revenue_range": "Revenue Range"
+            },
+            "sustainability": {
+                "title": "Sustainability Profile",
+                "maturity_level": "Sustainability Maturity Level",
+                "budget": "Annual Sustainability Budget",
+                "notes": "Additional Notes",
+                "notes_placeholder": "Tell us more about your sustainability initiatives, challenges or future plans..."
+            },
+            "investment": {
+                "title": "Investment Information",
+                "funding_stage": "Funding Stage",
+                "investment_amount": "Investment Amount Needed",
+                "investment_purpose": "Investment Purpose"
+            }
+        },
+        "options": {
+            "select": "Select...",
+            "company_size": {
+                "1-10": "1-10 employees",
+                "11-50": "11-50 employees",
+                "51-200": "51-200 employees",
+                "201-1000": "201-1000 employees",
+                "1000+": "More than 1000 employees"
+            },
+            "industry": {
+                "technology": "Technology",
+                "manufacturing": "Manufacturing",
+                "retail": "Retail",
+                "finance": "Financial Services",
+                "healthcare": "Healthcare",
+                "education": "Education",
+                "energy": "Energy",
+                "transportation": "Transportation",
+                "agriculture": "Agriculture",
+                "construction": "Construction",
+                "consulting": "Consulting",
+                "other": "Other"
+            },
+            "countries": {
+                "spain": "Spain",
+                "france": "France",
+                "germany": "Germany",
+                "italy": "Italy",
+                "portugal": "Portugal",
+                "netherlands": "Netherlands",
+                "belgium": "Belgium",
+                "austria": "Austria",
+                "poland": "Poland",
+                "colombia": "Colombia",
+                "costa_rica": "Costa Rica",
+                "panama": "Panama",
+                "mexico": "Mexico",
+                "other": "Other"
+            },
+            "sustainability_maturity": {
+                "beginner": "Beginner - Starting sustainability journey",
+                "developing": "Developing - Implementing basic practices",
+                "intermediate": "Intermediate - Established practices",
+                "advanced": "Advanced - Sector leader",
+                "leader": "Leader - Role model"
+            },
+            "revenue_range": {
+                "under_100k": "Less than 100,000 €",
+                "100k_500k": "100,000 € - 500,000 €",
+                "500k_1m": "500,000 € - 1,000,000 €",
+                "1m_5m": "1,000,000 € - 5,000,000 €",
+                "5m_10m": "5,000,000 € - 10,000,000 €",
+                "10m_50m": "10,000,000 € - 50,000,000 €",
+                "over_50m": "More than 50,000,000 €"
+            },
+            "funding_stage": {
+                "bootstrap": "Bootstrap",
+                "seed": "Seed",
+                "series-a": "Series A",
+                "series-b": "Series B",
+                "series-c": "Series C+",
+                "ipo": "Public",
+                "acquired": "Acquired"
+            },
+            "investment_amount": {
+                "under_100k": "Less than 100,000 €",
+                "100k_500k": "100,000 € - 500,000 €",
+                "500k_1m": "500,000 € - 1,000,000 €",
+                "1m_5m": "1,000,000 € - 5,000,000 €",
+                "5m_10m": "5,000,000 € - 10,000,000 €",
+                "over_10m": "More than 10,000,000 €",
+                "not_seeking": "Not seeking investment"
+            },
+            "budget_ranges": {
+                "under_5000": "Less than 5,000 € per year",
+                "5000_20000": "Between 5,000 € and 20,000 € per year",
+                "20000_50000": "Between 20,000 € and 50,000 € per year",
+                "50000_100000": "Between 50,000 € and 100,000 € per year",
+                "over_100000": "More than 100,000 € per year"
+            }
+        },
+        "actions": {
+            "save": "Save Profile",
+            "saving": "Saving...",
+            "saved": "Profile saved successfully!",
+            "create": "Create Profile",
+            "update": "Update Profile",
+            "error": "Error saving profile"
+        }
+    },
+    "reports": {
+        "title": "Sustainability Reports",
+        "generate": {
+            "title": "Generate Report",
+            "button": "Generate Report",
+            "generating": "Generating...",
+            "download": "Download Report",
+            "downloading": "Downloading..."
+        },
+        "stats": {
+            "total_reports": "Total Reports",
+            "in_s3": "In AWS S3",
+            "average_score": "Average Score",
+            "green_expenses_total": "Green Expenses Total"
+        },
+        "page": {
+            "title": "Sustainability Reports",
+            "subtitle": "Detailed analysis of your company's environmental performance and sustainability metrics.",
+            "generate_new_report": "Generate New Report",
+            "generating": "Generating...",
+            "back_to_dashboard": "← Dashboard",
+            "reports_history": "Reports History",
+            "reports_history_subtitle": "All your generated sustainability reports",
+            "loading_reports": "Loading reports...",
+            "no_reports_yet": "No reports yet",
+            "generate_first_report": "Generate your first sustainability report to get started",
+            "generate_first_report_button": "Generate First Report",
+            "table_headers": {
+                "report": "Report",
+                "score": "Score",
+                "green_expenses": "Green Expenses",
+                "storage": "Storage",
+                "date": "Date",
+                "actions": "Actions"
+            },
+            "score_badges": {
+                "high": "High",
+                "medium": "Medium",
+                "low": "Low"
+            },
+            "storage_badges": {
+                "aws_s3": "AWS S3",
+                "local": "Local"
+            },
+            "actions": {
+                "download": "📥 Download",
+                "delete": "🗑️ Delete"
+            },
+            "delete_confirmation": "Are you sure you want to delete the report",
+            "toasts": {
+                "reports_loaded": "Reports loaded successfully",
+                "load_error": "Error loading reports",
+                "report_generated": "Report generated and downloaded successfully",
+                "generate_error": "Error generating report",
+                "report_downloaded_s3": "Report downloaded from S3",
+                "report_downloaded": "Report downloaded successfully",
+                "download_error": "Error downloading report",
+                "report_deleted": "Report deleted successfully",
+                "delete_error": "Error deleting report"
+            }
+        }
+    },
+
+    "integrations": {
+        "title": "Integrations",
+        "page": {
+            "title": "Integration Center",
+            "subtitle": "Connect your business tools to automate data import and improve your sustainability analysis",
+            "search_placeholder": "Search integrations...",
+            "stats": {
+                "active": "Active",
+                "connected_integrations": "Connected Integrations",
+                "available": "Available",
+                "ready_to_connect": "Ready to Connect",
+                "coming_soon": "Coming Soon",
+                "in_development": "In Development",
+                "synced": "Synced",
+                "processed_data": "Processed Data"
+            },
+            "categories": {
+                "all": "All",
+                "erp": "ERP",
+                "accounting": "Accounting",
+                "expense_management": "Expense Management"
+            },
+            "sections": {
+                "available": {
+                    "title": "Available Integrations",
+                    "subtitle": "Connect these tools to start importing data automatically",
+                    "available_count": "available"
+                },
+                "coming_soon": {
+                    "title": "Coming Soon",
+                    "subtitle": "Integrations that will be available in future updates",
+                    "in_development_count": "in development"
+                }
+            },
+            "cards": {
+                "popular": "Popular",
+                "connect": "Connect",
+                "coming_soon": "Coming Soon",
+                "features": "Features",
+                "planned_features": "Planned Features",
+                "data_types": "Data Types",
+                "sync": "Sync",
+                "manual": "Manual"
+            },
+            "complexity": {
+                "easy": "Easy",
+                "intermediate": "Intermediate",
+                "advanced": "Advanced"
+            },
+            "empty_state": {
+                "title": "No integrations found",
+                "subtitle": "Try different search terms or categories",
+                "view_all": "View All Integrations"
+            },
+            "help": {
+                "title": "Need Help with Integrations?",
+                "subtitle": "Our support team is here to help you set up integrations and maximize the value of your data",
+                "contact_support": "Contact Support",
+                "view_documentation": "View Documentation"
+            }
+        },
+
+        "other_erps": {
+            "title": "Other ERP Systems",
+            "description": "Connect with other ERP systems for expense synchronization",
+            "coming_soon": "Coming Soon"
+        },
+        "excel": {
+            "title": "Excel/CSV Import",
+            "subtitle": "Import data from Excel or CSV files for sustainability analysis",
+            "back_to_integrations": "← Back to Integrations",
+            "status": {
+                "title": "Manual Import",
+                "description": "This option allows you to upload files directly for immediate analysis."
+            },
+            "upload": {
+                "title": "Upload file",
+                "upload_file": "Upload a file",
+                "or_drag_drop": "or drag and drop",
+                "file_types": "Excel (.xlsx, .xls) or CSV up to 10MB",
+                "process_file": "Process File"
+            },
+            "format": {
+                "title": "Required format",
+                "required_columns": "Required columns:",
+                "optional_columns": "Optional columns:",
+                "columns": {
+                    "date": "Date - Transaction date",
+                    "description": "Description - Expense description",
+                    "amount": "Amount - Amount (numeric)",
+                    "currency": "Currency - Currency (EUR, USD, etc.)",
+                    "category": "Category - Expense category",
+                    "vendor": "Vendor - Supplier",
+                    "location": "Location - Location",
+                    "project": "Project - Project",
+                    "tax": "Tax - Taxes",
+                    "notes": "Notes - Additional notes"
+                },
+                "download_template": "Download template"
+            },
+            "process": {
+                "title": "Analysis process",
+                "steps": {
+                    "validation": {
+                        "title": "Data validation",
+                        "description": "We verify that the file has the correct format and required columns"
+                    },
+                    "classification": {
+                        "title": "Automatic classification",
+                        "description": "Our AI classifies each expense as green or non-green according to EU taxonomy"
+                    },
+                    "reports": {
+                        "title": "Report generation",
+                        "description": "We automatically create ESG reports and sustainability dashboard"
+                    }
+                }
+            },
+            "actions": {
+                "cancel": "Cancel",
+                "view_imported_data": "View Imported Data"
+            }
+        },
+        "quickbooks": {
+            "title": "QuickBooks Integration",
+            "subtitle": "Connect your QuickBooks account to automatically sync expenses and financial data",
+            "back_to_integrations": "← Back to Integrations",
+            "status": {
+                "success": {
+                    "title": "Successful Connection",
+                    "description": "Your QuickBooks account has been successfully connected. You can now start importing your data."
+                },
+                "error": {
+                    "title": "Connection Error",
+                    "description": "There was an error connecting to QuickBooks. Please try again."
+                }
+            },
+            "connection": {
+                "title": "QuickBooks Connection",
+                "description": "Connect your QuickBooks account to automatically import expenses and financial data for sustainability analysis.",
+                "connect_button": "Connect QuickBooks",
+                "connected": "Connected",
+                "not_connected": "Not Connected",
+                "disconnect": "Disconnect"
+            },
+            "sync": {
+                "title": "Data Synchronization",
+                "description": "Configure how and when to sync data from QuickBooks",
+                "data_types": "Data Types",
+                "sync_frequency": "Sync Frequency",
+                "import_period": "Import Period",
+                "save_config": "Save Configuration",
+                "sync_now": "Sync Now",
+                "syncing": "Syncing...",
+                "last_sync": "Last sync",
+                "never": "Never"
+            },
+            "features": {
+                "title": "Features",
+                "expense_tracking": "Expense Tracking",
+                "invoice_import": "Invoice Import",
+                "tax_reports": "Tax Reports",
+                "financial_data": "Financial Data",
+                "automatic_sync": "Automatic Sync"
+            },
+            "page": {
+                "title": "QuickBooks Integration",
+                "subtitle": "Connect with QuickBooks to automatically import expenses and invoices",
+                "about": {
+                    "title": "About QuickBooks Integration",
+                    "description": "This integration uses OAuth 2.0 to securely connect with your QuickBooks Online account. You'll need to authorize our application to access your financial data."
+                },
+                "steps": {
+                    "title": "Steps to Configure",
+                    "subtitle": "Follow these steps to connect QuickBooks with our platform",
+                    "prerequisites": {
+                        "title": "Prerequisites",
+                        "description": "Make sure you have:",
+                        "items": [
+                            "An active QuickBooks Online account",
+                            "Administrator permissions in your QuickBooks account",
+                            "Updated browser with cookies enabled"
+                        ]
+                    },
+                    "connect": {
+                        "title": "Connect with QuickBooks",
+                        "description": "Authorize our application to access your QuickBooks data",
+                        "button": "Connect with QuickBooks"
+                    },
+                    "configure": {
+                        "title": "Configure Preferences",
+                        "description": "Select the types of data you want to import and the sync frequency"
+                    },
+                    "complete": {
+                        "title": "Complete Setup",
+                        "description": "Once connection is authorized and preferences are configured, you can start importing data",
+                        "next_steps": {
+                            "title": "What happens next:",
+                            "items": [
+                                "We'll import your data according to the selected configuration",
+                                "We'll automatically classify expenses according to our knowledge base",
+                                "We'll calculate sustainability metrics for each transaction",
+                                "You can review and adjust the classification in the expenses section"
+                            ]
+                        }
+                    }
+                },
+                "connection_status": {
+                    "title": "Connection Status",
+                    "connected": "Connected to QuickBooks",
+                    "not_connected": "Not Connected",
+                    "last_sync": "Last sync:",
+                    "next_sync": "Next sync:"
+                },
+                "actions": {
+                    "cancel": "Cancel",
+                    "configure": "Configure",
+                    "configure_description": "Set up your data import preferences and sync frequency.",
+                    "sync": "Sync Now",
+                    "syncing": "Syncing..."
+                }
+            }
+        },
+        "sap": {
+            "title": "SAP Integration",
+            "subtitle": "Connect with your SAP system to automatically import expense data",
+            "back_to_integrations": "← Back to Integrations",
+            "configuration": {
+                "title": "Configuration Steps",
+                "subtitle": "Follow these steps to connect your SAP system with our platform",
+                "prerequisites": {
+                    "title": "Prerequisites",
+                    "description": "Before starting, make sure you have:",
+                    "items": [
+                        "SAP system access credentials",
+                        "Network connectivity to your SAP instance",
+                        "Required permissions for data extraction",
+                        "API access enabled (if applicable)"
+                    ]
+                },
+                "connection": {
+                    "title": "Connection Setup",
+                    "description": "Configure the connection parameters to your SAP system",
+                    "server_url": "Server URL",
+                    "client_id": "Client ID",
+                    "username": "Username",
+                    "password": "Password",
+                    "system_number": "System Number"
+                },
+                "data_mapping": {
+                    "title": "Data Mapping",
+                    "description": "Map your SAP data fields to our sustainability analysis format",
+                    "expense_tables": "Expense Tables",
+                    "cost_centers": "Cost Centers",
+                    "profit_centers": "Profit Centers",
+                    "vendor_data": "Vendor Data"
+                },
+                "testing": {
+                    "title": "Testing & Validation",
+                    "description": "Test the connection and validate data extraction",
+                    "test_connection": "Test Connection",
+                    "validate_data": "Validate Data",
+                    "run_sample_import": "Run Sample Import"
+                }
+            },
+            "features": {
+                "title": "Features",
+                "real_time_sync": "Real-time Synchronization",
+                "data_validation": "Data Validation",
+                "error_handling": "Error Handling",
+                "audit_trail": "Audit Trail",
+                "custom_mapping": "Custom Field Mapping"
+            },
+            "status": {
+                "coming_soon": "Coming Soon",
+                "in_development": "In Development",
+                "beta": "Beta Version"
+            },
+            "page": {
+                "title": "SAP Integration",
+                "subtitle": "Connect with your SAP system to automatically import expense data",
+                "steps": {
+                    "title": "Configuration Steps",
+                    "subtitle": "Follow these steps to connect your SAP system with our platform",
+                    "prerequisites": {
+                        "title": "Prerequisites",
+                        "description": "Before starting, make sure you have:",
+                        "items": [
+                            "Administrator access to your SAP system",
+                            "Permissions to create API connections",
+                            "SAP FI (Finance) module configured"
+                        ]
+                    },
+                    "configuration": {
+                        "title": "SAP Configuration",
+                        "description": "Configure SAP API access:",
+                        "items": [
+                            "Create a service user for the integration",
+                            "Enable OData or REST API in your SAP system",
+                            "Configure the appropriate permissions to access financial data"
+                        ]
+                    },
+                    "connect": {
+                        "title": "Connect with our Platform",
+                        "description": "Enter your credentials and connection details:",
+                        "form": {
+                            "server_url": "SAP Server URL",
+                            "server_url_placeholder": "https://sap-api.yourcompany.com",
+                            "api_key": "API Key",
+                            "username": "Username",
+                            "password": "Password",
+                            "client_id": "Client ID",
+                            "system_number": "System Number"
+                        }
+                    },
+                    "data_mapping": {
+                        "title": "Configure Data Mapping",
+                        "description": "Map your SAP data fields to our sustainability analysis format"
+                    },
+                    "test": {
+                        "title": "Test Connection",
+                        "description": "Test the connection and validate data extraction",
+                        "button": "Test Connection"
+                    }
+                },
+                "features": {
+                    "title": "Features",
+                    "items": [
+                        "Real-time data synchronization",
+                        "Automatic expense classification",
+                        "Sustainability analysis",
+                        "Compliance reporting",
+                        "Custom field mapping"
+                    ]
+                }
+            }
+        },
+        "stripe": {
+            "title": "Stripe Integration",
+            "subtitle": "Connect your Stripe account to analyze transactions and generate ESG reports",
+            "back_to_integrations": "← Back to Integrations",
+            "status": {
+                "title": "Payment Integration",
+                "description": "Analyze the environmental impact of your payment transactions and improve your ESG score."
+            },
+            "details": {
+                "title": "What does this integration do?",
+                "transaction_data": {
+                    "title": "Transaction data:",
+                    "items": [
+                        "Payment history",
+                        "Customer information",
+                        "Product/service categories",
+                        "Amounts and frequencies",
+                        "Payment methods"
+                    ]
+                },
+                "sustainability_analysis": {
+                    "title": "Sustainability analysis:",
+                    "items": [
+                        "Carbon footprint per transaction",
+                        "Environmental impact of sold products",
+                        "Responsible consumption metrics",
+                        "Customer sustainability trends",
+                        "Automatic ESG reports"
+                    ]
+                }
+            },
+            "features": {
+                "title": "Features",
+                "real_time_analytics": "Real-time Analytics",
+                "esg_reporting": "ESG Reporting",
+                "carbon_tracking": "Carbon Tracking",
+                "customer_insights": "Customer Insights",
+                "automated_sync": "Automated Sync"
+            },
+            "status": {
+                "coming_soon": "Coming Soon",
+                "in_development": "In Development"
+            }
+        },
+        "xero": {
+            "title": "Xero Integration",
+            "subtitle": "Integration with Xero for small and medium businesses",
+            "back_to_integrations": "← Back to Integrations",
+            "status": {
+                "coming_soon": "Coming Soon",
+                "title": "Coming Soon",
+                "description": "This integration will be available in the coming weeks. Subscribe to receive updates!"
+            },
+            "features": {
+                "title": "Planned Features",
+                "data_to_import": {
+                    "title": "Data to import:",
+                    "items": [
+                        "Invoices and expenses",
+                        "Contact information",
+                        "Transaction categories",
+                        "Financial reports",
+                        "Budgets and projections"
+                    ]
+                },
+                "esg_benefits": {
+                    "title": "ESG Benefits:",
+                    "items": [
+                        "Automatic green/non-green classification",
+                        "Sustainability reports",
+                        "Environmental impact analysis",
+                        "Tax transparency metrics",
+                        "Compliance tracking"
+                    ]
+                }
+            },
+            "subscription": {
+                "title": "Get Notified",
+                "description": "Be the first to know when this integration is available",
+                "email_placeholder": "Enter your email",
+                "subscribe_button": "Subscribe",
+                "success_message": "You've been subscribed successfully!"
+            }
+        }
+    },
+    "company_profile": {
+        "page": {
+            "title": "Company Profile",
+            "back_to_dashboard": "← Back to Dashboard",
+            "loading": "Loading company profile...",
+            "completion": {
+                "title": "Profile Completion",
+                "description": "Complete your profile to share with investors (minimum 70% required)",
+                "percentage": "%"
+            },
+            "visibility": {
+                "status": "Status:",
+                "visible": "Visible to investors",
+                "private": "Private",
+                "hiding": "Hiding...",
+                "publishing": "Publishing...",
+                "toggle_visibility": "Toggle Visibility"
+            }
+        },
+        "form": {
+            "basic_info": {
+                "title": "Basic Information",
+                "company_name": "Company Name",
+                "website": "Website",
+                "description": "Company Description",
+                "description_placeholder": "Describe your company, mission, and main activities..."
+            },
+            "contact": {
+                "title": "Contact Information",
+                "email": "Email",
+                "phone": "Phone",
+                "address": "Address",
+                "city": "City",
+                "country": "Country"
+            },
+            "business": {
+                "title": "Business Information",
+                "industry": "Industry",
+                "company_size": "Company Size",
+                "revenue_range": "Revenue Range",
+                "founding_year": "Founding Year"
+            },
+            "sustainability": {
+                "title": "Sustainability Profile",
+                "maturity_level": "Sustainability Maturity Level",
+                "esg_focus": "ESG Focus Areas",
+                "certifications": "Certifications",
+                "sustainability_goals": "Sustainability Goals"
+            },
+            "investment": {
+                "title": "Investment Information",
+                "funding_stage": "Funding Stage",
+                "investment_purpose": "Investment Purpose",
+                "investment_amount": "Investment Amount Needed",
+                "use_of_funds": "Use of Funds"
+            }
+        },
+        "options": {
+            "select": "Select...",
+            "company_size": {
+                "1-10": "1-10 employees",
+                "11-50": "11-50 employees",
+                "51-200": "51-200 employees",
+                "201-1000": "201-1000 employees",
+                "1000+": "More than 1000 employees"
+            },
+            "industry": {
+                "technology": "Technology",
+                "manufacturing": "Manufacturing",
+                "retail": "Retail",
+                "finance": "Financial Services",
+                "healthcare": "Healthcare",
+                "education": "Education",
+                "energy": "Energy",
+                "transportation": "Transportation",
+                "agriculture": "Agriculture",
+                "construction": "Construction",
+                "consulting": "Consulting",
+                "other": "Other"
+            },
+            "sustainability_maturity": {
+                "beginner": "Beginner - Starting with sustainability",
+                "developing": "Developing - Implementing basic practices",
+                "intermediate": "Intermediate - Established practices",
+                "advanced": "Advanced - Sector leaders",
+                "leader": "Leader - Role model"
+            },
+            "revenue_range": {
+                "under_100k": "Less than €100,000",
+                "100k_500k": "€100,000 - €500,000",
+                "500k_1m": "€500,000 - €1,000,000",
+                "1m_5m": "€1,000,000 - €5,000,000",
+                "5m_10m": "€5,000,000 - €10,000,000",
+                "10m_50m": "€10,000,000 - €50,000,000",
+                "over_50m": "More than €50,000,000"
+            },
+            "funding_stage": {
+                "bootstrap": "Self-funded",
+                "seed": "Seed",
+                "series-a": "Series A",
+                "series-b": "Series B",
+                "series-c": "Series C+",
+                "ipo": "Publicly traded",
+                "acquired": "Acquired"
+            },
+            "investment_amount": {
+                "under_100k": "Less than €100,000",
+                "100k_500k": "€100,000 - €500,000",
+                "500k_1m": "€500,000 - €1,000,000",
+                "1m_5m": "€1,000,000 - €5,000,000",
+                "5m_10m": "€5,000,000 - €10,000,000",
+                "over_10m": "More than €10,000,000",
+                "not_seeking": "Not seeking investment"
+            }
+        },
+        "actions": {
+            "save": "Save Profile",
+            "saving": "Saving...",
+            "saved": "Profile saved successfully!",
+            "error": "Error saving profile"
+        }
+    },
+    "investors": {
+        "page": {
+            "title": "Investment Portfolio",
+            "subtitle": "Sustainability Dashboard",
+            "description": "Explore sustainable investment opportunities",
+            "loading": "Loading investment opportunities..."
+        },
+        "welcome": {
+            "bank": {
+                "title": "Welcome, {name}",
+                "subtitle": "{organization} - Banking Dashboard",
+                "description": "Explore green financing opportunities and structured sustainable products for your banking portfolio."
+            },
+            "investment": {
+                "title": "Welcome, {name}",
+                "subtitle": "{organization} - Investment Portfolio",
+                "description": "Discover companies aligned with ESG objectives to build a sustainable investment portfolio."
+            },
+            "default": {
+                "title": "Investment Portfolio",
+                "subtitle": "Sustainability Dashboard",
+                "description": "Explore sustainable investment opportunities"
+            }
+        },
+        "metrics": {
+            "companies_analyzed": {
+                "label": "Companies Analyzed",
+                "value": "500+",
+                "description": "Evaluated companies"
+            },
+            "sustainable_activities": {
+                "label": "Sustainable Activities",
+                "value": "150+",
+                "description": "According to EU taxonomy"
+            },
+            "countries_covered": {
+                "label": "Countries Covered",
+                "value": "30+",
+                "description": "European markets"
+            },
+            "green_products": {
+                "label": "Green Products",
+                "value": "25+",
+                "description": "Financial instruments"
+            },
+            "green_volume": {
+                "label": "Green Volume",
+                "value": "€2.5B+",
+                "description": "Total financing"
+            },
+            "esg_aligned": {
+                "label": "ESG Aligned",
+                "value": "85%",
+                "description": "Portfolio alignment"
+            },
+            "risk_managed": {
+                "label": "Risk Managed",
+                "value": "92%",
+                "description": "Risk-adjusted returns"
+            }
+        },
+        "filters": {
+            "search": "Search companies...",
+            "country": "Country",
+            "sector": "Sector",
+            "min_score": "Minimum Score",
+            "funding_stage": "Funding Stage",
+            "revenue_range": "Revenue Range",
+            "all": "All"
+        },
+        "company_card": {
+            "risk_level": "Risk Level",
+            "esg_score": "ESG Score",
+            "aligned": "Aligned",
+            "eligible": "Eligible",
+            "view_profile": "View Profile"
+        },
+        "tools": {
+            "bank": {
+                "title": "Banking Tools",
+                "specialized_tools": "Specialized Banking Tools",
+                "credit_risk": "ESG Credit Risk Assessment",
+                "green_products": "Green Financing Products",
+                "eu_compliance": "EU Taxonomy Compliance",
+                "green_bonds": "Green Bonds & Sustainable Loans"
+            },
+            "investment": {
+                "title": "Investment Tools",
+                "esg_tools": "ESG Investment Tools",
+                "environmental_impact": "Environmental Impact Analysis",
+                "sustainability_metrics": "Real-time Sustainability Metrics",
+                "energy_transition": "Energy Transition Portfolio",
+                "impact_reports": "Impact Reports for Investors"
+            }
+        },
+        "companies": {
+            "title": "Available Sustainable Companies",
+            "description": "Companies that have shared their sustainability profile with investors",
+            "roi_esg": {
+                "label": "Average ESG ROI",
+                "value": "12.5%",
+                "description": "Annual return"
+            },
+            "available_funds": {
+                "label": "Available Funds",
+                "value": "45+",
+                "description": "Investment options"
+            }
+        },
+        "quick_actions": {
+            "green_loans": "Green Loans",
+            "risk_assessment": "Risk Assessment",
+            "sustainable_bonds": "Sustainable Bonds",
+            "compliance_eu": "EU Compliance",
+            "portfolio_builder": "Portfolio Builder",
+            "impact_analysis": "Impact Analysis",
+            "esg_screening": "ESG Screening",
+            "risk_monitor": "Risk Monitor"
+        }
+    },
+    "profile": {
+        "title": "Profile Settings",
+        "back_to_dashboard": "← Back to Dashboard",
+        "personal_info": {
+            "title": "Personal Information",
+            "name": "Name",
+            "email": "Email",
+            "registration_type": "Registration Type",
+            "organization": "Organization",
+            "status": "Status",
+            "active": "Active"
+        },
+        "account_settings": {
+            "title": "Account Settings",
+            "company_profile": {
+                "title": "Company Profile",
+                "description": "Manage company information"
+            },
+            "connected_services": {
+                "title": "Connected Services",
+                "description": "Connect external services"
+            }
+        },
+        "security": {
+            "title": "Account Security",
+            "two_factor": {
+                "title": "Two-Factor Authentication (2FA)",
+                "description": "Add an extra layer of security to your account",
+                "enabled": "2FA Enabled",
+                "disabled": "2FA Disabled",
+                "backup_codes": "backup codes available",
+                "setup": "Setup 2FA",
+                "view_codes": "View Codes",
+                "disable": "Disable",
+                "disable_prompt": "Enter your 2FA code to disable two-factor authentication:",
+                "disable_error": "Error disabling 2FA",
+                "load_error": "Error loading 2FA status",
+                "regenerate_error": "Error regenerating codes"
+            }
+        },
+        "danger_zone": {
+            "title": "Danger Zone",
+            "delete_account": {
+                "title": "Delete Account",
+                "description": "This action will permanently delete your account and all associated data. This action cannot be undone.",
+                "button": "Delete Account",
+                "confirm_title": "Delete Account",
+                "confirm_description": "This action will permanently delete your account and all associated data. You will not be able to recover your information once deleted.",
+                "confirm_text": "To confirm, type",
+                "confirm_placeholder": "Type DELETE",
+                "cancel": "Cancel",
+                "deleting": "Deleting...",
+                "delete_button": "Delete Account",
+                "error_message": "Error deleting account. Please try again."
+            }
+        }
+    },
+    "errors": {
+        "general": "An error occurred",
+        "network": "Network error. Please check your connection",
+        "unauthorized": "You are not authorized to perform this action",
+        "not_found": "The requested resource was not found",
+        "server_error": "Server error. Please try again later",
+        "validation": "Please check your input and try again",
+        "file_upload": "Error uploading file. Please try again",
+        "analysis": "Error during analysis. Please try again",
+        "report_generation": "Error generating report. Please try again",
+        "access_restricted": "Access restricted",
+        "login_required": "You must log in to view this page",
+        "no_session_data": "No active session or data available"
+    },
+    "success": {
+        "file_uploaded": "File uploaded successfully",
+        "analysis_saved": "Analysis saved successfully",
+        "report_generated": "Report generated successfully",
+        "profile_updated": "Profile updated successfully",
+        "integration_connected": "Integration connected successfully"
+    },
+    "tooltips": {
+        "sustainability_score": "Percentage of expenses aligned with sustainability criteria",
+        "capex": "Capital expenditures - long-term investments",
+        "opex": "Operating expenses - day-to-day operational costs",
+        "turnover": "Annual revenue or sales",
+        "dnsh": "Do No Significant Harm - EU taxonomy criteria",
+        "taxonomy": "EU Taxonomy for Sustainable Activities"
     }
 }

@@ -21,7 +21,7 @@ const nextConfig = {
 
   // Internacionalización
   i18n: {
-    locales: ["es", "en"],
+    locales: ["es", "en", "de"],
     defaultLocale: "en",
     localeDetection: false,
   },

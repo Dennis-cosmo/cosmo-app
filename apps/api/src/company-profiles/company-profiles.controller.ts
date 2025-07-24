@@ -13,6 +13,7 @@ import {
   HttpCode,
   HttpStatus,
   ForbiddenException,
+  NotFoundException,
 } from "@nestjs/common";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { Public } from "../auth/decorators/public.decorator";
@@ -47,7 +48,15 @@ export class CompanyProfilesController {
   @Get("my-profile")
   async getMyProfile(@Request() req: any) {
     const userId = req.user.id;
-    return this.companyProfilesService.getProfileByUserId(userId);
+    try {
+      return await this.companyProfilesService.getProfileByUserId(userId);
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        // Si no existe perfil, devolver null en lugar de error
+        return null;
+      }
+      throw error;
+    }
   }
 
   @Put("my-profile")

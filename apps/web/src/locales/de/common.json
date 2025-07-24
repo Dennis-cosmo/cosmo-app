@@ -1350,7 +1350,7 @@
         "create_portfolio": "Portfolio erstellen",
         "create_description": "Erstellen Sie ein nachhaltiges Investmentportfolio mit sorgfältig ausgewählten Unternehmen",
         "my_portfolios": "Meine Portfolios",
-        "my_portfolios_description": "Anzeigen und verwalten Sie Ihre bestehenden Portfolios",
+        "my_portfolios_description": "Verwalten und analysieren Sie Ihre nachhaltigen Investmentportfolios",
         "compare": "Vergleichen",
         "compare_description": "Vergleichen Sie verschiedene Portfolios und ihre Performance",
         "select_companies": "Unternehmen auswählen",
@@ -1409,6 +1409,10 @@
         "calculated_kpis": "Berechnete KPIs",
         "taxonomy_alignment": "Taxonomie-Ausrichtung",
         "sustainable_turnover": "Nachhaltiger Umsatz",
+        "sustainable_capex": "Nachhaltiges CapEx",
+        "sustainable_opex": "Nachhaltiges OpEx",
+        "labor_claims": "Arbeitsansprüche",
+        "environmental_claims": "Umweltansprüche",
         "herfindahl_index": "Herfindahl-Index",
         "portfolio_settings": "Portfolio-Einstellungen",
         "visibility": "Sichtbarkeit",
@@ -1424,13 +1428,31 @@
         },
         "features": {
             "title": "Hauptfunktionen",
+            "subtitle": "Fortschrittliche Tools zum Aufbau nachhaltiger Portfolios",
             "taxonomy_filters": "Taxonomie-Filter",
             "automatic_kpis": "Automatische KPIs",
             "weight_assignment": "Gewichtszuweisung",
             "portfolio_comparison": "Portfolio-Vergleich",
             "automated_contact": "Automatisierter Kontakt",
-            "sector_diversification": "Sektordiversifizierung"
-        }
+            "sector_diversification": "Sektordiversifizierung",
+            "advanced_filters": "Erweiterte Filter",
+            "advanced_filters_description": "Filtern Sie nach Ländern, Sektoren, ESG-Scores und mehr",
+            "automatic_kpis_description": "Automatische Berechnung von Nachhaltigkeitsindikatoren",
+            "weight_assignment_description": "Verteilen Sie das Gewicht jedes Unternehmens im Portfolio",
+            "portfolio_comparison_description": "Vergleichen Sie Performance und Metriken zwischen Portfolios",
+            "automated_contact_description": "Verbinden Sie sich direkt mit ausgewählten Unternehmen",
+            "sector_diversification_description": "Analyse von Konzentration und Diversifizierung"
+        },
+        "cta": {
+            "title": "Bereit, Ihr erstes nachhaltiges Portfolio zu erstellen?",
+            "subtitle": "Schließen Sie sich der nachhaltigen Investment-Revolution an. Erstellen Sie Portfolios, die nicht nur Renditen generieren, sondern auch einen positiven Einfluss auf den Planeten haben.",
+            "button": "Jetzt Beginnen"
+        },
+        "percentage_of_total": "% vom Gesamtbetrag",
+        "total_companies": "Gesamtunternehmen",
+        "total_investment": "Gesamtinvestition",
+        "average_score": "Durchschnittliche Punktzahl",
+        "new_portfolio": "Neues Portfolio"
     },
     "profile": {
         "title": "Profileinstellungen",

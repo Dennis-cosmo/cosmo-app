@@ -128,51 +128,51 @@ const mockStats = {
   countriesCovered: 6
 };
 
-const features = [
+const getFeatures = (t: any) => [
   {
     icon: Filter,
-    title: "Filtros Avanzados",
-    description: "Filtra por países, sectores, scores ESG y más",
+    title: t("portfolio_builder.features.advanced_filters"),
+    description: t("portfolio_builder.features.advanced_filters_description"),
     color: "text-blue-400",
     bgColor: "bg-blue-400/10",
     borderColor: "border-blue-400/20"
   },
   {
     icon: BarChart3,
-    title: "KPIs Automáticos",
-    description: "Cálculo automático de indicadores de sostenibilidad",
+    title: t("portfolio_builder.features.automatic_kpis"),
+    description: t("portfolio_builder.features.automatic_kpis_description"),
     color: "text-emerald-400",
     bgColor: "bg-emerald-400/10",
     borderColor: "border-emerald-400/20"
   },
   {
     icon: Scale,
-    title: "Asignación de Pesos",
-    description: "Distribuye el peso de cada empresa en el portfolio",
+    title: t("portfolio_builder.features.weight_assignment"),
+    description: t("portfolio_builder.features.weight_assignment_description"),
     color: "text-purple-400",
     bgColor: "bg-purple-400/10",
     borderColor: "border-purple-400/20"
   },
   {
     icon: TrendingUp,
-    title: "Comparación de Portfolios",
-    description: "Compara rendimiento y métricas entre portfolios",
+    title: t("portfolio_builder.features.portfolio_comparison"),
+    description: t("portfolio_builder.features.portfolio_comparison_description"),
     color: "text-orange-400",
     bgColor: "bg-orange-400/10",
     borderColor: "border-orange-400/20"
   },
   {
     icon: Zap,
-    title: "Contacto Automatizado",
-    description: "Conecta directamente con las empresas seleccionadas",
+    title: t("portfolio_builder.features.automated_contact"),
+    description: t("portfolio_builder.features.automated_contact_description"),
     color: "text-yellow-400",
     bgColor: "bg-yellow-400/10",
     borderColor: "border-yellow-400/20"
   },
   {
     icon: PieChart,
-    title: "Diversificación Sectorial",
-    description: "Análisis de concentración y diversificación",
+    title: t("portfolio_builder.features.sector_diversification"),
+    description: t("portfolio_builder.features.sector_diversification_description"),
     color: "text-pink-400",
     bgColor: "bg-pink-400/10",
     borderColor: "border-pink-400/20"
@@ -279,7 +279,7 @@ export default function PortfolioBuilderPage() {
                 className="inline-flex items-center space-x-3 bg-gradient-to-r from-primary-green/20 to-primary-green/10 border border-primary-green/30 rounded-full px-6 py-3 mb-8"
               >
                 <Sparkles className="h-5 w-5 text-primary-green" />
-                <span className="text-primary-green font-medium">Portfolio Builder</span>
+                <span className="text-primary-green font-medium">{t("portfolio_builder.title")}</span>
               </motion.div>
               
               <motion.h1 
@@ -289,10 +289,10 @@ export default function PortfolioBuilderPage() {
                 className="text-5xl md:text-6xl font-bold mb-6"
               >
                 <span className="bg-gradient-to-r from-primary-green via-primary-green-light to-primary-green bg-clip-text text-transparent">
-                  Construye Portfolios
+                  {t("portfolio_builder.create_portfolio")}
                 </span>
                 <br />
-                <span className="text-white">Sostenibles</span>
+                <span className="text-white">{t("portfolio_builder.description")}</span>
               </motion.h1>
               
               <motion.p 
@@ -301,8 +301,7 @@ export default function PortfolioBuilderPage() {
                 transition={{ delay: 0.4 }}
                 className="text-xl text-gray-400 mb-8 max-w-3xl mx-auto"
               >
-                Crea y gestiona portfolios de inversión sostenible con empresas cuidadosamente seleccionadas. 
-                Analiza KPIs automáticamente y optimiza tu estrategia de inversión ESG.
+                {t("portfolio_builder.create_description")}
               </motion.p>
               
               <motion.div
@@ -318,7 +317,7 @@ export default function PortfolioBuilderPage() {
                   className="flex items-center justify-center space-x-3 bg-gradient-to-r from-primary-green to-primary-green-dark hover:from-primary-green-dark hover:to-primary-green text-white px-8 py-4 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-primary-green/25"
                 >
                   <Plus className="h-5 w-5" />
-                  <span>Crear Nuevo Portfolio</span>
+                  <span>{t("portfolio_builder.create_portfolio")}</span>
                   <ArrowRight className="h-5 w-5" />
                 </motion.button>
                 
@@ -346,10 +345,10 @@ export default function PortfolioBuilderPage() {
         >
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-white mb-4">
-              Resumen de Portfolios
+              {t("portfolio_builder.portfolio_summary")}
             </h2>
             <p className="text-gray-400">
-              Estadísticas generales de tus portfolios de inversión sostenible
+              {t("portfolio_builder.portfolio_overview")}
             </p>
           </div>
           
@@ -363,7 +362,7 @@ export default function PortfolioBuilderPage() {
                   <BarChart3 className="h-6 w-6 text-primary-green" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400">Total Portfolios</p>
+                  <p className="text-sm text-gray-400">{t("portfolio_builder.portfolio_summary")}</p>
                   <p className="text-2xl font-bold text-white">{stats.totalPortfolios}</p>
                 </div>
               </div>
@@ -378,7 +377,7 @@ export default function PortfolioBuilderPage() {
                   <Building2 className="h-6 w-6 text-blue-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400">Total Empresas</p>
+                  <p className="text-sm text-gray-400">{t("portfolio_builder.total_companies")}</p>
                   <p className="text-2xl font-bold text-white">{stats.totalCompanies}</p>
                 </div>
               </div>
@@ -393,7 +392,7 @@ export default function PortfolioBuilderPage() {
                   <Coins className="h-6 w-6 text-purple-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400">Inversión Total</p>
+                  <p className="text-sm text-gray-400">{t("portfolio_builder.total_investment")}</p>
                   <p className="text-2xl font-bold text-white">{formatCurrency(stats.totalInvestment)}</p>
                 </div>
               </div>
@@ -408,7 +407,7 @@ export default function PortfolioBuilderPage() {
                   <Target className="h-6 w-6 text-emerald-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400">Score Promedio</p>
+                  <p className="text-sm text-gray-400">{t("portfolio_builder.average_score")}</p>
                   <p className="text-2xl font-bold text-white">{stats.avgSustainabilityScore}%</p>
                 </div>
               </div>
@@ -426,10 +425,10 @@ export default function PortfolioBuilderPage() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h2 className="text-3xl font-bold text-white mb-2">
-                Mis Portfolios
+                {t("portfolio_builder.my_portfolios")}
               </h2>
               <p className="text-gray-400">
-                Gestiona y analiza tus portfolios de inversión sostenible
+                {t("portfolio_builder.my_portfolios_description")}
               </p>
             </div>
             
@@ -440,7 +439,7 @@ export default function PortfolioBuilderPage() {
               className="flex items-center space-x-2 bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
             >
               <Plus className="h-4 w-4" />
-              <span>Nuevo Portfolio</span>
+              <span>{t("portfolio_builder.new_portfolio")}</span>
             </motion.button>
           </div>
           
@@ -592,15 +591,15 @@ export default function PortfolioBuilderPage() {
         >
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-white mb-4">
-              Características Principales
+              {t("portfolio_builder.features.title")}
             </h2>
             <p className="text-gray-400">
-              Herramientas avanzadas para construir portfolios sostenibles
+              {t("portfolio_builder.features.subtitle")}
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, index) => (
+            {getFeatures(t).map((feature, index) => (
               <motion.div
                 key={feature.title}
                 initial={{ opacity: 0, y: 20 }}
@@ -644,11 +643,10 @@ export default function PortfolioBuilderPage() {
             </motion.div>
             
             <h3 className="text-2xl font-bold text-white mb-4">
-              ¿Listo para crear tu primer portfolio sostenible?
+              {t("portfolio_builder.cta.title")}
             </h3>
             <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
-              Únete a la revolución de la inversión sostenible. Crea portfolios que no solo generen retornos, 
-              sino que también tengan un impacto positivo en el planeta.
+              {t("portfolio_builder.cta.subtitle")}
             </p>
             
             <motion.button
@@ -658,7 +656,7 @@ export default function PortfolioBuilderPage() {
               className="flex items-center justify-center space-x-3 bg-gradient-to-r from-primary-green to-primary-green-dark hover:from-primary-green-dark hover:to-primary-green text-white px-8 py-4 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-primary-green/25 mx-auto"
             >
               <Plus className="h-5 w-5" />
-              <span>Comenzar Ahora</span>
+              <span>{t("portfolio_builder.cta.button")}</span>
               <ArrowRight className="h-5 w-5" />
             </motion.button>
           </div>

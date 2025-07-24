@@ -400,7 +400,7 @@ export default function PortfolioConfigurePage() {
                   className="flex items-center space-x-2 text-gray-400 hover:text-white transition-all duration-200 group"
                 >
                   <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform" />
-                  <span>Volver</span>
+                  <span>{t("back")}</span>
                 </motion.button>
 
                 <div className="flex items-center space-x-4">
@@ -409,10 +409,10 @@ export default function PortfolioConfigurePage() {
                   </div>
                   <div>
                     <h1 className="text-3xl font-bold bg-gradient-to-r from-primary-green to-primary-green-light bg-clip-text text-transparent">
-                      Configurar Portfolio
+                      {t("portfolio_builder.configure_portfolio")}
                     </h1>
                     <p className="text-gray-400 mt-1">
-                      Analiza y optimiza tu portfolio de inversión sostenible
+                      {t("portfolio_builder.configure_portfolio_description")}
                     </p>
                   </div>
                 </div>
@@ -431,7 +431,7 @@ export default function PortfolioConfigurePage() {
                   ) : (
                     <Save className="h-5 w-5" />
                   )}
-                  <span>{loading ? "Guardando..." : "Guardar Portfolio"}</span>
+                  <span>{loading ? t("portfolio_builder.saving") : t("portfolio_builder.save_portfolio")}</span>
                 </motion.button>
               </div>
             </div>
@@ -488,7 +488,7 @@ export default function PortfolioConfigurePage() {
                     </div>
                     <div>
                       <p className="text-sm text-gray-400">
-                        Alineación Taxonomía
+                        {t("portfolio_builder.taxonomy_alignment")}
                       </p>
                       <p className="text-2xl font-bold text-white">
                         {portfolioKPIs.taxonomyAlignment.toFixed(1)}%
@@ -513,7 +513,7 @@ export default function PortfolioConfigurePage() {
                     </div>
                     <div>
                       <p className="text-sm text-gray-400">
-                        Turnover Sostenible
+                        {t("portfolio_builder.sustainable_turnover")}
                       </p>
                       <p className="text-2xl font-bold text-white">
                         {formatCurrency(portfolioKPIs.sustainableTurnover)}
@@ -526,7 +526,7 @@ export default function PortfolioConfigurePage() {
                         portfolioKPIs.totalInvestment) *
                       100
                     ).toFixed(1)}
-                    % del total
+                    {t("portfolio_builder.percentage_of_total")}
                   </div>
                 </motion.div>
 
@@ -539,7 +539,7 @@ export default function PortfolioConfigurePage() {
                       <Factory className="h-6 w-6 text-purple-400" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-400">CapEx Sostenible</p>
+                      <p className="text-sm text-gray-400">{t("portfolio_builder.sustainable_capex")}</p>
                       <p className="text-2xl font-bold text-white">
                         {formatCurrency(portfolioKPIs.sustainableCapex)}
                       </p>
@@ -551,7 +551,7 @@ export default function PortfolioConfigurePage() {
                         portfolioKPIs.totalInvestment) *
                       100
                     ).toFixed(1)}
-                    % del total
+                    {t("portfolio_builder.percentage_of_total")}
                   </div>
                 </motion.div>
 
@@ -564,7 +564,7 @@ export default function PortfolioConfigurePage() {
                       <Activity className="h-6 w-6 text-orange-400" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-400">OpEx Sostenible</p>
+                      <p className="text-sm text-gray-400">{t("portfolio_builder.sustainable_opex")}</p>
                       <p className="text-2xl font-bold text-white">
                         {formatCurrency(portfolioKPIs.sustainableOpex)}
                       </p>
@@ -576,7 +576,7 @@ export default function PortfolioConfigurePage() {
                         portfolioKPIs.totalInvestment) *
                       100
                     ).toFixed(1)}
-                    % del total
+                    {t("portfolio_builder.percentage_of_total")}
                   </div>
                 </motion.div>
 
@@ -590,7 +590,7 @@ export default function PortfolioConfigurePage() {
                     </div>
                     <div>
                       <p className="text-sm text-gray-400">
-                        Score ESG Portfolio
+                        {t("portfolio_builder.avg_esg_score")}
                       </p>
                       <p className="text-2xl font-bold text-white">
                         {portfolioKPIs.portfolioEsgScore.toFixed(1)}%
@@ -614,14 +614,14 @@ export default function PortfolioConfigurePage() {
                       <PieChart className="h-6 w-6 text-pink-400" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-400">Diversificación</p>
+                      <p className="text-sm text-gray-400">{t("portfolio_builder.sector_distribution")}</p>
                       <p className="text-2xl font-bold text-white">
                         {portfolioKPIs.sectorDiversification.toFixed(2)}
                       </p>
                     </div>
                   </div>
                   <div className="text-sm text-gray-400">
-                    Índice Herfindahl (menor = más diversificado)
+                    {t("portfolio_builder.herfindahl_index")} (menor = más diversificado)
                   </div>
                 </motion.div>
               </div>
@@ -630,14 +630,14 @@ export default function PortfolioConfigurePage() {
               <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-xl font-semibold text-white">
-                    Empresas del Portfolio ({selectedCompanies.length})
+                    {t("portfolio_builder.companies")} ({selectedCompanies.length})
                   </h3>
                   <div className="flex items-center space-x-2">
                     <button
                       onClick={normalizeWeights}
                       className="px-4 py-2 bg-gray-800/50 hover:bg-gray-800/70 border border-border-subtle rounded-lg text-sm text-gray-300 transition-colors"
                     >
-                      Normalizar Pesos
+                      {t("portfolio_builder.normalize")}
                     </button>
                   </div>
                 </div>

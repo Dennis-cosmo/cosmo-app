@@ -1378,7 +1378,7 @@
         "create_portfolio": "Crear Portafolio",
         "create_description": "Construye un portafolio de inversión sostenible con empresas cuidadosamente seleccionadas",
         "my_portfolios": "Mis Portafolios",
-        "my_portfolios_description": "Ver y gestionar tus portafolios existentes",
+        "my_portfolios_description": "Gestiona y analiza tus portfolios de inversión sostenible",
         "compare": "Comparar",
         "compare_description": "Compara diferentes portafolios y su rendimiento",
         "select_companies": "Seleccionar Empresas",
@@ -1437,6 +1437,10 @@
         "calculated_kpis": "KPIs Calculados",
         "taxonomy_alignment": "Alineación de Taxonomía",
         "sustainable_turnover": "Facturación Sostenible",
+        "sustainable_capex": "CapEx Sostenible",
+        "sustainable_opex": "OpEx Sostenible",
+        "labor_claims": "Demandas Laborales",
+        "environmental_claims": "Demandas Ambientales",
         "herfindahl_index": "Índice de Herfindahl",
         "portfolio_settings": "Configuración del Portafolio",
         "visibility": "Visibilidad",
@@ -1452,13 +1456,31 @@
         },
         "features": {
             "title": "Características Principales",
+            "subtitle": "Herramientas avanzadas para construir portfolios sostenibles",
             "taxonomy_filters": "Filtros de Taxonomía",
             "automatic_kpis": "KPIs Automáticos",
             "weight_assignment": "Asignación de Pesos",
-            "portfolio_comparison": "Comparación de Portafolios",
+            "portfolio_comparison": "Comparación de Portfolios",
             "automated_contact": "Contacto Automatizado",
-            "sector_diversification": "Diversificación Sectorial"
-        }
+            "sector_diversification": "Diversificación Sectorial",
+            "advanced_filters": "Filtros Avanzados",
+            "advanced_filters_description": "Filtra por países, sectores, scores ESG y más",
+            "automatic_kpis_description": "Cálculo automático de indicadores de sostenibilidad",
+            "weight_assignment_description": "Distribuye el peso de cada empresa en el portfolio",
+            "portfolio_comparison_description": "Compara rendimiento y métricas entre portfolios",
+            "automated_contact_description": "Conecta directamente con las empresas seleccionadas",
+            "sector_diversification_description": "Análisis de concentración y diversificación"
+        },
+        "cta": {
+            "title": "¿Listo para crear tu primer portfolio sostenible?",
+            "subtitle": "Únete a la revolución de la inversión sostenible. Crea portfolios que no solo generen retornos, sino que también tengan un impacto positivo en el planeta.",
+            "button": "Comenzar Ahora"
+        },
+        "percentage_of_total": "% del total",
+        "total_companies": "Total Empresas",
+        "total_investment": "Inversión Total",
+        "average_score": "Score Promedio",
+        "new_portfolio": "Nuevo Portfolio"
     },
     "profile": {
         "title": "Configuración de Perfil",

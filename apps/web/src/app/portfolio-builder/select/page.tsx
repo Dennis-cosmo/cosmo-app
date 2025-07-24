@@ -53,11 +53,11 @@ interface SelectedCompany extends CompanyProfile {
 }
 
 // KPIs principales según la especificación
-const MAIN_KPIS = [
+const getMainKPIs = (t: any) => [
   {
     id: "taxonomy_alignment",
-    name: "Alineación con Taxonomía",
-    description: "Volumen de inversión y gastos alineados con taxonomía EU",
+    name: t("portfolio_builder.taxonomy_alignment"),
+    description: t("portfolio_builder.taxonomy_alignment"),
     icon: Scale,
     color: "text-emerald-400",
     bgColor: "bg-emerald-400/10",
@@ -65,8 +65,8 @@ const MAIN_KPIS = [
   },
   {
     id: "sustainable_turnover",
-    name: "Turnover Sostenible",
-    description: "Ingresos por bienes o servicios sostenibles",
+    name: t("portfolio_builder.sustainable_turnover"),
+    description: t("portfolio_builder.sustainable_turnover"),
     icon: Coins,
     color: "text-blue-400",
     bgColor: "bg-blue-400/10",
@@ -74,8 +74,8 @@ const MAIN_KPIS = [
   },
   {
     id: "sustainable_capex",
-    name: "CapEx Sostenible",
-    description: "Gastos de capital sostenibles",
+    name: t("portfolio_builder.sustainable_capex"),
+    description: t("portfolio_builder.sustainable_capex"),
     icon: Factory,
     color: "text-purple-400",
     bgColor: "bg-purple-400/10",
@@ -83,8 +83,8 @@ const MAIN_KPIS = [
   },
   {
     id: "sustainable_opex",
-    name: "OpEx Sostenible",
-    description: "Gastos operativos sostenibles",
+    name: t("portfolio_builder.sustainable_opex"),
+    description: t("portfolio_builder.sustainable_opex"),
     icon: Activity,
     color: "text-orange-400",
     bgColor: "bg-orange-400/10",
@@ -92,8 +92,8 @@ const MAIN_KPIS = [
   },
   {
     id: "labor_claims",
-    name: "Demandas Laborales",
-    description: "Valor de demandas laborales vs activos",
+    name: t("portfolio_builder.labor_claims"),
+    description: t("portfolio_builder.labor_claims"),
     icon: Users,
     color: "text-red-400",
     bgColor: "bg-red-400/10",
@@ -101,8 +101,8 @@ const MAIN_KPIS = [
   },
   {
     id: "environmental_claims",
-    name: "Demandas Ambientales",
-    description: "Valor de demandas ambientales vs activos",
+    name: t("portfolio_builder.environmental_claims"),
+    description: t("portfolio_builder.environmental_claims"),
     icon: Leaf,
     color: "text-green-400",
     bgColor: "bg-green-400/10",
@@ -806,7 +806,7 @@ export default function CompanySelectionPage() {
             transition={{ delay: 0.2 }}
             className="text-gray-400 text-lg"
           >
-            Cargando empresas disponibles...
+            {t("portfolio_builder.available_companies")}...
           </motion.p>
         </motion.div>
       </div>
@@ -833,7 +833,7 @@ export default function CompanySelectionPage() {
                   className="flex items-center space-x-2 text-gray-400 hover:text-white transition-all duration-200 group"
                 >
                   <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform" />
-                  <span>Volver</span>
+                  <span>{t("back")}</span>
                 </motion.button>
                 
                 <div className="flex items-center space-x-4">
@@ -842,10 +842,10 @@ export default function CompanySelectionPage() {
                   </div>
                   <div>
                     <h1 className="text-3xl font-bold bg-gradient-to-r from-primary-green to-primary-green-light bg-clip-text text-transparent">
-                      Portfolio Builder
+                      {t("portfolio_builder.title")}
                     </h1>
                     <p className="text-gray-400 mt-1">
-                      Selecciona empresas para tu portfolio sostenible
+                      {t("portfolio_builder.select_companies_description")}
                     </p>
                   </div>
                 </div>
@@ -861,7 +861,7 @@ export default function CompanySelectionPage() {
                   <div className="text-2xl font-bold text-primary-green">
                     {selectedCompanies.length}
                   </div>
-                  <div className="text-sm text-gray-400">Seleccionadas</div>
+                  <div className="text-sm text-gray-400">{t("portfolio_builder.selected_companies")}</div>
                 </motion.div>
                 
                 {/* Botón continuar */}
@@ -872,7 +872,7 @@ export default function CompanySelectionPage() {
                   disabled={selectedCompanies.length === 0}
                   className="flex items-center space-x-3 bg-gradient-to-r from-primary-green to-primary-green-dark hover:from-primary-green-dark hover:to-primary-green disabled:from-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-white px-8 py-4 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-primary-green/25"
                 >
-                  <span>Continuar</span>
+                  <span>{t("portfolio_builder.continue_to_configure")}</span>
                   <ArrowRight className="h-5 w-5" />
                 </motion.button>
               </div>
@@ -890,15 +890,15 @@ export default function CompanySelectionPage() {
         >
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold text-white mb-2">
-              KPIs Principales a Medir
+              {t("portfolio_builder.calculated_kpis")}
             </h2>
             <p className="text-gray-400">
-              Estos indicadores serán calculados automáticamente para tu portfolio
+              {t("portfolio_builder.features.automatic_kpis")}
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {MAIN_KPIS.map((kpi, index) => (
+            {getMainKPIs(t).map((kpi, index) => (
               <motion.div
                 key={kpi.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -934,7 +934,7 @@ export default function CompanySelectionPage() {
           <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
             <div className="flex items-center space-x-2 mb-4">
               <Filter className="h-5 w-5 text-primary-green" />
-              <h3 className="text-lg font-semibold text-white">Filtros de Búsqueda</h3>
+              <h3 className="text-lg font-semibold text-white">{t("portfolio_builder.filters")}</h3>
             </div>
             
             <SearchBar value={searchTerm} onChange={setSearchTerm} />
@@ -974,7 +974,7 @@ export default function CompanySelectionPage() {
                     <Building2 className="h-6 w-6 text-primary-green" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Total empresas</p>
+                    <p className="text-sm text-gray-400">{t("portfolio_builder.total_companies")}</p>
                     <p className="text-2xl font-bold text-white">{stats.totalCompanies}</p>
                   </div>
                 </div>
@@ -989,7 +989,7 @@ export default function CompanySelectionPage() {
                     <Target className="h-6 w-6 text-blue-400" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Score promedio</p>
+                    <p className="text-sm text-gray-400">{t("portfolio_builder.avg_esg_score")}</p>
                     <p className="text-2xl font-bold text-white">{stats.avgScore}%</p>
                   </div>
                 </div>
@@ -1004,7 +1004,7 @@ export default function CompanySelectionPage() {
                     <Globe className="h-6 w-6 text-purple-400" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Países</p>
+                    <p className="text-sm text-gray-400">{t("portfolio_builder.country_distribution")}</p>
                     <p className="text-2xl font-bold text-white">{stats.countries}</p>
                   </div>
                 </div>
@@ -1019,7 +1019,7 @@ export default function CompanySelectionPage() {
                     <BarChart3 className="h-6 w-6 text-orange-400" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Sectores</p>
+                    <p className="text-sm text-gray-400">{t("portfolio_builder.sector_distribution")}</p>
                     <p className="text-2xl font-bold text-white">{stats.sectors}</p>
                   </div>
                 </div>
@@ -1036,7 +1036,7 @@ export default function CompanySelectionPage() {
         >
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-semibold text-white">
-              Empresas Disponibles ({filteredCompanies.length})
+              {t("portfolio_builder.available_companies")} ({filteredCompanies.length})
             </h3>
             
             <div className="flex items-center space-x-2">
@@ -1129,7 +1129,7 @@ export default function CompanySelectionPage() {
                     {/* Score ESG con barra de progreso */}
                     <div className="mb-6">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-400">Score ESG</span>
+                        <span className="text-sm text-gray-400">{t("portfolio_builder.avg_esg_score")}</span>
                         <span className={`font-semibold ${getSustainabilityColor(company.overallSustainabilityScore || 0)}`}>
                           {company.overallSustainabilityScore || 0}%
                         </span>
@@ -1150,14 +1150,14 @@ export default function CompanySelectionPage() {
                         <div className="text-lg font-bold text-primary-green">
                           {formatCurrency(company.totalGreenInvestment || 0)}
                         </div>
-                        <div className="text-xs text-gray-400">Inversión Verde</div>
+                        <div className="text-xs text-gray-400">{t("portfolio_builder.total_green_investment")}</div>
                       </div>
                       
                       <div className="text-center p-3 bg-gray-800/50 rounded-lg">
                         <div className="text-lg font-bold text-blue-400">
                           {company.taxonomyAlignmentPercentage || 0}%
                         </div>
-                        <div className="text-xs text-gray-400">Taxonomía</div>
+                        <div className="text-xs text-gray-400">{t("portfolio_builder.taxonomy_alignment")}</div>
                       </div>
                     </div>
 
@@ -1233,21 +1233,21 @@ export default function CompanySelectionPage() {
                           <div className={`text-xl font-bold ${getSustainabilityColor(company.overallSustainabilityScore || 0)}`}>
                             {company.overallSustainabilityScore || 0}%
                           </div>
-                          <div className="text-xs text-gray-400">ESG Score</div>
+                          <div className="text-xs text-gray-400">{t("portfolio_builder.avg_esg_score")}</div>
                         </div>
                         
                         <div>
                           <div className="text-lg font-bold text-primary-green">
                             {formatCurrency(company.totalGreenInvestment || 0)}
                           </div>
-                          <div className="text-xs text-gray-400">Inversión Verde</div>
+                          <div className="text-xs text-gray-400">{t("portfolio_builder.total_green_investment")}</div>
                         </div>
                         
                         <div>
                           <div className="text-lg font-bold text-blue-400">
                             {company.taxonomyAlignmentPercentage || 0}%
                           </div>
-                          <div className="text-xs text-gray-400">Taxonomía</div>
+                          <div className="text-xs text-gray-400">{t("portfolio_builder.taxonomy_alignment")}</div>
                         </div>
                       </div>
                     </div>
@@ -1268,10 +1268,10 @@ export default function CompanySelectionPage() {
                 <Search className="h-12 w-12 text-gray-600" />
               </div>
               <h3 className="text-xl font-semibold text-gray-400 mb-2">
-                No se encontraron empresas
+                {t("portfolio_builder.no_companies_found")}
               </h3>
               <p className="text-gray-500 max-w-md mx-auto">
-                Intenta ajustar los filtros de búsqueda para encontrar más empresas que se ajusten a tus criterios
+                {t("portfolio_builder.adjust_filters")}
               </p>
             </motion.div>
           )}

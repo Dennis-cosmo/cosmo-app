@@ -203,7 +203,7 @@ export default function DashboardUpdated() {
   const renderOverviewTab = () => (
     <div className="space-y-6">
       {/* Métricas principales */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
           <div className="flex items-center justify-between mb-4">
             <div className="p-2 bg-blue-500/20 rounded-lg">
@@ -229,11 +229,13 @@ export default function DashboardUpdated() {
             <span className="text-xs text-gray-400">{t("dashboard.metrics.sustainability")}</span>
           </div>
           <div className="text-2xl font-bold text-primary-green mb-1">
-            {hasRealData
-              ? `${realSustainabilityData.summary?.overallSustainablePercentage?.toFixed(1) || 0}%`
+            {analysisStats && analysisStats.totalAnalyses > 0
+              ? `${analysisStats.averageSustainabilityScore?.toFixed(1) || 0}%`
               : "0%"}
           </div>
-          <div className="text-sm text-gray-400">{t("dashboard.metrics.sustainability")}</div>
+          <div className="text-sm text-gray-400">
+            {t("dashboard.metrics.sustainability")} - {analysisStats?.totalAnalyses || 0} {t("dashboard.activities.analyses")}
+          </div>
         </div>
 
         <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
@@ -249,6 +251,21 @@ export default function DashboardUpdated() {
               : 0}
           </div>
           <div className="text-sm text-gray-400">{t("dashboard.metrics.activities")}</div>
+        </div>
+
+        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-blue-500/30 transition-all duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-blue-500/20 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-blue-400" />
+            </div>
+            <span className="text-xs text-gray-400">Último</span>
+          </div>
+          <div className="text-2xl font-bold text-blue-400 mb-1">
+            {hasRealData
+              ? `${realSustainabilityData.summary?.overallSustainablePercentage?.toFixed(1) || 0}%`
+              : "0%"}
+          </div>
+          <div className="text-sm text-gray-400">Último Análisis</div>
         </div>
 
         <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">

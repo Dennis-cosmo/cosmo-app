@@ -345,8 +345,6 @@ export class SustainabilityAnalyzerService {
     );
   }
 
-  // ...existing code...
-
   /**
    * Procesa y valida el resultado del análisis por actividades
    */

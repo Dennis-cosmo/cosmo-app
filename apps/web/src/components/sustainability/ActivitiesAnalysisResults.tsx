@@ -69,7 +69,7 @@ export const ActivitiesAnalysisResults: React.FC<
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div className="bg-[#3E9D0A]/10 p-4 rounded-lg border border-[#3E9D0A]/20">
             <div className="text-2xl font-bold text-[#3E9D0A]">
               {summary.totalActivities}
@@ -88,13 +88,55 @@ export const ActivitiesAnalysisResults: React.FC<
             </div>
             <div className="text-sm text-[#E1E1E1]">Importe Total</div>
           </div>
-          <div className="bg-[#3E9D0A]/10 p-4 rounded-lg border border-[#3E9D0A]/20">
+          <div className="bg-blue-500/10 p-4 rounded-lg border border-blue-500/20">
+            <div className="text-2xl font-bold text-blue-400">
+              {formatPercentage(summary.alignmentPercentage || 0)}
+            </div>
+            <div className="text-sm text-[#E1E1E1]">% Alineación</div>
+            <div className="text-xs text-[#E1E1E1]/60 mt-1">
+              {summary.assignedExpenses || 0} de {summary.totalExpensesAnalyzed}{" "}
+              gastos
+            </div>
+          </div>
+          <div className="bg-gradient-to-br from-green-500/10 to-red-500/10 p-4 rounded-lg border border-yellow-500/20">
             <div
               className={`text-2xl font-bold ${getSustainabilityColor(summary.overallSustainablePercentage)}`}
             >
               {formatPercentage(summary.overallSustainablePercentage)}
             </div>
-            <div className="text-sm text-[#E1E1E1]">Sostenibilidad General</div>
+            <div className="text-sm text-[#E1E1E1]">Sostenibilidad Global</div>
+            <div className="text-xs text-[#E1E1E1]/60 mt-1">
+              Incluye gastos no alineados
+            </div>
+          </div>
+        </div>
+
+        {/* Explicación de Métricas NUEVA */}
+        <div className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 border border-blue-500/30 rounded-lg p-4 mt-4">
+          <h4 className="text-sm font-semibold text-blue-300 mb-2">
+            📊 Entendiendo las Métricas
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <span className="text-blue-400 font-medium">% Alineación:</span>
+              <span className="text-[#E1E1E1]/80 ml-2">
+                Porcentaje de gastos que pudieron asignarse a actividades
+                económicas configuradas.
+              </span>
+            </div>
+            <div>
+              <span className="text-yellow-400 font-medium">
+                Sostenibilidad Global:
+              </span>
+              <span className="text-[#E1E1E1]/80 ml-2">
+                Porcentaje de sostenibilidad considerando TODOS los gastos
+                (alineados + no alineados).
+              </span>
+            </div>
+          </div>
+          <div className="mt-2 text-xs text-[#E1E1E1]/60">
+            💡 Para alcanzar 100% de sostenibilidad, todos los gastos deben
+            estar alineados a actividades económicas Y ser sostenibles.
           </div>
         </div>
       </div>

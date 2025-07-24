@@ -109,10 +109,13 @@ const nextConfig = {
     unoptimized: process.env.NODE_ENV === "development",
   },
 
+  // Configuración de fuentes para evitar timeouts durante build
+  optimizeFonts: false, // Disable font optimization during build to avoid network issues
+
   // Configuración de optimización mejorada
   swcMinify: true, // Usar SWC minifier (más rápido y estable)
   poweredByHeader: false,
-
+  
   // Configuración para evitar errores de SSR en Docker
   experimental: {
     // Mejorar hot reload en desarrollo

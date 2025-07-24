@@ -1,7 +1,7 @@
 // Font configuration with fallback for network issues
 import { Inter } from "next/font/google";
 
-// Configure Inter with proper fallbacks
+// Configure Inter with proper fallbacks and timeout handling
 export const instrumentSans = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -16,4 +16,5 @@ export const instrumentSans = Inter({
     "Roboto",
     "sans-serif",
   ],
+  preload: false, // Disable preloading to avoid build-time network requests
 });

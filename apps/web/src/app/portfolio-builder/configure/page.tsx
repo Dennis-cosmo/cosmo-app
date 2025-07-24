@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -168,7 +168,7 @@ const mockPortfolioKPIs = {
   avgTaxonomyAlignment: 83.6,
 };
 
-export default function PortfolioConfigurePage() {
+function PortfolioConfigureContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session } = useSession();
@@ -888,5 +888,20 @@ export default function PortfolioConfigurePage() {
         </AnimatePresence>
       </div>
     </div>
+  );
+}
+
+export default function PortfolioConfigurePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-green-500 mx-auto mb-6"></div>
+          <p className="text-gray-400 text-lg">Loading portfolio configuration...</p>
+        </div>
+      </div>
+    }>
+      <PortfolioConfigureContent />
+    </Suspense>
   );
 }

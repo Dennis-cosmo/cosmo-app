@@ -48,7 +48,7 @@ export default function CompanyDetailPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const params = useParams();
-  const companyId = params.id as string;
+  const companyId = params?.id as string;
 
   const [profile, setProfile] = useState<CompanyProfile | null>(null);
   const [analyses, setAnalyses] = useState<AnalysisResult[]>([]);
@@ -62,7 +62,7 @@ export default function CompanyDetailPage() {
   const [reportError, setReportError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (session?.accessToken && companyId) {
+    if (session?.accessToken && companyId && typeof window !== 'undefined') {
       loadCompanyDetail();
       loadReportInfo();
     }
@@ -782,7 +782,7 @@ export default function CompanyDetailPage() {
         </motion.div>
 
         {/* Análisis de sostenibilidad */}
-        {analyses.length > 0 && (
+        {analyses && analyses.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -794,14 +794,14 @@ export default function CompanyDetailPage() {
             </h3>
 
             <div className="space-y-4">
-              {analyses.map((analysis, index) => (
+              {(analyses || []).map((analysis, index) => (
                 <div key={analysis.id} className="bg-black/20 rounded-lg p-4">
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex items-center gap-3">
                       <span className="text-2xl">📊</span>
                       <div>
                         <div className="text-white font-medium">
-                          Análisis #{analyses.length - index}
+                          Análisis #{(analyses?.length || 0) - index}
                         </div>
                         <div className="text-xs text-gray-400">
                           {formatDate(analysis.createdAt)}

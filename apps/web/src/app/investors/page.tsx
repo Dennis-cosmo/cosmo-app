@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useSession } from "next-auth/react";
 import SearchBar from "@cosmo/web/components/investors/SearchBar";
@@ -114,10 +114,16 @@ export default function InvestorsPage() {
   const [selectedMinScore, setSelectedMinScore] = useState("all");
   const [selectedFundingStage, setSelectedFundingStage] = useState("all");
   const [selectedRevenueRange, setSelectedRevenueRange] = useState("all");
+  const [isClient, setIsClient] = useState(false);
 
-  const userType = session?.user?.registrationType;
-  const organizationName = session?.user?.organizationName;
-  const userName = session?.user?.firstName;
+  // Check if we're on the client side
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const userType = session?.user?.registrationType || "default";
+  const organizationName = session?.user?.organizationName || "Organización";
+  const userName = session?.user?.firstName || "Usuario";
 
   // Filtrar compañías basado en búsqueda y filtros
   const filteredCompanies = useMemo(() => {
@@ -135,18 +141,21 @@ export default function InvestorsPage() {
 
   // Función para obtener el mensaje de bienvenida según el tipo de usuario
   const getWelcomeMessage = () => {
+    const defaultName = userName || "Usuario";
+    const defaultOrg = organizationName || "Organización";
+    
     switch (userType) {
       case "bank":
         return {
-          title: t("investors.welcome.bank.title", { name: userName }),
-          subtitle: t("investors.welcome.bank.subtitle", { organization: organizationName }),
+          title: t("investors.welcome.bank.title", { name: defaultName }),
+          subtitle: t("investors.welcome.bank.subtitle", { organization: defaultOrg }),
           description: t("investors.welcome.bank.description"),
           icon: <Building2 className="w-8 h-8 text-accent-blue" />,
         };
       case "investment":
         return {
-          title: t("investors.welcome.investment.title", { name: userName }),
-          subtitle: t("investors.welcome.investment.subtitle", { organization: organizationName }),
+          title: t("investors.welcome.investment.title", { name: defaultName }),
+          subtitle: t("investors.welcome.investment.subtitle", { organization: defaultOrg }),
           description: t("investors.welcome.investment.description"),
           icon: <TrendingUp className="w-8 h-8 text-primary-green" />,
         };
@@ -285,7 +294,7 @@ export default function InvestorsPage() {
         />
       </div>
 
-      {/* Lista de empresas reales */}
+      {/* Lista de empresas */}
       <motion.div
         variants={container}
         initial="hidden"
@@ -300,24 +309,35 @@ export default function InvestorsPage() {
             {t("investors.companies.description")}
           </p>
         </div>
-        <CompanyProfilesGrid
-          filters={{
-            search: searchTerm,
-            country: selectedCountry !== "all" ? selectedCountry : undefined,
-            industry: selectedSector !== "all" ? selectedSector : undefined,
-            sustainabilityScoreMin:
-              selectedMinScore !== "all"
-                ? parseInt(selectedMinScore)
-                : undefined,
-            fundingStage:
-              selectedFundingStage !== "all" ? selectedFundingStage : undefined,
-            revenueRange:
-              selectedRevenueRange !== "all" ? selectedRevenueRange : undefined,
-            limit: 20,
-            sortBy: "sustainability_score",
-            sortOrder: "DESC",
-          }}
-        />
+        
+        {/* Render CompanyProfilesGrid only on client side */}
+        {isClient ? (
+          <CompanyProfilesGrid
+            filters={{
+              search: searchTerm,
+              country: selectedCountry !== "all" ? selectedCountry : undefined,
+              industry: selectedSector !== "all" ? selectedSector : undefined,
+              sustainabilityScoreMin:
+                selectedMinScore !== "all"
+                  ? parseInt(selectedMinScore)
+                  : undefined,
+              fundingStage:
+                selectedFundingStage !== "all" ? selectedFundingStage : undefined,
+              revenueRange:
+                selectedRevenueRange !== "all" ? selectedRevenueRange : undefined,
+              limit: 20,
+              sortBy: "sustainability_score",
+              sortOrder: "DESC",
+            }}
+          />
+        ) : (
+          /* Show mock data during build */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCompanies.map((company, index) => (
+              <CompanyCard key={company.id} company={company} ranking={index + 1} />
+            ))}
+          </div>
+        )}
       </motion.div>
 
       {/* Sección de estadísticas personalizada */}

@@ -106,11 +106,11 @@ export default function Filters({
 
   const getActiveFiltersCount = () => {
     return (
-      selectedCountries.length +
-      selectedSectors.length +
+      (selectedCountries?.length || 0) +
+      (selectedSectors?.length || 0) +
       (selectedMinScore !== "all" ? 1 : 0) +
-      selectedFundingStages.length +
-      selectedRevenueRanges.length
+      (selectedFundingStages?.length || 0) +
+      (selectedRevenueRanges?.length || 0)
     );
   };
 
@@ -146,7 +146,7 @@ export default function Filters({
     };
 
     const getDisplayText = () => {
-      if (values.length === 0) return label;
+      if (!values || values.length === 0) return label;
       if (values.length === 1) {
         const option = options.find(opt => opt.value === values[0]);
         return option?.label || values[0];
@@ -159,16 +159,16 @@ export default function Filters({
         <button
           onClick={onToggle}
           className={`flex items-center justify-between w-full px-4 py-3 text-left bg-gray-800/50 border border-border-subtle rounded-xl hover:bg-gray-800/70 transition-all duration-200 ${
-            values.length > 0 ? 'border-primary-green/50 bg-primary-green/10' : ''
+            (values?.length || 0) > 0 ? 'border-primary-green/50 bg-primary-green/10' : ''
           }`}
         >
-          <span className={`text-sm ${values.length > 0 ? 'text-primary-green' : 'text-gray-300'}`}>
+          <span className={`text-sm ${(values?.length || 0) > 0 ? 'text-primary-green' : 'text-gray-300'}`}>
             {getDisplayText()}
           </span>
           <ChevronDown 
             className={`h-4 w-4 transition-transform duration-200 ${
               isOpen ? 'rotate-180' : ''
-            } ${values.length > 0 ? 'text-primary-green' : 'text-gray-400'}`} 
+            } ${(values?.length || 0) > 0 ? 'text-primary-green' : 'text-gray-400'}`} 
           />
         </button>
 

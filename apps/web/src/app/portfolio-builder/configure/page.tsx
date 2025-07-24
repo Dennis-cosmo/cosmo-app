@@ -1,883 +1,892 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { 
+import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  BarChart3,
-  Settings,
-  Eye,
-  EyeOff,
-  Globe,
-  Target,
-  TrendingUp,
-  Leaf,
-  Zap,
-  Shield,
   Users,
   MapPin,
   Briefcase,
-  Star,
-  Calculator,
+  Target,
+  BarChart3,
+  TrendingUp,
+  TrendingDown,
   PieChart,
-  Activity,
-  Award,
+  LineChart,
+  Settings,
+  Eye,
+  EyeOff,
+  Lock,
+  Globe,
+  Edit3,
+  Save,
+  Download,
+  Share2,
+  MoreHorizontal,
   CheckCircle,
   AlertCircle,
   Info,
-  Save,
-  Plus,
-  Minus,
-  Percent,
-  Euro,
-  Gauge,
-  Layers,
-  Network,
-  Database,
-  FileText,
+  Sparkles,
+  Coins,
+  Factory,
+  Activity,
+  Scale,
+  Leaf,
+  Award,
+  Star,
   Calendar,
   Clock,
   Filter,
   Search,
-  Download,
-  Share2,
-  Lock,
-  Unlock
+  Trash2,
+  Plus,
+  Minus,
+  Percent,
+  DollarSign,
+  Euro,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Play,
+  Pause,
+  RefreshCw,
+  RotateCcw,
+  Maximize2,
+  Minimize2,
+  Copy,
+  ExternalLink,
+  FileText,
+  Database,
+  Shield,
+  Zap,
+  Globe2,
+  Layers,
+  Grid,
+  List,
+  Monitor,
+  Smartphone,
+  Tablet,
 } from "lucide-react";
 import { useTranslation } from "../../../hooks/useTranslation";
-import { CompanyProfile } from "@cosmo/shared";
 
-interface SelectedCompany extends CompanyProfile {
-  weight: number;
-  notes?: string;
-}
+// Mock data mejorado basado en las entidades
+const mockSelectedCompanies = [
+  {
+    id: "1",
+    companyName: "EcoTech Solutions",
+    industry: "Clean Energy",
+    country: "Germany",
+    overallSustainabilityScore: 88,
+    taxonomyAlignmentPercentage: 85,
+    totalGreenInvestment: 2500000,
+    annualRevenue: 5000000,
+    sustainabilityMaturityLevel: "advanced",
+    fundingStage: "Series A",
+    description:
+      "Líder en soluciones de energía renovable y eficiencia energética",
+    weight: 25,
+    notes: "Empresa líder en tecnología solar",
+  },
+  {
+    id: "2",
+    companyName: "Nordic Wind Power",
+    industry: "Clean Energy",
+    country: "Denmark",
+    overallSustainabilityScore: 93,
+    taxonomyAlignmentPercentage: 91,
+    totalGreenInvestment: 4500000,
+    annualRevenue: 8500000,
+    sustainabilityMaturityLevel: "leader",
+    fundingStage: "Series C",
+    description: "Parques eólicos offshore y energía marina",
+    weight: 30,
+    notes: "Excelente track record en energía eólica",
+  },
+  {
+    id: "3",
+    companyName: "Smart Grid Systems",
+    industry: "Clean Energy",
+    country: "Netherlands",
+    overallSustainabilityScore: 86,
+    taxonomyAlignmentPercentage: 88,
+    totalGreenInvestment: 3200000,
+    annualRevenue: 6800000,
+    sustainabilityMaturityLevel: "advanced",
+    fundingStage: "Series A",
+    description: "Redes inteligentes y almacenamiento de energía",
+    weight: 20,
+    notes: "Tecnología innovadora en smart grids",
+  },
+  {
+    id: "4",
+    companyName: "Green Transport Ltd",
+    industry: "Transportation",
+    country: "France",
+    overallSustainabilityScore: 82,
+    taxonomyAlignmentPercentage: 78,
+    totalGreenInvestment: 1800000,
+    annualRevenue: 3200000,
+    sustainabilityMaturityLevel: "intermediate",
+    fundingStage: "Seed",
+    description: "Movilidad sostenible y transporte eléctrico",
+    weight: 15,
+    notes: "Potencial en movilidad urbana",
+  },
+  {
+    id: "5",
+    companyName: "Circular Materials SA",
+    industry: "Recycling",
+    country: "Spain",
+    overallSustainabilityScore: 79,
+    taxonomyAlignmentPercentage: 76,
+    totalGreenInvestment: 950000,
+    annualRevenue: 2100000,
+    sustainabilityMaturityLevel: "intermediate",
+    fundingStage: "Seed",
+    description: "Economía circular y reciclaje avanzado",
+    weight: 10,
+    notes: "Enfoque innovador en economía circular",
+  },
+];
 
-interface PortfolioMetrics {
-  totalWeight: number;
-  avgSustainabilityScore: number;
-  avgTaxonomyAlignment: number;
-  totalGreenInvestment: number;
-  sectorDistribution: { [key: string]: number };
-  countryDistribution: { [key: string]: number };
-  esgBreakdown: {
-    environmental: number;
-    social: number;
-    governance: number;
-  };
-  riskMetrics: {
-    climateRisk: string;
-    transitionRisk: string;
-    physicalRisk: string;
-  };
-  calculatedKPIs: {
-    taxonomyAlignment: number;
-    sustainableTurnover: number;
-    herfindahlIndex: number;
-  };
-}
+// KPIs calculados basados en las entidades
+const mockPortfolioKPIs = {
+  taxonomyAlignment: 85.2,
+  sustainableTurnover: 18750000,
+  sustainableCapex: 3750000,
+  sustainableOpex: 6250000,
+  portfolioEsgScore: 87.3,
+  sectorDiversification: 0.28,
+  totalWeight: 100,
+  totalCompanies: 5,
+  totalInvestment: 12950000,
+  avgSustainabilityScore: 85.6,
+  avgTaxonomyAlignment: 83.6,
+};
 
-export default function PortfolioConfigurationPage() {
+export default function PortfolioConfigurePage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session } = useSession();
   const { t } = useTranslation();
-  
-  // Estados principales
-  const [selectedCompanies, setSelectedCompanies] = useState<SelectedCompany[]>([]);
-  const [portfolioName, setPortfolioName] = useState("");
-  const [portfolioDescription, setPortfolioDescription] = useState("");
-  const [visibility, setVisibility] = useState<"private" | "public">("private");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"overview" | "analysis" | "settings">("overview");
-  const [showPreview, setShowPreview] = useState(false);
 
-  // Cargar empresas seleccionadas
+  const [selectedCompanies, setSelectedCompanies] = useState(
+    mockSelectedCompanies
+  );
+  const [portfolioKPIs, setPortfolioKPIs] = useState(mockPortfolioKPIs);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [portfolioName, setPortfolioName] = useState("Clean Energy Portfolio");
+  const [portfolioDescription, setPortfolioDescription] = useState(
+    "Portfolio enfocado en empresas de energía renovable y eficiencia energética"
+  );
+  const [portfolioVisibility, setPortfolioVisibility] = useState("private");
+  const [loading, setLoading] = useState(false);
+  const [editingWeight, setEditingWeight] = useState<string | null>(null);
+  const [weightInput, setWeightInput] = useState("");
+
+  // Cargar datos del localStorage o API
   useEffect(() => {
-    const loadSelectedCompanies = () => {
+    const loadPortfolioData = () => {
       try {
-        const stored = localStorage.getItem('selectedCompanies');
-        if (stored) {
-          const companies = JSON.parse(stored);
+        const savedCompanies = localStorage.getItem("selectedCompanies");
+        if (savedCompanies) {
+          const companies = JSON.parse(savedCompanies);
           setSelectedCompanies(companies);
-          
-          // Generar nombre automático del portfolio
-          if (companies.length > 0) {
-            const sectors = [...new Set(companies.map(c => c.industry))];
-            const countries = [...new Set(companies.map(c => c.country))];
-            setPortfolioName(`${sectors[0]} Portfolio - ${countries.join(', ')}`);
-          }
+          // Recalcular KPIs basado en las empresas
+          calculatePortfolioKPIs(companies);
         }
       } catch (error) {
-        console.error("Error loading selected companies:", error);
-        // Fallback a datos mock
-        setSelectedCompanies(getMockSelectedCompanies());
-      } finally {
-        setLoading(false);
+        console.error("Error loading portfolio data:", error);
       }
     };
 
-    loadSelectedCompanies();
+    loadPortfolioData();
   }, []);
 
-  // Datos mock completos para desarrollo
-  const getMockSelectedCompanies = (): SelectedCompany[] => [
-    {
-      id: "1",
-      userId: "mock-user",
-      user: null,
-      visibilityStatus: "visible" as any,
-      viewsCount: 156,
-      inquiriesCount: 23,
-      createdAt: new Date('2023-01-15'),
-      updatedAt: new Date('2024-01-20'),
-      companyName: "EcoTech Solutions GmbH",
-      industry: "Clean Energy",
-      country: "Germany",
-      overallSustainabilityScore: 88,
-      taxonomyAlignmentPercentage: 85,
-      totalGreenInvestment: 2500000,
-      annualRevenue: 5000000,
-      carbonFootprint: 150,
-      energyConsumption: 800,
-      waterConsumption: 1200,
-      euTaxonomySectorNames: ["Energía", "Manufactura", "Tecnología"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series A",
-      description: "Líder en soluciones de energía renovable y eficiencia energética. Especialistas en paneles solares de alta eficiencia y sistemas de almacenamiento de energía.",
-      website: "https://ecotech-solutions.de",
-      contactEmail: "contact@ecotech-solutions.de",
-      contactPerson: "Dr. Anna Schmidt",
-      weight: 30,
-      notes: "Líder en el sector de energía renovable con tecnología patentada"
-    },
-    {
-      id: "2",
-      userId: "mock-user",
-      user: null,
-      visibilityStatus: "visible" as any,
-      viewsCount: 89,
-      inquiriesCount: 12,
-      createdAt: new Date('2023-03-10'),
-      updatedAt: new Date('2024-01-18'),
-      companyName: "Nordic Wind Power A/S",
-      industry: "Clean Energy",
-      country: "Denmark",
-      overallSustainabilityScore: 93,
-      taxonomyAlignmentPercentage: 91,
-      totalGreenInvestment: 4500000,
-      annualRevenue: 8500000,
-      carbonFootprint: 80,
-      energyConsumption: 1200,
-      waterConsumption: 600,
-      euTaxonomySectorNames: ["Energía", "Infraestructura", "Marítimo"],
-      sustainabilityMaturityLevel: "leader" as any,
-      revenueRange: "10M-50M",
-      fundingStage: "Series C",
-      description: "Parques eólicos offshore y soluciones de energía marina. Pioneros en tecnología de turbinas flotantes para aguas profundas.",
-      website: "https://nordic-wind.dk",
-      contactEmail: "contact@nordic-wind.dk",
-      contactPerson: "Lars Nielsen",
-      weight: 35,
-      notes: "Excelente track record en energía eólica offshore con proyectos en el Mar del Norte"
-    },
-    {
-      id: "3",
-      userId: "mock-user",
-      user: null,
-      visibilityStatus: "visible" as any,
-      viewsCount: 234,
-      inquiriesCount: 45,
-      createdAt: new Date('2023-02-20'),
-      updatedAt: new Date('2024-01-22'),
-      companyName: "Smart Grid Systems BV",
-      industry: "Clean Energy",
-      country: "Netherlands",
-      overallSustainabilityScore: 86,
-      taxonomyAlignmentPercentage: 88,
-      totalGreenInvestment: 3200000,
-      annualRevenue: 6800000,
-      carbonFootprint: 120,
-      energyConsumption: 950,
-      waterConsumption: 800,
-      euTaxonomySectorNames: ["Energía", "Tecnología", "Infraestructura"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "10M-50M",
-      fundingStage: "Series A",
-      description: "Redes inteligentes y almacenamiento de energía distribuida. Soluciones IoT para optimización de consumo energético.",
-      website: "https://smart-grid.nl",
-      contactEmail: "info@smart-grid.nl",
-      contactPerson: "Jan van der Berg",
-      weight: 25,
-      notes: "Tecnología innovadora en smart grids con IA para predicción de demanda"
-    },
-    {
-      id: "4",
-      userId: "mock-user",
-      user: null,
-      visibilityStatus: "visible" as any,
-      viewsCount: 67,
-      inquiriesCount: 8,
-      createdAt: new Date('2023-05-15'),
-      updatedAt: new Date('2024-01-19'),
-      companyName: "Green Transport Solutions",
-      industry: "Transportation",
-      country: "France",
-      overallSustainabilityScore: 82,
-      taxonomyAlignmentPercentage: 78,
-      totalGreenInvestment: 1800000,
-      annualRevenue: 3200000,
-      carbonFootprint: 220,
-      energyConsumption: 650,
-      waterConsumption: 900,
-      euTaxonomySectorNames: ["Transporte", "Logística", "Movilidad"],
-      sustainabilityMaturityLevel: "intermediate" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Seed",
-      description: "Movilidad sostenible y transporte eléctrico. Flota de vehículos eléctricos para última milla y soluciones de carga inteligente.",
-      website: "https://green-transport.fr",
-      contactEmail: "info@green-transport.fr",
-      contactPerson: "Pierre Dubois",
-      weight: 10,
-      notes: "Diversificación sectorial - transporte sostenible urbano"
-    }
-  ];
+  const calculatePortfolioKPIs = (companies: any[]) => {
+    if (companies.length === 0) return;
 
-  // Calcular métricas del portfolio
-  const portfolioMetrics = useMemo((): PortfolioMetrics => {
-    if (selectedCompanies.length === 0) {
-      return {
-        totalWeight: 0,
-        avgSustainabilityScore: 0,
-        avgTaxonomyAlignment: 0,
-        totalGreenInvestment: 0,
-        sectorDistribution: {},
-        countryDistribution: {},
-        esgBreakdown: { environmental: 0, social: 0, governance: 0 },
-        riskMetrics: { climateRisk: "low", transitionRisk: "low", physicalRisk: "low" },
-        calculatedKPIs: { taxonomyAlignment: 0, sustainableTurnover: 0, herfindahlIndex: 0 }
-      };
-    }
+    const totalWeight = companies.reduce((sum, c) => sum + (c.weight || 0), 0);
+    const avgSustainabilityScore =
+      companies.reduce(
+        (sum, c) => sum + (c.overallSustainabilityScore || 0),
+        0
+      ) / companies.length;
+    const avgTaxonomyAlignment =
+      companies.reduce(
+        (sum, c) => sum + (c.taxonomyAlignmentPercentage || 0),
+        0
+      ) / companies.length;
+    const totalInvestment = companies.reduce(
+      (sum, c) => sum + (c.totalGreenInvestment || 0),
+      0
+    );
 
-    const totalWeight = selectedCompanies.reduce((sum, c) => sum + c.weight, 0);
-    
-    // Distribución sectorial
-    const sectorDistribution: { [key: string]: number } = {};
-    selectedCompanies.forEach(company => {
-      sectorDistribution[company.industry || "Unknown"] = 
-        (sectorDistribution[company.industry || "Unknown"] || 0) + company.weight;
+    // Calcular KPIs según las fórmulas de las entidades
+    const sustainableTurnover = companies.reduce((sum, c) => {
+      return sum + ((c.totalGreenInvestment || 0) * (c.weight || 0)) / 100;
+    }, 0);
+
+    const sustainableCapex = companies.reduce((sum, c) => {
+      const capex = (c.totalGreenInvestment || 0) * 0.15; // 15% del turnover como CapEx
+      return sum + (capex * (c.weight || 0)) / 100;
+    }, 0);
+
+    const sustainableOpex = companies.reduce((sum, c) => {
+      const opex = (c.totalGreenInvestment || 0) * 0.25; // 25% del turnover como OpEx
+      return sum + (opex * (c.weight || 0)) / 100;
+    }, 0);
+
+    const portfolioEsgScore =
+      companies.reduce((sum, c) => {
+        return sum + (c.overallSustainabilityScore || 0) * (c.weight || 0);
+      }, 0) / 100;
+
+    // Calcular diversificación sectorial (Índice de Herfindahl)
+    const sectorWeights = new Map<string, number>();
+    companies.forEach((c) => {
+      const sector = c.industry || "Unknown";
+      sectorWeights.set(
+        sector,
+        (sectorWeights.get(sector) || 0) + (c.weight || 0)
+      );
     });
 
-    // Distribución por país
-    const countryDistribution: { [key: string]: number } = {};
-    selectedCompanies.forEach(company => {
-      countryDistribution[company.country || "Unknown"] = 
-        (countryDistribution[company.country || "Unknown"] || 0) + company.weight;
-    });
+    const herfindahlIndex = Array.from(sectorWeights.values()).reduce(
+      (sum, weight) => {
+        return sum + Math.pow(weight / 100, 2);
+      },
+      0
+    );
 
-    // Score ESG promedio ponderado
-    const avgSustainabilityScore = selectedCompanies.reduce((sum, c) => 
-      sum + ((c.overallSustainabilityScore || 0) * c.weight), 0) / totalWeight;
-
-    // Alineación de taxonomía promedio ponderada
-    const avgTaxonomyAlignment = selectedCompanies.reduce((sum, c) => 
-      sum + ((c.taxonomyAlignmentPercentage || 0) * c.weight), 0) / totalWeight;
-
-    // Inversión verde total ponderada
-    const totalGreenInvestment = selectedCompanies.reduce((sum, c) => 
-      sum + ((c.totalGreenInvestment || 0) * c.weight / 100), 0);
-
-    // Breakdown ESG (mock data basado en scores)
-    const environmental = avgSustainabilityScore * 0.4;
-    const social = avgSustainabilityScore * 0.35;
-    const governance = avgSustainabilityScore * 0.25;
-
-    // Métricas de riesgo (mock data)
-    const riskMetrics = {
-      climateRisk: avgSustainabilityScore > 80 ? "low" : avgSustainabilityScore > 60 ? "medium" : "high",
-      transitionRisk: avgTaxonomyAlignment > 80 ? "low" : avgTaxonomyAlignment > 60 ? "medium" : "high",
-      physicalRisk: "medium"
-    };
-
-    // KPIs calculados
-    const calculatedKPIs = {
+    setPortfolioKPIs({
       taxonomyAlignment: avgTaxonomyAlignment,
-      sustainableTurnover: totalGreenInvestment,
-      herfindahlIndex: Object.values(sectorDistribution).reduce((sum, weight) => 
-        sum + Math.pow(weight / 100, 2), 0)
-    };
-
-    return {
+      sustainableTurnover,
+      sustainableCapex,
+      sustainableOpex,
+      portfolioEsgScore,
+      sectorDiversification: herfindahlIndex,
       totalWeight,
+      totalCompanies: companies.length,
+      totalInvestment,
       avgSustainabilityScore,
       avgTaxonomyAlignment,
-      totalGreenInvestment,
-      sectorDistribution,
-      countryDistribution,
-      esgBreakdown: { environmental, social, governance },
-      riskMetrics,
-      calculatedKPIs
-    };
-  }, [selectedCompanies]);
+    });
+  };
 
-  // Funciones de UI
+  const updateCompanyWeight = (companyId: string, newWeight: number) => {
+    const updatedCompanies = selectedCompanies.map((company) =>
+      company.id === companyId ? { ...company, weight: newWeight } : company
+    );
+    setSelectedCompanies(updatedCompanies);
+    calculatePortfolioKPIs(updatedCompanies);
+  };
+
+  const updateCompanyNotes = (companyId: string, notes: string) => {
+    const updatedCompanies = selectedCompanies.map((company) =>
+      company.id === companyId ? { ...company, notes } : company
+    );
+    setSelectedCompanies(updatedCompanies);
+  };
+
+  const removeCompany = (companyId: string) => {
+    const updatedCompanies = selectedCompanies.filter(
+      (company) => company.id !== companyId
+    );
+    setSelectedCompanies(updatedCompanies);
+    calculatePortfolioKPIs(updatedCompanies);
+  };
+
+  const normalizeWeights = () => {
+    const totalWeight = selectedCompanies.reduce(
+      (sum, c) => sum + (c.weight || 0),
+      0
+    );
+    if (totalWeight > 0) {
+      const updatedCompanies = selectedCompanies.map((company) => ({
+        ...company,
+        weight: Math.round((company.weight / totalWeight) * 100),
+      }));
+      setSelectedCompanies(updatedCompanies);
+      calculatePortfolioKPIs(updatedCompanies);
+    }
+  };
+
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('es-ES', {
-      style: 'currency',
-      currency: 'EUR',
+    return new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency: "EUR",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);
   };
 
   const getSustainabilityColor = (score: number) => {
-    if (score >= 80) return "text-primary-green";
-    if (score >= 60) return "text-warning-yellow";
-    return "text-error-red";
+    if (score >= 85) return "text-emerald-400";
+    if (score >= 70) return "text-green-400";
+    if (score >= 55) return "text-yellow-400";
+    if (score >= 40) return "text-orange-400";
+    return "text-red-400";
   };
 
-  const getRiskColor = (risk: string) => {
-    switch (risk) {
-      case "low": return "text-primary-green";
-      case "medium": return "text-warning-yellow";
-      case "high": return "text-error-red";
-      default: return "text-gray-400";
-    }
-  };
-
-  const getRiskIcon = (risk: string) => {
-    switch (risk) {
-      case "low": return <CheckCircle className="w-4 h-4" />;
-      case "medium": return <AlertCircle className="w-4 h-4" />;
-      case "high": return <AlertCircle className="w-4 h-4" />;
-      default: return <Info className="w-4 h-4" />;
+  const getSustainabilityLevelColor = (level: string) => {
+    switch (level?.toLowerCase()) {
+      case "leader":
+        return "text-emerald-400";
+      case "advanced":
+        return "text-green-400";
+      case "intermediate":
+        return "text-yellow-400";
+      case "developing":
+        return "text-orange-400";
+      case "beginner":
+        return "text-red-400";
+      default:
+        return "text-gray-400";
     }
   };
 
   const handleSavePortfolio = async () => {
-    if (!portfolioName.trim()) {
-      alert(t('portfolio_builder.portfolio_name_required'));
-      return;
-    }
-
-    setSaving(true);
+    setLoading(true);
     try {
-      // Mock API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Simular éxito
-      alert(t('portfolio_builder.portfolio_saved_successfully'));
-      router.push('/portfolio-builder');
+      // Aquí iría la lógica para guardar el portfolio
+      console.log("Saving portfolio:", {
+        name: portfolioName,
+        description: portfolioDescription,
+        visibility: portfolioVisibility,
+        companies: selectedCompanies,
+        kpis: portfolioKPIs,
+      });
+
+      // Simular delay
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // Navegar a la página principal
+      router.push("/portfolio-builder");
     } catch (error) {
       console.error("Error saving portfolio:", error);
-      alert(t('portfolio_builder.error_saving_portfolio'));
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-950">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-green mx-auto mb-4"></div>
-          <p className="text-gray-400">{t('common.loading')}</p>
-        </div>
-      </div>
-    );
-  }
+  const tabs = [
+    { id: "overview", name: "Resumen", icon: BarChart3 },
+    { id: "analysis", name: "Análisis", icon: TrendingUp },
+    { id: "settings", name: "Configuración", icon: Settings },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 p-8 rounded-2xl border border-border-subtle backdrop-blur-sm"
+        className="relative overflow-hidden"
       >
-                <div className="flex items-center gap-4">
-          <button
-            onClick={() => router.back()}
-            className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div>
-            <h1 className="text-3xl font-bold text-primary-green mb-2">
-              {t('portfolio_builder.configure_portfolio')}
-            </h1>
-            <p className="text-gray-400">
-              {t('portfolio_builder.configure_portfolio_description')}
-            </p>
+        <div className="absolute inset-0 bg-gradient-to-r from-primary-green/5 via-transparent to-primary-green/5"></div>
+        <div className="relative bg-gradient-to-r from-gray-950/95 via-gray-900/95 to-gray-950/95 backdrop-blur-sm border-b border-border-subtle">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center py-8">
+              <div className="flex items-center space-x-6">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => router.back()}
+                  className="flex items-center space-x-2 text-gray-400 hover:text-white transition-all duration-200 group"
+                >
+                  <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform" />
+                  <span>Volver</span>
+                </motion.button>
+
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-primary-green to-primary-green-dark rounded-xl flex items-center justify-center">
+                    <Sparkles className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary-green to-primary-green-light bg-clip-text text-transparent">
+                      Configurar Portfolio
+                    </h1>
+                    <p className="text-gray-400 mt-1">
+                      Analiza y optimiza tu portfolio de inversión sostenible
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-4">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleSavePortfolio}
+                  disabled={loading}
+                  className="flex items-center space-x-3 bg-gradient-to-r from-primary-green to-primary-green-dark hover:from-primary-green-dark hover:to-primary-green disabled:from-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-primary-green/25"
+                >
+                  {loading ? (
+                    <RefreshCw className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <Save className="h-5 w-5" />
+                  )}
+                  <span>{loading ? "Guardando..." : "Guardar Portfolio"}</span>
+                </motion.button>
+              </div>
+            </div>
           </div>
-        </div>
-        
-        {/* Progress indicator */}
-        <div className="flex items-center gap-2 mt-4">
-          <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
-          <div className="w-2 h-2 bg-primary-green rounded-full"></div>
-          <div className="w-2 h-2 bg-gray-600 rounded-full"></div>
         </div>
       </motion.div>
 
-      <div className="px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Panel principal */}
-          <div className="lg:col-span-3 space-y-6">
-            {/* Tabs de navegación */}
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm"
-            >
-              <div className="flex space-x-1 bg-gray-900 p-1 rounded-lg">
-                {[
-                  { id: "overview", icon: BarChart3, label: t('portfolio_builder.overview') },
-                  { id: "analysis", icon: Activity, label: t('portfolio_builder.analysis') },
-                  { id: "settings", icon: Settings, label: t('portfolio_builder.settings') }
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id as any)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-md transition-all duration-200 ${
-                      activeTab === tab.id
-                        ? 'bg-primary-green text-white shadow-lg'
-                        : 'text-gray-400 hover:text-white hover:bg-gray-800'
-                    }`}
-                  >
-                    <tab.icon className="w-4 h-4" />
-                    <span className="font-medium">{tab.label}</span>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Contenido de las tabs */}
-            <AnimatePresence mode="wait">
-              {activeTab === "overview" && (
-                <motion.div
-                  key="overview"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  className="space-y-6"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Tabs de navegación */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-2 backdrop-blur-sm">
+            <div className="flex space-x-2">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                    activeTab === tab.id
+                      ? "bg-primary-green/20 text-primary-green border border-primary-green/30"
+                      : "text-gray-400 hover:text-white hover:bg-gray-800/50"
+                  }`}
                 >
-                  {/* Portfolio Overview */}
-                  <div className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
-                    <h2 className="text-xl font-bold text-primary-green mb-6 flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5" />
-                      {t('portfolio_builder.portfolio_overview')}
-                    </h2>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-700">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Building2 className="w-5 h-5 text-primary-green" />
-                          <span className="text-sm text-gray-400">{t('portfolio_builder.companies')}</span>
-                        </div>
-                        <div className="text-2xl font-bold text-white">{selectedCompanies.length}</div>
-                      </div>
-                      
-                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-700">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Target className="w-5 h-5 text-primary-green" />
-                          <span className="text-sm text-gray-400">{t('portfolio_builder.avg_sustainability')}</span>
-                        </div>
-                        <div className={`text-2xl font-bold ${getSustainabilityColor(portfolioMetrics.avgSustainabilityScore)}`}>
-                          {portfolioMetrics.avgSustainabilityScore.toFixed(1)}%
-                        </div>
-                      </div>
-                      
-                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-700">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Globe className="w-5 h-5 text-primary-green" />
-                          <span className="text-sm text-gray-400">{t('portfolio_builder.avg_taxonomy')}</span>
-                        </div>
-                        <div className="text-2xl font-bold text-primary-green">
-                          {portfolioMetrics.avgTaxonomyAlignment.toFixed(1)}%
-                        </div>
-                      </div>
-                      
-                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-700">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Euro className="w-5 h-5 text-primary-green" />
-                          <span className="text-sm text-gray-400">{t('portfolio_builder.total_green_investment')}</span>
-                        </div>
-                        <div className="text-lg font-bold text-accent-blue">
-                          {formatCurrency(portfolioMetrics.totalGreenInvestment)}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Distribuciones */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
-                      <h3 className="text-lg font-bold text-primary-green mb-4 flex items-center gap-2">
-                        <PieChart className="w-5 h-5" />
-                        {t('portfolio_builder.sector_distribution')}
-                      </h3>
-                      <div className="space-y-3">
-                        {Object.entries(portfolioMetrics.sectorDistribution).map(([sector, weight]) => (
-                          <div key={sector} className="flex items-center justify-between">
-                            <span className="text-gray-300">{sector}</span>
-                            <div className="flex items-center gap-2">
-                              <div className="w-20 bg-gray-700 rounded-full h-2">
-                                <div 
-                                  className="bg-primary-green h-2 rounded-full transition-all duration-300"
-                                  style={{ width: `${weight}%` }}
-                                />
-                              </div>
-                              <span className="text-sm text-gray-400 w-8 text-right">{weight.toFixed(1)}%</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
-                      <h3 className="text-lg font-bold text-primary-green mb-4 flex items-center gap-2">
-                        <MapPin className="w-5 h-5" />
-                        {t('portfolio_builder.country_distribution')}
-                      </h3>
-                      <div className="space-y-3">
-                        {Object.entries(portfolioMetrics.countryDistribution).map(([country, weight]) => (
-                          <div key={country} className="flex items-center justify-between">
-                            <span className="text-gray-300">{country}</span>
-                            <div className="flex items-center gap-2">
-                              <div className="w-20 bg-gray-700 rounded-full h-2">
-                                <div 
-                                  className="bg-accent-blue h-2 rounded-full transition-all duration-300"
-                                  style={{ width: `${weight}%` }}
-                                />
-                              </div>
-                              <span className="text-sm text-gray-400 w-8 text-right">{weight.toFixed(1)}%</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {activeTab === "analysis" && (
-                <motion.div
-                  key="analysis"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  className="space-y-6"
-                >
-                  {/* Análisis de Sostenibilidad */}
-                  <div className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
-                    <h2 className="text-xl font-bold text-primary-green mb-6 flex items-center gap-2">
-                      <Activity className="w-5 h-5" />
-                      {t('portfolio_builder.sustainability_analysis')}
-                    </h2>
-                    
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {/* ESG Breakdown */}
-                      <div>
-                        <h3 className="text-lg font-semibold text-white mb-4">{t('portfolio_builder.esg_breakdown')}</h3>
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Leaf className="w-4 h-4 text-primary-green" />
-                              <span className="text-gray-300">{t('portfolio_builder.environmental')}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-24 bg-gray-700 rounded-full h-2">
-                                <div 
-                                  className="bg-primary-green h-2 rounded-full"
-                                  style={{ width: `${portfolioMetrics.esgBreakdown.environmental}%` }}
-                                />
-                              </div>
-                              <span className="text-sm text-gray-400 w-8">{portfolioMetrics.esgBreakdown.environmental.toFixed(1)}%</span>
-                            </div>
-                          </div>
-                          
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Users className="w-4 h-4 text-accent-blue" />
-                              <span className="text-gray-300">{t('portfolio_builder.social')}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-24 bg-gray-700 rounded-full h-2">
-                                <div 
-                                  className="bg-accent-blue h-2 rounded-full"
-                                  style={{ width: `${portfolioMetrics.esgBreakdown.social}%` }}
-                                />
-                              </div>
-                              <span className="text-sm text-gray-400 w-8">{portfolioMetrics.esgBreakdown.social.toFixed(1)}%</span>
-                            </div>
-                          </div>
-                          
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Shield className="w-4 h-4 text-warning-yellow" />
-                              <span className="text-gray-300">{t('portfolio_builder.governance')}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <div className="w-24 bg-gray-700 rounded-full h-2">
-                                <div 
-                                  className="bg-warning-yellow h-2 rounded-full"
-                                  style={{ width: `${portfolioMetrics.esgBreakdown.governance}%` }}
-                                />
-                              </div>
-                              <span className="text-sm text-gray-400 w-8">{portfolioMetrics.esgBreakdown.governance.toFixed(1)}%</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Risk Metrics */}
-                      <div>
-                        <h3 className="text-lg font-semibold text-white mb-4">{t('portfolio_builder.risk_metrics')}</h3>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-300">{t('portfolio_builder.climate_risk')}</span>
-                            <div className={`flex items-center gap-2 ${getRiskColor(portfolioMetrics.riskMetrics.climateRisk)}`}>
-                              {getRiskIcon(portfolioMetrics.riskMetrics.climateRisk)}
-                              <span className="capitalize">{portfolioMetrics.riskMetrics.climateRisk}</span>
-                            </div>
-                          </div>
-                          
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-300">{t('portfolio_builder.transition_risk')}</span>
-                            <div className={`flex items-center gap-2 ${getRiskColor(portfolioMetrics.riskMetrics.transitionRisk)}`}>
-                              {getRiskIcon(portfolioMetrics.riskMetrics.transitionRisk)}
-                              <span className="capitalize">{portfolioMetrics.riskMetrics.transitionRisk}</span>
-                            </div>
-                          </div>
-                          
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-300">{t('portfolio_builder.physical_risk')}</span>
-                            <div className={`flex items-center gap-2 ${getRiskColor(portfolioMetrics.riskMetrics.physicalRisk)}`}>
-                              {getRiskIcon(portfolioMetrics.riskMetrics.physicalRisk)}
-                              <span className="capitalize">{portfolioMetrics.riskMetrics.physicalRisk}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* KPIs Calculados */}
-                  <div className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
-                    <h3 className="text-lg font-bold text-primary-green mb-6 flex items-center gap-2">
-                      <Calculator className="w-5 h-5" />
-                      {t('portfolio_builder.calculated_kpis')}
-                    </h3>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-700">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Target className="w-5 h-5 text-primary-green" />
-                          <span className="text-sm text-gray-400">{t('portfolio_builder.taxonomy_alignment')}</span>
-                        </div>
-                        <div className="text-2xl font-bold text-primary-green">
-                          {portfolioMetrics.calculatedKPIs.taxonomyAlignment.toFixed(1)}%
-                        </div>
-                      </div>
-                      
-                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-700">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Euro className="w-5 h-5 text-accent-blue" />
-                          <span className="text-sm text-gray-400">{t('portfolio_builder.sustainable_turnover')}</span>
-                        </div>
-                        <div className="text-lg font-bold text-accent-blue">
-                          {formatCurrency(portfolioMetrics.calculatedKPIs.sustainableTurnover)}
-                        </div>
-                      </div>
-                      
-                      <div className="bg-gray-900 p-4 rounded-xl border border-gray-700">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Gauge className="w-5 h-5 text-warning-yellow" />
-                          <span className="text-sm text-gray-400">{t('portfolio_builder.herfindahl_index')}</span>
-                        </div>
-                        <div className="text-2xl font-bold text-warning-yellow">
-                          {portfolioMetrics.calculatedKPIs.herfindahlIndex.toFixed(3)}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {activeTab === "settings" && (
-                <motion.div
-                  key="settings"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  className="space-y-6"
-                >
-                  {/* Configuración del Portfolio */}
-                  <div className="bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
-                    <h2 className="text-xl font-bold text-primary-green mb-6 flex items-center gap-2">
-                      <Settings className="w-5 h-5" />
-                      {t('portfolio_builder.portfolio_settings')}
-                    </h2>
-                    
-                    <div className="space-y-6">
-                      {/* Nombre del Portfolio */}
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
-                          {t('portfolio_builder.portfolio_name')} *
-                        </label>
-                        <input
-                          type="text"
-                          value={portfolioName}
-                          onChange={(e) => setPortfolioName(e.target.value)}
-                          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-primary-green focus:outline-none"
-                          placeholder={t('portfolio_builder.portfolio_name_placeholder')}
-                        />
-                      </div>
-
-                      {/* Descripción */}
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-2">
-                          {t('portfolio_builder.portfolio_description')}
-                        </label>
-                        <textarea
-                          value={portfolioDescription}
-                          onChange={(e) => setPortfolioDescription(e.target.value)}
-                          rows={4}
-                          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-primary-green focus:outline-none resize-none"
-                          placeholder={t('portfolio_builder.portfolio_description_placeholder')}
-                        />
-                      </div>
-
-                      {/* Visibilidad */}
-                      <div>
-                        <label className="block text-sm font-medium text-gray-300 mb-3">
-                          {t('portfolio_builder.visibility')}
-                        </label>
-                        <div className="flex gap-4">
-                          <label className="flex items-center gap-2 cursor-pointer">
-                            <input
-                              type="radio"
-                              value="private"
-                              checked={visibility === "private"}
-                              onChange={(e) => setVisibility(e.target.value as any)}
-                              className="text-primary-green focus:ring-primary-green"
-                            />
-                            <div className="flex items-center gap-2">
-                              <Lock className="w-4 h-4 text-gray-400" />
-                              <span className="text-gray-300">{t('portfolio_builder.private')}</span>
-                            </div>
-                          </label>
-                          
-                          <label className="flex items-center gap-2 cursor-pointer">
-                            <input
-                              type="radio"
-                              value="public"
-                              checked={visibility === "public"}
-                              onChange={(e) => setVisibility(e.target.value as any)}
-                              className="text-primary-green focus:ring-primary-green"
-                            />
-                            <div className="flex items-center gap-2">
-                              <Globe className="w-4 h-4 text-gray-400" />
-                              <span className="text-gray-300">{t('portfolio_builder.public')}</span>
-                            </div>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  <tab.icon className="h-5 w-5" />
+                  <span>{tab.name}</span>
+                </button>
+              ))}
+            </div>
           </div>
+        </motion.div>
 
-          {/* Panel lateral - Resumen y acciones */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="lg:col-span-1"
-          >
-            <div className="bg-gray-950 rounded-2xl border border-border-subtle backdrop-blur-sm p-6 sticky top-8">
-              <h3 className="text-lg font-bold text-primary-green mb-6">
-                {t('portfolio_builder.portfolio_summary')}
-              </h3>
+        {/* Contenido de las tabs */}
+        <AnimatePresence mode="wait">
+          {activeTab === "overview" && (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-8"
+            >
+              {/* KPIs Principales */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-emerald-500/20 rounded-xl">
+                      <Scale className="h-6 w-6 text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">
+                        Alineación Taxonomía
+                      </p>
+                      <p className="text-2xl font-bold text-white">
+                        {portfolioKPIs.taxonomyAlignment.toFixed(1)}%
+                      </p>
+                    </div>
+                  </div>
+                  <div className="w-full bg-gray-700 rounded-full h-2">
+                    <div
+                      className="h-2 rounded-full bg-emerald-400"
+                      style={{ width: `${portfolioKPIs.taxonomyAlignment}%` }}
+                    ></div>
+                  </div>
+                </motion.div>
 
-              {/* Resumen de empresas */}
-              <div className="space-y-4 mb-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-400">{t('portfolio_builder.total_companies')}</span>
-                  <span className="text-white font-semibold">{selectedCompanies.length}</span>
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-400">{t('portfolio_builder.total_weight')}</span>
-                  <span className="text-white font-semibold">{portfolioMetrics.totalWeight}%</span>
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-400">{t('portfolio_builder.avg_esg_score')}</span>
-                  <span className={`font-semibold ${getSustainabilityColor(portfolioMetrics.avgSustainabilityScore)}`}>
-                    {portfolioMetrics.avgSustainabilityScore.toFixed(1)}%
-                  </span>
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-400">{t('portfolio_builder.avg_taxonomy')}</span>
-                  <span className="text-primary-green font-semibold">
-                    {portfolioMetrics.avgTaxonomyAlignment.toFixed(1)}%
-                  </span>
-                </div>
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-blue-500/20 rounded-xl">
+                      <Coins className="h-6 w-6 text-blue-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">
+                        Turnover Sostenible
+                      </p>
+                      <p className="text-2xl font-bold text-white">
+                        {formatCurrency(portfolioKPIs.sustainableTurnover)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    {(
+                      (portfolioKPIs.sustainableTurnover /
+                        portfolioKPIs.totalInvestment) *
+                      100
+                    ).toFixed(1)}
+                    % del total
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-purple-500/20 rounded-xl">
+                      <Factory className="h-6 w-6 text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">CapEx Sostenible</p>
+                      <p className="text-2xl font-bold text-white">
+                        {formatCurrency(portfolioKPIs.sustainableCapex)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    {(
+                      (portfolioKPIs.sustainableCapex /
+                        portfolioKPIs.totalInvestment) *
+                      100
+                    ).toFixed(1)}
+                    % del total
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-orange-500/20 rounded-xl">
+                      <Activity className="h-6 w-6 text-orange-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">OpEx Sostenible</p>
+                      <p className="text-2xl font-bold text-white">
+                        {formatCurrency(portfolioKPIs.sustainableOpex)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    {(
+                      (portfolioKPIs.sustainableOpex /
+                        portfolioKPIs.totalInvestment) *
+                      100
+                    ).toFixed(1)}
+                    % del total
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-yellow-500/20 rounded-xl">
+                      <Target className="h-6 w-6 text-yellow-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">
+                        Score ESG Portfolio
+                      </p>
+                      <p className="text-2xl font-bold text-white">
+                        {portfolioKPIs.portfolioEsgScore.toFixed(1)}%
+                      </p>
+                    </div>
+                  </div>
+                  <div className="w-full bg-gray-700 rounded-full h-2">
+                    <div
+                      className={`h-2 rounded-full ${getSustainabilityColor(portfolioKPIs.portfolioEsgScore).replace("text-", "bg-")}`}
+                      style={{ width: `${portfolioKPIs.portfolioEsgScore}%` }}
+                    ></div>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-pink-500/20 rounded-xl">
+                      <PieChart className="h-6 w-6 text-pink-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">Diversificación</p>
+                      <p className="text-2xl font-bold text-white">
+                        {portfolioKPIs.sectorDiversification.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    Índice Herfindahl (menor = más diversificado)
+                  </div>
+                </motion.div>
               </div>
 
               {/* Lista de empresas */}
-              <div className="mb-6">
-                <h4 className="text-sm font-medium text-gray-300 mb-3">{t('portfolio_builder.selected_companies')}</h4>
-                <div className="space-y-2 max-h-48 overflow-y-auto">
-                  {selectedCompanies.map((company) => (
-                    <div key={company.id} className="flex items-center justify-between text-sm">
-                      <span className="text-gray-400 truncate">{company.companyName}</span>
-                      <span className="text-white font-medium">{company.weight}%</span>
-                    </div>
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-semibold text-white">
+                    Empresas del Portfolio ({selectedCompanies.length})
+                  </h3>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={normalizeWeights}
+                      className="px-4 py-2 bg-gray-800/50 hover:bg-gray-800/70 border border-border-subtle rounded-lg text-sm text-gray-300 transition-colors"
+                    >
+                      Normalizar Pesos
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  {selectedCompanies.map((company, index) => (
+                    <motion.div
+                      key={company.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="bg-gray-800/30 border border-border-subtle rounded-xl p-4 hover:bg-gray-800/50 transition-all duration-200"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4 flex-1">
+                          <div className="w-12 h-12 bg-gradient-to-br from-primary-green to-primary-green-dark rounded-xl flex items-center justify-center">
+                            <Building2 className="h-6 w-6 text-white" />
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center space-x-2 mb-1">
+                              <h4 className="font-semibold text-white truncate">
+                                {company.companyName}
+                              </h4>
+                              <span
+                                className={`px-2 py-1 rounded-full text-xs ${getSustainabilityLevelColor(company.sustainabilityMaturityLevel)} bg-opacity-20`}
+                              >
+                                {company.sustainabilityMaturityLevel}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center space-x-4 text-sm text-gray-400">
+                              <div className="flex items-center space-x-1">
+                                <MapPin className="h-4 w-4" />
+                                <span>{company.country}</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Briefcase className="h-4 w-4" />
+                                <span>{company.industry}</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Target className="h-4 w-4" />
+                                <span
+                                  className={getSustainabilityColor(
+                                    company.overallSustainabilityScore
+                                  )}
+                                >
+                                  {company.overallSustainabilityScore}%
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-4">
+                          {/* Peso */}
+                          <div className="text-center">
+                            {editingWeight === company.id ? (
+                              <input
+                                type="number"
+                                value={weightInput}
+                                onChange={(e) => setWeightInput(e.target.value)}
+                                onBlur={() => {
+                                  const newWeight =
+                                    parseFloat(weightInput) || 0;
+                                  updateCompanyWeight(company.id, newWeight);
+                                  setEditingWeight(null);
+                                  setWeightInput("");
+                                }}
+                                onKeyPress={(e) => {
+                                  if (e.key === "Enter") {
+                                    const newWeight =
+                                      parseFloat(weightInput) || 0;
+                                    updateCompanyWeight(company.id, newWeight);
+                                    setEditingWeight(null);
+                                    setWeightInput("");
+                                  }
+                                }}
+                                className="w-16 text-center bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white focus:outline-none focus:border-primary-green"
+                                autoFocus
+                              />
+                            ) : (
+                              <button
+                                onClick={() => {
+                                  setEditingWeight(company.id);
+                                  setWeightInput(company.weight.toString());
+                                }}
+                                className="text-lg font-bold text-primary-green hover:text-primary-green-light transition-colors"
+                              >
+                                {company.weight}%
+                              </button>
+                            )}
+                            <div className="text-xs text-gray-400">Peso</div>
+                          </div>
+
+                          {/* Acciones */}
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => removeCompany(company.id)}
+                              className="p-2 hover:bg-red-500/20 rounded-lg transition-colors"
+                            >
+                              <Trash2 className="h-4 w-4 text-red-400" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Notas */}
+                      {company.notes && (
+                        <div className="mt-3 pt-3 border-t border-border-subtle">
+                          <p className="text-sm text-gray-400 italic">
+                            "{company.notes}"
+                          </p>
+                        </div>
+                      )}
+                    </motion.div>
                   ))}
                 </div>
-              </div>
 
-              {/* Acciones */}
-              <div className="space-y-3">
-                <button
-                  onClick={() => setShowPreview(!showPreview)}
-                  className="w-full bg-gray-800 hover:bg-gray-700 border border-gray-600 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
-                >
-                  {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  {showPreview ? t('portfolio_builder.hide_preview') : t('portfolio_builder.show_preview')}
-                </button>
-
-                <button
-                  onClick={handleSavePortfolio}
-                  disabled={saving || !portfolioName.trim()}
-                  className="w-full bg-primary-green hover:bg-primary-green-light text-white py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
-                >
-                  {saving ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                      {t('portfolio_builder.saving')}
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4" />
-                      {t('portfolio_builder.save_portfolio')}
-                    </>
+                {/* Total de pesos */}
+                <div className="mt-6 pt-4 border-t border-border-subtle">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-400">
+                      Total de pesos:
+                    </span>
+                    <span
+                      className={`text-lg font-bold ${portfolioKPIs.totalWeight === 100 ? "text-emerald-400" : "text-yellow-400"}`}
+                    >
+                      {portfolioKPIs.totalWeight}%
+                    </span>
+                  </div>
+                  {portfolioKPIs.totalWeight !== 100 && (
+                    <div className="mt-2 text-sm text-yellow-400">
+                      ⚠️ Los pesos deben sumar 100%. Usa "Normalizar Pesos" para
+                      ajustar automáticamente.
+                    </div>
                   )}
-                </button>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        </div>
+            </motion.div>
+          )}
+
+          {activeTab === "analysis" && (
+            <motion.div
+              key="analysis"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-8"
+            >
+              <div className="text-center py-12">
+                <div className="w-24 h-24 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <TrendingUp className="h-12 w-12 text-gray-600" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-400 mb-2">
+                  Análisis Avanzado
+                </h3>
+                <p className="text-gray-500">
+                  Próximamente: Análisis detallado de rendimiento, comparativas
+                  y métricas avanzadas
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "settings" && (
+            <motion.div
+              key="settings"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-8"
+            >
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <h3 className="text-xl font-semibold text-white mb-6">
+                  Configuración del Portfolio
+                </h3>
+
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Nombre del Portfolio
+                    </label>
+                    <input
+                      type="text"
+                      value={portfolioName}
+                      onChange={(e) => setPortfolioName(e.target.value)}
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
+                      placeholder="Ingresa el nombre del portfolio"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Descripción
+                    </label>
+                    <textarea
+                      value={portfolioDescription}
+                      onChange={(e) => setPortfolioDescription(e.target.value)}
+                      rows={3}
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors resize-none"
+                      placeholder="Describe tu portfolio de inversión sostenible"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Visibilidad
+                    </label>
+                    <div className="flex space-x-4">
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          value="private"
+                          checked={portfolioVisibility === "private"}
+                          onChange={(e) =>
+                            setPortfolioVisibility(e.target.value)
+                          }
+                          className="text-primary-green focus:ring-primary-green"
+                        />
+                        <div className="flex items-center space-x-2">
+                          <Lock className="h-4 w-4 text-gray-400" />
+                          <span className="text-gray-300">Privado</span>
+                        </div>
+                      </label>
+
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          value="public"
+                          checked={portfolioVisibility === "public"}
+                          onChange={(e) =>
+                            setPortfolioVisibility(e.target.value)
+                          }
+                          className="text-primary-green focus:ring-primary-green"
+                        />
+                        <div className="flex items-center space-x-2">
+                          <Globe className="h-4 w-4 text-gray-400" />
+                          <span className="text-gray-300">Público</span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
-} 
+}

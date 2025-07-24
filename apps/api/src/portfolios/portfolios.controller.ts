@@ -39,65 +39,8 @@ export class PortfolioController {
   async getAvailableCompanies(@Query() filters: PortfolioFilters) {
     console.log('Available companies endpoint called with filters:', filters);
     
-    // Respuesta simple y directa sin dependencias
-    return [
-      {
-        id: "1",
-        userId: "mock-user",
-        user: null,
-        visibilityStatus: "visible",
-        viewsCount: 0,
-        inquiriesCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        companyName: "EcoTech Solutions",
-        industry: "Clean Energy",
-        country: "Germany",
-        overallSustainabilityScore: 88,
-        taxonomyAlignmentPercentage: 85,
-        totalGreenInvestment: 2500000,
-        annualRevenue: 5000000,
-        carbonFootprint: 150,
-        energyConsumption: 800,
-        waterConsumption: 1200,
-        euTaxonomySectorNames: ["Energía", "Manufactura"],
-        sustainabilityMaturityLevel: "advanced",
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Líder en soluciones de energía renovable",
-        website: "https://ecotech-solutions.de",
-        contactEmail: "contact@ecotech-solutions.de",
-        contactPerson: "Dr. Anna Schmidt",
-      },
-      {
-        id: "2",
-        userId: "mock-user",
-        user: null,
-        visibilityStatus: "visible",
-        viewsCount: 0,
-        inquiriesCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        companyName: "Nordic Wind Power",
-        industry: "Clean Energy",
-        country: "Denmark",
-        overallSustainabilityScore: 93,
-        taxonomyAlignmentPercentage: 91,
-        totalGreenInvestment: 4500000,
-        annualRevenue: 8500000,
-        carbonFootprint: 80,
-        energyConsumption: 1200,
-        waterConsumption: 600,
-        euTaxonomySectorNames: ["Energía", "Infraestructura"],
-        sustainabilityMaturityLevel: "leader",
-        revenueRange: "10M-50M",
-        fundingStage: "Series C",
-        description: "Parques eólicos offshore",
-        website: "https://nordic-wind.dk",
-        contactEmail: "contact@nordic-wind.dk",
-        contactPerson: "Lars Nielsen",
-      }
-    ];
+    // Usar el servicio que tiene las 15 empresas
+    return this.portfolioService.getAvailableCompanies(filters);
   }
 
   @Get(":id")

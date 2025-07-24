@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 
 // Import translations directly
 import commonEs from "../locales/es/common.json";
@@ -110,34 +110,34 @@ export function I18nProvider({ children }: I18nProviderProps) {
     }
   }, []);
 
-  const changeLanguage = (lng: string) => {
+  const changeLanguage = useCallback((lng: string) => {
     if (lng === "es" || lng === "en" || lng === "de") {
       setCurrentLanguage(lng);
       if (typeof window !== "undefined") {
         localStorage.setItem("cosmo-locale", lng);
       }
     }
-  };
+  }, []);
 
-  const t = (
+  const t = useCallback((
     key: string,
     variables?: Record<string, string | number>,
     defaultValue?: string
   ): string => {
     return getTranslation(key, currentLanguage, variables, defaultValue);
-  };
+  }, [currentLanguage]);
 
-  const tArray = (key: string, defaultValue?: string[]): string[] => {
+  const tArray = useCallback((key: string, defaultValue?: string[]): string[] => {
     return getTranslationArray(key, currentLanguage, defaultValue);
-  };
+  }, [currentLanguage]);
 
-  const contextValue: I18nContextType = {
+  const contextValue: I18nContextType = useMemo(() => ({
     currentLanguage,
     changeLanguage,
     t,
     tArray,
     isReady: true,
-  };
+  }), [currentLanguage, changeLanguage, t, tArray]);
 
   return (
     <I18nContext.Provider value={contextValue}>{children}</I18nContext.Provider>

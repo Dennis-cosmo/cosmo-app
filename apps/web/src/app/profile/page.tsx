@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
@@ -102,6 +102,7 @@ export default function ProfilePage() {
     verified: false,
     hasBackupCodes: false,
     backupCodesCount: 0,
+    backupCodes: [] as string[],
     loading: true,
   });
 
@@ -121,7 +122,7 @@ export default function ProfilePage() {
     }
   }, [status]);
 
-  const loadTwoFactorStatus = async () => {
+  const loadTwoFactorStatus = useCallback(async () => {
     try {
       const response = await fetch("/api/auth/2fa/status");
       if (response.ok) {
@@ -134,12 +135,12 @@ export default function ProfilePage() {
       console.error(t("profile.security.two_factor.load_error"), error);
       setTwoFactorStatus((prev) => ({ ...prev, loading: false }));
     }
-  };
+  }, [t]);
 
-  const handleTwoFactorComplete = () => {
+  const handleTwoFactorComplete = useCallback(() => {
     setShowTwoFactorSetup(false);
     loadTwoFactorStatus(); // Recargar estado
-  };
+  }, [loadTwoFactorStatus]);
 
   const handleDisableTwoFactor = async () => {
     const token = prompt(
@@ -170,7 +171,7 @@ export default function ProfilePage() {
     }
   };
 
-  const handleRegenerateBackupCodes = async (): Promise<string[]> => {
+  const handleRegenerateBackupCodes = useCallback(async (): Promise<string[]> => {
     try {
       const response = await fetch("/api/auth/2fa/backup-codes/regenerate", {
         method: "POST",
@@ -190,7 +191,7 @@ export default function ProfilePage() {
       console.error(t("profile.security.two_factor.regenerate_error"), error);
       throw error;
     }
-  };
+  }, [t, loadTwoFactorStatus]);
 
   const handleDeleteAccount = async () => {
     setIsDeleting(true);
@@ -511,6 +512,7 @@ export default function ProfilePage() {
       <BackupCodesModal
         isOpen={showBackupCodes}
         onClose={() => setShowBackupCodes(false)}
+        backupCodes={twoFactorStatus.backupCodes || []}
         onRegenerate={handleRegenerateBackupCodes}
       />
     </div>

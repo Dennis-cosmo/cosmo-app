@@ -102,7 +102,10 @@ export class CompanyProfile {
   sustainabilityMaturityLevel!: SustainabilityMaturityLevel;
 
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
-  overallSustainabilityScore?: number;
+  overallSustainabilityScore?: number; // Score del último análisis
+
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  globalAverageSustainabilityScore?: number; // Promedio de todos los análisis
 
   @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
   totalGreenInvestment?: number;

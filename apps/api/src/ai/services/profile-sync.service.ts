@@ -410,8 +410,23 @@ export class ProfileSyncService {
         (profile.totalAnalysesCompleted || 0) + 1;
     }
 
-    // Actualizar todas las métricas
+    // Actualizar métricas del último análisis
     Object.assign(profile, metrics);
+
+    // Calcular y actualizar promedio global de sostenibilidad
+    const globalAverageScore = await this.calculateGlobalAverageScore(
+      profile.userId
+    );
+    profile.globalAverageSustainabilityScore = globalAverageScore;
+
+    this.logger.log(
+      `📊 Métricas actualizadas para usuario ${profile.userId}:`,
+      {
+        lastAnalysisScore: profile.overallSustainabilityScore,
+        globalAverageScore: profile.globalAverageSustainabilityScore,
+        totalAnalyses: profile.totalAnalysesCompleted,
+      }
+    );
 
     // Actualizar referencias al análisis
     profile.latestAnalysisId = analysis.id;
@@ -522,5 +537,59 @@ export class ProfileSyncService {
       where: { userId },
       order: { analysisDate: "DESC" },
     });
+  }
+
+  /**
+   * Calcula el promedio global de sostenibilidad basándose en todos los análisis del usuario
+   * CORREGIDO: Promedia los porcentajes individuales de cada análisis
+   */
+  private async calculateGlobalAverageScore(userId: string): Promise<number> {
+    try {
+      const allAnalyses = await this.sustainabilityResultsRepository.find({
+        where: { userId },
+        order: { analysisDate: "DESC" },
+      });
+
+      if (allAnalyses.length === 0) {
+        return 0;
+      }
+
+      // ✅ MÉTODO CORREGIDO: Usar los overallSustainabilityScore guardados
+      const validScores: number[] = [];
+
+      allAnalyses.forEach((analysis) => {
+        const analysisScore = (analysis as any).overallSustainabilityScore;
+        if (analysisScore !== null && analysisScore !== undefined) {
+          const score = Number(analysisScore);
+          if (!isNaN(score)) {
+            validScores.push(score);
+          }
+        }
+      });
+
+      if (validScores.length === 0) {
+        return 0;
+      }
+
+      // Promedio real: suma de porcentajes / número de análisis
+      const globalAverageScore =
+        validScores.reduce((sum, score) => sum + score, 0) / validScores.length;
+
+      this.logger.debug(
+        `📊 Promedio global CORREGIDO calculado para usuario ${userId}: ${globalAverageScore.toFixed(2)}% (${allAnalyses.length} análisis)`,
+        {
+          validScoresCount: validScores.length,
+          individualScores: validScores.map((s) => `${s.toFixed(1)}%`),
+          average: `${globalAverageScore.toFixed(2)}%`,
+        }
+      );
+
+      return Math.round(globalAverageScore * 100) / 100; // Redondear a 2 decimales
+    } catch (error: any) {
+      this.logger.error(
+        `Error calculando promedio global para usuario ${userId}: ${error.message}`
+      );
+      return 0;
+    }
   }
 }

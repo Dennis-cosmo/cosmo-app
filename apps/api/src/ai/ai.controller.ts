@@ -908,6 +908,8 @@ export class AiController {
           latestAnalysisId: profile.latestAnalysisId,
           latestAnalysisDate: profile.latestAnalysisDate,
           overallSustainabilityScore: profile.overallSustainabilityScore,
+          globalAverageSustainabilityScore:
+            profile.globalAverageSustainabilityScore,
           totalAnalysesCompleted: profile.totalAnalysesCompleted,
         },
         latestAnalysisInfo: {

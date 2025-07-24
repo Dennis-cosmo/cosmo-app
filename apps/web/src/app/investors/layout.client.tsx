@@ -56,7 +56,7 @@ export default function InvestorsLayoutClient({
     {
       name: "Portfolio Builder",
       icon: ChartBarIcon,
-      href: "#portfolio",
+      href: "/portfolio-builder",
     },
     {
       name: "Company Profiles",

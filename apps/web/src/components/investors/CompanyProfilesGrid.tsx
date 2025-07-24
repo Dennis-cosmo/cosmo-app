@@ -49,6 +49,9 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
   useEffect(() => {
     if (session?.accessToken) {
       loadProfiles();
+    } else {
+      // If no session, set loading to false to show empty state
+      setLoading(false);
     }
   }, [session?.accessToken, filters]);
 
@@ -77,7 +80,7 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
         const data = await response.json();
         setProfiles(data.profiles || []);
       } else {
-        console.error("Error loading profiles");
+        console.error("Error loading profiles:", response.status, response.statusText);
         setProfiles([]);
       }
     } catch (error) {
@@ -331,7 +334,7 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
     );
   }
 
-  if (profiles.length === 0) {
+  if (!profiles || profiles.length === 0) {
     return (
       <div className="text-center py-12">
         <div className="flex justify-center mb-4">

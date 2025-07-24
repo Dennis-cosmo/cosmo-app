@@ -5,7 +5,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc -b .",
+    "build": "npx tsc src/**/*.ts --outDir dist --declaration --declarationMap --sourceMap --module commonjs --target es2020 --esModuleInterop --allowSyntheticDefaultImports --experimentalDecorators --emitDecoratorMetadata",
     "dev": "tsc -b . --watch",
     "lint": "eslint \"src/**/*.ts\"",
     "clean": "rm -rf dist && rm -rf node_modules",

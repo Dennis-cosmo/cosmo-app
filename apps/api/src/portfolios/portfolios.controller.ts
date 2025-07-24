@@ -1,0 +1,75 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+} from "@nestjs/common";
+import { Request as ExpressRequest } from 'express';
+import { PortfolioService } from "./portfolios.service";
+import { CreatePortfolioDto, UpdatePortfolioDto, PortfolioFilters } from "../../../../packages/shared/src/types/portfolio.types";
+import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { Public } from "../auth/decorators/public.decorator";
+
+@Controller("portfolios")
+@UseGuards(JwtAuthGuard)
+export class PortfolioController {
+  constructor(private readonly portfolioService: PortfolioService) {}
+
+  @Post()
+  async createPortfolio(
+    @Request() req: ExpressRequest & { user: { id: string } },
+    @Body() createPortfolioDto: CreatePortfolioDto
+  ) {
+    return this.portfolioService.createPortfolio(req.user.id, createPortfolioDto);
+  }
+
+  @Get()
+  async getPortfolios(@Request() req: ExpressRequest & { user: { id: string } }) {
+    return this.portfolioService.getPortfoliosByUserId(req.user.id);
+  }
+
+  @Get("available-companies")
+  @Public()
+  async getAvailableCompanies(@Query() filters: PortfolioFilters) {
+    console.log('Available companies endpoint called with filters:', filters);
+    
+    // Usar el servicio que tiene las 15 empresas
+    return this.portfolioService.getAvailableCompanies(filters);
+  }
+
+  @Get(":id")
+  async getPortfolio(@Param("id") id: string) {
+    return this.portfolioService.getPortfolioById(id);
+  }
+
+  @Put(":id")
+  async updatePortfolio(
+    @Param("id") id: string,
+    @Body() updatePortfolioDto: UpdatePortfolioDto
+  ) {
+    return this.portfolioService.updatePortfolio(id, updatePortfolioDto);
+  }
+
+  @Delete(":id")
+  async deletePortfolio(@Param("id") id: string) {
+    return this.portfolioService.deletePortfolio(id);
+  }
+
+  @Get(":id/kpis")
+  async getPortfolioKPIs(@Param("id") id: string) {
+    const portfolio = await this.portfolioService.getPortfolioById(id);
+    return portfolio.portfolioKPIs;
+  }
+
+  @Post(":id/calculate-kpis")
+  async calculatePortfolioKPIs(@Param("id") id: string) {
+    return this.portfolioService.calculatePortfolioKPIs(id);
+  }
+
+} 

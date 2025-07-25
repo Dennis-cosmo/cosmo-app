@@ -8,8 +8,7 @@ import {
   JoinColumn,
   Index,
 } from "typeorm";
-import { User } from "@cosmo/database";
-import { CompanyProfile } from "../../company-profiles/entities/company-profile.entity";
+import { CompanyProfile, User } from "@cosmo/database";
 
 export enum InteractionType {
   VIEW = "view",

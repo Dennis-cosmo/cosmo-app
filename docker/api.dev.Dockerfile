@@ -28,5 +28,5 @@ EXPOSE 4000
 # Directorio de trabajo para el API
 WORKDIR /app/apps/api
 
-# Comando de inicio simple que espera PostgreSQL y ejecuta migraciones
-CMD sh -c "echo '🔄 Esperando PostgreSQL...' && until pg_isready -h \$DATABASE_HOST -p \$DATABASE_PORT -U \$DATABASE_USER; do sleep 2; done && echo '✅ PostgreSQL listo' && echo '🔄 Ejecutando migraciones...' && cd /app && yarn db:build && yarn db:migrate && echo '✅ Migraciones completadas' && echo '🚀 Iniciando servidor...' && cd /app/apps/api && yarn dev" 
+# Comando de desarrollo con hot reload - usar 'dev' que es el script que existe
+CMD ["yarn", "dev"] 

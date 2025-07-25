@@ -13,3 +13,9 @@ export * from "./organization-taxonomy.entity";
 export * from "./portfolio.entity";
 export * from "./portfolio-company.entity";
 export * from "./portfolio-kpi.entity";
+
+// GHG Entities
+export * from "./ghg-emission-factor.entity";
+export * from "./ghg-activity-data.entity";
+export * from "./ghg-calculation.entity";
+export * from "./ghg-report.entity";

@@ -110,7 +110,7 @@ const nextConfig = {
   },
 
   // Configuración de fuentes para evitar timeouts durante build
-  optimizeFonts: false, // Disable font optimization during build to avoid network issues
+  optimizeFonts: true, // Enable font optimization for proper font-manifest.json generation
 
   // Configuración de optimización mejorada
   swcMinify: true, // Usar SWC minifier (más rápido y estable)

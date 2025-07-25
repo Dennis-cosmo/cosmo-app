@@ -6,10 +6,9 @@ import {
   IsUrl,
   IsNumber,
   ValidateNested,
-  IsBoolean,
 } from "class-validator";
 import { Type } from "class-transformer";
-import { SustainabilityMaturityLevel } from "../entities/company-profile.entity";
+import { SustainabilityMaturityLevel } from "@cosmo/database";
 
 export class EconomicActivityDto {
   @IsNumber({}, { message: "El ID de la actividad debe ser un número" })
@@ -94,7 +93,10 @@ export class CreateCompanyProfileDto {
   @IsOptional()
   sustainabilityMaturityLevel?: SustainabilityMaturityLevel;
 
-  @IsNumber({}, { message: "La puntuación de sostenibilidad debe ser un número" })
+  @IsNumber(
+    {},
+    { message: "La puntuación de sostenibilidad debe ser un número" }
+  )
   @IsOptional()
   overallSustainabilityScore?: number;
 
@@ -118,11 +120,17 @@ export class CreateCompanyProfileDto {
   @IsOptional()
   waterConsumption?: number;
 
-  @IsNumber({}, { message: "El porcentaje de reducción de residuos debe ser un número" })
+  @IsNumber(
+    {},
+    { message: "El porcentaje de reducción de residuos debe ser un número" }
+  )
   @IsOptional()
   wasteReductionPercentage?: number;
 
-  @IsNumber({}, { message: "El porcentaje de energía renovable debe ser un número" })
+  @IsNumber(
+    {},
+    { message: "El porcentaje de energía renovable debe ser un número" }
+  )
   @IsOptional()
   renewableEnergyPercentage?: number;
 

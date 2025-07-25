@@ -10,13 +10,13 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, SelectQueryBuilder } from "typeorm";
 import { CreateCompanyProfileDto } from "./dto/create-company-profile.dto";
 import { UpdateCompanyProfileDto } from "./dto/update-company-profile.dto";
-import { RequestVisibilityDto } from "./dto/request-visibility.dto";
 import {
   CompanyProfile,
   ProfileVisibilityStatus,
   SustainabilityMaturityLevel,
-} from "./entities/company-profile.entity";
-import { SustainabilityAnalysisResult, Report } from "@cosmo/database";
+  SustainabilityAnalysisResult,
+  Report,
+} from "@cosmo/database";
 import { S3Service } from "../common/services/s3.service";
 
 export interface CompanyProfileFilters {

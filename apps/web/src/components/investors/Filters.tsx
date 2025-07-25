@@ -5,11 +5,11 @@ import { Filter, ChevronDown, X, Check } from "lucide-react";
 import { useState } from "react";
 
 interface FiltersProps {
-  selectedCountries: string[];
-  selectedSectors: string[];
-  selectedMinScore: string;
-  selectedFundingStages: string[];
-  selectedRevenueRanges: string[];
+  selectedCountries?: string[];
+  selectedSectors?: string[];
+  selectedMinScore?: string;
+  selectedFundingStages?: string[];
+  selectedRevenueRanges?: string[];
   onCountriesChange: (values: string[]) => void;
   onSectorsChange: (values: string[]) => void;
   onMinScoreChange: (value: string) => void;
@@ -91,11 +91,11 @@ const revenueRanges = [
 ];
 
 export default function Filters({
-  selectedCountries,
-  selectedSectors,
-  selectedMinScore,
-  selectedFundingStages,
-  selectedRevenueRanges,
+  selectedCountries = [],
+  selectedSectors = [],
+  selectedMinScore = "all",
+  selectedFundingStages = [],
+  selectedRevenueRanges = [],
   onCountriesChange,
   onSectorsChange,
   onMinScoreChange,
@@ -106,11 +106,11 @@ export default function Filters({
 
   const getActiveFiltersCount = () => {
     return (
-      (selectedCountries?.length || 0) +
-      (selectedSectors?.length || 0) +
+      selectedCountries.length +
+      selectedSectors.length +
       (selectedMinScore !== "all" ? 1 : 0) +
-      (selectedFundingStages?.length || 0) +
-      (selectedRevenueRanges?.length || 0)
+      selectedFundingStages.length +
+      selectedRevenueRanges.length
     );
   };
 
@@ -137,21 +137,24 @@ export default function Filters({
     isOpen: boolean;
     onToggle: () => void;
   }) => {
+    // Ensure values is always an array
+    const safeValues = values || [];
+    
     const handleOptionToggle = (value: string) => {
-      if (values.includes(value)) {
-        onChange(values.filter(v => v !== value));
+      if (safeValues.includes(value)) {
+        onChange(safeValues.filter(v => v !== value));
       } else {
-        onChange([...values, value]);
+        onChange([...safeValues, value]);
       }
     };
 
     const getDisplayText = () => {
-      if (!values || values.length === 0) return label;
-      if (values.length === 1) {
-        const option = options.find(opt => opt.value === values[0]);
-        return option?.label || values[0];
+      if (!safeValues || safeValues.length === 0) return label;
+      if (safeValues.length === 1) {
+        const option = options.find(opt => opt.value === safeValues[0]);
+        return option?.label || safeValues[0];
       }
-      return `${values.length} seleccionados`;
+      return `${safeValues.length} seleccionados`;
     };
 
     return (
@@ -159,16 +162,16 @@ export default function Filters({
         <button
           onClick={onToggle}
           className={`flex items-center justify-between w-full px-4 py-3 text-left bg-gray-800/50 border border-border-subtle rounded-xl hover:bg-gray-800/70 transition-all duration-200 ${
-            (values?.length || 0) > 0 ? 'border-primary-green/50 bg-primary-green/10' : ''
+            safeValues.length > 0 ? 'border-primary-green/50 bg-primary-green/10' : ''
           }`}
         >
-          <span className={`text-sm ${(values?.length || 0) > 0 ? 'text-primary-green' : 'text-gray-300'}`}>
+          <span className={`text-sm ${safeValues.length > 0 ? 'text-primary-green' : 'text-gray-300'}`}>
             {getDisplayText()}
           </span>
           <ChevronDown 
             className={`h-4 w-4 transition-transform duration-200 ${
               isOpen ? 'rotate-180' : ''
-            } ${(values?.length || 0) > 0 ? 'text-primary-green' : 'text-gray-400'}`} 
+            } ${safeValues.length > 0 ? 'text-primary-green' : 'text-gray-400'}`} 
           />
         </button>
 
@@ -189,7 +192,7 @@ export default function Filters({
                   >
                     <input
                       type="checkbox"
-                      checked={values.includes(option.value)}
+                      checked={safeValues.includes(option.value)}
                       onChange={() => handleOptionToggle(option.value)}
                       className="h-4 w-4 text-primary-green bg-gray-800 border-gray-600 rounded focus:ring-primary-green focus:ring-2"
                     />

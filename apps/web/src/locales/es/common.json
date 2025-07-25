@@ -842,11 +842,10 @@
     "dashboard": {
         "title": "Dashboard de Sostenibilidad",
         "overview": "Resumen",
-        "activities": "Actividades",
+        "activities_title": "Actividades",
         "sustainability": "Sostenibilidad",
         "reports_tab": "Informes",
         "reports": "Informes",
-        "activities": "Actividades",
         "analytics": "Análisis",
         "company_info": {
             "loading": "Cargando...",

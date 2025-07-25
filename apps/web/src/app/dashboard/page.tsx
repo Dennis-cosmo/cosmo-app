@@ -193,7 +193,7 @@ export default function DashboardUpdated() {
   // Sidebar Navigation Items
   const sidebarItems = [
     { id: "overview", label: t("dashboard.overview"), icon: BarChart3 },
-    { id: "activities", label: t("dashboard.activities"), icon: Target },
+    { id: "activities", label: t("dashboard.activities_title"), icon: Target },
     { id: "sustainability", label: t("dashboard.sustainability"), icon: Leaf },
     { id: "reports", label: t("dashboard.reports"), icon: FileText },
     { id: "analytics", label: t("dashboard.analytics"), icon: TrendingUp },
@@ -418,12 +418,12 @@ export default function DashboardUpdated() {
                   <Target className="w-5 h-5 text-primary-green" />
                   {t("dashboard.activities.economic_activities")}
                   <span className="text-sm text-gray-400 ml-auto">
-                    ({realSustainabilityData.activitiesResults.length} {t("dashboard.activities.activities_count")})
+                    ({(realSustainabilityData.activitiesResults || []).length} {t("dashboard.activities.activities_count")})
                   </span>
                 </h3>
               </div>
               <div className="max-h-96 overflow-y-auto">
-                {realSustainabilityData.activitiesResults.map(
+                {(realSustainabilityData.activitiesResults || []).map(
                   (activity: any, index: number) => (
                     <div
                       key={index}
@@ -469,7 +469,7 @@ export default function DashboardUpdated() {
                 <div className="flex items-start justify-between mb-6">
                   <div>
                     <h3 className="text-xl font-semibold text-white mb-2">
-                      {selectedActivity.activityName}
+                      {selectedActivity.activityName || t("dashboard.activities.activity_without_name")}
                     </h3>
                     {selectedActivity.activityCode && (
                       <p className="text-sm text-gray-400">
@@ -480,7 +480,7 @@ export default function DashboardUpdated() {
                   <button
                     onClick={() =>
                       router.push(
-                        `/dashboard/activity/${realSustainabilityData.activitiesResults.indexOf(selectedActivity)}`
+                        `/dashboard/activity/${(realSustainabilityData.activitiesResults || []).indexOf(selectedActivity)}`
                       )
                     }
                     className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2"
@@ -551,10 +551,10 @@ export default function DashboardUpdated() {
                           icon: "🌿",
                         },
                       ].map(({ key, label, icon }) => {
-                        const value =
-                          selectedActivity.dnshIndicators[
-                            key as keyof typeof selectedActivity.dnshIndicators
-                          ] || 0;
+                        // Ensure dnshIndicators exists and has the key, with fallback to 0
+                        const dnshIndicators = selectedActivity.dnshIndicators || {};
+                        const value = dnshIndicators[key as keyof typeof dnshIndicators] || 0;
+                        
                         return (
                           <div key={key} className="space-y-2">
                             <div className="flex justify-between items-center">

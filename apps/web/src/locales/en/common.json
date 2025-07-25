@@ -895,10 +895,10 @@
     "dashboard": {
         "title": "Sustainability Dashboard",
         "overview": "Overview",
+        "activities_title": "Activities",
         "sustainability": "Sustainability",
         "reports_tab": "Reports",
         "reports": "Reports",
-        "activities": "Activities",
         "analytics": "Analytics",
         "company_info": {
             "loading": "Loading...",

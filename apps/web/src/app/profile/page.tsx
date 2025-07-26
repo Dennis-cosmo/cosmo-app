@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
@@ -45,17 +45,16 @@ const DeleteAccountModal = ({
       <div className="bg-gray-900 p-6 rounded-lg border border-red-500/30 max-w-md w-full mx-4">
         <div className="flex items-center gap-3 mb-4">
           <AlertTriangle className="w-6 h-6 text-red-500" />
-          <h3 className="text-xl font-semibold text-white">Eliminar Cuenta</h3>
+          <h3 className="text-xl font-semibold text-white">{t("profile.danger_zone.delete_account.confirm_title")}</h3>
         </div>
 
         <div className="mb-6">
           <p className="text-gray-300 mb-4">
-            Esta acción eliminará permanentemente tu cuenta y todos los datos
-            asociados. No podrás recuperar tu información una vez eliminada.
+            {t("profile.danger_zone.delete_account.confirm_description")}
           </p>
 
           <p className="text-gray-300 mb-4">
-            Para confirmar, escribe{" "}
+            {t("profile.danger_zone.delete_account.confirm_text")}{" "}
             <span className="font-bold text-red-400">ELIMINAR</span> en el
             campo:
           </p>
@@ -64,7 +63,7 @@ const DeleteAccountModal = ({
             type="text"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            placeholder="Escriba ELIMINAR"
+            placeholder={t("profile.danger_zone.delete_account.confirm_placeholder")}
             className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:border-red-500 focus:outline-none"
           />
         </div>
@@ -75,14 +74,14 @@ const DeleteAccountModal = ({
             disabled={loading}
             className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors disabled:opacity-50"
           >
-            Cancelar
+            {t("profile.danger_zone.delete_account.cancel")}
           </button>
           <button
             onClick={onConfirm}
             disabled={!isConfirmValid || loading}
             className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Eliminando..." : "Eliminar Cuenta"}
+            {loading ? t("profile.danger_zone.delete_account.deleting") : t("profile.danger_zone.delete_account.delete_button")}
           </button>
         </div>
       </div>
@@ -103,6 +102,7 @@ export default function ProfilePage() {
     verified: false,
     hasBackupCodes: false,
     backupCodesCount: 0,
+    backupCodes: [] as string[],
     loading: true,
   });
 
@@ -122,7 +122,7 @@ export default function ProfilePage() {
     }
   }, [status]);
 
-  const loadTwoFactorStatus = async () => {
+  const loadTwoFactorStatus = useCallback(async () => {
     try {
       const response = await fetch("/api/auth/2fa/status");
       if (response.ok) {
@@ -132,19 +132,19 @@ export default function ProfilePage() {
         setTwoFactorStatus((prev) => ({ ...prev, loading: false }));
       }
     } catch (error) {
-      console.error("Error al cargar estado 2FA:", error);
+      console.error(t("profile.security.two_factor.load_error"), error);
       setTwoFactorStatus((prev) => ({ ...prev, loading: false }));
     }
-  };
+  }, [t]);
 
-  const handleTwoFactorComplete = () => {
+  const handleTwoFactorComplete = useCallback(() => {
     setShowTwoFactorSetup(false);
     loadTwoFactorStatus(); // Recargar estado
-  };
+  }, [loadTwoFactorStatus]);
 
   const handleDisableTwoFactor = async () => {
     const token = prompt(
-      "Ingresa tu código 2FA para desactivar la autenticación de dos factores:"
+      t("profile.security.two_factor.disable_prompt")
     );
 
     if (!token) return;
@@ -163,15 +163,15 @@ export default function ProfilePage() {
         alert("2FA desactivado exitosamente");
       } else {
         const errorData = await response.json();
-        alert(errorData.error || "Error al desactivar 2FA");
+        alert(errorData.error || t("profile.security.two_factor.disable_error"));
       }
     } catch (error) {
       console.error("Error al desactivar 2FA:", error);
-      alert("Error al desactivar 2FA");
+      alert(t("profile.security.two_factor.disable_error"));
     }
   };
 
-  const handleRegenerateBackupCodes = async (): Promise<string[]> => {
+  const handleRegenerateBackupCodes = useCallback(async (): Promise<string[]> => {
     try {
       const response = await fetch("/api/auth/2fa/backup-codes/regenerate", {
         method: "POST",
@@ -181,17 +181,17 @@ export default function ProfilePage() {
       });
 
       if (!response.ok) {
-        throw new Error("Error al regenerar códigos");
+        throw new Error(t("profile.security.two_factor.regenerate_error"));
       }
 
       const data = await response.json();
       await loadTwoFactorStatus(); // Recargar estado
       return data.backupCodes || [];
     } catch (error) {
-      console.error("Error al regenerar códigos:", error);
+      console.error(t("profile.security.two_factor.regenerate_error"), error);
       throw error;
     }
-  };
+  }, [t, loadTwoFactorStatus]);
 
   const handleDeleteAccount = async () => {
     setIsDeleting(true);
@@ -210,11 +210,11 @@ export default function ProfilePage() {
           signOut({ callbackUrl: "/" })
         );
       } else {
-        throw new Error("Error al eliminar la cuenta");
+        throw new Error(t("profile.danger_zone.delete_account.error_message"));
       }
     } catch (error) {
       console.error("Error al eliminar cuenta:", error);
-      alert("Error al eliminar la cuenta. Por favor intenta nuevamente.");
+      alert(t("profile.danger_zone.delete_account.error_message"));
     } finally {
       setIsDeleting(false);
       setShowDeleteModal(false);
@@ -265,7 +265,7 @@ export default function ProfilePage() {
               <IconPrincipal width={32} height={32} className="ml-2" />
             </div>
             <span className="text-2xl font-semibold tracking-tight">
-              Mi Perfil
+              {t("profile.title")}
             </span>
           </div>
           <div className="flex gap-3 mt-4 md:mt-0">
@@ -273,7 +273,7 @@ export default function ProfilePage() {
               onClick={() => router.push("/dashboard")}
               className="px-5 py-2 rounded-md bg-gray-700 hover:bg-gray-600 text-white font-medium transition-all duration-200 shadow-sm hover:scale-105"
             >
-              ← Volver al Dashboard
+              {t("profile.back_to_dashboard")}
             </button>
           </div>
         </div>
@@ -285,14 +285,14 @@ export default function ProfilePage() {
         <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle mb-8">
           <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
             <User className="w-6 h-6 text-primary-green" />
-            Información Personal
+            {t("profile.personal_info.title")}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div>
                 <label className="block text-gray-400 text-sm mb-1">
-                  Nombre
+                  {t("profile.personal_info.name")}
                 </label>
                 <div className="flex items-center gap-2 text-white">
                   <User className="w-4 h-4 text-gray-400" />
@@ -302,7 +302,7 @@ export default function ProfilePage() {
 
               <div>
                 <label className="block text-gray-400 text-sm mb-1">
-                  Correo Electrónico
+                  {t("profile.personal_info.email")}
                 </label>
                 <div className="flex items-center gap-2 text-white">
                   <Mail className="w-4 h-4 text-gray-400" />
@@ -312,7 +312,7 @@ export default function ProfilePage() {
 
               <div>
                 <label className="block text-gray-400 text-sm mb-1">
-                  Tipo de Registro
+                  {t("profile.personal_info.registration_type")}
                 </label>
                 <div className="flex items-center gap-2 text-white">
                   <Building2 className="w-4 h-4 text-gray-400" />
@@ -325,7 +325,7 @@ export default function ProfilePage() {
               {user?.organizationName && (
                 <div>
                   <label className="block text-gray-400 text-sm mb-1">
-                    Organización
+                    {t("profile.personal_info.organization")}
                   </label>
                   <div className="flex items-center gap-2 text-white">
                     <Building2 className="w-4 h-4 text-gray-400" />
@@ -336,11 +336,11 @@ export default function ProfilePage() {
 
               <div>
                 <label className="block text-gray-400 text-sm mb-1">
-                  Estado
+                  {t("profile.personal_info.status")}
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-green-400">Activo</span>
+                  <span className="text-green-400">{t("profile.personal_info.active")}</span>
                 </div>
               </div>
             </div>
@@ -350,7 +350,7 @@ export default function ProfilePage() {
         {/* Configuración de Cuenta */}
         <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
           <h2 className="text-xl font-semibold text-white mb-6">
-            Configuración de Cuenta
+            {t("profile.account_settings.title")}
           </h2>
 
           <div className="space-y-6">
@@ -363,10 +363,10 @@ export default function ProfilePage() {
                 <Building2 className="w-5 h-5 text-primary-green" />
                 <div>
                   <div className="font-medium text-white">
-                    Perfil de Empresa
+                    {t("profile.account_settings.company_profile.title")}
                   </div>
                   <div className="text-sm text-gray-400">
-                    Gestionar información de la empresa
+                    {t("profile.account_settings.company_profile.description")}
                   </div>
                 </div>
               </button>
@@ -377,9 +377,9 @@ export default function ProfilePage() {
               >
                 <Globe className="w-5 h-5 text-primary-green" />
                 <div>
-                  <div className="font-medium text-white">Integraciones</div>
+                  <div className="font-medium text-white">{t("profile.account_settings.connected_services.title")}</div>
                   <div className="text-sm text-gray-400">
-                    Conectar servicios externos
+                    {t("profile.account_settings.connected_services.description")}
                   </div>
                 </div>
               </button>
@@ -389,7 +389,7 @@ export default function ProfilePage() {
             <div className="mt-8 pt-6 border-t border-gray-700">
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Shield className="w-5 h-5 text-primary-green" />
-                Seguridad de la Cuenta
+                {t("profile.security.title")}
               </h3>
 
               <div className="bg-gray-800 p-4 rounded-lg">
@@ -398,10 +398,10 @@ export default function ProfilePage() {
                     <Shield className="w-5 h-5 text-primary-green mt-1" />
                     <div>
                       <h4 className="font-medium text-white mb-1">
-                        Autenticación de Dos Factores (2FA)
+                        {t("profile.security.two_factor.title")}
                       </h4>
                       <p className="text-gray-400 text-sm">
-                        Agrega una capa adicional de seguridad a tu cuenta
+                        {t("profile.security.two_factor.description")}
                       </p>
 
                       {!twoFactorStatus.loading && (
@@ -410,12 +410,11 @@ export default function ProfilePage() {
                             <>
                               <CheckCircle className="w-4 h-4 text-green-500" />
                               <span className="text-green-400 text-sm">
-                                2FA Activado
+                                {t("profile.security.two_factor.enabled")}
                               </span>
                               {twoFactorStatus.hasBackupCodes && (
                                 <span className="text-gray-400 text-sm">
-                                  • {twoFactorStatus.backupCodesCount} códigos
-                                  de respaldo disponibles
+                                  • {twoFactorStatus.backupCodesCount} {t("profile.security.two_factor.backup_codes")}
                                 </span>
                               )}
                             </>
@@ -423,7 +422,7 @@ export default function ProfilePage() {
                             <>
                               <XCircle className="w-4 h-4 text-gray-500" />
                               <span className="text-gray-400 text-sm">
-                                2FA Desactivado
+                                {t("profile.security.two_factor.disabled")}
                               </span>
                             </>
                           )}
@@ -441,13 +440,13 @@ export default function ProfilePage() {
                           onClick={() => setShowBackupCodes(true)}
                           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm"
                         >
-                          Ver Códigos
+                          {t("profile.security.two_factor.view_codes")}
                         </button>
                         <button
                           onClick={handleDisableTwoFactor}
                           className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors text-sm"
                         >
-                          Desactivar
+                          {t("profile.security.two_factor.disable")}
                         </button>
                       </>
                     ) : (
@@ -455,7 +454,7 @@ export default function ProfilePage() {
                         onClick={() => setShowTwoFactorSetup(true)}
                         className="px-4 py-2 bg-primary-green hover:bg-primary-green/80 text-black font-medium rounded-lg transition-colors text-sm"
                       >
-                        Configurar 2FA
+                        {t("profile.security.two_factor.setup")}
                       </button>
                     )}
                   </div>
@@ -467,18 +466,17 @@ export default function ProfilePage() {
             <div className="mt-8 pt-6 border-t border-red-500/30">
               <h3 className="text-lg font-semibold text-red-400 mb-4 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5" />
-                Zona de Peligro
+                {t("profile.danger_zone.title")}
               </h3>
 
               <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
                 <div className="flex items-start justify-between">
                   <div>
                     <h4 className="font-medium text-white mb-2">
-                      Eliminar Cuenta
+                      {t("profile.danger_zone.delete_account.title")}
                     </h4>
                     <p className="text-gray-300 text-sm">
-                      Esta acción eliminará permanentemente tu cuenta y todos
-                      los datos asociados. Esta acción no se puede deshacer.
+                      {t("profile.danger_zone.delete_account.description")}
                     </p>
                   </div>
                   <button
@@ -486,7 +484,7 @@ export default function ProfilePage() {
                     className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors ml-4"
                   >
                     <Trash2 className="w-4 h-4" />
-                    Eliminar Cuenta
+                    {t("profile.danger_zone.delete_account.button")}
                   </button>
                 </div>
               </div>
@@ -514,6 +512,7 @@ export default function ProfilePage() {
       <BackupCodesModal
         isOpen={showBackupCodes}
         onClose={() => setShowBackupCodes(false)}
+        backupCodes={twoFactorStatus.backupCodes || []}
         onRegenerate={handleRegenerateBackupCodes}
       />
     </div>

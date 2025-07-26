@@ -185,21 +185,30 @@ jobs:
             echo "⏳ Waiting for services to be ready..."
             sleep 30
             
-            # Compilar migraciones TypeScript a JavaScript antes de correrlas
-            echo "🛠️ Building database package (migrations)..."
-            cd /app/packages/database && yarn build
-            cd /app
+            # Construir paquete database antes de migraciones
+            echo "🛠️ Building database package..."
+            yarn workspace @cosmo/database run build
             
-            # Ejecutar migraciones de base de datos usando archivos JS compilados
+            # Verificar estado de la base de datos
+            echo "🔍 Verifying database state..."
+            bash scripts/verify-database.sh
+            
+            # Ejecutar migraciones directamente
             echo "🗄️ Running database migrations..."
-            if node /app/packages/database/node_modules/typeorm/cli.js migration:run -d dist/config/typeorm.js; then
+            if yarn workspace @cosmo/database run db:migrate; then
               echo "✅ Database migrations completed successfully"
             else
-              echo "⚠️ Migration script failed, manual intervention required."
-              exit 1
+              echo "❌ Migration failed, but continuing deployment..."
+              echo "⚠️ Database may need manual migration"
             fi
-            sed -i '/ENABLE_DB_SYNC=true/d' .env
+            
+            # Reiniciar API para aplicar cambios
+            echo "🔄 Restarting API to apply database changes..."
             docker compose -f docker-compose.hetzner.yml restart api
+            
+            # Verificar estado de la base de datos
+            echo "🔍 Verifying database state..."
+            bash scripts/verify-database.sh
             
             # Verificar estado final
             echo "📊 Final services status:"

@@ -1,6 +1,6 @@
 import * as bcryptjs from "bcryptjs";
 import { createConnection } from "typeorm";
-import { User } from "@cosmo/database";
+import { User, RegistrationType } from "@cosmo/database";
 import { dataSource } from "@cosmo/database";
 import * as dotenv from "dotenv";
 import * as path from "path";
@@ -114,11 +114,13 @@ async function setupTestUser() {
       userWithFields.passwordHash = passwordHash;
       userWithFields.firstName = TEST_USER.firstName;
       userWithFields.lastName = TEST_USER.lastName;
-      userWithFields.organizationName = TEST_USER.organizationName;
+      // organizationName es un getter, no se puede asignar directamente
+      // Se manejará a través de la relación con Organization
       userWithFields.isAdmin = false;
       userWithFields.status = "active";
       userWithFields.emailVerified = true;
       userWithFields.onboardingCompleted = true;
+      userWithFields.registrationType = RegistrationType.COMPANY;
 
       // Guardar usuario
       const savedUser = await userRepository.save(userWithFields);

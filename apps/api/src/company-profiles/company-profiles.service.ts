@@ -10,13 +10,13 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, SelectQueryBuilder } from "typeorm";
 import { CreateCompanyProfileDto } from "./dto/create-company-profile.dto";
 import { UpdateCompanyProfileDto } from "./dto/update-company-profile.dto";
-import { RequestVisibilityDto } from "./dto/request-visibility.dto";
 import {
   CompanyProfile,
   ProfileVisibilityStatus,
   SustainabilityMaturityLevel,
-} from "./entities/company-profile.entity";
-import { SustainabilityAnalysisResult, Report } from "@cosmo/database";
+  SustainabilityAnalysisResult,
+  Report,
+} from "@cosmo/database";
 import { S3Service } from "../common/services/s3.service";
 
 export interface CompanyProfileFilters {
@@ -73,7 +73,10 @@ export class CompanyProfilesService {
       throw new Error("Ya existe un perfil para este usuario");
     }
 
-    const profile = this.companyProfileRepository.create({
+    const completionPercentage = this.calculateCompletionPercentage(createDto);
+
+    const profile = new CompanyProfile();
+    Object.assign(profile, {
       userId,
       ...createDto,
       profileCompletionPercentage: this.calculateCompletionPercentage({
@@ -204,7 +207,7 @@ export class CompanyProfilesService {
 
   async getCompanyAnalyses(companyId: string): Promise<any[]> {
     // Primero obtener el perfil para validar que existe y obtener el userId
-    const profile = await this.getProfileById(companyId);
+    const profile = await this.getProfileByUserId(companyId);
 
     // Obtener los análisis de sostenibilidad para este usuario
     const analyses = await this.sustainabilityAnalysisRepository.find({
@@ -283,7 +286,7 @@ export class CompanyProfilesService {
   }
 
   async approveVisibility(profileId: string): Promise<CompanyProfile> {
-    const profile = await this.getProfileById(profileId);
+    const profile = await this.getProfileByUserId(profileId);
 
     if (profile.visibilityStatus !== ProfileVisibilityStatus.PENDING_APPROVAL) {
       throw new BadRequestException(

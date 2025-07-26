@@ -4,16 +4,11 @@ import {
   NotFoundException,
   BadRequestException,
 } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, Between } from "typeorm";
-import { GhgActivityData } from "@cosmo/database/entities/ghg-activity-data.entity";
-import { GhgEmissionFactor } from "@cosmo/database/entities/ghg-emission-factor.entity";
+import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
+import { Repository, Between, DataSource } from "typeorm";
+import { GhgActivityData, GhgEmissionFactor, OrganizationTaxonomy, EmissionScope, EmissionCategory, Unit, DataInputMethod, DataQuality } from "@cosmo/database";
 import { CreateActivityDataDto } from "../dto/create-activity-data.dto";
 import { UpdateActivityDataDto } from "../dto/update-activity-data.dto";
-import {
-  EmissionScope,
-  EmissionCategory,
-} from "@cosmo/database/entities/ghg-emission-factor.entity";
 
 @Injectable()
 export class GhgActivityDataService {
@@ -23,7 +18,11 @@ export class GhgActivityDataService {
     @InjectRepository(GhgActivityData)
     private readonly activityDataRepository: Repository<GhgActivityData>,
     @InjectRepository(GhgEmissionFactor)
-    private readonly emissionFactorRepository: Repository<GhgEmissionFactor>
+    private readonly emissionFactorRepository: Repository<GhgEmissionFactor>,
+    @InjectRepository(OrganizationTaxonomy)
+    private readonly organizationTaxonomyRepository: Repository<OrganizationTaxonomy>,
+    @InjectDataSource()
+    private readonly dataSource: DataSource
   ) {}
 
   /**
@@ -463,5 +462,207 @@ export class GhgActivityDataService {
       warnings,
       summary,
     };
+  }
+
+  /**
+   * Sincroniza actividades de taxonomía de organización con datos de actividad GHG
+   * Convierte las actividades de taxonomía en datos de actividad GHG para cálculos
+   */
+  async syncTaxonomyActivitiesToGhgData(
+    userId: string,
+    organizationId: string
+  ): Promise<{
+    success: boolean;
+    syncedCount: number;
+    message: string;
+  }> {
+    try {
+      this.logger.log(`Sincronizando actividades de taxonomía para usuario ${userId}`);
+
+      // Obtener taxonomías de la organización
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { organizationId, isActive: true },
+        relations: ["organization"],
+      });
+
+      if (organizationTaxonomies.length === 0) {
+        return {
+          success: false,
+          syncedCount: 0,
+          message: "No se encontraron taxonomías configuradas para la organización",
+        };
+      }
+
+      let totalSynced = 0;
+
+      // Procesar cada taxonomía
+      for (const taxonomy of organizationTaxonomies) {
+        if (!taxonomy.activities || !Array.isArray(taxonomy.activities)) {
+          continue;
+        }
+
+        // Obtener período de reporte actual
+        const currentYear = new Date().getFullYear();
+        const reportingPeriodStart = new Date(currentYear, 0, 1); // 1 de enero
+        const reportingPeriodEnd = new Date(currentYear, 11, 31); // 31 de diciembre
+
+        // Verificar si ya existen datos GHG para este período
+        const existingData = await this.activityDataRepository.find({
+          where: {
+            userId,
+            reportingPeriodStart,
+            reportingPeriodEnd,
+          },
+        });
+
+        if (existingData.length > 0) {
+          this.logger.log(`Ya existen ${existingData.length} registros GHG para el período ${currentYear}`);
+          continue;
+        }
+
+        // Convertir actividades de taxonomía a datos GHG
+        const ghgActivityData = taxonomy.activities.map((activity: any) => {
+          const ghgData = new GhgActivityData();
+          
+          // Mapear campos básicos
+          ghgData.name = `Actividad GHG - ${activity.name}`;
+          ghgData.description = `Datos de actividad GHG generados automáticamente desde taxonomía ${taxonomy.source}`;
+          ghgData.reportingPeriodStart = reportingPeriodStart;
+          ghgData.reportingPeriodEnd = reportingPeriodEnd;
+          ghgData.userId = userId;
+          
+          // Mapear scope y categoría basado en el sector
+          const scopeMapping = this.mapSectorToScope(activity.sectorId, activity.sectorName);
+          ghgData.scope = scopeMapping.scope;
+          ghgData.category = scopeMapping.category;
+          
+          // Valores por defecto para actividad
+          ghgData.activityAmount = 0; // El usuario deberá completar
+          ghgData.activityUnit = Unit.LITERS; // Valor por defecto
+          ghgData.activityUnitDescription = "Unidad por defecto - actualizar según necesidad";
+          
+          // Información de ubicación
+          ghgData.country = taxonomy.country || "EU";
+          ghgData.facilityName = "Instalación principal";
+          ghgData.facilityLocation = "Ubicación por definir";
+          
+          // Calidad de datos
+          ghgData.inputMethod = DataInputMethod.MANUAL;
+          ghgData.dataQuality = DataQuality.ESTIMATED;
+          
+          // Metadatos
+          ghgData.metadata = {
+            source: "taxonomy_sync",
+            taxonomyId: taxonomy.id,
+            taxonomySource: taxonomy.source,
+            originalActivityId: activity.id,
+            originalActivityName: activity.name,
+            sectorId: activity.sectorId,
+            sectorName: activity.sectorName,
+            naceCodes: activity.naceCodes || [],
+            ciiuCodes: activity.ciiuCodes || [],
+            syncedAt: new Date(),
+          };
+
+          return ghgData;
+        });
+
+        // Guardar datos GHG
+        if (ghgActivityData.length > 0) {
+          const savedData = await this.activityDataRepository.save(ghgActivityData);
+          totalSynced += savedData.length;
+          
+          this.logger.log(
+            `Sincronizadas ${savedData.length} actividades de taxonomía ${taxonomy.source} a datos GHG`
+          );
+        }
+      }
+
+      return {
+        success: true,
+        syncedCount: totalSynced,
+        message: `Sincronizadas ${totalSynced} actividades de taxonomía a datos GHG`,
+      };
+    } catch (error: any) {
+      this.logger.error(`Error sincronizando actividades de taxonomía: ${error.message}`);
+      return {
+        success: false,
+        syncedCount: 0,
+        message: `Error: ${error.message}`,
+      };
+    }
+  }
+
+  /**
+   * Mapea sector de taxonomía a scope y categoría GHG
+   */
+  private mapSectorToScope(sectorId: number, sectorName?: string): {
+    scope: EmissionScope;
+    category: EmissionCategory;
+  } {
+    // Mapeo basado en sectorId y sectorName
+    const sectorNameLower = (sectorName || "").toLowerCase();
+    
+    // Scope 1 - Emisiones directas
+    if (sectorId === 4 || sectorNameLower.includes("energía") || sectorNameLower.includes("energy")) {
+      return { scope: EmissionScope.SCOPE_1, category: EmissionCategory.STATIONARY_COMBUSTION };
+    }
+    
+    if (sectorId === 6 || sectorNameLower.includes("transporte") || sectorNameLower.includes("transport")) {
+      return { scope: EmissionScope.SCOPE_1, category: EmissionCategory.MOBILE_COMBUSTION };
+    }
+    
+    // Scope 2 - Energía indirecta
+    if (sectorNameLower.includes("electricidad") || sectorNameLower.includes("electricity")) {
+      return { scope: EmissionScope.SCOPE_2, category: EmissionCategory.PURCHASED_ELECTRICITY };
+    }
+    
+    // Scope 3 - Otras indirectas (por defecto para la mayoría)
+    return { scope: EmissionScope.SCOPE_3, category: EmissionCategory.PURCHASED_GOODS_SERVICES };
+  }
+
+  /**
+   * Obtiene actividades de taxonomía de la organización y las convierte a formato GHG
+   */
+  async getTaxonomyActivitiesAsGhgData(
+    userId: string,
+    organizationId: string
+  ): Promise<any[]> {
+    try {
+      // Obtener taxonomías de la organización
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { organizationId, isActive: true },
+      });
+
+      const allActivities: any[] = [];
+
+      for (const taxonomy of organizationTaxonomies) {
+        if (taxonomy.activities && Array.isArray(taxonomy.activities)) {
+          const activities = taxonomy.activities.map((activity: any) => ({
+            id: `taxonomy_${taxonomy.id}_${activity.id}`,
+            name: activity.name,
+            description: `Actividad de taxonomía ${taxonomy.source}`,
+            scope: this.mapSectorToScope(activity.sectorId, activity.sectorName).scope,
+            category: this.mapSectorToScope(activity.sectorId, activity.sectorName).category,
+            sectorId: activity.sectorId,
+            sectorName: activity.sectorName,
+            country: taxonomy.country,
+            source: taxonomy.source,
+            naceCodes: activity.naceCodes || [],
+            ciiuCodes: activity.ciiuCodes || [],
+            isFromTaxonomy: true,
+            taxonomyId: taxonomy.id,
+            originalActivityId: activity.id,
+          }));
+          
+          allActivities.push(...activities);
+        }
+      }
+
+      return allActivities;
+    } catch (error: any) {
+      this.logger.error(`Error obteniendo actividades de taxonomía: ${error.message}`);
+      return [];
+    }
   }
 }

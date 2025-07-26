@@ -26,6 +26,8 @@ import {
   EmissionScope,
   EmissionCategory,
 } from "@cosmo/database/entities/ghg-emission-factor.entity";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { DataSource } from "typeorm";
 
 @Controller("ghg")
 @UseGuards(JwtAuthGuard)
@@ -36,7 +38,9 @@ export class GhgController {
     private readonly activityDataService: GhgActivityDataService,
     private readonly calculationService: GhgCalculationService,
     private readonly pdfGeneratorService: GhgPdfGeneratorService,
-    private readonly reportsService: GhgReportsService
+    private readonly reportsService: GhgReportsService,
+    @InjectDataSource()
+    private readonly dataSource: DataSource
   ) {}
 
   // Activity Data endpoints
@@ -74,6 +78,90 @@ export class GhgController {
     } catch (error: any) {
       this.logger.error(`Error retrieving activity data: ${error.message}`);
       throw error;
+    }
+  }
+
+  @Get("activities/taxonomy-sync")
+  async syncTaxonomyActivities(
+    @Request() req: any
+  ) {
+    try {
+      // Obtener organizationId del usuario
+      const user = await this.dataSource
+        .getRepository("User")
+        .findOne({
+          where: { id: req.user.id },
+          relations: ["organization"],
+        });
+
+      if (!user?.organization?.id) {
+        return {
+          success: false,
+          message: "Usuario no tiene organización asociada"
+        };
+      }
+
+      const result = await this.activityDataService.syncTaxonomyActivitiesToGhgData(
+        req.user.id,
+        user.organization.id
+      );
+
+      return {
+        success: result.success,
+        data: {
+          syncedCount: result.syncedCount,
+          message: result.message,
+        },
+        message: result.message
+      };
+    } catch (error: any) {
+      this.logger.error(`Error syncing taxonomy activities: ${error.message}`);
+      return {
+        success: false,
+        message: `Error: ${error.message}`
+      };
+    }
+  }
+
+  @Get("activities/taxonomy")
+  async getTaxonomyActivitiesAsGhgData(
+    @Request() req: any
+  ) {
+    try {
+      // Obtener organizationId del usuario
+      const user = await this.dataSource
+        .getRepository("User")
+        .findOne({
+          where: { id: req.user.id },
+          relations: ["organization"],
+        });
+
+      if (!user?.organization?.id) {
+        return {
+          success: false,
+          data: [],
+          message: "Usuario no tiene organización asociada"
+        };
+      }
+
+      const activities = await this.activityDataService.getTaxonomyActivitiesAsGhgData(
+        req.user.id,
+        user.organization.id
+      );
+
+      return {
+        success: true,
+        data: activities,
+        count: activities.length,
+        message: "Taxonomy activities retrieved successfully"
+      };
+    } catch (error: any) {
+      this.logger.error(`Error getting taxonomy activities: ${error.message}`);
+      return {
+        success: false,
+        data: [],
+        message: `Error: ${error.message}`
+      };
     }
   }
 

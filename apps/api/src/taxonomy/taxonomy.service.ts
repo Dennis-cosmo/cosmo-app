@@ -1,48 +1,130 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ConfigService } from "@nestjs/config";
-import axios from "axios";
 
-import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
+import {
+  TaxonomySector,
+  TaxonomyActivity,
+  TaxonomySyncLog,
+  User,
+} from "@cosmo/database";
 
 @Injectable()
 export class TaxonomyService {
   private readonly logger = new Logger(TaxonomyService.name);
-  private readonly baseUrl = "https://webgate.ec.europa.eu/sft/api/v1/en";
 
   constructor(
     @InjectRepository(TaxonomySector)
     private sectorRepository: Repository<TaxonomySector>,
     @InjectRepository(TaxonomyActivity)
     private activityRepository: Repository<TaxonomyActivity>,
-    private configService: ConfigService
+    @InjectRepository(TaxonomySyncLog)
+    private syncLogRepository: Repository<TaxonomySyncLog>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>
   ) {}
 
   /**
-   * Obtiene todos los sectores de taxonomía de la base de datos
+   * Obtiene sectores por país
    */
-  async getSectors(): Promise<TaxonomySector[]> {
+  async getSectorsByCountry(country: string = "EU"): Promise<TaxonomySector[]> {
     try {
-      return await this.sectorRepository.find();
+      return await this.sectorRepository.find({
+        where: { country },
+        order: { name: "ASC" },
+      });
     } catch (error: any) {
-      this.logger.error(`Error al obtener sectores: ${error.message}`);
+      this.logger.error(
+        `Error al obtener sectores para ${country}: ${error.message}`
+      );
       return [];
     }
   }
 
   /**
-   * Obtiene todas las actividades de taxonomía de la base de datos
+   * Obtiene actividades por país y sector
    */
-  async getAllActivities(): Promise<TaxonomyActivity[]> {
+  async getActivitiesByCountryAndSector(
+    country: string = "EU",
+    sectorId?: number
+  ): Promise<TaxonomyActivity[]> {
     try {
+      const where: any = { country };
+      if (sectorId) {
+        where.sectorId = sectorId;
+      }
+
       return await this.activityRepository.find({
+        where,
         relations: ["sector"],
+        order: { name: "ASC" },
       });
     } catch (error: any) {
-      this.logger.error(`Error al obtener actividades: ${error.message}`);
+      this.logger.error(
+        `Error al obtener actividades para ${country}: ${error.message}`
+      );
       return [];
     }
+  }
+
+  /**
+   * Busca actividades por texto en múltiples países
+   */
+  async searchActivitiesByText(
+    searchText: string,
+    country: string = "EU"
+  ): Promise<TaxonomyActivity[]> {
+    try {
+      const activities = await this.activityRepository
+        .createQueryBuilder("activity")
+        .leftJoinAndSelect("activity.sector", "sector")
+        .where("activity.country = :country", { country })
+        .andWhere(
+          "(activity.name ILIKE :searchText OR activity.description ILIKE :searchText)",
+          {
+            searchText: `%${searchText}%`,
+          }
+        )
+        .orderBy("activity.name", "ASC")
+        .getMany();
+
+      return activities;
+    } catch (error: any) {
+      this.logger.error(`Error al buscar actividades: ${error.message}`);
+      return [];
+    }
+  }
+
+  /**
+   * Obtiene logs de sincronización por país
+   */
+  async getSyncLogs(
+    country: string,
+    limit: number = 10
+  ): Promise<TaxonomySyncLog[]> {
+    try {
+      return await this.syncLogRepository.find({
+        where: { country },
+        order: { syncDate: "DESC" },
+        take: limit,
+      });
+    } catch (error: any) {
+      this.logger.error(
+        `Error al obtener logs de sincronización: ${error.message}`
+      );
+      return [];
+    }
+  }
+
+  /**
+   * Métodos legacy para mantener compatibilidad
+   */
+  async getSectors(): Promise<TaxonomySector[]> {
+    return this.getSectorsByCountry("EU");
+  }
+
+  async getAllActivities(): Promise<TaxonomyActivity[]> {
+    return this.getActivitiesByCountryAndSector("EU");
   }
 
   /**
@@ -63,148 +145,19 @@ export class TaxonomyService {
   }
 
   /**
-   * Sincroniza los datos desde la API externa a nuestra base de datos
+   * Obtiene un usuario con su organización
    */
-  async syncTaxonomyData(): Promise<void> {
+  async getUserWithOrganization(userId: string): Promise<User | null> {
     try {
-      this.logger.log("Iniciando sincronización de datos de taxonomía...");
-
-      // 1. Sincronizar sectores
-      await this.syncSectors();
-
-      // 2. Sincronizar actividades
-      await this.syncActivities();
-
-      this.logger.log("Sincronización de datos de taxonomía completada");
-    } catch (error: any) {
-      this.logger.error(`Error en sincronización: ${error.message}`);
-      throw error;
-    }
-  }
-
-  /**
-   * Sincroniza los sectores desde la API externa
-   */
-  private async syncSectors(): Promise<void> {
-    try {
-      this.logger.log("Sincronizando sectores...");
-
-      // Obtener sectores de la API externa
-      const response = await axios.get(`${this.baseUrl}/sectors/objective/41`, {
-        timeout: 10000,
+      return await this.userRepository.findOne({
+        where: { id: userId },
+        relations: ['organization'],
       });
-
-      if (!Array.isArray(response.data)) {
-        throw new Error("La respuesta de sectores no es un array");
-      }
-
-      const sectors = response.data.map((sector) => ({
-        id: sector.id,
-        name: sector.name,
-        originalName: sector.name,
-      }));
-
-      // Guardar sectores en la base de datos
-      for (const sector of sectors) {
-        await this.sectorRepository.save(sector);
-      }
-
-      this.logger.log(`${sectors.length} sectores sincronizados correctamente`);
     } catch (error: any) {
-      this.logger.error(`Error al sincronizar sectores: ${error.message}`);
-      throw error;
-    }
-  }
-
-  /**
-   * Sincroniza las actividades desde la API externa
-   */
-  private async syncActivities(): Promise<void> {
-    try {
-      this.logger.log("Sincronizando actividades...");
-
-      // Primero, obtener todos los sectores existentes para validación
-      const existingSectors = await this.sectorRepository.find();
-      const existingSectorIds = new Set(existingSectors.map((s) => s.id));
-
-      this.logger.log(
-        `Sectores disponibles para validación: [${Array.from(existingSectorIds).join(", ")}]`
+      this.logger.error(
+        `Error al obtener usuario con organización: ${error.message}`
       );
-
-      // Obtener actividades de la API externa
-      const response = await axios.get(`${this.baseUrl}/activities`, {
-        timeout: 20000,
-      });
-
-      if (!Array.isArray(response.data)) {
-        throw new Error("La respuesta de actividades no es un array");
-      }
-
-      // Procesar actividades
-      const activities = response.data
-        .map((item) => {
-          // Extraer datos del sector
-          const sectorData = item.sector || {};
-          const sectorId = sectorData.id;
-
-          // Validar que el sector existe
-          if (!sectorId || !existingSectorIds.has(sectorId)) {
-            this.logger.warn(
-              `Actividad "${item.name}" (ID: ${item.id}) tiene sector inválido: ${sectorId}. Será omitida.`
-            );
-            return null; // Marcar para filtrar
-          }
-
-          // Extraer códigos NACE
-          let naceCodes: string[] = [];
-          if (item.naceCodes && Array.isArray(item.naceCodes)) {
-            naceCodes = item.naceCodes;
-          }
-
-          // Limpiar texto de descripción
-          let description = item.description || "";
-          if (description) {
-            // Eliminar caracteres especiales y formato extraño
-            description = description
-              .replace(/\\n/g, " ")
-              .replace(/\\\(/g, "(")
-              .replace(/\\\)/g, ")")
-              .replace(/\\'/g, "'")
-              .replace(/\s+/g, " ")
-              .trim();
-          }
-
-          return {
-            id: item.id,
-            name: item.name,
-            description: description,
-            sectorId: sectorId,
-            naceCodes: naceCodes,
-          };
-        })
-        .filter((activity) => activity !== null); // Filtrar actividades inválidas
-
-      this.logger.log(
-        `Procesadas ${activities.length} actividades válidas de ${response.data.length} totales`
-      );
-
-      // Guardar actividades en la base de datos
-      let savedCount = 0;
-      for (const activity of activities) {
-        try {
-          await this.activityRepository.save(activity);
-          savedCount++;
-        } catch (error: any) {
-          this.logger.error(
-            `Error al guardar actividad ${activity.id} (${activity.name}): ${error.message}`
-          );
-        }
-      }
-
-      this.logger.log(`${savedCount} actividades sincronizadas correctamente`);
-    } catch (error: any) {
-      this.logger.error(`Error al sincronizar actividades: ${error.message}`);
-      throw error;
+      return null;
     }
   }
 }

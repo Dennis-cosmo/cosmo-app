@@ -3,7 +3,6 @@ import { RegistrationType } from "../enums/registration-types";
 
 export interface RegistrationTypeInfo {
   title: string;
-  description: string;
   icon: ReactNode;
 }
 
@@ -12,7 +11,6 @@ export const getRegistrationTypeInfo = (
 ): Record<RegistrationType, RegistrationTypeInfo> => ({
   [RegistrationType.COMPANY]: {
     title: t("auth.register_form.registration_types.company.title"),
-    description: t("auth.register_form.registration_types.company.description"),
     icon: (
       <svg
         className="w-8 h-8 text-emerald-400"
@@ -31,7 +29,6 @@ export const getRegistrationTypeInfo = (
   },
   [RegistrationType.BANK]: {
     title: t("auth.register_form.registration_types.bank.title"),
-    description: t("auth.register_form.registration_types.bank.description"),
     icon: (
       <svg
         className="w-8 h-8 text-emerald-400"
@@ -50,9 +47,6 @@ export const getRegistrationTypeInfo = (
   },
   [RegistrationType.INVESTMENT]: {
     title: t("auth.register_form.registration_types.investment.title"),
-    description: t(
-      "auth.register_form.registration_types.investment.description"
-    ),
     icon: (
       <svg
         className="w-8 h-8 text-emerald-400"

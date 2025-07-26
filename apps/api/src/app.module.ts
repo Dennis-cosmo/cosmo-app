@@ -9,11 +9,17 @@ import {
   Report,
   SyncLog,
   SustainabilityAnalysisResult,
+  TaxonomySyncLog,
+  Organization,
+  OrganizationTaxonomy,
+  Portfolio,
+  PortfolioCompany,
+  PortfolioKPI,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
-import { CompanyProfile } from "./company-profiles/entities/company-profile.entity";
 import { InvestorInteraction } from "./investor-interactions/entities/investor-interaction.entity";
 import { AppController } from "./app.controller";
+import { AppInitService } from "./app-init.service";
 import { AuthModule } from "./auth/auth.module";
 import { UsersModule } from "./users/users.module";
 import { ExpensesModule } from "./expenses/expenses.module";
@@ -27,7 +33,8 @@ import { IntegrationsModule } from "./integrations/integrations.module";
 import { SyncModule } from "./sync/sync.module";
 import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
 import { GhgModule } from "./ghg/ghg.module";
-import { TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, GhgCalculation, GhgReport } from "@cosmo/database";
+import { PortfolioModule } from "./portfolios/portfolios.module";
+import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, GhgCalculation, GhgReport } from "@cosmo/database";
 
 @Module({
   imports: [
@@ -83,18 +90,22 @@ import { TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, G
                 SyncLog,
                 TaxonomySector,
                 TaxonomyActivity,
+                TaxonomySyncLog,
                 SustainabilityAnalysisResult,
                 AiCache,
                 CompanyProfile,
                 InvestorInteraction,
+                Organization,
+                OrganizationTaxonomy,
+                Portfolio,
+                PortfolioCompany,
+                PortfolioKPI,
                 GhgEmissionFactor,
                 GhgActivityData,
                 GhgCalculation,
                 GhgReport,
               ],
-              synchronize:
-                configService.get<string>("ENABLE_DB_SYNC") === "true" ||
-                configService.get<string>("NODE_ENV") === "development",
+              synchronize: false, // Deshabilitado - usar solo migraciones
               logging: configService.get<string>("NODE_ENV") === "development",
             };
 
@@ -113,18 +124,19 @@ import { TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, G
               SyncLog,
               TaxonomySector,
               TaxonomyActivity,
+              TaxonomySyncLog,
               SustainabilityAnalysisResult,
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              Organization,
+              OrganizationTaxonomy,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,
               GhgReport,
             ],
-            synchronize:
-              configService.get<string>("ENABLE_DB_SYNC") === "true" ||
-              configService.get<string>("NODE_ENV") === "development",
+            synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
           };
 
@@ -172,18 +184,22 @@ import { TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, G
               SyncLog,
               TaxonomySector,
               TaxonomyActivity,
+              TaxonomySyncLog,
               SustainabilityAnalysisResult,
               AiCache,
               CompanyProfile,
               InvestorInteraction,
+              Organization,
+              OrganizationTaxonomy,
+              Portfolio,
+              PortfolioCompany,
+              PortfolioKPI,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,
               GhgReport,
             ],
-            synchronize:
-              configService.get<string>("ENABLE_DB_SYNC") === "true" ||
-              configService.get<string>("NODE_ENV") === "development",
+            synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
           };
         }
@@ -210,6 +226,7 @@ import { TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, G
     IntegrationsModule,
     SyncModule,
     CompanyProfilesModule,
+    PortfolioModule,
     GhgModule,
   ],
   controllers: [AppController],
@@ -219,6 +236,7 @@ import { TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, G
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    AppInitService,
   ],
 })
 export class AppModule {}

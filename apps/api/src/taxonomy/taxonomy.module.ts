@@ -1,20 +1,41 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ConfigModule } from "@nestjs/config";
-import { AuthModule } from "../auth/auth.module";
-
-import { TaxonomyService } from "./taxonomy.service";
 import { TaxonomyController } from "./taxonomy.controller";
-import { TaxonomySector, TaxonomyActivity } from "@cosmo/database";
+import { TaxonomyLoaderController } from "./taxonomy-loader.controller";
+import { OrganizationTaxonomyService } from "./organization-taxonomy.service";
+import { TaxonomyService } from "./taxonomy.service";
+import { TaxonomySyncService } from "./taxonomy-sync.service";
+import { TaxonomyLoaderService } from "./services/taxonomy-loader.service";
+import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
+import { OrganizationTaxonomy, Organization, TaxonomySector, TaxonomyActivity, TaxonomySyncLog, User } from "@cosmo/database";
+import { GhgModule } from "../ghg/ghg.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([TaxonomySector, TaxonomyActivity]),
-    ConfigModule,
-    AuthModule,
+    TypeOrmModule.forFeature([
+      OrganizationTaxonomy, 
+      Organization,
+      TaxonomySector,
+      TaxonomyActivity,
+      TaxonomySyncLog,
+      User,
+    ]),
+    GhgModule,
   ],
-  controllers: [TaxonomyController],
-  providers: [TaxonomyService],
-  exports: [TaxonomyService],
+  controllers: [TaxonomyController, TaxonomyLoaderController],
+  providers: [
+    OrganizationTaxonomyService,
+    TaxonomyService,
+    TaxonomySyncService,
+    TaxonomyLoaderService,
+    LatamTaxonomyService,
+  ],
+  exports: [
+    OrganizationTaxonomyService,
+    TaxonomyService,
+    TaxonomySyncService,
+    TaxonomyLoaderService,
+    LatamTaxonomyService,
+  ],
 })
 export class TaxonomyModule {}

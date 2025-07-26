@@ -42,7 +42,7 @@ export default function Header() {
   useEffect(() => {
     const interval = setInterval(() => {
       setGradientPosition((prev) => (prev + 1) % 100);
-    }, 50);
+    }, 100); // Increased interval to reduce re-renders
 
     return () => clearInterval(interval);
   }, []);

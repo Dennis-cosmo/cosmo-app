@@ -1,0 +1,2258 @@
+{
+    "welcome": "Willkommen bei Cosmo",
+    "app_name": "Cosmo",
+    "app_description": "Nachhaltige Finanzplattform",
+    "page_titles": {
+        "home": "Cosmo - Nachhaltige Finanzplattform",
+        "dashboard": "Dashboard - Cosmo",
+        "login": "Anmeldung - Cosmo",
+        "register": "Registrierung - Cosmo"
+    },
+    "meta_descriptions": {
+        "home": "Automatisierung der Ausgabenverfolgung und Nachhaltigkeitsberichte für ESG-Compliance",
+        "dashboard": "Verwalten Sie Ihre nachhaltigen Finanzen und ESG-Berichterstattung",
+        "login": "Greifen Sie auf Ihr Cosmo-Nachhaltigkeits-Dashboard zu",
+        "register": "Treten Sie Cosmo bei, um Ihre nachhaltige Finanzreise zu verfolgen"
+    },
+    "navigation": {
+        "home": "Startseite",
+        "dashboard": "Dashboard",
+        "expenses": "Ausgaben",
+        "reports": "Berichte",
+        "sustainability": "Nachhaltigkeit",
+        "analytics": "Analysen",
+        "integrations": "Integrationen",
+        "investors": "Investoren",
+        "profile": "Profil",
+        "settings": "Einstellungen",
+        "support": "Support",
+        "help": "Hilfe",
+        "documentation": "Dokumentation",
+        "contact": "Kontakt",
+        "about": "Über uns",
+        "portfolio": "Portfolio",
+        "bank_portfolio": "Bank-Portfolio",
+        "investment_portfolio": "Anlageportfolio"
+    },
+    "actions": {
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "delete": "Löschen",
+        "edit": "Bearbeiten",
+        "close": "Schließen",
+        "search": "Suchen",
+        "filter": "Filter",
+        "export": "Exportieren",
+        "import": "Importieren",
+        "confirm": "Bestätigen",
+        "back": "Zurück",
+        "next": "Weiter",
+        "previous": "Zurück",
+        "submit": "Absenden",
+        "retry": "Wiederholen",
+        "refresh": "Aktualisieren",
+        "select": "Auswählen",
+        "upload": "Hochladen",
+        "download": "Herunterladen",
+        "copy": "Kopieren",
+        "share": "Teilen",
+        "create": "Erstellen",
+        "add": "Hinzufügen",
+        "remove": "Entfernen",
+        "update": "Aktualisieren",
+        "view": "Anzeigen",
+        "change_language": "Sprache ändern",
+        "print": "Drucken",
+        "copied": "Kopiert",
+        "open": "Öffnen",
+        "preview": "Vorschau"
+    },
+    "status": {
+        "loading": "Lädt...",
+        "success": "Erfolg",
+        "error": "Fehler",
+        "warning": "Warnung",
+        "info": "Information",
+        "pending": "Ausstehend",
+        "processing": "Verarbeitung...",
+        "completed": "Abgeschlossen",
+        "failed": "Fehlgeschlagen",
+        "cancelled": "Abgebrochen",
+        "active": "Aktiv",
+        "inactive": "Inaktiv",
+        "draft": "Entwurf",
+        "published": "Veröffentlicht",
+        "enabled": "Aktiviert",
+        "disabled": "Deaktiviert",
+        "online": "Online",
+        "offline": "Offline",
+        "connected": "Verbunden",
+        "disconnected": "Getrennt",
+        "available": "Verfügbar",
+        "unavailable": "Nicht verfügbar"
+    },
+    "common_words": {
+        "yes": "Ja",
+        "no": "Nein",
+        "all": "Alle",
+        "none": "Keine",
+        "other": "Andere",
+        "ok": "OK",
+        "welcome": "Willkommen bei Cosmo",
+        "copied": "Kopiert",
+        "name": "Name",
+        "description": "Beschreibung",
+        "type": "Typ",
+        "category": "Kategorie",
+        "status": "Status",
+        "date": "Datum",
+        "time": "Zeit",
+        "user": "Benutzer",
+        "users": "Benutzer",
+        "company": "Unternehmen",
+        "organization": "Organisation",
+        "project": "Projekt",
+        "task": "Aufgabe",
+        "file": "Datei",
+        "folder": "Ordner",
+        "document": "Dokument",
+        "image": "Bild",
+        "video": "Video",
+        "audio": "Audio",
+        "data": "Daten",
+        "report": "Bericht",
+        "total": "Gesamt",
+        "subtotal": "Zwischensumme",
+        "amount": "Betrag",
+        "quantity": "Menge",
+        "price": "Preis",
+        "cost": "Kosten",
+        "value": "Wert",
+        "budget": "Budget",
+        "expense": "Ausgabe",
+        "income": "Einkommen",
+        "profit": "Gewinn",
+        "loss": "Verlust"
+    },
+    "forms": {
+        "required": "Erforderlich",
+        "optional": "Optional",
+        "placeholder": "Eingeben...",
+        "select_option": "Option auswählen",
+        "email": "E-Mail",
+        "password": "Passwort",
+        "confirm_password": "Passwort bestätigen",
+        "first_name": "Vorname",
+        "last_name": "Nachname",
+        "phone": "Telefon",
+        "address": "Adresse",
+        "city": "Stadt",
+        "country": "Land",
+        "postal_code": "Postleitzahl",
+        "comments": "Kommentare",
+        "notes": "Notizen",
+        "message": "Nachricht",
+        "subject": "Betreff",
+        "title": "Titel"
+    },
+    "currency": {
+        "eur": "€",
+        "usd": "$",
+        "gbp": "£",
+        "amount_in": "Betrag in",
+        "total_cost": "Gesamtkosten",
+        "unit_price": "Stückpreis"
+    },
+    "time": {
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "tomorrow": "Morgen",
+        "this_week": "Diese Woche",
+        "last_week": "Letzte Woche",
+        "next_week": "Nächste Woche",
+        "this_month": "Dieser Monat",
+        "last_month": "Letzter Monat",
+        "next_month": "Nächster Monat",
+        "this_year": "Dieses Jahr",
+        "last_year": "Letztes Jahr",
+        "minutes": "Minuten",
+        "hours": "Stunden",
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate",
+        "years": "Jahre"
+    },
+    "auth": {
+        "login": "Anmeldung",
+        "logout": "Abmeldung",
+        "register": "Registrierung",
+        "sign_in": "Anmelden",
+        "sign_out": "Abmelden",
+        "sign_up": "Registrieren",
+        "forgot_password": "Passwort vergessen",
+        "reset_password": "Passwort zurücksetzen",
+        "change_password": "Passwort ändern",
+        "current_password": "Aktuelles Passwort",
+        "new_password": "Neues Passwort",
+        "remember_me": "Angemeldet bleiben",
+        "login_page": {
+            "title": "Verwalten Sie die Nachhaltigkeit Ihres Unternehmens",
+            "subtitle": "Analysieren, messen und verbessern Sie Ihre Umweltauswirkungen mit unserer intelligenten Plattform.",
+            "welcome_back": "Willkommen zurück!",
+            "login_description": "Melden Sie sich an, um auf Ihr Dashboard zuzugreifen",
+            "checking_session": "Sitzung wird überprüft...",
+            "login_successful": "Erfolgreich angemeldet",
+            "redirecting": "Weiterleitung zum Dashboard...",
+            "no_account": "Haben Sie noch kein Konto?",
+            "register_here": "Hier registrieren"
+        },
+        "login_form": {
+            "email_label": "E-Mail",
+            "password_label": "Passwort",
+            "email_placeholder": "ihre@email.com",
+            "password_placeholder": "••••••••",
+            "invalid_credentials": "Ungültige Anmeldedaten",
+            "login_error": "Anmeldefehler. Bitte versuchen Sie es erneut.",
+            "logging_in": "Anmeldung läuft...",
+            "login_button": "Anmelden",
+            "test_credentials": "Test-Anmeldedaten:",
+            "test_email": "E-Mail: test@test.com",
+            "test_password": "Passwort: Password123!"
+        },
+        "register_page": {
+            "title": "Erstellen Sie Ihr Cosmo-Konto",
+            "subtitle": "Schließen Sie sich der nachhaltigen Finanzrevolution an.",
+            "create_account": "Erstellen Sie Ihr Konto",
+            "form_description": "Füllen Sie das Formular aus, um zu beginnen",
+            "already_have_account": "Haben Sie bereits ein Konto?",
+            "login_here": "Hier anmelden"
+        },
+        "register_form": {
+            "step_titles": {
+                "type": "Typ",
+                "account": "Konto",
+                "company": "Unternehmen",
+                "bank": "Bank",
+                "investment": "Investition",
+                "taxonomy": "Taxonomie",
+                "sustainability": "Nachhaltigkeit",
+                "products": "Produkte",
+                "documentation": "Dokumentation",
+                "verification": "Verifizierung"
+            },
+            "step_descriptions": {
+                "type": "Registrierungstyp auswählen",
+                "account": "Kontoinformationen",
+                "company": "Unternehmensdetails",
+                "bank": "Institutsdetails",
+                "investment": "Fondsdetails",
+                "taxonomy": "Aktivitätsklassifizierung",
+                "sustainability": "Ziele und Zertifizierungen",
+                "products": "Strukturierte Produkte",
+                "documentation": "KYC und Zertifizierungen",
+                "verification": "Geschäftsbedingungen"
+            },
+            "registration_types": {
+                "company": {
+                    "title": "Unternehmensregistrierung"
+                },
+                "bank": {
+                    "title": "Bankregistrierung"
+                },
+                "investment": {
+                    "title": "Investitionsregistrierung"
+                }
+            },
+            "form_labels": {
+                "first_name": "Vorname",
+                "last_name": "Nachname",
+                "email": "E-Mail",
+                "password": "Passwort",
+                "confirm_password": "Passwort bestätigen",
+                "organization_name": "Organisationsname",
+                "company_name": "Unternehmensname",
+                "bank_name": "Bankname",
+                "fund_name": "Fondsname",
+                "authorized_representative": "Bevollmächtigter Vertreter",
+                "operating_countries": "Betriebsländer",
+                "company_legal_name": "Rechtlicher Unternehmensname",
+                "tax_id": "Steuernummer",
+                "company_size": "Unternehmensgröße",
+                "industry": "Branche",
+                "website": "Website",
+                "address": "Adresse",
+                "representative_position": "Vertreterposition",
+                "regulatory_license": "Regulatorische Lizenz",
+                "investment_type": "Investitionstyp",
+                "legal_entity_registration": "Rechtliche Entitätsregistrierung",
+                "ultimate_beneficiary_owner": "Letztbegünstigter Eigentümer",
+                "esg_certification_path": "ESG-Zertifizierungspfad"
+            },
+            "placeholders": {
+                "first_name": "Ihr Vorname",
+                "last_name": "Ihr Nachname",
+                "email": "ihre@email.com",
+                "password": "••••••••",
+                "company_name": "Handelsname",
+                "company_legal_name": "Rechtlicher Unternehmensname",
+                "bank_name": "Bankname",
+                "fund_name": "Fondsname",
+                "legal_name": "Rechtlicher/Steuerlicher Name",
+                "tax_id": "A12345678",
+                "website": "https://ihrunternehmen.com",
+                "address": "Vollständige Unternehmensadresse",
+                "authorized_representative": "Name des bevollmächtigten Vertreters",
+                "representative_position": "Direktor, Manager, etc.",
+                "regulatory_license": "Lizenznummer oder Genehmigung",
+                "investment_fund": "Name des Investmentfonds",
+                "legal_registration": "Rechtliche Regulierungsregistrierungsnummer",
+                "beneficial_owner": "Vollständiger Name des letztbegünstigten Eigentümers",
+                "esg_certification": "Beschreiben Sie Ihre ESG-Zertifizierungsstrategie und die Standards, die Sie befolgen",
+                "select_company_size": "Unternehmensgröße auswählen"
+            },
+            "buttons": {
+                "previous": "Zurück",
+                "next": "Weiter",
+                "create_account": "Konto erstellen",
+                "registering": "Registrierung läuft...",
+                "change_registration_type": "Registrierungstyp ändern"
+            },
+            "validation_errors": {
+                "email_required": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+                "password_min_length": "Passwort muss mindestens 8 Zeichen lang sein",
+                "passwords_not_match": "Passwörter stimmen nicht überein",
+                "first_name_required": "Vorname muss mindestens 2 Zeichen lang sein",
+                "last_name_required": "Nachname muss mindestens 2 Zeichen lang sein",
+                "registration_type_required": "Sie müssen einen Registrierungstyp auswählen",
+                "organization_name_required": "Organisationsname ist erforderlich",
+                "company_name_required": "Unternehmensname ist erforderlich",
+                "bank_name_required": "Bankname ist erforderlich",
+                "fund_name_required": "Fondsname ist erforderlich",
+                "authorized_representative_required": "Bevollmächtigter Vertreter ist erforderlich",
+                "operating_countries_required": "Sie müssen mindestens ein Land auswählen",
+                "representative_position_required": "Vertreterposition ist erforderlich",
+                "structured_products_required": "Sie müssen mindestens ein Produkt auswählen",
+                "investment_type_required": "Investitionstyp ist erforderlich",
+                "accept_terms_required": "Sie müssen die Geschäftsbedingungen akzeptieren",
+                "accept_privacy_required": "Sie müssen die Datenschutzrichtlinie akzeptieren",
+                "invalid_url": "Bitte geben Sie eine gültige URL ein"
+            },
+            "options": {
+                "company_sizes": {
+                    "select": "Auswählen...",
+                    "1-10": "1-10 Mitarbeiter",
+                    "11-50": "11-50 Mitarbeiter",
+                    "51-200": "51-200 Mitarbeiter",
+                    "201-1000": "201-1000 Mitarbeiter",
+                    "1000+": "Mehr als 1000 Mitarbeiter"
+                },
+                "industries": {
+                    "select": "Auswählen...",
+                    "technology": "Technologie",
+                    "manufacturing": "Fertigung",
+                    "retail": "Einzelhandel",
+                    "finance": "Finanzdienstleistungen",
+                    "healthcare": "Gesundheitswesen",
+                    "education": "Bildung",
+                    "energy": "Energie",
+                    "transportation": "Transport",
+                    "agriculture": "Landwirtschaft",
+                    "construction": "Bauwesen",
+                    "consulting": "Beratung",
+                    "other": "Andere"
+                },
+                "countries": {
+                    "austria": "Österreich",
+                    "belgium": "Belgien",
+                    "bulgaria": "Bulgarien",
+                    "croatia": "Kroatien",
+                    "cyprus": "Zypern",
+                    "czech_republic": "Tschechische Republik",
+                    "denmark": "Dänemark",
+                    "estonia": "Estland",
+                    "finland": "Finnland",
+                    "france": "Frankreich",
+                    "germany": "Deutschland",
+                    "greece": "Griechenland",
+                    "hungary": "Ungarn",
+                    "ireland": "Irland",
+                    "italy": "Italien",
+                    "latvia": "Lettland",
+                    "lithuania": "Litauen",
+                    "luxembourg": "Luxemburg",
+                    "malta": "Malta",
+                    "netherlands": "Niederlande",
+                    "poland": "Polen",
+                    "portugal": "Portugal",
+                    "romania": "Rumänien",
+                    "slovakia": "Slowakei",
+                    "slovenia": "Slowenien",
+                    "spain": "Spanien",
+                    "sweden": "Schweden",
+                    "colombia": "Kolumbien",
+                    "costa_rica": "Costa Rica",
+                    "mexico": "Mexiko",
+                    "panama": "Panama",
+                    "other": "Andere"
+                },
+                "structured_products": {
+                    "green_bonds": "Grüne Anleihen",
+                    "sustainability_loans": "Nachhaltigkeitskredite",
+                    "esg_funds": "ESG-Fonds",
+                    "carbon_credits": "CO2-Zertifikate",
+                    "impact_investments": "Impact-Investitionen",
+                    "sustainable_derivatives": "Nachhaltige Derivate"
+                },
+                "investment_types": {
+                    "sustainable": "Nachhaltig",
+                    "transition": "Übergang"
+                },
+                "sustainability_levels": {
+                    "select": "Auswählen...",
+                    "beginner": "Anfänger - Beginn der Nachhaltigkeitsreise",
+                    "intermediate": "Fortgeschritten - Implementierung einiger Praktiken",
+                    "advanced": "Erweitert - Etabliertes Nachhaltigkeitsprogramm",
+                    "leader": "Führer - Branchenreferenz für Nachhaltigkeit"
+                },
+                "sustainability_goals": {
+                    "carbon_reduction": "Reduzierung des CO2-Fußabdrucks",
+                    "waste_reduction": "Abfallreduzierung",
+                    "renewable_energy": "Übergang zu erneuerbaren Energien",
+                    "water_conservation": "Wasserschutz",
+                    "sustainable_supply": "Nachhaltige Lieferkette",
+                    "circular_economy": "Kreislaufwirtschaft",
+                    "esg_reporting": "ESG-Berichterstattung",
+                    "employee_wellbeing": "Mitarbeiterwohlbefinden",
+                    "community_impact": "Gemeinschaftsauswirkungen"
+                },
+                "certifications": {
+                    "iso14001": "ISO 14001",
+                    "bcorp": "B Corp",
+                    "iso50001": "ISO 50001",
+                    "ecolabel": "EU Ecolabel",
+                    "fairtrade": "Fairtrade",
+                    "leed": "LEED",
+                    "energy_star": "Energy Star",
+                    "greenguard": "GREENGUARD",
+                    "fsc": "FSC"
+                },
+                "budget_ranges": {
+                    "select": "Auswählen...",
+                    "less_5000": "Weniger als 5.000 € pro Jahr",
+                    "5000_20000": "Zwischen 5.000 € und 20.000 € pro Jahr",
+                    "20000_50000": "Zwischen 20.000 € und 50.000 € pro Jahr",
+                    "50000_100000": "Zwischen 50.000 € und 100.000 € pro Jahr",
+                    "more_100000": "Mehr als 100.000 € pro Jahr"
+                }
+            },
+            "step_content": {
+                "type_selection": {
+                    "title": "Registrierungstyp auswählen",
+                    "description": "Wählen Sie die Option, die Ihr Unternehmen am besten beschreibt"
+                },
+                "basic_info": {
+                    "title": "Kontoinformationen",
+                    "description": "Erstellen Sie Ihr Konto, um zu beginnen"
+                },
+                "company_info": {
+                    "title": "Unternehmensinformationen",
+                    "description": "Geben Sie Ihre Unternehmensdetails an"
+                },
+                "bank_info": {
+                    "title": "Bankinformationen",
+                    "description": "Geben Sie Ihre Finanzinstitutsdetails an"
+                },
+                "investment_info": {
+                    "title": "Investitionsinformationen",
+                    "description": "Geben Sie Ihre Investmentfondsdetails an"
+                },
+                "taxonomy": {
+                    "title": "Taxonomie-Klassifizierung",
+                    "title_eu": "EU-Taxonomie",
+                    "title_co": "Kolumbien-Taxonomie",
+                    "title_cr": "Costa Rica-Taxonomie",
+                    "title_pa": "Panama-Taxonomie",
+                    "title_custom": "Benutzerdefinierte Taxonomie",
+                    "description": "Klassifizieren Sie die Aktivitäten Ihres Unternehmens gemäß der ausgewählten Taxonomie",
+                    "info_title": "Taxonomie-Informationen",
+                    "info_description": "Wählen Sie Aktivitäten aus, die die Haupttätigkeiten Ihres Unternehmens am besten beschreiben. Dies hilft uns, genauere Berichte zu erstellen.",
+                    "main_title": "Wirtschaftliche Aktivitäten gemäß Taxonomie",
+                    "sectors": {
+                        "title": "Wirtschaftssektoren",
+                        "label": "Sektoren",
+                        "selected_count": "ausgewählt",
+                        "no_sectors": "Keine Sektoren verfügbar",
+                        "help_text": "Wählen Sie die Wirtschaftssektoren aus, die auf Ihr Unternehmen gemäß der EU-Nachhaltigkeitsfinanz-Taxonomie zutreffen."
+                    },
+                    "activities": {
+                        "title": "Wirtschaftliche Aktivitäten",
+                        "subtitle": "Wählen Sie Aktivitäten aus den gewählten Sektoren",
+                        "subtitle_with_limit": "Wählen Sie bis zu {count} Aktivitäten aus den gewählten Sektoren",
+                        "subtitle_no_limit": "Wählen Sie Aktivitäten aus den gewählten Sektoren (keine Begrenzung)",
+                        "sectors_label": "Sektoren",
+                        "selected_label": "ausgewählt",
+                        "selected_count": "ausgewählt",
+                        "search_placeholder": "Wirtschaftliche Aktivitäten suchen...",
+                        "help_text": "Wählen Sie bis zu {count} wirtschaftliche Aktivitäten aus, die Ihr Unternehmen am besten repräsentieren.",
+                        "help_text_no_limit": "Wählen Sie wirtschaftliche Aktivitäten aus, die Ihr Unternehmen am besten repräsentieren.",
+                        "loading": "Aktivitäten werden geladen...",
+                        "searching": "Aktivitäten werden gesucht...",
+                        "no_results": "Keine Aktivitäten mit dieser Suche gefunden.",
+                        "no_activities_for_sectors": "Keine Aktivitäten für die ausgewählten Sektoren verfügbar.",
+                        "no_activities": "Keine Aktivitäten verfügbar",
+                        "select_sectors_first": "Wählen Sie mindestens einen Sektor aus, um Aktivitäten anzuzeigen.",
+                        "results_found": "Ergebnisse gefunden",
+                        "results_in_sectors": "Ergebnisse in ausgewählten Sektoren",
+                        "max_reached_alert": "Sie haben bereits die maximale Anzahl von {count} Aktivitäten ausgewählt. Bitte heben Sie die Auswahl einer bestehenden Aktivität auf, bevor Sie eine neue auswählen.",
+                        "max_limit": "Maximum {count} Aktivitäten"
+                    },
+                    "country_selector": {
+                        "label": "Land und Taxonomie auswählen",
+                        "placeholder": "Wählen Sie ein Land, um verfügbare Taxonomien zu sehen",
+                        "available_taxonomies": "Verfügbare Taxonomien",
+                        "other_countries": "Andere Länder",
+                        "help_text": "Wählen Sie Ihr Land aus, um auf die entsprechende Taxonomie für Ihre Region zuzugreifen.",
+                        "country_not_available": "Taxonomie für {country} ist noch nicht verfügbar. Bitte wählen Sie ein anderes Land aus oder kontaktieren Sie den Support."
+                    },
+                    "countries": {
+                        "label": "Taxonomie-Länder",
+                        "help_text": "Wählen Sie bis zu {count} Länder aus, um auf ihre spezifischen Taxonomien zuzugreifen.",
+                        "max_reached_alert": "Sie haben bereits die maximale Anzahl von {count} Ländern ausgewählt. Bitte heben Sie die Auswahl eines bestehenden Landes auf, bevor Sie ein neues auswählen.",
+                        "selected_countries": "Ausgewählte Länder",
+                        "selected_countries_count": "{count} Länder ausgewählt",
+                        "no_countries_selected": "Länder auswählen, um zu beginnen",
+                        "no_countries_selected_description": "Wählen Sie ein oder mehrere Länder aus, um auf ihre spezifischen Taxonomien zuzugreifen und Sektoren und Aktivitäten auszuwählen."
+                    },
+                    "empty_state": {
+                        "title": "Keine Sektoren ausgewählt",
+                        "description": "Wählen Sie einen oder mehrere Wirtschaftssektoren aus, um verfügbare Aktivitäten anzuzeigen."
+                    },
+                    "nace_codes": {
+                        "label": "NACE-Codes",
+                        "none": "Keine NACE-Codes",
+                        "sector_label": "Sektor"
+                    },
+                    "ciiu_codes": {
+                        "label": "CIIU-Codes",
+                        "none": "Keine CIIU-Codes"
+                    },
+                    "countries_info": {
+                        "eu": {
+                            "name": "Europäische Union",
+                            "description": "EU-Nachhaltigkeitsfinanz-Taxonomie"
+                        },
+                        "co": {
+                            "name": "Kolumbien",
+                            "description": "Kolumbien-Grüne Taxonomie"
+                        },
+                        "cr": {
+                            "name": "Costa Rica",
+                            "description": "Costa Rica-Grüne Taxonomie"
+                        },
+                        "pa": {
+                            "name": "Panama",
+                            "description": "Panama-Grüne Taxonomie"
+                        }
+                    },
+                    "loading": {
+                        "sectors": "Sektoren werden geladen..."
+                    }
+                },
+                "structured_products": {
+                    "title": "Strukturierte Produkte",
+                    "description": "Wählen Sie die nachhaltigen Produkte aus, die Sie anbieten",
+                    "products_label": "Nachhaltige strukturierte Produkte",
+                    "additional_license_label": "Zusätzliche regulatorische Lizenz",
+                    "additional_license_placeholder": "Zusätzliche Informationen über regulatorische Lizenzen oder Zertifizierungen"
+                },
+                "kyc_documentation": {
+                    "title": "Dokumentation und Zertifizierungen",
+                    "description": "Zusätzliche Informationen für KYC-Verifizierung",
+                    "warning_title": "Dokumentenverifizierung",
+                    "warning_description": "Wir müssen möglicherweise einige dieser Dokumente während des Kontobewertungsprozesses verifizieren."
+                },
+                "sustainability": {
+                    "title": "Nachhaltigkeitsziele",
+                    "description": "Erzählen Sie uns von Ihren Nachhaltigkeitsinitiativen",
+                    "maturity_level": "Nachhaltigkeitsreifegrad",
+                    "goals": "Nachhaltigkeitsziele",
+                    "current_certifications": "Aktuelle Zertifizierungen",
+                    "annual_budget": "Jährliches Nachhaltigkeitsbudget",
+                    "additional_notes": "Zusätzliche Notizen",
+                    "notes_placeholder": "Erzählen Sie uns mehr über Ihre Nachhaltigkeitsinitiativen, Herausforderungen oder zukünftige Pläne..."
+                },
+                "verification": {
+                    "title": "Verifizierung und Bedingungen",
+                    "description": "Akzeptieren Sie die Bedingungen, um die Registrierung abzuschließen",
+                    "summary_title": "Registrierungszusammenfassung",
+                    "summary_fields": {
+                        "type": "Registrierungstyp:",
+                        "name": "Name:",
+                        "email": "E-Mail:",
+                        "company": "Unternehmen:",
+                        "bank": "Bank:",
+                        "fund": "Fonds:",
+                        "countries": "Länder:"
+                    },
+                    "accept_terms_text": "Ich akzeptiere die",
+                    "accept_terms_suffix": "der Nutzung der Plattform",
+                    "accept_privacy_text": "Ich akzeptiere die",
+                    "accept_privacy_suffix": "und die Verarbeitung meiner personenbezogenen Daten",
+                    "terms_link": "Geschäftsbedingungen",
+                    "privacy_link": "Datenschutzrichtlinie",
+                    "completion_info_title": "Fast fertig!",
+                    "completion_info_description": "Sobald Sie die Registrierung abschließen, erhalten Sie eine Bestätigungs-E-Mail und können sofort auf Ihr Dashboard zugreifen."
+                }
+            }
+        }
+    },
+    "integrations": {
+        "title": "Integrationen",
+        "page": {
+            "title": "Integrationszentrum",
+            "subtitle": "Verbinden Sie Ihre Geschäftstools, um Datenimport zu automatisieren und Ihre Nachhaltigkeitsanalyse zu verbessern",
+            "search_placeholder": "Integrationen suchen...",
+            "stats": {
+                "active": "Aktiv",
+                "connected_integrations": "Verbundene Integrationen",
+                "available": "Verfügbar",
+                "ready_to_connect": "Bereit zur Verbindung",
+                "coming_soon": "Demnächst verfügbar",
+                "in_development": "In Entwicklung",
+                "synced": "Synchronisiert",
+                "processed_data": "Verarbeitete Daten"
+            },
+            "categories": {
+                "all": "Alle",
+                "erp": "ERP",
+                "accounting": "Buchhaltung",
+                "expense_management": "Ausgabenverwaltung"
+            },
+            "sections": {
+                "available": {
+                    "title": "Verfügbare Integrationen",
+                    "subtitle": "Verbinden Sie diese Tools, um mit dem automatischen Datenimport zu beginnen",
+                    "available_count": "verfügbar"
+                },
+                "coming_soon": {
+                    "title": "Demnächst verfügbar",
+                    "subtitle": "Integrationen, die in zukünftigen Updates verfügbar sein werden",
+                    "in_development_count": "in Entwicklung"
+                }
+            },
+            "cards": {
+                "popular": "Beliebt",
+                "connect": "Verbinden",
+                "coming_soon": "Demnächst verfügbar",
+                "features": "Funktionen",
+                "planned_features": "Geplante Funktionen",
+                "data_types": "Datentypen",
+                "sync": "Synchronisieren",
+                "manual": "Manuell"
+            },
+            "complexity": {
+                "easy": "Einfach",
+                "intermediate": "Mittel",
+                "advanced": "Fortgeschritten"
+            },
+            "empty_state": {
+                "title": "Keine Integrationen gefunden",
+                "subtitle": "Versuchen Sie andere Suchbegriffe oder Kategorien",
+                "view_all": "Alle Integrationen anzeigen"
+            },
+            "help": {
+                "title": "Brauchen Sie Hilfe mit Integrationen?",
+                "subtitle": "Unser Support-Team ist hier, um Ihnen beim Einrichten von Integrationen und der Maximierung des Wertes Ihrer Daten zu helfen",
+                "contact_support": "Support kontaktieren",
+                "view_documentation": "Dokumentation anzeigen"
+            }
+        },
+        "other_erps": {
+            "title": "Andere ERP-Systeme",
+            "description": "Verbinden Sie sich mit anderen ERP-Systemen für Ausgaben-Synchronisation",
+            "coming_soon": "Demnächst verfügbar"
+        },
+        "excel": {
+            "title": "Excel/CSV-Import",
+            "subtitle": "Importieren Sie Daten aus Excel- oder CSV-Dateien für Nachhaltigkeitsanalyse",
+            "back_to_integrations": "← Zurück zu Integrationen",
+            "status": {
+                "title": "Manueller Import",
+                "description": "Diese Option ermöglicht es Ihnen, Dateien direkt für sofortige Analyse hochzuladen."
+            },
+            "upload": {
+                "title": "Datei hochladen",
+                "upload_file": "Datei hochladen",
+                "or_drag_drop": "oder ziehen und ablegen",
+                "file_types": "Excel (.xlsx, .xls) oder CSV bis 10MB",
+                "process_file": "Datei verarbeiten"
+            },
+            "format": {
+                "title": "Erforderliches Format",
+                "required_columns": "Erforderliche Spalten:",
+                "optional_columns": "Optionale Spalten:",
+                "columns": {
+                    "date": "Datum - Transaktionsdatum",
+                    "description": "Beschreibung - Ausgabenbeschreibung",
+                    "amount": "Betrag - Betrag (numerisch)",
+                    "currency": "Währung - Währung (EUR, USD, etc.)",
+                    "category": "Kategorie - Ausgabenkategorie",
+                    "vendor": "Lieferant - Lieferant",
+                    "location": "Standort - Standort",
+                    "project": "Projekt - Projekt",
+                    "tax": "Steuer - Steuern",
+                    "notes": "Notizen - Zusätzliche Notizen"
+                },
+                "download_template": "Vorlage herunterladen"
+            },
+            "process": {
+                "title": "Analyseprozess",
+                "steps": {
+                    "validation": {
+                        "title": "Datenvalidierung",
+                        "description": "Wir überprüfen, dass die Datei das richtige Format und die erforderlichen Spalten hat"
+                    },
+                    "classification": {
+                        "title": "Automatische Klassifizierung",
+                        "description": "Unsere KI klassifiziert jede Ausgabe als grün oder nicht-grün gemäß EU-Taxonomie"
+                    },
+                    "reports": {
+                        "title": "Berichtsgenerierung",
+                        "description": "Wir erstellen automatisch ESG-Berichte und Nachhaltigkeits-Dashboard"
+                    }
+                }
+            },
+            "actions": {
+                "cancel": "Abbrechen",
+                "view_imported_data": "Importierte Daten anzeigen"
+            }
+        },
+        "quickbooks": {
+            "title": "QuickBooks-Integration",
+            "subtitle": "Verbinden Sie Ihr QuickBooks-Konto, um Ausgaben und Finanzdaten automatisch zu synchronisieren",
+            "back_to_integrations": "← Zurück zu Integrationen",
+            "status": {
+                "success": {
+                    "title": "Erfolgreiche Verbindung",
+                    "description": "Ihr QuickBooks-Konto wurde erfolgreich verbunden. Sie können jetzt mit dem Import Ihrer Daten beginnen."
+                },
+                "error": {
+                    "title": "Verbindungsfehler",
+                    "description": "Beim Verbinden mit QuickBooks ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+                }
+            },
+            "connection": {
+                "title": "QuickBooks-Verbindung",
+                "description": "Verbinden Sie Ihr QuickBooks-Konto, um Ausgaben und Finanzdaten automatisch für Nachhaltigkeitsanalyse zu importieren.",
+                "connect_button": "QuickBooks verbinden",
+                "connected": "Verbunden",
+                "not_connected": "Nicht verbunden",
+                "disconnect": "Trennen"
+            },
+            "sync": {
+                "title": "Datensynchronisation",
+                "description": "Konfigurieren Sie, wie und wann Daten von QuickBooks synchronisiert werden sollen",
+                "data_types": "Datentypen",
+                "sync_frequency": "Synchronisationshäufigkeit",
+                "import_period": "Importzeitraum",
+                "save_config": "Konfiguration speichern",
+                "sync_now": "Jetzt synchronisieren",
+                "syncing": "Synchronisation läuft...",
+                "last_sync": "Letzte Synchronisation",
+                "never": "Nie"
+            },
+            "features": {
+                "title": "Funktionen",
+                "expense_tracking": "Ausgabenverfolgung",
+                "invoice_import": "Rechnungsimport",
+                "tax_reports": "Steuerberichte",
+                "financial_data": "Finanzdaten",
+                "automatic_sync": "Automatische Synchronisation"
+            },
+            "page": {
+                "title": "QuickBooks-Integration",
+                "subtitle": "Verbinden Sie sich mit QuickBooks, um Ausgaben und Rechnungen automatisch zu importieren",
+                "about": {
+                    "title": "Über QuickBooks-Integration",
+                    "description": "Diese Integration verwendet OAuth 2.0, um sich sicher mit Ihrem QuickBooks Online-Konto zu verbinden. Sie müssen unsere Anwendung autorisieren, auf Ihre Finanzdaten zuzugreifen."
+                },
+                "steps": {
+                    "title": "Konfigurationsschritte",
+                    "subtitle": "Folgen Sie diesen Schritten, um QuickBooks mit unserer Plattform zu verbinden",
+                    "prerequisites": {
+                        "title": "Voraussetzungen",
+                        "description": "Stellen Sie sicher, dass Sie haben:",
+                        "items": [
+                            "Ein aktives QuickBooks Online-Konto",
+                            "Administratorberechtigungen in Ihrem QuickBooks-Konto",
+                            "Aktualisierten Browser mit aktivierten Cookies"
+                        ]
+                    },
+                    "connect": {
+                        "title": "Mit QuickBooks verbinden",
+                        "description": "Autorisieren Sie unsere Anwendung, auf Ihre QuickBooks-Daten zuzugreifen",
+                        "button": "Mit QuickBooks verbinden"
+                    },
+                    "configure": {
+                        "title": "Einstellungen konfigurieren",
+                        "description": "Wählen Sie die Arten von Daten aus, die Sie importieren möchten, und die Synchronisationshäufigkeit"
+                    },
+                    "complete": {
+                        "title": "Einrichtung abschließen",
+                        "description": "Sobald die Verbindung autorisiert und Einstellungen konfiguriert sind, können Sie mit dem Datenimport beginnen",
+                        "next_steps": {
+                            "title": "Was als nächstes passiert:",
+                            "items": [
+                                "Wir importieren Ihre Daten gemäß der ausgewählten Konfiguration",
+                                "Wir klassifizieren Ausgaben automatisch gemäß unserer Wissensbasis",
+                                "Wir berechnen Nachhaltigkeitsmetriken für jede Transaktion",
+                                "Sie können die Klassifizierung im Ausgabenbereich überprüfen und anpassen"
+                            ]
+                        }
+                    }
+                },
+                "connection_status": {
+                    "title": "Verbindungsstatus",
+                    "connected": "Mit QuickBooks verbunden",
+                    "not_connected": "Nicht verbunden",
+                    "last_sync": "Letzte Synchronisation:",
+                    "next_sync": "Nächste Synchronisation:"
+                },
+                "actions": {
+                    "cancel": "Abbrechen",
+                    "configure": "Konfigurieren",
+                    "configure_description": "Richten Sie Ihre Datenimport-Einstellungen und Synchronisationshäufigkeit ein.",
+                    "sync": "Jetzt synchronisieren",
+                    "syncing": "Synchronisation läuft..."
+                }
+            }
+        },
+        "sap": {
+            "title": "SAP-Integration",
+            "subtitle": "Verbinden Sie sich mit Ihrem SAP-System, um Ausgabendaten automatisch zu importieren",
+            "back_to_integrations": "← Zurück zu Integrationen",
+            "configuration": {
+                "title": "Konfigurationsschritte",
+                "subtitle": "Folgen Sie diesen Schritten, um Ihr SAP-System mit unserer Plattform zu verbinden",
+                "prerequisites": {
+                    "title": "Voraussetzungen",
+                    "description": "Stellen Sie vor dem Start sicher, dass Sie haben:",
+                    "items": [
+                        "SAP-System-Zugangsdaten",
+                        "Netzwerkverbindung zu Ihrer SAP-Instanz",
+                        "Erforderliche Berechtigungen für Datenextraktion",
+                        "API-Zugang aktiviert (falls zutreffend)"
+                    ]
+                },
+                "connection": {
+                    "title": "Verbindungseinrichtung",
+                    "description": "Konfigurieren Sie die Verbindungsparameter zu Ihrem SAP-System",
+                    "server_url": "Server-URL",
+                    "client_id": "Client-ID",
+                    "username": "Benutzername",
+                    "password": "Passwort",
+                    "system_number": "Systemnummer"
+                },
+                "data_mapping": {
+                    "title": "Datenzuordnung",
+                    "description": "Ordnen Sie Ihre SAP-Datenfelder unserem Nachhaltigkeitsanalyseformat zu",
+                    "expense_tables": "Ausgabentabellen",
+                    "cost_centers": "Kostenstellen",
+                    "profit_centers": "Ergebnisbereiche",
+                    "vendor_data": "Lieferantendaten"
+                },
+                "testing": {
+                    "title": "Tests & Validierung",
+                    "description": "Testen Sie die Verbindung und validieren Sie Datenextraktion",
+                    "test_connection": "Verbindung testen",
+                    "validate_data": "Daten validieren",
+                    "run_sample_import": "Beispielimport ausführen"
+                }
+            },
+            "features": {
+                "title": "Funktionen",
+                "real_time_sync": "Echtzeit-Synchronisation",
+                "data_validation": "Datenvalidierung",
+                "error_handling": "Fehlerbehandlung",
+                "audit_trail": "Prüfpfad",
+                "custom_mapping": "Benutzerdefinierte Feldzuordnung"
+            },
+            "status": {
+                "coming_soon": "Demnächst verfügbar",
+                "in_development": "In Entwicklung",
+                "beta": "Beta-Version"
+            },
+            "page": {
+                "title": "SAP-Integration",
+                "subtitle": "Verbinden Sie sich mit Ihrem SAP-System, um Ausgabendaten automatisch zu importieren",
+                "steps": {
+                    "title": "Konfigurationsschritte",
+                    "subtitle": "Folgen Sie diesen Schritten, um Ihr SAP-System mit unserer Plattform zu verbinden",
+                    "prerequisites": {
+                        "title": "Voraussetzungen",
+                        "description": "Stellen Sie vor dem Start sicher, dass Sie haben:",
+                        "items": [
+                            "Administratorzugang zu Ihrem SAP-System",
+                            "Berechtigungen zum Erstellen von API-Verbindungen",
+                            "SAP FI (Finanzen)-Modul konfiguriert"
+                        ]
+                    },
+                    "configuration": {
+                        "title": "SAP-Konfiguration",
+                        "description": "Konfigurieren Sie SAP API-Zugang:",
+                        "items": [
+                            "Erstellen Sie einen Servicebenutzer für die Integration",
+                            "Aktivieren Sie OData oder REST API in Ihrem SAP-System",
+                            "Konfigurieren Sie die entsprechenden Berechtigungen für den Zugriff auf Finanzdaten"
+                        ]
+                    },
+                    "connect": {
+                        "title": "Mit unserer Plattform verbinden",
+                        "description": "Geben Sie Ihre Anmeldedaten und Verbindungsdetails ein:",
+                        "form": {
+                            "server_url": "SAP-Server-URL",
+                            "server_url_placeholder": "https://sap-api.ihrunternehmen.com",
+                            "api_key": "API-Schlüssel",
+                            "username": "Benutzername",
+                            "password": "Passwort",
+                            "client_id": "Client-ID",
+                            "system_number": "Systemnummer"
+                        }
+                    },
+                    "data_mapping": {
+                        "title": "Datenzuordnung konfigurieren",
+                        "description": "Ordnen Sie Ihre SAP-Datenfelder unserem Nachhaltigkeitsanalyseformat zu"
+                    },
+                    "test": {
+                        "title": "Verbindung testen",
+                        "description": "Testen Sie die Verbindung und validieren Sie Datenextraktion",
+                        "button": "Verbindung testen"
+                    }
+                },
+                "features": {
+                    "title": "Funktionen",
+                    "items": [
+                        "Echtzeit-Datensynchronisation",
+                        "Automatische Ausgabenklassifizierung",
+                        "Nachhaltigkeitsanalyse",
+                        "Compliance-Berichterstattung",
+                        "Benutzerdefinierte Feldzuordnung"
+                    ]
+                }
+            }
+        },
+        "stripe": {
+            "title": "Stripe-Integration",
+            "subtitle": "Verbinden Sie Ihr Stripe-Konto, um Transaktionen zu analysieren und ESG-Berichte zu generieren",
+            "back_to_integrations": "← Zurück zu Integrationen",
+            "status": {
+                "title": "Zahlungsintegration",
+                "description": "Analysieren Sie die Umweltauswirkungen Ihrer Zahlungstransaktionen und verbessern Sie Ihre ESG-Bewertung."
+            },
+            "details": {
+                "title": "Was macht diese Integration?",
+                "transaction_data": {
+                    "title": "Transaktionsdaten:",
+                    "items": [
+                        "Zahlungshistorie",
+                        "Kundeninformationen",
+                        "Produkt-/Dienstleistungskategorien",
+                        "Beträge und Häufigkeiten",
+                        "Zahlungsmethoden"
+                    ]
+                },
+                "sustainability_analysis": {
+                    "title": "Nachhaltigkeitsanalyse:",
+                    "items": [
+                        "CO2-Fußabdruck pro Transaktion",
+                        "Umweltauswirkungen verkaufter Produkte",
+                        "Verantwortungsvolle Konsummetriken",
+                        "Kunden-Nachhaltigkeitstrends",
+                        "Automatische ESG-Berichte"
+                    ]
+                }
+            },
+            "features": {
+                "title": "Funktionen",
+                "real_time_analytics": "Echtzeit-Analysen",
+                "esg_reporting": "ESG-Berichterstattung",
+                "carbon_tracking": "CO2-Verfolgung",
+                "customer_insights": "Kunden-Einblicke",
+                "automated_sync": "Automatische Synchronisation"
+            },
+            "status": {
+                "coming_soon": "Demnächst verfügbar",
+                "in_development": "In Entwicklung"
+            }
+        },
+        "xero": {
+            "title": "Xero-Integration",
+            "subtitle": "Integration mit Xero für kleine und mittlere Unternehmen",
+            "back_to_integrations": "← Zurück zu Integrationen",
+            "status": {
+                "coming_soon": "Demnächst verfügbar",
+                "title": "Demnächst verfügbar",
+                "description": "Diese Integration wird in den kommenden Wochen verfügbar sein. Abonnieren Sie, um Updates zu erhalten!"
+            },
+            "features": {
+                "title": "Geplante Funktionen",
+                "data_to_import": {
+                    "title": "Zu importierende Daten:",
+                    "items": [
+                        "Rechnungen und Ausgaben",
+                        "Kontaktinformationen",
+                        "Transaktionskategorien",
+                        "Finanzberichte",
+                        "Budgets und Prognosen"
+                    ]
+                },
+                "esg_benefits": {
+                    "title": "ESG-Vorteile:",
+                    "items": [
+                        "Automatische grün/nicht-grün Klassifizierung",
+                        "Nachhaltigkeitsberichte",
+                        "Umweltauswirkungsanalyse",
+                        "Steuertransparenzmetriken",
+                        "Compliance-Verfolgung"
+                    ]
+                }
+            },
+            "subscription": {
+                "title": "Benachrichtigung erhalten",
+                "description": "Seien Sie der Erste, der erfährt, wenn diese Integration verfügbar ist",
+                "email_placeholder": "Geben Sie Ihre E-Mail ein",
+                "subscribe_button": "Abonnieren",
+                "success_message": "Sie wurden erfolgreich abonniert!"
+            }
+        }
+    },
+    "company_profile": {
+        "page": {
+            "title": "Unternehmensprofil",
+            "back_to_dashboard": "← Zurück zum Dashboard",
+            "loading": "Unternehmensprofil wird geladen...",
+            "completion": {
+                "title": "Profilvollständigkeit",
+                "description": "Vervollständigen Sie Ihr Profil, um es mit Investoren zu teilen (mindestens 70% erforderlich)",
+                "percentage": "%"
+            },
+            "visibility": {
+                "status": "Status:",
+                "visible": "Für Investoren sichtbar",
+                "private": "Privat",
+                "hiding": "Wird versteckt...",
+                "publishing": "Wird veröffentlicht...",
+                "toggle_visibility": "Sichtbarkeit umschalten"
+            },
+            "auth_required": {
+                "title": "Authentifizierung erforderlich",
+                "description": "Sie müssen sich anmelden, um auf das Unternehmensprofil zuzugreifen",
+                "login_button": "Anmelden"
+            },
+            "error": {
+                "title": "Fehler beim Laden des Profils",
+                "retry": "Wiederholen",
+                "retrying": "Wird wiederholt...",
+                "back_to_dashboard": "Zurück zum Dashboard"
+            },
+            "create_new_profile": "Vervollständigen Sie Ihre Unternehmensinformationen, um Ihr Profil zu erstellen"
+        },
+        "form": {
+            "basic_info": {
+                "title": "Grundinformationen",
+                "company_name": "Unternehmensname *",
+                "legal_name": "Rechtsname",
+                "tax_id": "Steuernummer",
+                "website": "Website",
+                "description": "Unternehmensbeschreibung *",
+                "description_placeholder": "Beschreiben Sie Ihr Unternehmen, Mission und Hauptaktivitäten..."
+            },
+            "contact": {
+                "title": "Kontaktinformationen",
+                "email": "E-Mail *",
+                "email_placeholder": "Geben Sie Ihre E-Mail-Adresse ein",
+                "phone": "Telefon",
+                "phone_placeholder": "Geben Sie Ihre Telefonnummer ein",
+                "address": "Adresse",
+                "address_placeholder": "Geben Sie Ihre Unternehmensadresse ein",
+                "city": "Stadt",
+                "country": "Land *",
+                "person": "Kontaktperson *",
+                "person_placeholder": "Geben Sie den Namen der Kontaktperson ein",
+                "position": "Position",
+                "position_placeholder": "Geben Sie die Position der Kontaktperson ein"
+            },
+            "business": {
+                "title": "Geschäftsinformationen",
+                "industry": "Branche *",
+                "company_size": "Unternehmensgröße *",
+                "revenue_range": "Umsatzbereich *",
+                "founding_year": "Gründungsjahr"
+            },
+            "sustainability": {
+                "title": "Nachhaltigkeitsprofil",
+                "maturity_level": "Nachhaltigkeitsreifegrad *",
+                "budget": "Nachhaltigkeitsbudget",
+                "notes": "Nachhaltigkeitsnotizen",
+                "notes_placeholder": "Beschreiben Sie Ihre Nachhaltigkeitsinitiativen und Ziele...",
+                "esg_focus": "ESG-Schwerpunktbereiche",
+                "certifications": "Zertifizierungen",
+                "sustainability_goals": "Nachhaltigkeitsziele"
+            },
+            "investment": {
+                "title": "Investitionsinformationen",
+                "funding_stage": "Finanzierungsphase *",
+                "investment_purpose": "Investitionszweck",
+                "investment_amount": "Benötigter Investitionsbetrag",
+                "use_of_funds": "Verwendung der Mittel"
+            }
+        },
+        "options": {
+            "select": "Auswählen...",
+            "company_size": {
+                "1-10": "1-10 Mitarbeiter",
+                "11-50": "11-50 Mitarbeiter",
+                "51-200": "51-200 Mitarbeiter",
+                "201-1000": "201-1000 Mitarbeiter",
+                "1000+": "Mehr als 1000 Mitarbeiter"
+            },
+            "industry": {
+                "technology": "Technologie",
+                "manufacturing": "Fertigung",
+                "retail": "Einzelhandel",
+                "finance": "Finanzdienstleistungen",
+                "healthcare": "Gesundheitswesen",
+                "education": "Bildung",
+                "energy": "Energie",
+                "transportation": "Transport",
+                "agriculture": "Landwirtschaft",
+                "construction": "Bauwesen",
+                "consulting": "Beratung",
+                "other": "Andere"
+            },
+            "sustainability_maturity": {
+                "beginner": "Anfänger - Beginn mit Nachhaltigkeit",
+                "developing": "Entwickelnd - Implementierung grundlegender Praktiken",
+                "intermediate": "Fortgeschritten - Etablierte Praktiken",
+                "advanced": "Erweitert - Sektorführer",
+                "leader": "Führer - Vorbild"
+            },
+            "revenue_range": {
+                "under_100k": "Weniger als 100.000 €",
+                "100k_500k": "100.000 € - 500.000 €",
+                "500k_1m": "500.000 € - 1.000.000 €",
+                "1m_5m": "1.000.000 € - 5.000.000 €",
+                "5m_10m": "5.000.000 € - 10.000.000 €",
+                "10m_50m": "10.000.000 € - 50.000.000 €",
+                "over_50m": "Mehr als 50.000.000 €"
+            },
+            "funding_stage": {
+                "bootstrap": "Eigenfinanziert",
+                "seed": "Seed",
+                "series-a": "Series A",
+                "series-b": "Series B",
+                "series-c": "Series C+",
+                "ipo": "Börsennotiert",
+                "acquired": "Übernommen"
+            },
+            "investment_amount": {
+                "under_100k": "Weniger als 100.000 €",
+                "100k_500k": "100.000 € - 500.000 €",
+                "500k_1m": "500.000 € - 1.000.000 €",
+                "1m_5m": "1.000.000 € - 5.000.000 €",
+                "5m_10m": "5.000.000 € - 10.000.000 €",
+                "over_10m": "Mehr als 10.000.000 €",
+                "not_seeking": "Suche keine Investition"
+            },
+            "budget_ranges": {
+                "under_1000": "Weniger als 1.000 €",
+                "1000_5000": "1.000 € - 5.000 €",
+                "5000_20000": "5.000 € - 20.000 €",
+                "20000_50000": "20.000 € - 50.000 €",
+                "50000_100000": "50.000 € - 100.000 €",
+                "over_100000": "Mehr als 100.000 €"
+            },
+            "countries": {
+                "germany": "Deutschland",
+                "france": "Frankreich",
+                "spain": "Spanien",
+                "italy": "Italien",
+                "netherlands": "Niederlande",
+                "belgium": "Belgien",
+                "austria": "Österreich",
+                "switzerland": "Schweiz",
+                "denmark": "Dänemark",
+                "sweden": "Schweden",
+                "norway": "Norwegen",
+                "finland": "Finnland",
+                "poland": "Polen",
+                "czech_republic": "Tschechische Republik",
+                "hungary": "Ungarn",
+                "romania": "Rumänien",
+                "bulgaria": "Bulgarien",
+                "croatia": "Kroatien",
+                "slovenia": "Slowenien",
+                "slovakia": "Slowakei",
+                "estonia": "Estland",
+                "latvia": "Lettland",
+                "lithuania": "Litauen",
+                "luxembourg": "Luxemburg",
+                "ireland": "Irland",
+                "portugal": "Portugal",
+                "greece": "Griechenland",
+                "cyprus": "Zypern",
+                "malta": "Malta"
+            },
+            "investment_purpose": {
+                "expansion": "Geschäftserweiterung",
+                "sustainability": "Nachhaltigkeitsinitiativen",
+                "technology": "Technologieentwicklung",
+                "infrastructure": "Infrastruktur",
+                "talent": "Talenterwerb",
+                "marketing": "Marketing & Vertrieb",
+                "research": "Forschung & Entwicklung"
+            }
+        },
+        "actions": {
+            "save": "Profil speichern",
+            "saving": "Speicherung läuft...",
+            "saved": "Profil erfolgreich gespeichert!",
+            "error": "Fehler beim Speichern des Profils",
+            "update": "Profil aktualisieren",
+            "cancel": "Abbrechen"
+        }
+    },
+    "investors": {
+        "page": {
+            "title": "Anlageportfolio",
+            "subtitle": "Nachhaltigkeits-Dashboard",
+            "description": "Erkunden Sie nachhaltige Investitionsmöglichkeiten",
+            "loading": "Investitionsmöglichkeiten werden geladen..."
+        },
+        "welcome": {
+            "bank": {
+                "title": "Willkommen, {name}",
+                "subtitle": "{organization} - Banking-Dashboard",
+                "description": "Erkunden Sie grüne Finanzierungsmöglichkeiten und strukturierte nachhaltige Produkte für Ihr Banking-Portfolio."
+            },
+            "investment": {
+                "title": "Willkommen, {name}",
+                "subtitle": "{organization} - Anlageportfolio",
+                "description": "Entdecken Sie Unternehmen, die mit ESG-Zielen übereinstimmen, um ein nachhaltiges Anlageportfolio aufzubauen."
+            },
+            "default": {
+                "title": "Anlageportfolio",
+                "subtitle": "Nachhaltigkeits-Dashboard",
+                "description": "Erkunden Sie nachhaltige Investitionsmöglichkeiten"
+            }
+        },
+        "metrics": {
+            "companies_analyzed": {
+                "label": "Analysierte Unternehmen",
+                "value": "500+",
+                "description": "Bewertete Unternehmen"
+            },
+            "sustainable_activities": {
+                "label": "Nachhaltige Aktivitäten",
+                "value": "150+",
+                "description": "Gemäß EU-Taxonomie"
+            },
+            "countries_covered": {
+                "label": "Abgedeckte Länder",
+                "value": "30+",
+                "description": "Europäische Märkte"
+            },
+            "green_products": {
+                "label": "Grüne Produkte",
+                "value": "25+",
+                "description": "Finanzinstrumente"
+            },
+            "green_volume": {
+                "label": "Grünes Volumen",
+                "value": "2,5 Mrd. €+",
+                "description": "Gesamtfinanzierung"
+            },
+            "esg_aligned": {
+                "label": "ESG-Ausgerichtet",
+                "value": "85%",
+                "description": "Portfolio-Ausrichtung"
+            },
+            "risk_managed": {
+                "label": "Risiko verwaltet",
+                "value": "92%",
+                "description": "Risikoadjustierte Renditen"
+            }
+        },
+        "filters": {
+            "search": "Unternehmen suchen...",
+            "country": "Land",
+            "sector": "Sektor",
+            "min_score": "Mindestbewertung",
+            "funding_stage": "Finanzierungsphase",
+            "revenue_range": "Umsatzbereich",
+            "all": "Alle"
+        },
+        "company_card": {
+            "risk_level": "Risikolevel",
+            "esg_score": "ESG-Bewertung",
+            "aligned": "Ausgerichtet",
+            "eligible": "Eligibel",
+            "view_profile": "Profil anzeigen"
+        },
+        "tools": {
+            "bank": {
+                "title": "Banking-Tools",
+                "specialized_tools": "Spezialisierte Banking-Tools",
+                "credit_risk": "ESG-Kreditrisikobewertung",
+                "green_products": "Grüne Finanzierungsprodukte",
+                "eu_compliance": "EU-Taxonomie-Compliance",
+                "green_bonds": "Grüne Anleihen & Nachhaltigkeitskredite"
+            },
+            "investment": {
+                "title": "Investment-Tools",
+                "esg_tools": "ESG-Investment-Tools",
+                "environmental_impact": "Umweltauswirkungsanalyse",
+                "sustainability_metrics": "Echtzeit-Nachhaltigkeitsmetriken",
+                "energy_transition": "Energiewende-Portfolio",
+                "impact_reports": "Wirkungsberichte für Investoren"
+            }
+        },
+        "companies": {
+            "title": "Verfügbare nachhaltige Unternehmen",
+            "description": "Unternehmen, die ihr Nachhaltigkeitsprofil mit Investoren geteilt haben",
+            "roi_esg": {
+                "label": "Durchschnittlicher ESG-ROI",
+                "value": "12,5%",
+                "description": "Jahresrendite"
+            },
+            "available_funds": {
+                "label": "Verfügbare Fonds",
+                "value": "45+",
+                "description": "Anlageoptionen"
+            }
+        },
+        "quick_actions": {
+            "green_loans": "Grüne Kredite",
+            "risk_assessment": "Risikobewertung",
+            "sustainable_bonds": "Nachhaltige Anleihen",
+            "compliance_eu": "EU-Compliance",
+            "portfolio_builder": "Portfolio-Builder",
+            "impact_analysis": "Wirkungsanalyse",
+            "esg_screening": "ESG-Screening",
+            "risk_monitor": "Risiko-Monitor"
+        }
+    },
+    "portfolio_builder": {
+        "title": "Portfolio Builder",
+        "description": "Erstellen und verwalten Sie nachhaltige Investmentportfolios",
+        "restricted_access": "Eingeschränkter Zugriff",
+        "restricted_message": "Diese Funktion ist nur für Investoren und Banken verfügbar. Kontaktieren Sie Ihren Administrator für den Zugriff.",
+        "create_portfolio": "Portfolio erstellen",
+        "create_description": "Erstellen Sie ein nachhaltiges Investmentportfolio mit sorgfältig ausgewählten Unternehmen",
+        "my_portfolios": "Meine Portfolios",
+        "my_portfolios_description": "Verwalten und analysieren Sie Ihre nachhaltigen Investmentportfolios",
+        "compare": "Vergleichen",
+        "compare_description": "Vergleichen Sie verschiedene Portfolios und ihre Performance",
+        "select_companies": "Unternehmen auswählen",
+        "select_companies_description": "Wählen Sie Unternehmen für Ihr nachhaltiges Investmentportfolio",
+        "configure_portfolio": "Portfolio konfigurieren",
+        "configure_portfolio_description": "Überprüfen und konfigurieren Sie Ihre Portfolio-Einstellungen",
+        "available_companies": "Verfügbare Unternehmen",
+        "selected_companies": "Ausgewählte Unternehmen",
+        "no_companies_selected": "Noch keine Unternehmen ausgewählt",
+        "no_companies_found": "Keine Unternehmen gefunden",
+        "adjust_filters": "Versuchen Sie, Ihre Filter anzupassen, um mehr Unternehmen zu finden",
+        "click_to_select": "Klicken Sie zur Auswahl",
+        "select_at_least_one": "Bitte wählen Sie mindestens ein Unternehmen aus",
+        "weight_must_be_100": "Das Gesamtgewicht muss 100% betragen",
+        "portfolio_name_required": "Portfolio-Name ist erforderlich",
+        "portfolio_saved_successfully": "Portfolio erfolgreich gespeichert!",
+        "error_saving_portfolio": "Fehler beim Speichern des Portfolios",
+        "portfolio_name": "Portfolio-Name",
+        "portfolio_name_placeholder": "Portfolio-Namen eingeben",
+        "portfolio_description": "Portfolio-Beschreibung",
+        "portfolio_description_placeholder": "Beschreiben Sie Ihre Portfolio-Strategie und Ziele",
+        "portfolio_summary": "Portfolio-Zusammenfassung",
+        "total_companies": "Gesamtunternehmen",
+        "avg_esg_score": "Durchschnittlicher ESG-Score",
+        "saving": "Speichern...",
+        "save_portfolio": "Portfolio speichern",
+        "filters": "Filter",
+        "all_countries": "Alle Länder",
+        "all_sectors": "Alle Sektoren",
+        "all_levels": "Alle Ebenen",
+        "min_score": "Mindestpunktzahl",
+        "notes_placeholder": "Notizen hinzufügen...",
+        "continue_to_configure": "Weiter zur Konfiguration",
+        "total_weight": "Gesamtgewicht",
+        "normalize": "Gewichte normalisieren",
+        "overview": "Übersicht",
+        "analysis": "Analyse",
+        "settings": "Einstellungen",
+        "portfolio_overview": "Portfolio-Übersicht",
+        "companies": "Unternehmen",
+        "avg_sustainability": "Durchschnittliche Nachhaltigkeit",
+        "avg_taxonomy": "Durchschnittliche Taxonomie",
+        "total_green_investment": "Gesamte grüne Investition",
+        "sector_distribution": "Sektorverteilung",
+        "country_distribution": "Länderverteilung",
+        "sustainability_analysis": "Nachhaltigkeitsanalyse",
+        "esg_breakdown": "ESG-Aufschlüsselung",
+        "environmental": "Umwelt",
+        "social": "Sozial",
+        "governance": "Unternehmensführung",
+        "risk_metrics": "Risikokennzahlen",
+        "climate_risk": "Klimarisiko",
+        "transition_risk": "Transformationsrisiko",
+        "physical_risk": "Physisches Risiko",
+        "medium": "Mittel",
+        "calculated_kpis": "Berechnete KPIs",
+        "taxonomy_alignment": "Taxonomie-Ausrichtung",
+        "sustainable_turnover": "Nachhaltiger Umsatz",
+        "sustainable_capex": "Nachhaltiges CapEx",
+        "sustainable_opex": "Nachhaltiges OpEx",
+        "labor_claims": "Arbeitsansprüche",
+        "environmental_claims": "Umweltansprüche",
+        "herfindahl_index": "Herfindahl-Index",
+        "portfolio_settings": "Portfolio-Einstellungen",
+        "visibility": "Sichtbarkeit",
+        "private": "Privat",
+        "public": "Öffentlich",
+        "hide_preview": "Vorschau ausblenden",
+        "show_preview": "Vorschau anzeigen",
+        "stats": {
+            "available_companies": "Verfügbare Unternehmen",
+            "sectors": "Sektoren",
+            "average_score": "Durchschnittliche Punktzahl",
+            "calculated_kpis": "Berechnete KPIs"
+        },
+        "features": {
+            "title": "Hauptfunktionen",
+            "subtitle": "Fortschrittliche Tools zum Aufbau nachhaltiger Portfolios",
+            "taxonomy_filters": "Taxonomie-Filter",
+            "automatic_kpis": "Automatische KPIs",
+            "weight_assignment": "Gewichtszuweisung",
+            "portfolio_comparison": "Portfolio-Vergleich",
+            "automated_contact": "Automatisierter Kontakt",
+            "sector_diversification": "Sektordiversifizierung",
+            "advanced_filters": "Erweiterte Filter",
+            "advanced_filters_description": "Filtern Sie nach Ländern, Sektoren, ESG-Scores und mehr",
+            "automatic_kpis_description": "Automatische Berechnung von Nachhaltigkeitsindikatoren",
+            "weight_assignment_description": "Verteilen Sie das Gewicht jedes Unternehmens im Portfolio",
+            "portfolio_comparison_description": "Vergleichen Sie Performance und Metriken zwischen Portfolios",
+            "automated_contact_description": "Verbinden Sie sich direkt mit ausgewählten Unternehmen",
+            "sector_diversification_description": "Analyse von Konzentration und Diversifizierung"
+        },
+        "cta": {
+            "title": "Bereit, Ihr erstes nachhaltiges Portfolio zu erstellen?",
+            "subtitle": "Schließen Sie sich der nachhaltigen Investment-Revolution an. Erstellen Sie Portfolios, die nicht nur Renditen generieren, sondern auch einen positiven Einfluss auf den Planeten haben.",
+            "button": "Jetzt Beginnen"
+        },
+        "percentage_of_total": "% vom Gesamtbetrag",
+        "total_companies": "Gesamtunternehmen",
+        "total_investment": "Gesamtinvestition",
+        "average_score": "Durchschnittliche Punktzahl",
+        "new_portfolio": "Neues Portfolio"
+    },
+    "profile": {
+        "title": "Profileinstellungen",
+        "back_to_dashboard": "← Zurück zum Dashboard",
+        "personal_info": {
+            "title": "Persönliche Informationen",
+            "name": "Name",
+            "email": "E-Mail",
+            "registration_type": "Registrierungstyp",
+            "organization": "Organisation",
+            "status": "Status",
+            "active": "Aktiv"
+        },
+        "account_settings": {
+            "title": "Kontoeinstellungen",
+            "company_profile": {
+                "title": "Unternehmensprofil",
+                "description": "Unternehmensinformationen verwalten"
+            },
+            "connected_services": {
+                "title": "Verbundene Dienste",
+                "description": "Externe Dienste verbinden"
+            }
+        },
+        "security": {
+            "title": "Kontosicherheit",
+            "two_factor": {
+                "title": "Zwei-Faktor-Authentifizierung (2FA)",
+                "description": "Fügen Sie Ihrem Konto eine zusätzliche Sicherheitsebene hinzu",
+                "enabled": "2FA aktiviert",
+                "disabled": "2FA deaktiviert",
+                "backup_codes": "Backup-Codes verfügbar",
+                "setup": "2FA einrichten",
+                "view_codes": "Codes anzeigen",
+                "disable": "Deaktivieren",
+                "disable_prompt": "Geben Sie Ihren 2FA-Code ein, um die Zwei-Faktor-Authentifizierung zu deaktivieren:",
+                "disable_error": "Fehler beim Deaktivieren von 2FA",
+                "load_error": "Fehler beim Laden des 2FA-Status",
+                "regenerate_error": "Fehler beim Regenerieren der Codes"
+            }
+        },
+        "danger_zone": {
+            "title": "Gefahrenbereich",
+            "delete_account": {
+                "title": "Konto löschen",
+                "description": "Diese Aktion wird Ihr Konto und alle zugehörigen Daten dauerhaft löschen. Diese Aktion kann nicht rückgängig gemacht werden.",
+                "button": "Konto löschen",
+                "confirm_title": "Konto löschen",
+                "confirm_description": "Diese Aktion wird Ihr Konto und alle zugehörigen Daten dauerhaft löschen. Sie können Ihre Informationen nach dem Löschen nicht wiederherstellen.",
+                "confirm_text": "Zur Bestätigung geben Sie ein",
+                "confirm_placeholder": "LÖSCHEN eingeben",
+                "cancel": "Abbrechen",
+                "deleting": "Wird gelöscht...",
+                "delete_button": "Konto löschen",
+                "error_message": "Fehler beim Löschen des Kontos. Bitte versuchen Sie es erneut."
+            }
+        }
+    },
+    "errors": {
+        "general": "Ein Fehler ist aufgetreten",
+        "network": "Netzwerkfehler. Bitte überprüfen Sie Ihre Verbindung",
+        "unauthorized": "Sie sind nicht berechtigt, diese Aktion auszuführen",
+        "not_found": "Die angeforderte Ressource wurde nicht gefunden",
+        "server_error": "Serverfehler. Bitte versuchen Sie es später erneut",
+        "validation": "Bitte überprüfen Sie Ihre Eingabe und versuchen Sie es erneut",
+        "file_upload": "Fehler beim Hochladen der Datei. Bitte versuchen Sie es erneut",
+        "analysis": "Fehler während der Analyse. Bitte versuchen Sie es erneut",
+        "report_generation": "Fehler beim Generieren des Berichts. Bitte versuchen Sie es erneut",
+        "access_restricted": "Zugriff eingeschränkt",
+        "login_required": "Sie müssen sich anmelden, um diese Seite zu sehen",
+        "no_session_data": "Keine aktive Sitzung oder Daten verfügbar"
+    },
+    "success": {
+        "file_uploaded": "Datei erfolgreich hochgeladen",
+        "analysis_saved": "Analyse erfolgreich gespeichert",
+        "report_generated": "Bericht erfolgreich generiert",
+        "profile_updated": "Profil erfolgreich aktualisiert",
+        "integration_connected": "Integration erfolgreich verbunden"
+    },
+    "tooltips": {
+        "sustainability_score": "Prozentsatz der Ausgaben, die mit Nachhaltigkeitskriterien übereinstimmen",
+        "capex": "Kapitalausgaben - langfristige Investitionen",
+        "opex": "Betriebsausgaben - tägliche Betriebskosten",
+        "turnover": "Jahresumsatz oder Verkäufe",
+        "dnsh": "Do No Significant Harm - EU-Taxonomie-Kriterien",
+        "taxonomy": "EU-Taxonomie für nachhaltige Aktivitäten"
+    },
+    "footer": {
+        "terms": "Geschäftsbedingungen",
+        "privacy": "Datenschutzrichtlinie",
+        "cookies": "Cookie-Richtlinie",
+        "copyright": "© {year} Cosmo. Alle Rechte vorbehalten.",
+        "version": "Version",
+        "description": "Automatisierung nachhaltiger Finanzen für Unternehmen, die sich dem Planeten verpflichtet fühlen.",
+        "resources": "Ressourcen",
+        "product": "Produkt",
+        "company": "Unternehmen",
+        "support": "Support",
+        "about": "Über uns",
+        "contact": "Kontakt",
+        "blog": "Blog",
+        "documentation": "Dokumentation",
+        "success_stories": "Erfolgsgeschichten",
+        "community": "Community",
+        "features": "Funktionen",
+        "pricing": "Preise",
+        "integrations": "Integrationen",
+        "api": "API",
+        "careers": "Karriere",
+        "press": "Presse",
+        "partners": "Partner",
+        "legal": "Rechtliches",
+        "sales": "Vertrieb",
+        "demo": "Demo"
+    },
+    "header": {
+        "hello": "Hallo"
+    },
+    "landing": {
+        "hero": {
+            "title": "Ermächtigung der Zukunft der",
+            "title_highlight": "Nachhaltigen Finanzen",
+            "subtitle": "Wir verbinden Nachhaltigkeit und Finanzen mit der digitalen Infrastruktur, Daten und Erkenntnissen, die benötigt werden, um Kapitalströme in wirkungsvolle Projekte zu beschleunigen",
+            "cta_primary": "Kostenlos starten",
+            "cta_secondary": "Demo ansehen",
+            "watch_demo": "Demonstration ansehen"
+        },
+        "metrics": {
+            "esg_reports": {
+                "title": "Generierte ESG-Berichte",
+                "value": "75%",
+                "subtitle": "Schneller als traditionelle Methoden"
+            },
+            "green_capital": {
+                "title": "Verbundenes grünes Kapital",
+                "value": "2,5 Mrd. €+",
+                "subtitle": "In nachhaltiger Finanzierung"
+            },
+            "companies": {
+                "title": "Ermächtigte Unternehmen",
+                "value": "500+",
+                "subtitle": "In 15 Ländern"
+            }
+        },
+        "solutions": {
+            "title": "Unsere Lösungen",
+            "subtitle": "Umfassende Tools für jede Phase Ihrer Nachhaltigkeitsreise",
+            "esg_reporting": {
+                "title": "ESG-Berichterstattung mühelos gemacht",
+                "description": "Reduzieren Sie die Berichtszeit um bis zu 75%. Cosmo nutzt fortschrittliche KI, um Finanz- und Nachhaltigkeitsdaten zu integrieren und sie gemäß führenden internationalen Rahmenwerken zu klassifizieren.",
+                "features": [
+                    "SFDR-Compliance",
+                    "IFRS S1 & S2",
+                    "ICMA-Standards",
+                    "THG-Buchhaltung"
+                ],
+                "automated_features": "Automatisierte Funktionen:",
+                "automated_description": "Taxonomie-Klassifizierung, Emissionsbuchhaltung, Sozialwirkungsanalyse und Governance-Struktur-Evaluierung."
+            },
+            "green_financing": {
+                "title": "Grünes Kapital freischalten",
+                "description": "Verbinden Sie sich direkt mit verifizierten grünen Investoren und erhalten Sie Zugang zu bevorzugter Finanzierung. Standardisieren Sie Nachhaltigkeitsangaben, um Anlegeranforderungen zu erfüllen.",
+                "benefits": [
+                    "Verbinden Sie sich mit grünen Kreditgebern & Impact-Investoren",
+                    "Zeigen Sie Umweltleistungsdaten",
+                    "Unterstützung für grüne Anleihen & nachhaltigkeitsgebundene Kredite",
+                    "Zugang zu bevorzugten Kreditbedingungen"
+                ]
+            },
+            "portfolio_builder": {
+                "title": "Portfolio-Builder für Investoren",
+                "description": "Entwerfen, überwachen und optimieren Sie nachhaltige Anlageportfolios. Perfekt für die Strukturierung grüner Anleihen und die Bewertung von Klimarisiken.",
+                "features": [
+                    "Kuratieren Sie wirkungsorientierte Portfolios mit ESG-Kriterien",
+                    "Projektebene Due Diligence für grüne Vermögenswerte",
+                    "Grüne Anleihen-Mapping & Compliance-Überwachung",
+                    "Echtzeit-Wirkungs- & Risiko-Dashboard"
+                ]
+            },
+            "risk_analysis": {
+                "title": "ESG-Risikoanalyse",
+                "description": "Verwandeln Sie ESG-Risiken in strategische Vorteile mit datengesteuerten Bewertungen und maßgeschneiderten Empfehlungen in Ihrer gesamten Wertschöpfungskette.",
+                "ghg_emissions": {
+                    "title": "THG-Emissionen",
+                    "description": "Scope 1, 2 und 3 Quantifizierung"
+                },
+                "social_impact": {
+                    "title": "Sozialwirkung",
+                    "description": "Arbeitspraktiken & Gemeinschaftsengagement"
+                },
+                "governance": {
+                    "title": "Governance",
+                    "description": "Vorstandsunabhängigkeit & Compliance-Analyse"
+                }
+            }
+        },
+        "green_tracking": {
+            "title": "Grüne Ausgabenverfolgung",
+            "subtitle": "Überwachen Sie Ihre nachhaltigen CAPEX und OPEX mit Präzision, Transparenz und regulatorischer Ausrichtung",
+            "transparency_title": "Vollständige finanzielle Transparenz",
+            "features": [
+                "Markieren und klassifizieren Sie nachhaltige Ausgaben nach Umwelt-/Sozialwirkung",
+                "Verknüpfen Sie Ausgaben direkt mit grünen Portfolios und Projekten",
+                "Echtzeit-Updates mit Excel/API-Integration",
+                "Automatisierte Compliance-Berichterstattung für grüne Anleihen und Taxonomien"
+            ],
+            "stats": {
+                "companies_tracking": {
+                    "label": "Verfolgende Unternehmen",
+                    "value": "200+"
+                },
+                "green_capex": {
+                    "label": "Überwachtes grünes CAPEX",
+                    "value": "500 Mio. €+"
+                },
+                "compliance_rate": {
+                    "label": "Compliance-Rate",
+                    "value": "99,8%"
+                }
+            },
+            "dashboard": {
+                "title": "Grünes Tracking-Dashboard",
+                "green_capex": {
+                    "title": "Grünes CAPEX",
+                    "description": "Nachhaltige Asset-Investitionen",
+                    "value": "2,3 Mio. €",
+                    "change": "+12,5%"
+                },
+                "sustainable_opex": {
+                    "title": "Nachhaltiges OPEX",
+                    "description": "Grüne operative Ausgaben",
+                    "value": "890.000 €",
+                    "change": "+8,2%"
+                },
+                "taxonomy_alignment": {
+                    "title": "Taxonomie-Ausrichtung",
+                    "description": "Regulatorische Compliance",
+                    "value": "94,2%",
+                    "status": "Konform"
+                }
+            }
+        },
+        "segments": {
+            "title": "Wen wir bedienen",
+            "subtitle": "Maßgeschneiderte Lösungen für jeden Akteur im nachhaltigen Finanzökosystem",
+            "companies": {
+                "title": "Unternehmen",
+                "subtitle": "Von KMU bis Konzerne",
+                "benefits": [
+                    "Demonstrieren Sie Nachhaltigkeitsinvestitionen",
+                    "Zugang zu grünen Finanzierungsmöglichkeiten",
+                    "Vorbereitung auf ESG-Berichterstattungsanforderungen",
+                    "Verbinden Sie sich mit Impact-Investoren"
+                ],
+                "cta": "Beginnen Sie mit der Verfolgung Ihrer Wirkung"
+            },
+            "investors": {
+                "title": "Investoren",
+                "subtitle": "Impact- & Klimafonds",
+                "benefits": [
+                    "Bauen Sie nachhaltige Anlageportfolios",
+                    "Überwachen Sie Fondsallokation in Echtzeit",
+                    "Stellen Sie Taxonomie-Compliance sicher",
+                    "Generieren Sie Wirkungsberichte"
+                ],
+                "cta": "Portfolio-Tools erkunden"
+            },
+            "banks": {
+                "title": "Banken & Finanzinstitute",
+                "subtitle": "Führend in nachhaltigen Finanzen",
+                "benefits": [
+                    "Strukturieren Sie grüne Kredite und Anleihen",
+                    "Überwachen Sie Verwendungszweck",
+                    "Erfüllen Sie regulatorische Anforderungen",
+                    "Entwickeln Sie neue grüne Produkte"
+                ],
+                "cta": "Grüne Produkte bauen"
+            }
+        },
+        "about": {
+            "title": "Über Cosmo",
+            "description": "Wir glauben, dass Finanzen die Kraft haben, eine bessere, nachhaltigere Welt zu gestalten. Deshalb bauen wir die Tools und Verbindungen, die es Investoren, Unternehmen und Finanzinstituten ermöglichen, Kapital mit Klimaschutz und sozialer Wirkung in Einklang zu bringen.",
+            "mission": {
+                "title": "Unsere Mission",
+                "description": "Beschleunigen Sie den globalen Übergang zu einer nachhaltigen Wirtschaft, indem Sie Marktakteure mit digitaler Infrastruktur, Daten und Erkenntnissen ausstatten."
+            },
+            "vision": {
+                "title": "Unsere Vision",
+                "description": "Eine Welt, in der Kapital natürlich in Richtung Nachhaltigkeit fließt — weil es messbar, vertrauenswürdig und strategisch ausgerichtet ist."
+            },
+            "cta": "Schließen Sie sich unserer Mission an"
+        },
+        "values": {
+            "title": "Unsere Werte",
+            "subtitle": "Die Prinzipien, die alles leiten, was wir tun",
+            "purpose_driven": {
+                "title": "Zweckgetriebene Wirkung",
+                "description": "Alles ist für bedeutungsvollen Umwelt- & Sozialwert gestaltet"
+            },
+            "transparency": {
+                "title": "Radikale Transparenz",
+                "description": "Klarheit und Rückverfolgbarkeit in jedem Datenpunkt und jeder Entscheidung"
+            },
+            "collaboration": {
+                "title": "Zusammenarbeit aus Überzeugung",
+                "description": "Netzwerke über Sektoren und Gemeinschaften hinweg aufbauen"
+            },
+            "data_driven": {
+                "title": "Datengetriebenes Handeln",
+                "description": "Komplexe Informationen in handlungsfähige Intelligenz verwandeln"
+            }
+        },
+        "cta_section": {
+            "title": "Bereit, Ihre nachhaltige Finanzreise zu transformieren?",
+            "subtitle": "Schließen Sie sich Hunderten von Unternehmen, Investoren und Finanzinstituten an, die bereits mit Cosmo die Zukunft nachhaltiger Finanzen aufbauen.",
+            "cta_primary": "Kostenlose Testversion starten",
+            "cta_secondary": "Demo planen",
+            "offers": {
+                "no_setup": {
+                    "title": "Keine Einrichtungsgebühren",
+                    "description": "Sofort loslegen"
+                },
+                "free_trial": {
+                    "title": "14-Tage kostenlose Testversion",
+                    "description": "Voller Zugang zu allen Funktionen"
+                },
+                "expert_support": {
+                    "title": "Experten-Support",
+                    "description": "Onboarding & Training inklusive"
+                }
+            }
+        },
+        "contact": {
+            "title": "Kontakt aufnehmen",
+            "subtitle": "Haben Sie Fragen? Wir würden gerne von Ihnen hören.",
+            "organization_name": "Organisationsname",
+            "contact_name": "Kontaktname",
+            "contact_email": "E-Mail-Adresse",
+            "message": "Nachricht",
+            "send": "Nachricht senden",
+            "sending": "Wird gesendet...",
+            "success": "Nachricht erfolgreich gesendet!",
+            "error": "Formular konnte nicht gesendet werden",
+            "unknown_error": "Unbekannter Fehler",
+            "required": "*",
+            "placeholder": {
+                "organization": "Ihr Unternehmensname",
+                "name": "Ihr vollständiger Name",
+                "email": "ihre@email.com",
+                "message": "Erzählen Sie uns von Ihren Nachhaltigkeitszielen..."
+            }
+        },
+        "features": {
+            "title": "Warum Cosmo wählen?",
+            "subtitle": "Unsere umfassende Plattform transformiert, wie Unternehmen ihre nachhaltigen Finanzen verwalten"
+        }
+    },
+    "dashboard": {
+        "title": "Nachhaltigkeits-Dashboard",
+        "overview": "Übersicht",
+        "sustainability": "Nachhaltigkeit",
+        "reports_tab": "Berichte",
+        "reports": "Berichte",
+        "activities_title": "Aktivitäten",
+        "analytics": "Analysen",
+        "company_info": {
+            "loading": "Lädt...",
+            "your_company": "Ihr Unternehmen",
+            "period": "Q1 2025",
+            "sustainability_score": "VERHÄLTNIS: 2:4"
+        },
+        "metrics": {
+            "analyzed_amount": "Analysierter Betrag",
+            "sustainability": "Nachhaltigkeit",
+            "activities": "Aktivitäten",
+            "total": "Gesamt"
+        },
+        "quick_actions": {
+            "title": "Schnellaktionen",
+            "upload_expenses": "Ausgaben hochladen",
+            "generate_report": "Bericht generieren",
+            "generating": "Wird generiert...",
+            "integrations": "Integrationen",
+            "company_profile": "Unternehmensprofil"
+        },
+        "sustainability_tab": {
+            "investor_visibility": {
+                "title": "Investoren-Sichtbarkeit",
+                "description": "Teilen Sie Ihr Nachhaltigkeitsprofil mit Banken und Investoren, die an Unternehmen interessiert sind, die sich der Nachhaltigkeit verpflichtet fühlen"
+            },
+            "analysis": {
+                "title": "Nachhaltigkeitsanalyse",
+                "description": "Führen Sie Ihre erste Analyse durch, um Nachhaltigkeitsmetriken zu sehen",
+                "start_analysis": "Analyse starten"
+            }
+        },
+        "reports_tab": {
+            "no_reports": "Keine Berichte verfügbar",
+            "description": "Sobald Sie Analysen durchführen, werden sie hier angezeigt"
+        },
+        "activities_tab": {
+            "title": "Wirtschaftliche Aktivitäten-Analyse",
+            "description": "Detaillierte Aufschlüsselung Ihrer Ausgaben nach wirtschaftlichen Aktivitäten",
+            "no_activities": "Keine Aktivitäten gefunden",
+            "no_activities_description": "Laden Sie Ausgaben hoch, um Ihre wirtschaftliche Aktivitäten-Aufschlüsselung zu sehen"
+        },
+        "analytics_tab": {
+            "social_data": {
+                "title": "Sozialdaten",
+                "diversity_equity_inclusion": "Vielfalt, Gerechtigkeit & Inklusion",
+                "diversity_metrics": "Vielfaltsmetriken",
+                "equity_inclusion_programs": "Gerechtigkeits- und Inklusionsprogramme",
+                "employee_turnover": "Mitarbeiterfluktuation",
+                "health_safety": "Gesundheit und Sicherheit"
+            },
+            "governance_data": {
+                "title": "Governance-Daten",
+                "board_executives": "Vorstand & Führungskräfte",
+                "board_composition": "Vorstandszusammensetzung",
+                "executive_compensation": "Führungskräftevergütung",
+                "ethical_practices": "Ethische Praktiken",
+                "shareholder_rights": "Aktionärsrechte"
+            }
+        },
+        "charts": {
+            "ghg_emissions": "THG-Emissionen",
+            "environmental_metrics": "Umweltmetriken",
+            "energy": "Energie",
+            "water": "Wasser",
+            "biodiversity": "Biodiversität",
+            "renewable": "Erneuerbar",
+            "non_renewable": "Nicht erneuerbar",
+            "usage": "Verbrauch",
+            "impact": "Wirkung"
+        },
+        "activities": {
+            "economic_activities": "Wirtschaftliche Aktivitäten",
+            "select_activity": "Aktivität auswählen",
+            "select_activity_description": "Klicken Sie auf eine Aktivität aus der Liste, um ihre Details zu sehen",
+            "no_activities_available": "Keine Aktivitäten verfügbar",
+            "no_activities_description": "Sie müssen Ausgaben hochladen und eine Nachhaltigkeitsanalyse durchführen",
+            "upload_expenses": "Ausgaben hochladen",
+            "view_details": "Details anzeigen",
+            "code": "Code",
+            "activity_without_name": "Aktivität ohne Namen",
+            "total_analyses": "Gesamt",
+            "analyses": "Analysen",
+            "activities_count": "Aktivitäten"
+        }
+    },
+    "expenses": {
+        "title": "Ausgabenverwaltung",
+        "upload": {
+            "title": "Ausgaben hochladen",
+            "subtitle": "Laden Sie Ihre Ausgabendaten hoch, um Nachhaltigkeit zu analysieren",
+            "csv_upload": "CSV hochladen",
+            "quickbooks_sync": "QuickBooks-Synchronisation",
+            "drag_drop": "Ziehen Sie Ihre Datei hierher oder klicken Sie zur Auswahl",
+            "supported_formats": "Unterstützte Formate: CSV, Excel",
+            "processing": "Verarbeitung...",
+            "success": "Datei erfolgreich hochgeladen!",
+            "error": "Fehler beim Hochladen der Datei"
+        },
+        "analysis": {
+            "title": "Nachhaltigkeitsanalyse",
+            "analyze_button": "Nachhaltigkeit analysieren",
+            "analyzing": "Analysierung läuft...",
+            "save_analysis": "Analyse speichern",
+            "saving": "Speicherung läuft...",
+            "analysis_complete": "Analyse abgeschlossen",
+            "no_expenses": "Keine Ausgaben zum Analysieren gefunden"
+        },
+        "results": {
+            "sustainable": "Nachhaltig",
+            "non_sustainable": "Nicht nachhaltig",
+            "capex": "CapEx",
+            "opex": "OpEx",
+            "turnover": "Umsatz",
+            "estimated_annual_revenue": "Geschätzter Jahresumsatz",
+            "elements": "Elemente",
+            "sustainability_score": "Nachhaltigkeitsbewertung",
+            "total_analyzed": "Gesamt analysiert",
+            "recommendations": "Empfehlungen"
+        },
+        "sync_status": {
+            "connected": "Mit QuickBooks verbunden",
+            "not_connected": "Nicht mit QuickBooks verbunden",
+            "sync_now": "Jetzt synchronisieren",
+            "syncing": "Synchronisation läuft...",
+            "last_sync": "Letzte Synchronisation",
+            "never": "Nie"
+        },
+        "page": {
+            "title": "Ausgabenverwaltung",
+            "subtitle": "Überwachen, klassifizieren und analysieren Sie alle Ihre Geschäftsausgaben.",
+            "analyze_by_activities": "Nach Aktivitäten analysieren",
+            "analyzing": "Analysierung läuft...",
+            "sync_quickbooks": "QuickBooks synchronisieren",
+            "reload_quickbooks": "QuickBooks neu laden",
+            "loading": "Lädt...",
+            "clear_data": "Daten löschen",
+            "clear": "Löschen",
+            "showing_csv_data": "Zeigt aus CSV geladene Daten",
+            "expenses_count": "Ausgaben",
+            "no_expenses_loaded": "Keine Ausgaben geladen",
+            "upload_csv_or_sync": "Laden Sie eine CSV-Datei hoch oder synchronisieren Sie mit QuickBooks, um Ihre Ausgaben zu sehen.",
+            "load_from_quickbooks": "Von QuickBooks laden",
+            "configuration_required": "Konfiguration erforderlich",
+            "configure_activities_first": "Um eine Nachhaltigkeitsanalyse durchzuführen, müssen Sie zuerst Ihre wirtschaftlichen Aktivitäten konfigurieren.",
+            "configure_activities": "Aktivitäten konfigurieren",
+            "analysis_error": "Analysefehler",
+            "retry": "Wiederholen",
+            "saved_analyses": "Gespeicherte Analysen",
+            "stats": {
+                "total": "Gesamt",
+                "categories": "Kategorien",
+                "items": "Elemente",
+                "source": "Quelle",
+                "none": "Keine"
+            },
+            "toasts": {
+                "csv_loaded": "CSV-Daten erfolgreich geladen",
+                "expenses_ready": "Ausgaben bereit zur Analyse",
+                "analysis_started": "Nachhaltigkeitsanalyse wird gestartet",
+                "analyzing_expenses": "Analysierung von Ausgaben mit wirtschaftlichen Aktivitäten gemäß EU-Taxonomie...",
+                "analysis_complete": "Analyse abgeschlossen!",
+                "sustainability_score": "Nachhaltigkeitsbewertung",
+                "check_results": "Überprüfen Sie die Ergebnisse und speichern Sie die Analyse.",
+                "analysis_saved": "Analyse erfolgreich gespeichert!",
+                "profile_updated": "Profil aktualisiert: Ihre Nachhaltigkeitsbewertung wurde mit Ihrem Unternehmensprofil synchronisiert und wird für Investoren sichtbar sein.",
+                "save_error": "Speicherfehler: Analyse konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+                "no_data": "Keine Daten. Sie müssen zuerst Ausgaben laden, um zu analysieren",
+                "no_activities": "Erforderliche Konfiguration: Sie müssen zuerst Ihre wirtschaftlichen Aktivitäten konfigurieren",
+                "analysis_error": "Analysefehler",
+                "could_not_complete": "Nachhaltigkeitsanalyse konnte nicht abgeschlossen werden",
+                "data_cleared": "Daten gelöscht",
+                "all_expenses_removed": "Alle Ausgaben wurden entfernt. Sie können neue Daten laden."
+            }
+        }
+    },
+    "sustainability": {
+        "analysis": {
+            "title": "Nachhaltigkeitsanalyse",
+            "subtitle": "Analysieren Sie Ihre Ausgaben auf Nachhaltigkeitsausrichtung",
+            "start_analysis": "Analyse starten",
+            "view_results": "Ergebnisse anzeigen",
+            "save_results": "Ergebnisse speichern",
+            "analysis_in_progress": "Analyse läuft",
+            "analysis_complete": "Analyse abgeschlossen"
+        },
+        "metrics": {
+            "overall_score": "Gesamte Nachhaltigkeitsbewertung",
+            "sustainable_percentage": "Nachhaltiger Prozentsatz",
+            "total_activities": "Gesamte Aktivitäten",
+            "total_amount": "Gesamtbetrag",
+            "green_expenses": "Grüne Ausgaben",
+            "non_green_expenses": "Nicht-grüne Ausgaben"
+        },
+        "activities": {
+            "title": "Wirtschaftliche Aktivitäten",
+            "activity_details": "Aktivitätsdetails",
+            "sector": "Sektor",
+            "code": "Code",
+            "opex": "OpEx",
+            "capex": "CapEx",
+            "turnover": "Umsatz",
+            "sustainability_score": "Nachhaltigkeitsbewertung",
+            "recommendations": "Empfehlungen"
+        },
+        "dnsh_indicators": {
+            "title": "DNSH-Indikatoren",
+            "climate_change_mitigation": "Klimaschutz",
+            "climate_change_adaptation": "Klimaanpassung",
+            "water": "Wasser",
+            "circular_economy": "Kreislaufwirtschaft",
+            "pollution": "Verschmutzung",
+            "biodiversity": "Biodiversität",
+            "climate_mitigation": "Klimaschutz",
+            "climate_adaptation": "Klimaanpassung",
+            "water_resources": "Wasserressourcen",
+            "pollution_control": "Verschmutzungskontrolle"
+        }
+    },
+    "company_profile": {
+        "page": {
+            "title": "Unternehmensprofil",
+            "back_to_dashboard": "← Zurück zum Dashboard",
+            "loading": "Unternehmensprofil wird geladen...",
+            "completion": {
+                "title": "Profilvollständigkeit",
+                "description": "Vervollständigen Sie Ihr Profil, um es mit Investoren zu teilen (mindestens 70% erforderlich)",
+                "percentage": "%"
+            },
+            "visibility": {
+                "status": "Status:",
+                "visible": "Für Investoren sichtbar",
+                "private": "Privat",
+                "hiding": "Wird versteckt...",
+                "publishing": "Wird veröffentlicht...",
+                "toggle_visibility": "Sichtbarkeit umschalten"
+            }
+        },
+        "form": {
+            "basic_info": {
+                "title": "Grundinformationen",
+                "company_name": "Unternehmensname",
+                "company_name_placeholder": "Handelsname Ihres Unternehmens",
+                "legal_name": "Rechtlicher Name",
+                "legal_name_placeholder": "Vollständiger rechtlicher/steuerlicher Name",
+                "tax_id": "Steuernummer",
+                "tax_id_placeholder": "Unternehmenssteuernummer",
+                "website": "Website",
+                "website_placeholder": "https://ihrunternehmen.com",
+                "description": "Unternehmensbeschreibung",
+                "description_placeholder": "Beschreiben Sie Ihr Unternehmen, Mission und Hauptaktivitäten..."
+            },
+            "contact": {
+                "title": "Kontaktinformationen",
+                "email": "E-Mail",
+                "email_placeholder": "kontakt@ihrunternehmen.com",
+                "phone": "Telefon",
+                "phone_placeholder": "+49 30 0000000",
+                "person": "Kontaktperson",
+                "person_placeholder": "Vollständiger Name des Hauptkontakts",
+                "position": "Position",
+                "position_placeholder": "Direktor, Manager, etc.",
+                "address": "Adresse",
+                "address_placeholder": "Vollständige Unternehmensadresse",
+                "country": "Land"
+            },
+            "business": {
+                "title": "Geschäftsinformationen",
+                "industry": "Branche",
+                "company_size": "Unternehmensgröße",
+                "revenue_range": "Umsatzbereich"
+            },
+            "sustainability": {
+                "title": "Nachhaltigkeitsprofil",
+                "maturity_level": "Nachhaltigkeitsreifegrad",
+                "budget": "Jährliches Nachhaltigkeitsbudget",
+                "notes": "Zusätzliche Notizen",
+                "notes_placeholder": "Erzählen Sie uns mehr über Ihre Nachhaltigkeitsinitiativen, Herausforderungen oder zukünftige Pläne..."
+            },
+            "investment": {
+                "title": "Investitionsinformationen",
+                "funding_stage": "Finanzierungsphase",
+                "investment_amount": "Benötigter Investitionsbetrag",
+                "investment_purpose": "Investitionszweck"
+            }
+        },
+        "options": {
+            "select": "Auswählen...",
+            "company_size": {
+                "1-10": "1-10 Mitarbeiter",
+                "11-50": "11-50 Mitarbeiter",
+                "51-200": "51-200 Mitarbeiter",
+                "201-1000": "201-1000 Mitarbeiter",
+                "1000+": "Mehr als 1000 Mitarbeiter"
+            },
+            "industry": {
+                "technology": "Technologie",
+                "manufacturing": "Fertigung",
+                "retail": "Einzelhandel",
+                "finance": "Finanzdienstleistungen",
+                "healthcare": "Gesundheitswesen",
+                "education": "Bildung",
+                "energy": "Energie",
+                "transportation": "Transport",
+                "agriculture": "Landwirtschaft",
+                "construction": "Bauwesen",
+                "consulting": "Beratung",
+                "other": "Andere"
+            },
+            "countries": {
+                "spain": "Spanien",
+                "france": "Frankreich",
+                "germany": "Deutschland",
+                "italy": "Italien",
+                "portugal": "Portugal",
+                "netherlands": "Niederlande",
+                "belgium": "Belgien",
+                "austria": "Österreich",
+                "poland": "Polen",
+                "colombia": "Kolumbien",
+                "costa_rica": "Costa Rica",
+                "panama": "Panama",
+                "mexico": "Mexiko",
+                "other": "Andere"
+            },
+            "sustainability_maturity": {
+                "beginner": "Anfänger - Beginn der Nachhaltigkeitsreise",
+                "developing": "Entwickelnd - Implementierung grundlegender Praktiken",
+                "intermediate": "Fortgeschritten - Etablierte Praktiken",
+                "advanced": "Erweitert - Sektorführer",
+                "leader": "Führer - Vorbild"
+            },
+            "revenue_range": {
+                "under_100k": "Weniger als 100.000 €",
+                "100k_500k": "100.000 € - 500.000 €",
+                "500k_1m": "500.000 € - 1.000.000 €",
+                "1m_5m": "1.000.000 € - 5.000.000 €",
+                "5m_10m": "5.000.000 € - 10.000.000 €",
+                "10m_50m": "10.000.000 € - 50.000.000 €",
+                "over_50m": "Mehr als 50.000.000 €"
+            },
+            "funding_stage": {
+                "bootstrap": "Eigenfinanziert",
+                "seed": "Seed",
+                "series-a": "Series A",
+                "series-b": "Series B",
+                "series-c": "Series C+",
+                "ipo": "Börsennotiert",
+                "acquired": "Übernommen"
+            },
+            "investment_amount": {
+                "under_100k": "Weniger als 100.000 €",
+                "100k_500k": "100.000 € - 500.000 €",
+                "500k_1m": "500.000 € - 1.000.000 €",
+                "1m_5m": "1.000.000 € - 5.000.000 €",
+                "5m_10m": "5.000.000 € - 10.000.000 €",
+                "over_10m": "Mehr als 10.000.000 €",
+                "not_seeking": "Suche keine Investition"
+            },
+            "budget_ranges": {
+                "under_5000": "Weniger als 5.000 € pro Jahr",
+                "5000_20000": "Zwischen 5.000 € und 20.000 € pro Jahr",
+                "20000_50000": "Zwischen 20.000 € und 50.000 € pro Jahr",
+                "50000_100000": "Zwischen 50.000 € und 100.000 € pro Jahr",
+                "over_100000": "Mehr als 100.000 € pro Jahr"
+            }
+        },
+        "actions": {
+            "save": "Profil speichern",
+            "saving": "Speicherung läuft...",
+            "saved": "Profil erfolgreich gespeichert!",
+            "create": "Profil erstellen",
+            "update": "Profil aktualisieren",
+            "error": "Fehler beim Speichern des Profils"
+        }
+    },
+    "reports": {
+        "title": "Nachhaltigkeitsberichte",
+        "generate": {
+            "title": "Bericht generieren",
+            "button": "Bericht generieren",
+            "generating": "Wird generiert...",
+            "download": "Bericht herunterladen",
+            "downloading": "Wird heruntergeladen..."
+        },
+        "stats": {
+            "total_reports": "Gesamte Berichte",
+            "in_s3": "In AWS S3",
+            "average_score": "Durchschnittsbewertung",
+            "green_expenses_total": "Gesamte grüne Ausgaben"
+        },
+        "page": {
+            "title": "Nachhaltigkeitsberichte",
+            "subtitle": "Detaillierte Analyse der Umweltleistung und Nachhaltigkeitsmetriken Ihres Unternehmens.",
+            "generate_new_report": "Neuen Bericht generieren",
+            "generating": "Wird generiert...",
+            "back_to_dashboard": "← Dashboard",
+            "reports_history": "Berichtsverlauf",
+            "reports_history_subtitle": "Alle Ihre generierten Nachhaltigkeitsberichte",
+            "loading_reports": "Berichte werden geladen...",
+            "no_reports_yet": "Noch keine Berichte",
+            "generate_first_report": "Generieren Sie Ihren ersten Nachhaltigkeitsbericht, um zu beginnen",
+            "generate_first_report_button": "Ersten Bericht generieren",
+            "table_headers": {
+                "report": "Bericht",
+                "score": "Bewertung",
+                "green_expenses": "Grüne Ausgaben",
+                "storage": "Speicher",
+                "date": "Datum",
+                "actions": "Aktionen"
+            },
+            "score_badges": {
+                "high": "Hoch",
+                "medium": "Mittel",
+                "low": "Niedrig"
+            },
+            "storage_badges": {
+                "aws_s3": "AWS S3",
+                "local": "Lokal"
+            },
+            "actions": {
+                "download": "📥 Herunterladen",
+                "delete": "🗑️ Löschen"
+            },
+            "delete_confirmation": "Sind Sie sicher, dass Sie den Bericht löschen möchten",
+            "toasts": {
+                "reports_loaded": "Berichte erfolgreich geladen",
+                "load_error": "Fehler beim Laden der Berichte",
+                "report_generated": "Bericht erfolgreich generiert und heruntergeladen",
+                "generate_error": "Fehler beim Generieren des Berichts",
+                "report_downloaded_s3": "Bericht von S3 heruntergeladen",
+                "report_downloaded": "Bericht erfolgreich heruntergeladen",
+                "download_error": "Fehler beim Herunterladen des Berichts",
+                "report_deleted": "Bericht erfolgreich gelöscht",
+                "delete_error": "Fehler beim Löschen des Berichts"
+            }
+        }
+    }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useSession } from "next-auth/react";
 import SearchBar from "@cosmo/web/components/investors/SearchBar";
@@ -18,6 +18,7 @@ import {
   Building2,
   Leaf,
 } from "lucide-react";
+import { useTranslation } from "../../hooks/useTranslation";
 
 // Datos de ejemplo de empresas
 const companies = [
@@ -106,16 +107,23 @@ const container = {
 
 export default function InvestorsPage() {
   const { data: session } = useSession();
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("all");
   const [selectedSector, setSelectedSector] = useState("all");
   const [selectedMinScore, setSelectedMinScore] = useState("all");
   const [selectedFundingStage, setSelectedFundingStage] = useState("all");
   const [selectedRevenueRange, setSelectedRevenueRange] = useState("all");
+  const [isClient, setIsClient] = useState(false);
 
-  const userType = session?.user?.registrationType;
-  const organizationName = session?.user?.organizationName;
-  const userName = session?.user?.firstName;
+  // Check if we're on the client side
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const userType = session?.user?.registrationType || "default";
+  const organizationName = session?.user?.organizationName || "Organización";
+  const userName = session?.user?.firstName || "Usuario";
 
   // Filtrar compañías basado en búsqueda y filtros
   const filteredCompanies = useMemo(() => {
@@ -133,28 +141,29 @@ export default function InvestorsPage() {
 
   // Función para obtener el mensaje de bienvenida según el tipo de usuario
   const getWelcomeMessage = () => {
+    const defaultName = userName || "Usuario";
+    const defaultOrg = organizationName || "Organización";
+    
     switch (userType) {
       case "bank":
         return {
-          title: `Bienvenido, ${userName}`,
-          subtitle: `${organizationName} - Dashboard Bancario`,
-          description:
-            "Explora oportunidades de financiación verde y productos estructurados sostenibles para tu cartera bancaria.",
+          title: t("investors.welcome.bank.title", { name: defaultName }),
+          subtitle: t("investors.welcome.bank.subtitle", { organization: defaultOrg }),
+          description: t("investors.welcome.bank.description"),
           icon: <Building2 className="w-8 h-8 text-accent-blue" />,
         };
       case "investment":
         return {
-          title: `Bienvenido, ${userName}`,
-          subtitle: `${organizationName} - Portfolio de Inversión`,
-          description:
-            "Descubre empresas alineadas con los objetivos ESG para construir un portfolio de inversión sostenible.",
+          title: t("investors.welcome.investment.title", { name: defaultName }),
+          subtitle: t("investors.welcome.investment.subtitle", { organization: defaultOrg }),
+          description: t("investors.welcome.investment.description"),
           icon: <TrendingUp className="w-8 h-8 text-primary-green" />,
         };
       default:
         return {
-          title: "Portfolio de Inversión",
-          subtitle: "Dashboard de Sostenibilidad",
-          description: "Explora oportunidades de inversión sostenible",
+          title: t("investors.welcome.default.title"),
+          subtitle: t("investors.welcome.default.subtitle"),
+          description: t("investors.welcome.default.description"),
           icon: <Leaf className="w-4 h-4" />,
         };
     }
@@ -166,19 +175,19 @@ export default function InvestorsPage() {
   const getMetrics = () => {
     const baseMetrics = [
       {
-        label: "Compañías Analizadas",
-        value: "500+",
-        description: "Empresas evaluadas",
+        label: t("investors.metrics.companies_analyzed.label"),
+        value: t("investors.metrics.companies_analyzed.value"),
+        description: t("investors.metrics.companies_analyzed.description"),
       },
       {
-        label: "Actividades Sostenibles",
-        value: "150+",
-        description: "Según taxonomía EU",
+        label: t("investors.metrics.sustainable_activities.label"),
+        value: t("investors.metrics.sustainable_activities.value"),
+        description: t("investors.metrics.sustainable_activities.description"),
       },
       {
-        label: "Países Cubiertos",
-        value: "30+",
-        description: "Mercados europeos",
+        label: t("investors.metrics.countries_covered.label"),
+        value: t("investors.metrics.countries_covered.value"),
+        description: t("investors.metrics.countries_covered.description"),
       },
     ];
 
@@ -186,28 +195,28 @@ export default function InvestorsPage() {
       return [
         ...baseMetrics,
         {
-          label: "Productos Verdes",
-          value: "25+",
-          description: "Instrumentos financieros",
+          label: t("investors.metrics.green_products.label"),
+          value: t("investors.metrics.green_products.value"),
+          description: t("investors.metrics.green_products.description"),
         },
         {
-          label: "Volumen Verde",
-          value: "€2.5B+",
-          description: "Financiación total",
+          label: t("investors.metrics.green_volume.label"),
+          value: t("investors.metrics.green_volume.value"),
+          description: t("investors.metrics.green_volume.description"),
         },
       ];
     } else if (userType === "investment") {
       return [
         ...baseMetrics,
         {
-          label: "ROI Promedio ESG",
-          value: "12.5%",
-          description: "Retorno anual",
+          label: t("investors.companies.roi_esg.label"),
+          value: t("investors.companies.roi_esg.value"),
+          description: t("investors.companies.roi_esg.description"),
         },
         {
-          label: "Fondos Disponibles",
-          value: "45+",
-          description: "Opciones de inversión",
+          label: t("investors.companies.available_funds.label"),
+          value: t("investors.companies.available_funds.value"),
+          description: t("investors.companies.available_funds.description"),
         },
       ];
     }
@@ -242,13 +251,13 @@ export default function InvestorsPage() {
         {userType === "bank" && (
           <div className="mt-6 p-4 bg-accent-blue-glow rounded-lg border border-accent-blue/30 backdrop-blur-sm">
             <h3 className="text-lg font-semibold text-accent-blue mb-2">
-              Herramientas Bancarias Especializadas
+              {t("investors.tools.bank.specialized_tools")}
             </h3>
             <ul className="text-gray-300 text-sm space-y-1">
-              <li>• Evaluación de riesgo crediticio ESG</li>
-              <li>• Productos de financiación verde</li>
-              <li>• Cumplimiento regulatorio EU Taxonomy</li>
-              <li>• Bonos verdes y préstamos sostenibles</li>
+              <li>• {t("investors.tools.bank.credit_risk")}</li>
+              <li>• {t("investors.tools.bank.green_products")}</li>
+              <li>• {t("investors.tools.bank.eu_compliance")}</li>
+              <li>• {t("investors.tools.bank.green_bonds")}</li>
             </ul>
           </div>
         )}
@@ -256,13 +265,13 @@ export default function InvestorsPage() {
         {userType === "investment" && (
           <div className="mt-6 p-4 bg-primary-green-glow rounded-lg border border-primary-green/30 backdrop-blur-sm">
             <h3 className="text-lg font-semibold text-primary-green mb-2">
-              Herramientas de Inversión ESG
+              {t("investors.tools.investment.esg_tools")}
             </h3>
             <ul className="text-gray-300 text-sm space-y-1">
-              <li>• Análisis de impacto ambiental</li>
-              <li>• Métricas de sostenibilidad en tiempo real</li>
-              <li>• Portfolio de transición energética</li>
-              <li>• Reportes de impacto para inversores</li>
+              <li>• {t("investors.tools.investment.environmental_impact")}</li>
+              <li>• {t("investors.tools.investment.sustainability_metrics")}</li>
+              <li>• {t("investors.tools.investment.portfolio_transition")}</li>
+              <li>• {t("investors.tools.investment.impact_reports")}</li>
             </ul>
           </div>
         )}
@@ -285,7 +294,7 @@ export default function InvestorsPage() {
         />
       </div>
 
-      {/* Lista de empresas reales */}
+      {/* Lista de empresas */}
       <motion.div
         variants={container}
         initial="hidden"
@@ -294,31 +303,41 @@ export default function InvestorsPage() {
       >
         <div className="mb-6">
           <h3 className="text-xl font-bold text-primary-green mb-2">
-            Empresas Sostenibles Disponibles
+            {t("investors.companies.title")}
           </h3>
           <p className="text-gray-400">
-            Empresas que han compartido su perfil de sostenibilidad con
-            inversionistas
+            {t("investors.companies.description")}
           </p>
         </div>
-        <CompanyProfilesGrid
-          filters={{
-            search: searchTerm,
-            country: selectedCountry !== "all" ? selectedCountry : undefined,
-            industry: selectedSector !== "all" ? selectedSector : undefined,
-            sustainabilityScoreMin:
-              selectedMinScore !== "all"
-                ? parseInt(selectedMinScore)
-                : undefined,
-            fundingStage:
-              selectedFundingStage !== "all" ? selectedFundingStage : undefined,
-            revenueRange:
-              selectedRevenueRange !== "all" ? selectedRevenueRange : undefined,
-            limit: 20,
-            sortBy: "sustainability_score",
-            sortOrder: "DESC",
-          }}
-        />
+        
+        {/* Render CompanyProfilesGrid only on client side */}
+        {isClient ? (
+          <CompanyProfilesGrid
+            filters={{
+              search: searchTerm,
+              country: selectedCountry !== "all" ? selectedCountry : undefined,
+              industry: selectedSector !== "all" ? selectedSector : undefined,
+              sustainabilityScoreMin:
+                selectedMinScore !== "all"
+                  ? parseInt(selectedMinScore)
+                  : undefined,
+              fundingStage:
+                selectedFundingStage !== "all" ? selectedFundingStage : undefined,
+              revenueRange:
+                selectedRevenueRange !== "all" ? selectedRevenueRange : undefined,
+              limit: 20,
+              sortBy: "sustainability_score",
+              sortOrder: "DESC",
+            }}
+          />
+        ) : (
+          /* Show mock data during build */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCompanies.map((company, index) => (
+              <CompanyCard key={company.id} company={company} ranking={index + 1} />
+            ))}
+          </div>
+        )}
       </motion.div>
 
       {/* Sección de estadísticas personalizada */}
@@ -357,8 +376,8 @@ export default function InvestorsPage() {
       >
         <h3 className="text-xl font-bold text-primary-green mb-4">
           {userType === "bank"
-            ? "Herramientas Bancarias"
-            : "Herramientas de Inversión"}
+            ? t("investors.tools.bank.title")
+            : t("investors.tools.investment.title")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {userType === "bank" ? (
@@ -367,25 +386,25 @@ export default function InvestorsPage() {
                 <div className="flex justify-center mb-2">
                   <DollarSign className="w-6 h-6" />
                 </div>
-                <div className="font-medium">Préstamos Verdes</div>
+                <div className="font-medium">{t("investors.quick_actions.green_loans")}</div>
               </button>
               <button className="bg-primary-green-glow hover:bg-primary-green/30 border border-primary-green/30 text-primary-green p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-primary-green-glow">
                 <div className="flex justify-center mb-2">
                   <BarChart3 className="w-6 h-6" />
                 </div>
-                <div className="font-medium">Risk Assessment</div>
+                <div className="font-medium">{t("investors.quick_actions.risk_assessment")}</div>
               </button>
               <button className="bg-warning-yellow/20 hover:bg-warning-yellow/30 border border-warning-yellow/30 text-warning-yellow p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-warning-yellow/50">
                 <div className="flex justify-center mb-2">
                   <Building className="w-6 h-6" />
                 </div>
-                <div className="font-medium">Bonos Sostenibles</div>
+                <div className="font-medium">{t("investors.quick_actions.sustainable_bonds")}</div>
               </button>
               <button className="bg-accent-blue-glow hover:bg-accent-blue/30 border border-accent-blue/30 text-accent-blue-light p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-accent-blue-glow">
                 <div className="flex justify-center mb-2">
                   <ClipboardList className="w-6 h-6" />
                 </div>
-                <div className="font-medium">Compliance EU</div>
+                <div className="font-medium">{t("investors.quick_actions.compliance_eu")}</div>
               </button>
             </>
           ) : (
@@ -394,25 +413,25 @@ export default function InvestorsPage() {
                 <div className="flex justify-center mb-2">
                   <TrendingUp className="w-6 h-6" />
                 </div>
-                <div className="font-medium">Portfolio Builder</div>
+                <div className="font-medium">{t("investors.quick_actions.portfolio_builder")}</div>
               </button>
               <button className="bg-accent-blue-glow hover:bg-accent-blue/30 border border-accent-blue/30 text-accent-blue p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-accent-blue-glow">
                 <div className="flex justify-center mb-2">
                   <Globe className="w-6 h-6" />
                 </div>
-                <div className="font-medium">Impact Analysis</div>
+                <div className="font-medium">{t("investors.quick_actions.impact_analysis")}</div>
               </button>
               <button className="bg-warning-yellow/20 hover:bg-warning-yellow/30 border border-warning-yellow/30 text-warning-yellow p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-warning-yellow/50">
                 <div className="flex justify-center mb-2">
                   <Zap className="w-6 h-6" />
                 </div>
-                <div className="font-medium">ESG Screening</div>
+                <div className="font-medium">{t("investors.quick_actions.esg_screening")}</div>
               </button>
               <button className="bg-accent-blue-glow hover:bg-accent-blue/30 border border-accent-blue/30 text-accent-blue-light p-4 rounded-lg transition-all duration-200 backdrop-blur-sm hover:scale-105 hover:shadow-lg hover:shadow-accent-blue-glow">
                 <div className="flex justify-center mb-2">
                   <BarChart3 className="w-6 h-6" />
                 </div>
-                <div className="font-medium">Risk Monitor</div>
+                <div className="font-medium">{t("investors.quick_actions.risk_monitor")}</div>
               </button>
             </>
           )}

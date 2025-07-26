@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import {
@@ -10,7 +10,7 @@ import {
 } from "@cosmo/database";
 
 @Injectable()
-export class GhgEmissionFactorsService implements OnModuleInit {
+export class GhgEmissionFactorsService {
   private readonly logger = new Logger(GhgEmissionFactorsService.name);
 
   constructor(
@@ -18,12 +18,19 @@ export class GhgEmissionFactorsService implements OnModuleInit {
     private readonly emissionFactorRepository: Repository<GhgEmissionFactor>,
   ) {}
 
-  async onModuleInit() {
-    // Initialize default emission factors if the database is empty
-    const count = await this.emissionFactorRepository.count();
-    if (count === 0) {
-      this.logger.log("Initializing default emission factors...");
-      await this.initializeDefaultEmissionFactors();
+  /**
+   * Initialize default emission factors if needed
+   * This method should be called manually when needed
+   */
+  async initializeIfNeeded() {
+    try {
+      const count = await this.emissionFactorRepository.count();
+      if (count === 0) {
+        this.logger.log("Initializing default emission factors...");
+        await this.initializeDefaultEmissionFactors();
+      }
+    } catch (error: any) {
+      this.logger.error(`Error initializing emission factors: ${error.message}`);
     }
   }
 

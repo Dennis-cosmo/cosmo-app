@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { useTranslation } from "../../hooks/useTranslation";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
 import { CSVExpense } from "../../lib/csv/types";
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
@@ -22,6 +23,7 @@ type UnifiedExpense = QuickBooksExpense | CSVExpense;
 
 export default function ExpensesPage() {
   const { data: session, status } = useSession();
+  const { t } = useTranslation();
 
   const [expenses, setExpenses] = useState<UnifiedExpense[]>([]);
   const [dataSource, setDataSource] = useState<"quickbooks" | "csv" | null>(
@@ -110,7 +112,7 @@ export default function ExpensesPage() {
       if (toastShownRef.current !== analysisId) {
         addToast(
           "success",
-          `¡Análisis completado! ✨ Score de sostenibilidad: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. Revisa los resultados y guarda el análisis.`
+          `${t("expenses.page.toasts.analysis_complete")} ✨ ${t("expenses.page.toasts.sustainability_score")}: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. ${t("expenses.page.toasts.check_results")}`
         );
 
         // Marcar este análisis como mostrado
@@ -201,7 +203,7 @@ export default function ExpensesPage() {
     );
     addToast(
       "success",
-      `Datos CSV cargados exitosamente: ${normalizedData.length} gastos por un total de €${totalAmount.toFixed(2)} listos para analizar`
+      `${t("expenses.page.toasts.csv_loaded")}: ${normalizedData.length} ${t("expenses.page.toasts.expenses_ready")} por un total de €${totalAmount.toFixed(2)}`
     );
   };
 
@@ -211,37 +213,24 @@ export default function ExpensesPage() {
       console.error("❌ No hay gastos para analizar");
       addToast(
         "error",
-        "No hay datos. Primero debes cargar gastos para analizar"
-      );
-      return;
-    }
-
-    if (!profile?.euTaxonomyActivities?.length) {
-      console.error("❌ No hay actividades económicas configuradas");
-      addToast(
-        "error",
-        "Configuración requerida: Necesitas configurar tus actividades económicas primero"
+        t("expenses.page.toasts.no_data")
       );
       return;
     }
 
     console.log("🚀 Iniciando análisis por actividades...", {
       expensesCount: expenses.length,
-      activitiesCount: profile.euTaxonomyActivities.length,
-      expensesSample: expenses.slice(0, 3),
-      activities: profile.euTaxonomyActivities.map((a) => a.name),
       totalAmount: expenses.reduce((sum, exp) => sum + exp.amount, 0),
     });
 
     // Mostrar toast de inicio de análisis
     addToast(
       "info",
-      `Iniciando análisis de sostenibilidad: Analizando ${expenses.length} gastos con ${profile.euTaxonomyActivities.length} actividades económicas según la taxonomía de la UE...`
+      `${t("expenses.page.toasts.analysis_started")}: ${t("expenses.page.toasts.analyzing_expenses")}`
     );
 
     const userContext = {
-      organizationName: profile.organizationName || "Mi Empresa",
-      euTaxonomyActivities: profile.euTaxonomyActivities,
+      organizationName: profile?.organizationName || "Mi Empresa",
     };
 
     try {
@@ -254,7 +243,7 @@ export default function ExpensesPage() {
     } catch (error: any) {
       addToast(
         "error",
-        `Error en el análisis: ${error.message || "No se pudo completar el análisis de sostenibilidad"}`
+        `${t("expenses.page.toasts.analysis_error")}: ${error.message || t("expenses.page.toasts.could_not_complete")}`
       );
     }
   };
@@ -274,7 +263,7 @@ export default function ExpensesPage() {
         // Mostrar toast de éxito
         addToast(
           "success",
-          `¡Análisis guardado exitosamente! El análisis de sostenibilidad con score de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`
+          `${t("expenses.page.toasts.analysis_saved")} ${t("expenses.page.toasts.sustainability_score")} de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`
         );
 
         // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
@@ -284,20 +273,20 @@ export default function ExpensesPage() {
         setTimeout(() => {
           addToast(
             "info",
-            "Perfil actualizado: Tu score de sostenibilidad se ha sincronizado con tu perfil de empresa y estará visible para inversionistas."
+            t("expenses.page.toasts.profile_updated")
           );
         }, 1500);
       } else {
         addToast(
           "error",
-          "Error al guardar: No se pudo guardar el análisis. Inténtalo de nuevo."
+          t("expenses.page.toasts.save_error")
         );
       }
     } catch (error: any) {
       console.error("Error saving analysis:", error);
       addToast(
         "error",
-        `Error al guardar análisis: ${error.message || "Ocurrió un error inesperado. Inténtalo de nuevo."}`
+        `${t("expenses.page.toasts.analysis_error")}: ${error.message || t("expenses.page.toasts.save_error")}`
       );
     }
   };
@@ -322,7 +311,7 @@ export default function ExpensesPage() {
 
     addToast(
       "info",
-      "Datos limpiados 🧹: Todos los gastos han sido eliminados. Puedes cargar nuevos datos."
+      `${t("expenses.page.toasts.data_cleared")} 🧹: ${t("expenses.page.toasts.all_expenses_removed")}`
     );
   };
 
@@ -339,19 +328,19 @@ export default function ExpensesPage() {
   // Estadísticas de gastos
   const expenseStats = [
     {
-      label: "Total",
+      label: t("expenses.page.stats.total"),
       value: `${expenses[0]?.currency || "EUR"} ${totalAmount.toFixed(2)}`,
     },
-    { label: "Categorías", value: categoriesCount.toString() },
-    { label: "Elementos", value: expenses.length.toString() },
+    { label: t("expenses.page.stats.categories"), value: categoriesCount.toString() },
+    { label: t("expenses.page.stats.items"), value: expenses.length.toString() },
     {
-      label: "Fuente",
+      label: t("expenses.page.stats.source"),
       value:
         dataSource === "quickbooks"
           ? "QuickBooks"
           : dataSource === "csv"
             ? "CSV"
-            : "Ninguna",
+            : t("expenses.page.stats.none"),
     },
   ];
 
@@ -361,9 +350,9 @@ export default function ExpensesPage() {
         {/* Encabezado de la página */}
         <div className="mb-8 sm:flex sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">Gestión de Gastos</h1>
+            <h1 className="text-2xl font-bold text-white">{t("expenses.page.title")}</h1>
             <p className="mt-1 text-sm text-gray-400">
-              Monitorea, clasifica y analiza todos tus gastos empresariales.
+              {t("expenses.page.subtitle")}
             </p>
           </div>
           <div className="mt-4 sm:mt-0 flex space-x-3">
@@ -376,7 +365,7 @@ export default function ExpensesPage() {
                 {isAnalyzing ? (
                   <>
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black mr-2"></div>
-                    Analizando...
+                    {t("expenses.page.analyzing")}
                   </>
                 ) : (
                   <>
@@ -392,7 +381,7 @@ export default function ExpensesPage() {
                         clipRule="evenodd"
                       />
                     </svg>
-                    Analizar por Actividades
+                    {t("expenses.page.analyze_by_activities")}
                   </>
                 )}
               </button>
@@ -413,7 +402,7 @@ export default function ExpensesPage() {
                   clipRule="evenodd"
                 />
               </svg>
-              Sincronizar QuickBooks
+              {t("expenses.page.sync_quickbooks")}
             </Link>
           </div>
         </div>
@@ -437,15 +426,15 @@ export default function ExpensesPage() {
                       />
                     </svg>
                     <span className="text-primary-green font-medium">
-                      Mostrando datos cargados desde CSV ({expenses.length}{" "}
-                      gastos)
+                      {t("expenses.page.showing_csv_data")} ({expenses.length}{" "}
+                      {t("expenses.page.expenses_count")})
                     </span>
                   </div>
                   <button
                     onClick={clearData}
                     className="text-error-red hover:text-error-red-light text-sm transition-colors duration-200"
                   >
-                    Limpiar
+                    {t("expenses.page.clear")}
                   </button>
                 </div>
               </div>
@@ -498,7 +487,7 @@ export default function ExpensesPage() {
                   />
                 </svg>
               )}
-              {isLoading ? "Cargando..." : "Recargar QuickBooks"}
+              {isLoading ? t("expenses.page.loading") : t("expenses.page.reload_quickbooks")}
             </button>
           )}
 
@@ -507,7 +496,7 @@ export default function ExpensesPage() {
               onClick={clearData}
               className="px-4 py-2 border border-error-red/30 text-error-red hover:bg-error-red/10 rounded-md transition-colors duration-200 backdrop-blur-sm"
             >
-              Limpiar Datos
+              {t("expenses.page.clear_data")}
             </button>
           )}
         </div>
@@ -546,14 +535,14 @@ export default function ExpensesPage() {
         {analysisError && (
           <div className="mb-8 bg-error-red/10 border border-error-red/30 rounded-lg p-4 backdrop-blur-sm">
             <h3 className="text-lg font-medium text-error-red mb-2">
-              Error en el análisis
+              {t("expenses.page.analysis_error")}
             </h3>
             <p className="text-error-red-light">{analysisError}</p>
             <button
               onClick={handleNewAnalysisByActivities}
               className="mt-3 px-4 py-2 bg-error-red/20 text-error-red rounded-md hover:bg-error-red/30 text-sm transition-colors duration-200 backdrop-blur-sm"
             >
-              Reintentar
+              {t("expenses.page.retry")}
             </button>
           </div>
         )}
@@ -572,7 +561,7 @@ export default function ExpensesPage() {
         {analysisResult && savedAnalyses.length > 0 && (
           <div className="mb-8">
             <h2 className="text-xl font-bold text-white mb-4">
-              Análisis Guardados
+              {t("expenses.page.saved_analyses")}
             </h2>
             <SavedAnalysesList
               analyses={savedAnalyses}
@@ -588,17 +577,16 @@ export default function ExpensesPage() {
           !profileLoading && (
             <div className="mb-8 bg-warning-yellow/10 border border-warning-yellow/30 rounded-lg p-4 backdrop-blur-sm">
               <h3 className="text-lg font-medium text-warning-yellow mb-2">
-                Configuración requerida
+                {t("expenses.page.configuration_required")}
               </h3>
               <p className="text-warning-yellow-light mb-3">
-                Para realizar análisis de sostenibilidad, necesitas configurar
-                tus actividades económicas primero.
+                {t("expenses.page.configure_activities_first")}
               </p>
               <Link
                 href="/dashboard"
                 className="inline-flex items-center px-4 py-2 bg-warning-yellow/20 text-warning-yellow rounded-md hover:bg-warning-yellow/30 text-sm transition-colors duration-200 backdrop-blur-sm"
               >
-                Configurar Actividades
+                {t("expenses.page.configure_activities")}
               </Link>
             </div>
           )}
@@ -627,11 +615,10 @@ export default function ExpensesPage() {
               </svg>
             </div>
             <h3 className="text-lg font-medium text-white mb-2">
-              No hay gastos cargados
+              {t("expenses.page.no_expenses_loaded")}
             </h3>
             <p className="text-gray-400 mb-6">
-              Sube un archivo CSV o sincroniza con QuickBooks para ver tus
-              gastos.
+              {t("expenses.page.upload_csv_or_sync")}
             </p>
             <div className="flex justify-center gap-4">
               <CSVUploadButton onDataLoaded={handleCSVDataLoaded} />
@@ -639,7 +626,7 @@ export default function ExpensesPage() {
                 onClick={loadQuickBooksData}
                 className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
               >
-                Cargar desde QuickBooks
+                {t("expenses.page.load_from_quickbooks")}
               </button>
             </div>
           </div>

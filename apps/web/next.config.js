@@ -21,7 +21,7 @@ const nextConfig = {
 
   // Internacionalización
   i18n: {
-    locales: ["es", "en"],
+    locales: ["es", "en", "de"],
     defaultLocale: "en",
     localeDetection: false,
   },
@@ -109,10 +109,13 @@ const nextConfig = {
     unoptimized: process.env.NODE_ENV === "development",
   },
 
+  // Configuración de fuentes para evitar timeouts durante build
+  optimizeFonts: true, // Enable font optimization for proper font-manifest.json generation
+
   // Configuración de optimización mejorada
   swcMinify: true, // Usar SWC minifier (más rápido y estable)
   poweredByHeader: false,
-
+  
   // Configuración para evitar errores de SSR en Docker
   experimental: {
     // Mejorar hot reload en desarrollo

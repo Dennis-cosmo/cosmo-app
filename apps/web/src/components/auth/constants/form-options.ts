@@ -51,22 +51,8 @@ export const COMPANY_SIZES = [
   { value: "1000+", key: "1000+" },
 ];
 
-// Industrias
-export const INDUSTRIES = [
-  { value: "", key: "select" },
-  { value: "technology", key: "technology" },
-  { value: "manufacturing", key: "manufacturing" },
-  { value: "retail", key: "retail" },
-  { value: "finance", key: "finance" },
-  { value: "healthcare", key: "healthcare" },
-  { value: "education", key: "education" },
-  { value: "energy", key: "energy" },
-  { value: "transportation", key: "transportation" },
-  { value: "agriculture", key: "agriculture" },
-  { value: "construction", key: "construction" },
-  { value: "consulting", key: "consulting" },
-  { value: "other", key: "other" },
-];
+// Industrias - REMOVIDO: Ahora se usa taxonomía multi-país
+// export const INDUSTRIES = [...];
 
 // Productos estructurados
 export const STRUCTURED_PRODUCTS = [

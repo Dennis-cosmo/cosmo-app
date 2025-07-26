@@ -13,7 +13,7 @@
     "test": "jest",
     "clean": "rm -rf dist && rm -rf node_modules",
     "taxonomy:populate": "ts-node -r tsconfig-paths/register src/taxonomy/scripts/populate-taxonomy.ts",
-    "taxonomy:sync": "curl -X POST http://localhost:3001/taxonomy/sync",
+    "taxonomy:sync": "curl -X POST http://localhost:4000/taxonomy/sync",
     "test:s3": "ts-node -r tsconfig-paths/register src/scripts/test-s3-connection.ts"
   },
   "dependencies": {

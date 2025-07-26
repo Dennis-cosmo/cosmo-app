@@ -36,8 +36,8 @@ const fallbackSectors: TaxonomySector[] = [
   { id: 5, name: "Suministro de agua, saneamiento, gestión de residuos" },
 ];
 
-// Hook para obtener sectores de taxonomía
-export function useTaxonomySectors() {
+// Hook para obtener sectores de taxonomía por país
+export function useTaxonomySectors(country: string = "EU") {
   const [sectors, setSectors] = useState<TaxonomySector[]>(staticSectors);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,22 +47,26 @@ export function useTaxonomySectors() {
       try {
         // Inicialmente usamos datos estáticos pero intentamos actualizar con datos de API
         setLoading(true);
-        const response = await axios.get("/api/taxonomy/sectors");
+        
+        // Usar endpoint específico por país
+        const endpoint = `/api/taxonomy/countries/${country}/sectors`;
+        
+        const response = await axios.get(endpoint);
         const data = response.data;
 
         if (data && Array.isArray(data) && data.length > 0) {
-          console.log("Sectores obtenidos de API:", data.length);
+          console.log(`Sectores obtenidos de API para ${country}:`, data.length);
           setSectors(data);
         } else {
           console.log(
-            "No se obtuvieron sectores de API, usando datos estáticos"
+            `No se obtuvieron sectores de API para ${country}, usando datos estáticos`
           );
         }
         setError(null);
       } catch (err: any) {
-        console.error("Error al obtener sectores de taxonomía:", err);
+        console.error(`Error al obtener sectores de taxonomía para ${country}:`, err);
         setError(err.message || "Error al cargar sectores");
-        console.log("Usando datos estáticos de sectores debido al error");
+        console.log(`Usando datos estáticos de sectores para ${country} debido al error`);
         // Ya tenemos datos estáticos cargados, así que no hacemos nada más
       } finally {
         setLoading(false);
@@ -70,13 +74,13 @@ export function useTaxonomySectors() {
     };
 
     fetchSectors();
-  }, []);
+  }, [country]); // Depende del país seleccionado
 
   return { sectors, loading, error };
 }
 
 // Hook para obtener todas las actividades y filtrarlas por sectores seleccionados
-export function useAllTaxonomyActivities() {
+export function useAllTaxonomyActivities(country: string = "EU") {
   const [allActivities, setAllActivities] =
     useState<TaxonomyActivity[]>(staticActivities);
   const [loading, setLoading] = useState<boolean>(true);
@@ -87,13 +91,15 @@ export function useAllTaxonomyActivities() {
       try {
         // Inicialmente usamos datos estáticos pero intentamos actualizar con datos de API
         setLoading(true);
-        const response = await axios.get(
-          "/api/taxonomy/activities/matches/all"
-        );
+        
+        // Usar endpoint específico por país
+        const endpoint = `/api/taxonomy/countries/${country}/activities`;
+        
+        const response = await axios.get(endpoint);
         const data = response.data;
 
         if (data && Array.isArray(data) && data.length > 0) {
-          console.log("Actividades obtenidas de API:", data.length);
+          console.log(`Actividades obtenidas de API para ${country}:`, data.length);
 
           // Asegurarse de que cada actividad tenga los campos necesarios
           const processedActivities = data.map((activity: any) => ({
@@ -109,14 +115,14 @@ export function useAllTaxonomyActivities() {
           setAllActivities(processedActivities);
         } else {
           console.log(
-            "No se obtuvieron actividades de API, usando datos estáticos"
+            `No se obtuvieron actividades de API para ${country}, usando datos estáticos`
           );
         }
         setError(null);
       } catch (err: any) {
-        console.error("Error al obtener actividades:", err);
+        console.error(`Error al obtener actividades para ${country}:`, err);
         setError(err.message || "Error al cargar actividades");
-        console.log("Usando datos estáticos de actividades debido al error");
+        console.log(`Usando datos estáticos de actividades para ${country} debido al error`);
         // Ya tenemos datos estáticos cargados, así que no hacemos nada más
       } finally {
         setLoading(false);
@@ -124,7 +130,7 @@ export function useAllTaxonomyActivities() {
     };
 
     fetchAllActivities();
-  }, []);
+  }, [country]); // Depende del país seleccionado
 
   // Función para filtrar actividades por sectores seleccionados
   const getActivitiesBySectors = useCallback(
@@ -150,7 +156,7 @@ export function useAllTaxonomyActivities() {
 }
 
 // Hook para buscar actividades por texto
-export function useSearchTaxonomyActivities() {
+export function useSearchTaxonomyActivities(country: string = "EU") {
   const [searchResults, setSearchResults] = useState<TaxonomyActivity[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -166,24 +172,25 @@ export function useSearchTaxonomyActivities() {
 
       // Intentar obtener resultados de la API
       try {
-        const response = await axios.get(
-          `/api/taxonomy/activities/search?query=${encodeURIComponent(query)}`
-        );
+        // Usar endpoint específico por país
+        const endpoint = `/api/taxonomy/countries/${country}/activities/search?query=${encodeURIComponent(query)}`;
+        
+        const response = await axios.get(endpoint);
         const data = response.data;
 
         if (data && Array.isArray(data) && data.length > 0) {
-          console.log("Resultados de búsqueda de API:", data.length);
+          console.log(`Resultados de búsqueda de API para ${country}:`, data.length);
           setSearchResults(data);
           setLoading(false);
           return;
         } else {
           console.log(
-            "No se encontraron resultados en la API, buscando en datos estáticos"
+            `No se encontraron resultados en la API para ${country}, buscando en datos estáticos`
           );
         }
       } catch (apiError) {
         console.error(
-          "Error de API en búsqueda, usando datos estáticos:",
+          `Error de API en búsqueda para ${country}, usando datos estáticos:`,
           apiError
         );
       }
@@ -191,12 +198,12 @@ export function useSearchTaxonomyActivities() {
       // Si la API falla o no devuelve datos, usar la búsqueda estática
       const results = searchStaticActivities(query);
       console.log(
-        `Búsqueda estática para "${query}": ${results.length} resultados`
+        `Búsqueda estática para "${query}" en ${country}: ${results.length} resultados`
       );
       setSearchResults(results);
       setError(null);
     } catch (err: any) {
-      console.error(`Error al buscar actividades: ${err.message}`);
+      console.error(`Error al buscar actividades para ${country}: ${err.message}`);
       setError(err.message || "Error al buscar actividades");
 
       // Último recurso: búsqueda en datos estáticos
@@ -205,9 +212,63 @@ export function useSearchTaxonomyActivities() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [country]); // Depende del país seleccionado
 
   return { searchActivities, searchResults, loading, error };
+}
+
+// Hook para obtener países disponibles
+export function useAvailableCountries() {
+  const [countries, setCountries] = useState<Array<{ code: string; name: string; flag: string; description: string }>>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
+        setLoading(true);
+        const response = await axios.get("/api/taxonomy/countries");
+        setCountries(response.data.countries || []);
+        setError(null);
+      } catch (err: any) {
+        console.error("Error al obtener países disponibles:", err);
+        setError(err.message || "Error al cargar países disponibles");
+        // Fallback a países por defecto
+        setCountries([
+          {
+            code: "EU",
+            name: "Unión Europea",
+            flag: "🇪🇺",
+            description: "Taxonomía de la Unión Europea",
+          },
+          {
+            code: "CO",
+            name: "Colombia",
+            flag: "🇨🇴",
+            description: "Taxonomía de Colombia",
+          },
+          {
+            code: "CR",
+            name: "Costa Rica",
+            flag: "🇨🇷",
+            description: "Taxonomía de Costa Rica",
+          },
+          {
+            code: "PA",
+            name: "Panamá",
+            flag: "🇵🇦",
+            description: "Taxonomía de Panamá",
+          },
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
+
+  return { countries, loading, error };
 }
 
 // Hook para obtener información de la API de taxonomía EU

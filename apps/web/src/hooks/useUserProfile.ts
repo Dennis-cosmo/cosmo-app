@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { get } from "../lib/api";
+import { useOrganizationTaxonomies } from "./useOrganizationTaxonomies";
 
 export interface UserProfile {
   id: string;
@@ -52,6 +53,7 @@ export interface UserProfile {
 
 export function useUserProfile() {
   const { data: session, status, update } = useSession();
+  const { getAllActivities, hasTaxonomies } = useOrganizationTaxonomies();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -93,22 +95,51 @@ export function useUserProfile() {
           );
 
           if (userData) {
+            // Obtener taxonomías de organización y enriquecer el perfil
+            const organizationActivities = getAllActivities();
+            
+            // Enriquecer el perfil con las taxonomías de organización
+            const enrichedProfile = {
+              ...userData,
+              // Mantener compatibilidad con campos existentes
+              euTaxonomyActivities: organizationActivities,
+              // Procesar actividades para el dashboard (mantener compatibilidad)
+              taxonomyActivities: organizationActivities.map((activity: any) => ({
+                name: activity.name + (activity.naceCodes?.length ? `: ${activity.naceCodes.join(", ")}` : ""),
+                sectorName: activity.sectorName || "",
+                naceCodes: activity.naceCodes || [],
+                sectorId: activity.sectorId,
+                id: activity.id,
+                opEx: "$0",
+                capEx: "$0",
+                turnover: "$0",
+                criteria: [
+                  {
+                    label: `Taxonomía ${activity.source || 'EU'}`,
+                    color: "bg-eco-green/20 border-eco-green text-eco-green",
+                  },
+                ],
+                minimumSafeguards: ["OECD"],
+                article: "SFDR: Article 8",
+              })),
+            };
+
             // Verificar que las actividades de taxonomía estén presentes
-            if (userData.taxonomyActivities) {
+            if (enrichedProfile.taxonomyActivities && enrichedProfile.taxonomyActivities.length > 0) {
               console.log(
-                `Actividades de taxonomía recibidas: ${userData.taxonomyActivities.length}`
+                `Actividades de taxonomía de organización: ${enrichedProfile.taxonomyActivities.length}`
               );
             } else {
               console.warn(
-                "No se recibieron actividades de taxonomía en el perfil"
+                "No se encontraron taxonomías configuradas para la organización"
               );
             }
 
-            setProfile(userData);
+            setProfile(enrichedProfile);
             setError(null);
             console.log(
               "Perfil de usuario obtenido correctamente:",
-              userData.email
+              enrichedProfile.email
             );
           } else {
             throw new Error("No se pudo obtener el perfil del usuario");

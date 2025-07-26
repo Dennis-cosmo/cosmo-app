@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { useOrganizationTaxonomies } from "./useOrganizationTaxonomies";
 
 // Interfaces para el análisis por actividades
 export interface ActivityAnalysisResult {
@@ -95,6 +96,7 @@ export interface AnalysisJobInfo {
 
 export const useSustainabilityAnalysisByActivities = () => {
   const { data: session } = useSession();
+  const { getAllActivities, hasTaxonomies } = useOrganizationTaxonomies();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] =
     useState<ActivitiesAnalysisResult | null>(null);
@@ -501,6 +503,12 @@ export const useSustainabilityAnalysisByActivities = () => {
       return;
     }
 
+    // Verificar si hay taxonomías configuradas
+    if (!hasTaxonomies()) {
+      setError("No hay taxonomías configuradas para la organización. Configure las taxonomías en su perfil primero.");
+      return;
+    }
+
     setIsAnalyzing(true);
     setError(null);
     setBatchProgress(null);
@@ -509,10 +517,20 @@ export const useSustainabilityAnalysisByActivities = () => {
     const startTime = Date.now(); // Registrar tiempo de inicio
     const FRONTEND_BATCH_THRESHOLD = 30; // Umbral para usar procesamiento por lotes desde frontend
 
+    // Obtener actividades de las taxonomías de organización
+    const organizationActivities = getAllActivities();
+    
+    // Actualizar el contexto del usuario con las actividades de la organización
+    const updatedUserContext = {
+      ...userContext,
+      euTaxonomyActivities: organizationActivities,
+    };
+
     try {
       console.log("🚀 Iniciando análisis por actividades...", {
         expensesCount: expenses.length,
-        activitiesCount: userContext.euTaxonomyActivities?.length || 0,
+        activitiesCount: organizationActivities.length,
+        activitiesFromOrganization: true,
       });
 
       // Determinar si usar procesamiento por lotes desde frontend
@@ -534,7 +552,7 @@ export const useSustainabilityAnalysisByActivities = () => {
         // Procesar por lotes desde frontend
         const result = await processBatchesFromFrontend(
           expenses,
-          userContext,
+          updatedUserContext,
           batchSize
         );
 
@@ -563,7 +581,7 @@ export const useSustainabilityAnalysisByActivities = () => {
           },
           body: JSON.stringify({
             expenses,
-            userContext,
+            userContext: updatedUserContext,
             options: {
               maxTokens: 4000,
               temperature: 0.2,

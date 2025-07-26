@@ -4,43 +4,27 @@ import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { 
-  Search, 
-  Filter, 
-  Check, 
-  X, 
+import {
+  Search,
+  Filter,
+  Check,
   ArrowLeft,
   Building2,
   Globe,
   Target,
   BarChart3,
-  Plus,
-  Minus,
-  Percent,
-  TrendingUp,
-  Leaf,
-  Zap,
-  Shield,
-  Users,
   MapPin,
   Briefcase,
-  Star,
   ArrowRight,
-  Calculator,
-  Eye,
-  EyeOff,
   Sparkles,
   Award,
-  TrendingDown,
   Activity,
   Coins,
   Factory,
-  Lightbulb,
-  Heart,
-  Globe2,
   Scale,
-  Gauge,
-  List
+  List,
+  Users,
+  Leaf,
 } from "lucide-react";
 import { useTranslation } from "../../../hooks/useTranslation";
 import SearchBar from "../../../components/investors/SearchBar";
@@ -61,7 +45,7 @@ const getMainKPIs = (t: any) => [
     icon: Scale,
     color: "text-emerald-400",
     bgColor: "bg-emerald-400/10",
-    borderColor: "border-emerald-400/20"
+    borderColor: "border-emerald-400/20",
   },
   {
     id: "sustainable_turnover",
@@ -70,7 +54,7 @@ const getMainKPIs = (t: any) => [
     icon: Coins,
     color: "text-blue-400",
     bgColor: "bg-blue-400/10",
-    borderColor: "border-blue-400/20"
+    borderColor: "border-blue-400/20",
   },
   {
     id: "sustainable_capex",
@@ -79,7 +63,7 @@ const getMainKPIs = (t: any) => [
     icon: Factory,
     color: "text-purple-400",
     bgColor: "bg-purple-400/10",
-    borderColor: "border-purple-400/20"
+    borderColor: "border-purple-400/20",
   },
   {
     id: "sustainable_opex",
@@ -88,7 +72,7 @@ const getMainKPIs = (t: any) => [
     icon: Activity,
     color: "text-orange-400",
     bgColor: "bg-orange-400/10",
-    borderColor: "border-orange-400/20"
+    borderColor: "border-orange-400/20",
   },
   {
     id: "labor_claims",
@@ -97,7 +81,7 @@ const getMainKPIs = (t: any) => [
     icon: Users,
     color: "text-red-400",
     bgColor: "bg-red-400/10",
-    borderColor: "border-red-400/20"
+    borderColor: "border-red-400/20",
   },
   {
     id: "environmental_claims",
@@ -106,30 +90,38 @@ const getMainKPIs = (t: any) => [
     icon: Leaf,
     color: "text-green-400",
     bgColor: "bg-green-400/10",
-    borderColor: "border-green-400/20"
-  }
+    borderColor: "border-green-400/20",
+  },
 ];
 
 export default function CompanySelectionPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const { t } = useTranslation();
-  
+
   // Estados principales
   const [companies, setCompanies] = useState<CompanyProfile[]>([]);
-  const [filteredCompanies, setFilteredCompanies] = useState<CompanyProfile[]>([]);
-  const [selectedCompanies, setSelectedCompanies] = useState<SelectedCompany[]>([]);
+  const [filteredCompanies, setFilteredCompanies] = useState<CompanyProfile[]>(
+    []
+  );
+  const [selectedCompanies, setSelectedCompanies] = useState<SelectedCompany[]>(
+    []
+  );
   const [loading, setLoading] = useState(true);
   const [showSelectedPanel, setShowSelectedPanel] = useState(false);
-  
+
   // Estados de filtros
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
   const [selectedMinScore, setSelectedMinScore] = useState("all");
-  const [selectedFundingStages, setSelectedFundingStages] = useState<string[]>([]);
-  const [selectedRevenueRanges, setSelectedRevenueRanges] = useState<string[]>([]);
-  
+  const [selectedFundingStages, setSelectedFundingStages] = useState<string[]>(
+    []
+  );
+  const [selectedRevenueRanges, setSelectedRevenueRanges] = useState<string[]>(
+    []
+  );
+
   // Estados de UI
   const [hoveredCompany, setHoveredCompany] = useState<string | null>(null);
   const [showWeightModal, setShowWeightModal] = useState<string | null>(null);
@@ -166,32 +158,35 @@ export default function CompanySelectionPage() {
 
     // Filtro por término de búsqueda
     if (searchTerm) {
-      filtered = filtered.filter(company =>
-        company.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        company.industry?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        company.country?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        company.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (company) =>
+          company.companyName
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          company.industry?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          company.country?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          company.description?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
     // Filtro por países
     if (selectedCountries.length > 0) {
-      filtered = filtered.filter(company => {
+      filtered = filtered.filter((company) => {
         if (!company.country) return false;
-        
+
         // Mapear los valores de los filtros a los valores de los datos
         const countryMapping: { [key: string]: string } = {
-          'germany': 'Germany',
-          'denmark': 'Denmark',
-          'netherlands': 'Netherlands',
-          'spain': 'Spain',
-          'france': 'France',
-          'costa_rica': 'Costa Rica',
-          'colombia': 'Colombia',
-          'panama': 'Panama'
+          germany: "Germany",
+          denmark: "Denmark",
+          netherlands: "Netherlands",
+          spain: "Spain",
+          france: "France",
+          costa_rica: "Costa Rica",
+          colombia: "Colombia",
+          panama: "Panama",
         };
-        
-        return selectedCountries.some(selectedCountry => {
+
+        return selectedCountries.some((selectedCountry) => {
           const mappedCountry = countryMapping[selectedCountry];
           return mappedCountry === company.country;
         });
@@ -200,33 +195,34 @@ export default function CompanySelectionPage() {
 
     // Filtro por sectores
     if (selectedSectors.length > 0) {
-      filtered = filtered.filter(company => 
-        company.industry && selectedSectors.includes(company.industry)
+      filtered = filtered.filter(
+        (company) =>
+          company.industry && selectedSectors.includes(company.industry)
       );
     }
 
     // Filtro por puntuación ESG mínima
     if (selectedMinScore !== "all") {
       const minScore = parseInt(selectedMinScore);
-      filtered = filtered.filter(company => 
-        (company.overallSustainabilityScore || 0) >= minScore
+      filtered = filtered.filter(
+        (company) => (company.overallSustainabilityScore || 0) >= minScore
       );
     }
 
     // Filtro por etapas de financiación
     if (selectedFundingStages.length > 0) {
-      filtered = filtered.filter(company => {
+      filtered = filtered.filter((company) => {
         if (!company.fundingStage) return false;
-        
+
         // Mapear los valores de los filtros a los valores de los datos
         const fundingStageMapping: { [key: string]: string } = {
-          'seed': 'Seed',
-          'series-a': 'Series A',
-          'series-b': 'Series B',
-          'series-c': 'Series C'
+          seed: "Seed",
+          "series-a": "Series A",
+          "series-b": "Series B",
+          "series-c": "Series C",
         };
-        
-        return selectedFundingStages.some(selectedStage => {
+
+        return selectedFundingStages.some((selectedStage) => {
           const mappedStage = fundingStageMapping[selectedStage];
           return mappedStage === company.fundingStage;
         });
@@ -235,9 +231,9 @@ export default function CompanySelectionPage() {
 
     // Filtro por rangos de facturación
     if (selectedRevenueRanges.length > 0) {
-      filtered = filtered.filter(company => {
+      filtered = filtered.filter((company) => {
         const revenue = company.annualRevenue || 0;
-        return selectedRevenueRanges.some(range => {
+        return selectedRevenueRanges.some((range) => {
           switch (range) {
             case "under_100k":
               return revenue < 100000;
@@ -261,7 +257,15 @@ export default function CompanySelectionPage() {
     }
 
     setFilteredCompanies(filtered);
-  }, [companies, searchTerm, selectedCountries, selectedSectors, selectedMinScore, selectedFundingStages, selectedRevenueRanges]);
+  }, [
+    companies,
+    searchTerm,
+    selectedCountries,
+    selectedSectors,
+    selectedMinScore,
+    selectedFundingStages,
+    selectedRevenueRanges,
+  ]);
 
   // Datos mock mejorados para desarrollo con taxonomías EU, CR, CO y PA
   const getMockCompanies = (): CompanyProfile[] => [
@@ -288,7 +292,8 @@ export default function CompanySelectionPage() {
       sustainabilityMaturityLevel: "advanced" as any,
       revenueRange: "1M-10M",
       fundingStage: "Series A",
-      description: "Líder en soluciones de energía renovable y eficiencia energética",
+      description:
+        "Líder en soluciones de energía renovable y eficiencia energética",
       website: "https://ecotech-solutions.de",
       contactEmail: "contact@ecotech-solutions.de",
       contactPerson: "Dr. Anna Schmidt",
@@ -396,7 +401,8 @@ export default function CompanySelectionPage() {
       sustainabilityMaturityLevel: "intermediate" as any,
       revenueRange: "1M-10M",
       fundingStage: "Seed",
-      description: "Movilidad sostenible y transporte eléctrico para ciudades inteligentes",
+      description:
+        "Movilidad sostenible y transporte eléctrico para ciudades inteligentes",
       website: "https://green-transport.fr",
       contactEmail: "info@green-transport.fr",
       contactPerson: "Pierre Dubois",
@@ -673,7 +679,7 @@ export default function CompanySelectionPage() {
       website: "https://colombian-green-finance.co",
       contactEmail: "hello@colombian-green-finance.co",
       contactPerson: "Santiago Pérez",
-    }
+    },
   ];
 
   // Funciones de manejo de empresas seleccionadas
@@ -684,23 +690,23 @@ export default function CompanySelectionPage() {
         weight: 0,
         notes: "",
       };
-      setSelectedCompanies(prev => [...prev, newSelectedCompany]);
+      setSelectedCompanies((prev) => [...prev, newSelectedCompany]);
     }
   };
 
   const removeCompanyFromSelection = (companyId: string) => {
-    setSelectedCompanies(prev => prev.filter(c => c.id !== companyId));
+    setSelectedCompanies((prev) => prev.filter((c) => c.id !== companyId));
   };
 
   const updateCompanyWeight = (companyId: string, weight: number) => {
-    setSelectedCompanies(prev =>
-      prev.map(c => c.id === companyId ? { ...c, weight } : c)
+    setSelectedCompanies((prev) =>
+      prev.map((c) => (c.id === companyId ? { ...c, weight } : c))
     );
   };
 
   const updateCompanyNotes = (companyId: string, notes: string) => {
-    setSelectedCompanies(prev =>
-      prev.map(c => c.id === companyId ? { ...c, notes } : c)
+    setSelectedCompanies((prev) =>
+      prev.map((c) => (c.id === companyId ? { ...c, notes } : c))
     );
   };
 
@@ -711,17 +717,17 @@ export default function CompanySelectionPage() {
   const normalizeWeights = () => {
     const total = calculateTotalWeight();
     if (total > 0) {
-      setSelectedCompanies(prev =>
-        prev.map(company => ({
+      setSelectedCompanies((prev) =>
+        prev.map((company) => ({
           ...company,
-          weight: Math.round((company.weight / total) * 100)
+          weight: Math.round((company.weight / total) * 100),
         }))
       );
     }
   };
 
   const isCompanySelected = (companyId: string) => {
-    return selectedCompanies.some(c => c.id === companyId);
+    return selectedCompanies.some((c) => c.id === companyId);
   };
 
   const getSustainabilityColor = (score: number) => {
@@ -734,12 +740,18 @@ export default function CompanySelectionPage() {
 
   const getSustainabilityLevelColor = (level: string) => {
     switch (level?.toLowerCase()) {
-      case "leader": return "text-emerald-400";
-      case "advanced": return "text-green-400";
-      case "intermediate": return "text-yellow-400";
-      case "developing": return "text-orange-400";
-      case "beginner": return "text-red-400";
-      default: return "text-gray-400";
+      case "leader":
+        return "text-emerald-400";
+      case "advanced":
+        return "text-green-400";
+      case "intermediate":
+        return "text-yellow-400";
+      case "developing":
+        return "text-orange-400";
+      case "beginner":
+        return "text-red-400";
+      default:
+        return "text-gray-400";
     }
   };
 
@@ -756,10 +768,13 @@ export default function CompanySelectionPage() {
     if (selectedCompanies.length > 0) {
       // Normalizar pesos antes de continuar
       normalizeWeights();
-      
+
       // Guardar en localStorage temporalmente
-      localStorage.setItem("selectedCompanies", JSON.stringify(selectedCompanies));
-      
+      localStorage.setItem(
+        "selectedCompanies",
+        JSON.stringify(selectedCompanies)
+      );
+
       // Navegar a la página de configuración
       router.push("/portfolio-builder/configure");
     }
@@ -768,30 +783,43 @@ export default function CompanySelectionPage() {
   // Estadísticas calculadas
   const stats = useMemo(() => {
     if (filteredCompanies.length === 0) return null;
-    
+
     const avgScore = Math.round(
-      filteredCompanies.reduce((sum, c) => sum + (c.overallSustainabilityScore || 0), 0) / filteredCompanies.length
+      filteredCompanies.reduce(
+        (sum, c) => sum + (c.overallSustainabilityScore || 0),
+        0
+      ) / filteredCompanies.length
     );
-    
-    const countries = new Set(filteredCompanies.map(c => c.country).filter(Boolean));
-    const sectors = new Set(filteredCompanies.map(c => c.industry).filter(Boolean));
-    
+
+    const countries = new Set(
+      filteredCompanies.map((c) => c.country).filter(Boolean)
+    );
+    const sectors = new Set(
+      filteredCompanies.map((c) => c.industry).filter(Boolean)
+    );
+
     return {
       totalCompanies: filteredCompanies.length,
       avgScore,
       countries: countries.size,
       sectors: sectors.size,
-      totalInvestment: filteredCompanies.reduce((sum, c) => sum + (c.totalGreenInvestment || 0), 0),
+      totalInvestment: filteredCompanies.reduce(
+        (sum, c) => sum + (c.totalGreenInvestment || 0),
+        0
+      ),
       avgTaxonomyAlignment: Math.round(
-        filteredCompanies.reduce((sum, c) => sum + (c.taxonomyAlignmentPercentage || 0), 0) / filteredCompanies.length
-      )
+        filteredCompanies.reduce(
+          (sum, c) => sum + (c.taxonomyAlignmentPercentage || 0),
+          0
+        ) / filteredCompanies.length
+      ),
     };
   }, [filteredCompanies]);
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white flex items-center justify-center">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="text-center"
@@ -800,7 +828,7 @@ export default function CompanySelectionPage() {
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-green mx-auto mb-6"></div>
             <div className="absolute inset-0 rounded-full border-2 border-primary-green/20"></div>
           </div>
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -816,7 +844,7 @@ export default function CompanySelectionPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
       {/* Header mejorado */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         className="relative overflow-hidden"
@@ -835,7 +863,7 @@ export default function CompanySelectionPage() {
                   <ArrowLeft className="h-5 w-5 group-hover:-translate-x-1 transition-transform" />
                   <span>{t("back")}</span>
                 </motion.button>
-                
+
                 <div className="flex items-center space-x-4">
                   <div className="w-12 h-12 bg-gradient-to-br from-primary-green to-primary-green-dark rounded-xl flex items-center justify-center">
                     <Sparkles className="h-6 w-6 text-white" />
@@ -850,10 +878,10 @@ export default function CompanySelectionPage() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="flex items-center space-x-6">
                 {/* Contador de empresas seleccionadas */}
-                <motion.div 
+                <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   className="text-center"
@@ -861,9 +889,11 @@ export default function CompanySelectionPage() {
                   <div className="text-2xl font-bold text-primary-green">
                     {selectedCompanies.length}
                   </div>
-                  <div className="text-sm text-gray-400">{t("portfolio_builder.selected_companies")}</div>
+                  <div className="text-sm text-gray-400">
+                    {t("portfolio_builder.selected_companies")}
+                  </div>
                 </motion.div>
-                
+
                 {/* Botón continuar */}
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -883,7 +913,7 @@ export default function CompanySelectionPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* KPIs principales destacados */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-12"
@@ -896,7 +926,7 @@ export default function CompanySelectionPage() {
               {t("portfolio_builder.features.automatic_kpis")}
             </p>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {getMainKPIs(t).map((kpi, index) => (
               <motion.div
@@ -908,15 +938,19 @@ export default function CompanySelectionPage() {
                 className={`relative p-6 rounded-2xl border ${kpi.borderColor} ${kpi.bgColor} backdrop-blur-sm group cursor-pointer transition-all duration-300`}
               >
                 <div className="flex items-start space-x-4">
-                  <div className={`p-3 rounded-xl ${kpi.bgColor} ${kpi.borderColor} border`}>
+                  <div
+                    className={`p-3 rounded-xl ${kpi.bgColor} ${kpi.borderColor} border`}
+                  >
                     <kpi.icon className={`h-6 w-6 ${kpi.color}`} />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-white mb-1">{kpi.name}</h3>
+                    <h3 className="font-semibold text-white mb-1">
+                      {kpi.name}
+                    </h3>
                     <p className="text-sm text-gray-400">{kpi.description}</p>
                   </div>
                 </div>
-                
+
                 {/* Efecto de brillo en hover */}
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               </motion.div>
@@ -925,7 +959,7 @@ export default function CompanySelectionPage() {
         </motion.div>
 
         {/* Filtros y búsqueda mejorados */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
@@ -934,11 +968,13 @@ export default function CompanySelectionPage() {
           <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
             <div className="flex items-center space-x-2 mb-4">
               <Filter className="h-5 w-5 text-primary-green" />
-              <h3 className="text-lg font-semibold text-white">{t("portfolio_builder.filters")}</h3>
+              <h3 className="text-lg font-semibold text-white">
+                {t("portfolio_builder.filters")}
+              </h3>
             </div>
-            
+
             <SearchBar value={searchTerm} onChange={setSearchTerm} />
-            
+
             <div className="mt-6">
               <Filters
                 selectedCountries={selectedCountries}
@@ -958,14 +994,14 @@ export default function CompanySelectionPage() {
 
         {/* Estadísticas mejoradas */}
         {stats && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
             className="mb-8"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -5 }}
                 className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
               >
@@ -974,13 +1010,17 @@ export default function CompanySelectionPage() {
                     <Building2 className="h-6 w-6 text-primary-green" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">{t("portfolio_builder.total_companies")}</p>
-                    <p className="text-2xl font-bold text-white">{stats.totalCompanies}</p>
+                    <p className="text-sm text-gray-400">
+                      {t("portfolio_builder.total_companies")}
+                    </p>
+                    <p className="text-2xl font-bold text-white">
+                      {stats.totalCompanies}
+                    </p>
                   </div>
                 </div>
               </motion.div>
-              
-              <motion.div 
+
+              <motion.div
                 whileHover={{ y: -5 }}
                 className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
               >
@@ -989,13 +1029,17 @@ export default function CompanySelectionPage() {
                     <Target className="h-6 w-6 text-blue-400" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">{t("portfolio_builder.avg_esg_score")}</p>
-                    <p className="text-2xl font-bold text-white">{stats.avgScore}%</p>
+                    <p className="text-sm text-gray-400">
+                      {t("portfolio_builder.avg_esg_score")}
+                    </p>
+                    <p className="text-2xl font-bold text-white">
+                      {stats.avgScore}%
+                    </p>
                   </div>
                 </div>
               </motion.div>
-              
-              <motion.div 
+
+              <motion.div
                 whileHover={{ y: -5 }}
                 className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
               >
@@ -1004,13 +1048,17 @@ export default function CompanySelectionPage() {
                     <Globe className="h-6 w-6 text-purple-400" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">{t("portfolio_builder.country_distribution")}</p>
-                    <p className="text-2xl font-bold text-white">{stats.countries}</p>
+                    <p className="text-sm text-gray-400">
+                      {t("portfolio_builder.country_distribution")}
+                    </p>
+                    <p className="text-2xl font-bold text-white">
+                      {stats.countries}
+                    </p>
                   </div>
                 </div>
               </motion.div>
-              
-              <motion.div 
+
+              <motion.div
                 whileHover={{ y: -5 }}
                 className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
               >
@@ -1019,8 +1067,12 @@ export default function CompanySelectionPage() {
                     <BarChart3 className="h-6 w-6 text-orange-400" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">{t("portfolio_builder.sector_distribution")}</p>
-                    <p className="text-2xl font-bold text-white">{stats.sectors}</p>
+                    <p className="text-sm text-gray-400">
+                      {t("portfolio_builder.sector_distribution")}
+                    </p>
+                    <p className="text-2xl font-bold text-white">
+                      {stats.sectors}
+                    </p>
                   </div>
                 </div>
               </motion.div>
@@ -1029,22 +1081,23 @@ export default function CompanySelectionPage() {
         )}
 
         {/* Grid de empresas mejorado */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-semibold text-white">
-              {t("portfolio_builder.available_companies")} ({filteredCompanies.length})
+              {t("portfolio_builder.available_companies")} (
+              {filteredCompanies.length})
             </h3>
-            
+
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => setViewMode("grid")}
                 className={`p-2 rounded-lg transition-all ${
-                  viewMode === "grid" 
-                    ? "bg-primary-green/20 text-primary-green" 
+                  viewMode === "grid"
+                    ? "bg-primary-green/20 text-primary-green"
                     : "text-gray-400 hover:text-white"
                 }`}
               >
@@ -1053,8 +1106,8 @@ export default function CompanySelectionPage() {
               <button
                 onClick={() => setViewMode("list")}
                 className={`p-2 rounded-lg transition-all ${
-                  viewMode === "list" 
-                    ? "bg-primary-green/20 text-primary-green" 
+                  viewMode === "list"
+                    ? "bg-primary-green/20 text-primary-green"
                     : "text-gray-400 hover:text-white"
                 }`}
               >
@@ -1075,15 +1128,15 @@ export default function CompanySelectionPage() {
                     transition={{ delay: index * 0.05 }}
                     whileHover={{ y: -8, scale: 1.02 }}
                     className={`relative group cursor-pointer transition-all duration-300 ${
-                      isCompanySelected(company.id) 
-                        ? 'ring-2 ring-primary-green/50 bg-primary-green/10' 
-                        : 'bg-gray-900/50 hover:bg-gray-900/70'
+                      isCompanySelected(company.id)
+                        ? "ring-2 ring-primary-green/50 bg-primary-green/10"
+                        : "bg-gray-900/50 hover:bg-gray-900/70"
                     } border border-border-subtle rounded-2xl p-6 backdrop-blur-sm`}
                     onClick={() => addCompanyToSelection(company)}
                   >
                     {/* Badge de seleccionado */}
                     {isCompanySelected(company.id) && (
-                      <motion.div 
+                      <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         className="absolute top-4 right-4"
@@ -1100,20 +1153,22 @@ export default function CompanySelectionPage() {
                         <div className="w-12 h-12 bg-gradient-to-br from-primary-green to-primary-green-dark rounded-xl flex items-center justify-center mb-3">
                           <Building2 className="h-6 w-6 text-white" />
                         </div>
-                        <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          getSustainabilityLevelColor(company.sustainabilityMaturityLevel || '')
-                        } bg-opacity-20`}>
+                        <div
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${getSustainabilityLevelColor(
+                            company.sustainabilityMaturityLevel || ""
+                          )} bg-opacity-20`}
+                        >
                           {company.sustainabilityMaturityLevel}
                         </div>
                       </div>
-                      
+
                       <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-primary-green transition-colors">
                         {company.companyName}
                       </h3>
                       <p className="text-sm text-gray-400 mb-3 line-clamp-2">
                         {company.description}
                       </p>
-                      
+
                       <div className="flex items-center space-x-4 text-sm text-gray-400">
                         <div className="flex items-center space-x-1">
                           <MapPin className="h-4 w-4" />
@@ -1129,17 +1184,23 @@ export default function CompanySelectionPage() {
                     {/* Score ESG con barra de progreso */}
                     <div className="mb-6">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-400">{t("portfolio_builder.avg_esg_score")}</span>
-                        <span className={`font-semibold ${getSustainabilityColor(company.overallSustainabilityScore || 0)}`}>
+                        <span className="text-sm text-gray-400">
+                          {t("portfolio_builder.avg_esg_score")}
+                        </span>
+                        <span
+                          className={`font-semibold ${getSustainabilityColor(company.overallSustainabilityScore || 0)}`}
+                        >
                           {company.overallSustainabilityScore || 0}%
                         </span>
                       </div>
                       <div className="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
-                        <motion.div 
+                        <motion.div
                           initial={{ width: 0 }}
-                          animate={{ width: `${company.overallSustainabilityScore || 0}%` }}
+                          animate={{
+                            width: `${company.overallSustainabilityScore || 0}%`,
+                          }}
                           transition={{ duration: 1, delay: 0.2 }}
-                          className={`h-2 rounded-full ${getSustainabilityColor(company.overallSustainabilityScore || 0).replace('text-', 'bg-')}`}
+                          className={`h-2 rounded-full ${getSustainabilityColor(company.overallSustainabilityScore || 0).replace("text-", "bg-")}`}
                         />
                       </div>
                     </div>
@@ -1150,21 +1211,29 @@ export default function CompanySelectionPage() {
                         <div className="text-lg font-bold text-primary-green">
                           {formatCurrency(company.totalGreenInvestment || 0)}
                         </div>
-                        <div className="text-xs text-gray-400">{t("portfolio_builder.total_green_investment")}</div>
+                        <div className="text-xs text-gray-400">
+                          {t("portfolio_builder.total_green_investment")}
+                        </div>
                       </div>
-                      
+
                       <div className="text-center p-3 bg-gray-800/50 rounded-lg">
                         <div className="text-lg font-bold text-blue-400">
                           {company.taxonomyAlignmentPercentage || 0}%
                         </div>
-                        <div className="text-xs text-gray-400">{t("portfolio_builder.taxonomy_alignment")}</div>
+                        <div className="text-xs text-gray-400">
+                          {t("portfolio_builder.taxonomy_alignment")}
+                        </div>
                       </div>
                     </div>
 
                     {/* Etapa de financiación */}
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-400">{company.fundingStage}</span>
-                      <span className="text-gray-400">{formatCurrency(company.annualRevenue || 0)}</span>
+                      <span className="text-gray-400">
+                        {company.fundingStage}
+                      </span>
+                      <span className="text-gray-400">
+                        {formatCurrency(company.annualRevenue || 0)}
+                      </span>
                     </div>
 
                     {/* Efecto de brillo en hover */}
@@ -1185,9 +1254,9 @@ export default function CompanySelectionPage() {
                     transition={{ delay: index * 0.05 }}
                     whileHover={{ x: 5 }}
                     className={`relative group cursor-pointer transition-all duration-300 ${
-                      isCompanySelected(company.id) 
-                        ? 'ring-2 ring-primary-green/50 bg-primary-green/10' 
-                        : 'bg-gray-900/50 hover:bg-gray-900/70'
+                      isCompanySelected(company.id)
+                        ? "ring-2 ring-primary-green/50 bg-primary-green/10"
+                        : "bg-gray-900/50 hover:bg-gray-900/70"
                     } border border-border-subtle rounded-xl p-6 backdrop-blur-sm`}
                     onClick={() => addCompanyToSelection(company)}
                   >
@@ -1195,7 +1264,7 @@ export default function CompanySelectionPage() {
                       <div className="w-16 h-16 bg-gradient-to-br from-primary-green to-primary-green-dark rounded-xl flex items-center justify-center flex-shrink-0">
                         <Building2 className="h-8 w-8 text-white" />
                       </div>
-                      
+
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between mb-2">
                           <h3 className="text-lg font-semibold text-white group-hover:text-primary-green transition-colors">
@@ -1207,11 +1276,11 @@ export default function CompanySelectionPage() {
                             </div>
                           )}
                         </div>
-                        
+
                         <p className="text-sm text-gray-400 mb-3 line-clamp-1">
                           {company.description}
                         </p>
-                        
+
                         <div className="flex items-center space-x-6 text-sm text-gray-400">
                           <div className="flex items-center space-x-1">
                             <MapPin className="h-4 w-4" />
@@ -1227,27 +1296,35 @@ export default function CompanySelectionPage() {
                           </div>
                         </div>
                       </div>
-                      
+
                       <div className="flex items-center space-x-6 text-right">
                         <div>
-                          <div className={`text-xl font-bold ${getSustainabilityColor(company.overallSustainabilityScore || 0)}`}>
+                          <div
+                            className={`text-xl font-bold ${getSustainabilityColor(company.overallSustainabilityScore || 0)}`}
+                          >
                             {company.overallSustainabilityScore || 0}%
                           </div>
-                          <div className="text-xs text-gray-400">{t("portfolio_builder.avg_esg_score")}</div>
+                          <div className="text-xs text-gray-400">
+                            {t("portfolio_builder.avg_esg_score")}
+                          </div>
                         </div>
-                        
+
                         <div>
                           <div className="text-lg font-bold text-primary-green">
                             {formatCurrency(company.totalGreenInvestment || 0)}
                           </div>
-                          <div className="text-xs text-gray-400">{t("portfolio_builder.total_green_investment")}</div>
+                          <div className="text-xs text-gray-400">
+                            {t("portfolio_builder.total_green_investment")}
+                          </div>
                         </div>
-                        
+
                         <div>
                           <div className="text-lg font-bold text-blue-400">
                             {company.taxonomyAlignmentPercentage || 0}%
                           </div>
-                          <div className="text-xs text-gray-400">{t("portfolio_builder.taxonomy_alignment")}</div>
+                          <div className="text-xs text-gray-400">
+                            {t("portfolio_builder.taxonomy_alignment")}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1259,7 +1336,7 @@ export default function CompanySelectionPage() {
 
           {/* Mensaje si no hay empresas */}
           {filteredCompanies.length === 0 && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               className="text-center py-16"
@@ -1279,4 +1356,4 @@ export default function CompanySelectionPage() {
       </div>
     </div>
   );
-} 
+}

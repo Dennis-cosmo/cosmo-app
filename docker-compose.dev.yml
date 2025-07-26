@@ -37,9 +37,8 @@ services:
 
   api:
     container_name: ${COMPOSE_PROJECT_NAME:-cosmo}-api
-    build:
-      context: .
-      dockerfile: ./docker/api.dev.Dockerfile
+    image: cosmo-dev-api:latest
+    command: sh -c "echo '🔄 Esperando PostgreSQL...' && until pg_isready -h \$DATABASE_HOST -p \$DATABASE_PORT -U \$DATABASE_USER; do sleep 2; done && echo '✅ PostgreSQL listo' && echo '🔄 Ejecutando migraciones...' && cd /app && yarn db:build && yarn db:migrate && echo '✅ Migraciones completadas' && echo '🚀 Iniciando servidor en modo desarrollo...' && cd apps/api && yarn dev"
     ports:
       - "4000:4000"
     environment:

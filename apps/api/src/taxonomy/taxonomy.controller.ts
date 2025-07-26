@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Post, Logger, Param } from "@nestjs/common";
+import { Controller, Get, Query, Post, Logger, Param, Request, UseGuards } from "@nestjs/common";
 import {
   ApiOperation,
   ApiQuery,
@@ -9,8 +9,10 @@ import {
 import { TaxonomyService } from "./taxonomy.service";
 import { TaxonomySyncService } from "./taxonomy-sync.service";
 import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
+import { OrganizationTaxonomyService } from "./organization-taxonomy.service";
 import { Public } from "../auth/decorators/public.decorator";
 import { AdminOnly } from "../auth/decorators/admin-only.decorator";
+import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import {
   TaxonomySector,
   TaxonomyActivity,
@@ -25,7 +27,8 @@ export class TaxonomyController {
   constructor(
     private readonly taxonomyService: TaxonomyService,
     private readonly taxonomySyncService: TaxonomySyncService,
-    private readonly latamTaxonomyService: LatamTaxonomyService
+    private readonly latamTaxonomyService: LatamTaxonomyService,
+    private readonly organizationTaxonomyService: OrganizationTaxonomyService
   ) {}
 
   // Endpoints legacy para mantener compatibilidad
@@ -365,5 +368,74 @@ export class TaxonomyController {
     ];
 
     return { countries };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("organization")
+  @ApiOperation({
+    summary: "Obtener taxonomías de la organización del usuario autenticado",
+    description: "Retorna todas las taxonomías configuradas para la organización del usuario",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Taxonomías de la organización",
+  })
+  async getOrganizationTaxonomies(@Request() req: any): Promise<{
+    organizationId: string;
+    taxonomies: any[];
+    summary: {
+      totalCountries: number;
+      totalSectors: number;
+      totalActivities: number;
+    };
+  }> {
+    try {
+      const userId = req.user.id;
+      
+      // Obtener el usuario con su organización
+      const user = await this.taxonomyService.getUserWithOrganization(userId);
+      if (!user?.organization?.id) {
+        throw new Error("Usuario no tiene organización asociada");
+      }
+
+      const organizationId = user.organization.id;
+      const organizationTaxonomies = await this.organizationTaxonomyService.getOrganizationTaxonomies(organizationId);
+
+      // Procesar las taxonomías para el frontend
+      const processedTaxonomies = organizationTaxonomies.map(taxonomy => ({
+        id: taxonomy.id,
+        source: taxonomy.source,
+        country: taxonomy.country,
+        sectors: taxonomy.sectors || [],
+        activities: taxonomy.activities || [],
+        alignmentPercentage: taxonomy.alignmentPercentage,
+        metadata: taxonomy.metadata,
+        isActive: taxonomy.isActive,
+        createdAt: taxonomy.createdAt,
+        updatedAt: taxonomy.updatedAt,
+      }));
+
+      // Calcular resumen
+      const totalCountries = processedTaxonomies.length;
+      const totalSectors = processedTaxonomies.reduce((sum, tax) => 
+        sum + (tax.sectors?.length || 0), 0);
+      const totalActivities = processedTaxonomies.reduce((sum, tax) => 
+        sum + (tax.activities?.length || 0), 0);
+
+      return {
+        organizationId,
+        taxonomies: processedTaxonomies,
+        summary: {
+          totalCountries,
+          totalSectors,
+          totalActivities,
+        },
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `Error obteniendo taxonomías de organización: ${error.message}`
+      );
+      throw error;
+    }
   }
 }

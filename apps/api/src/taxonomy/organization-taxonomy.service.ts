@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { OrganizationTaxonomy, TaxonomySource, TaxonomyActivityData, TaxonomySectorData, TaxonomyMetadata } from "@cosmo/database";
 import { Organization } from "@cosmo/database";
+import { GhgTaxonomySyncService } from "../ghg/services/ghg-taxonomy-sync.service";
 
 @Injectable()
 export class OrganizationTaxonomyService {
@@ -12,7 +13,8 @@ export class OrganizationTaxonomyService {
     @InjectRepository(OrganizationTaxonomy)
     private organizationTaxonomyRepository: Repository<OrganizationTaxonomy>,
     @InjectRepository(Organization)
-    private organizationRepository: Repository<Organization>
+    private organizationRepository: Repository<Organization>,
+    private readonly ghgTaxonomySyncService: GhgTaxonomySyncService
   ) {}
 
   /**
@@ -77,6 +79,25 @@ export class OrganizationTaxonomyService {
       this.logger.log(
         `Taxonomías creadas para organización ${organizationId}: ${savedTaxonomies.length} países`
       );
+
+      // Sincronizar automáticamente con datos GHG
+      try {
+        const syncResult = await this.ghgTaxonomySyncService.syncOrganizationTaxonomies(organizationId);
+        if (syncResult.success) {
+          this.logger.log(
+            `Sincronización GHG automática completada: ${syncResult.syncedCount} actividades`
+          );
+        } else {
+          this.logger.warn(
+            `Sincronización GHG automática falló: ${syncResult.message}`
+          );
+        }
+      } catch (syncError: any) {
+        this.logger.error(
+          `Error en sincronización GHG automática: ${syncError.message}`
+        );
+        // No fallar la operación principal por error en sincronización
+      }
 
       return savedTaxonomies;
     } catch (error: any) {

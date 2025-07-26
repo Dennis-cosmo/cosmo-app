@@ -1,15 +1,15 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Filter, ChevronDown, X, Check } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 interface FiltersProps {
-  selectedCountries: string[];
-  selectedSectors: string[];
-  selectedMinScore: string;
-  selectedFundingStages: string[];
-  selectedRevenueRanges: string[];
+  selectedCountries?: string[];
+  selectedSectors?: string[];
+  selectedMinScore?: string;
+  selectedFundingStages?: string[];
+  selectedRevenueRanges?: string[];
   onCountriesChange: (values: string[]) => void;
   onSectorsChange: (values: string[]) => void;
   onMinScoreChange: (value: string) => void;
@@ -91,11 +91,11 @@ const revenueRanges = [
 ];
 
 export default function Filters({
-  selectedCountries,
-  selectedSectors,
-  selectedMinScore,
-  selectedFundingStages,
-  selectedRevenueRanges,
+  selectedCountries = [],
+  selectedSectors = [],
+  selectedMinScore = "all",
+  selectedFundingStages = [],
+  selectedRevenueRanges = [],
   onCountriesChange,
   onSectorsChange,
   onMinScoreChange,
@@ -122,13 +122,13 @@ export default function Filters({
     onRevenueRangesChange([]);
   };
 
-  const MultiSelectDropdown = ({ 
-    label, 
-    values, 
-    options, 
-    onChange, 
-    isOpen, 
-    onToggle 
+  const MultiSelectDropdown = ({
+    label,
+    values,
+    options,
+    onChange,
+    isOpen,
+    onToggle,
   }: {
     label: string;
     values: string[];
@@ -137,21 +137,24 @@ export default function Filters({
     isOpen: boolean;
     onToggle: () => void;
   }) => {
+    // Ensure values is always an array
+    const safeValues = values || [];
+
     const handleOptionToggle = (value: string) => {
-      if (values.includes(value)) {
-        onChange(values.filter(v => v !== value));
+      if (safeValues.includes(value)) {
+        onChange(safeValues.filter((v) => v !== value));
       } else {
-        onChange([...values, value]);
+        onChange([...safeValues, value]);
       }
     };
 
     const getDisplayText = () => {
-      if (values.length === 0) return label;
-      if (values.length === 1) {
-        const option = options.find(opt => opt.value === values[0]);
-        return option?.label || values[0];
+      if (!safeValues || safeValues.length === 0) return label;
+      if (safeValues.length === 1) {
+        const option = options.find((opt) => opt.value === safeValues[0]);
+        return option?.label || safeValues[0];
       }
-      return `${values.length} seleccionados`;
+      return `${safeValues.length} seleccionados`;
     };
 
     return (
@@ -159,16 +162,20 @@ export default function Filters({
         <button
           onClick={onToggle}
           className={`flex items-center justify-between w-full px-4 py-3 text-left bg-gray-800/50 border border-border-subtle rounded-xl hover:bg-gray-800/70 transition-all duration-200 ${
-            values.length > 0 ? 'border-primary-green/50 bg-primary-green/10' : ''
+            safeValues.length > 0
+              ? "border-primary-green/50 bg-primary-green/10"
+              : ""
           }`}
         >
-          <span className={`text-sm ${values.length > 0 ? 'text-primary-green' : 'text-gray-300'}`}>
+          <span
+            className={`text-sm ${safeValues.length > 0 ? "text-primary-green" : "text-gray-300"}`}
+          >
             {getDisplayText()}
           </span>
-          <ChevronDown 
+          <ChevronDown
             className={`h-4 w-4 transition-transform duration-200 ${
-              isOpen ? 'rotate-180' : ''
-            } ${values.length > 0 ? 'text-primary-green' : 'text-gray-400'}`} 
+              isOpen ? "rotate-180" : ""
+            } ${safeValues.length > 0 ? "text-primary-green" : "text-gray-400"}`}
           />
         </button>
 
@@ -189,11 +196,13 @@ export default function Filters({
                   >
                     <input
                       type="checkbox"
-                      checked={values.includes(option.value)}
+                      checked={safeValues.includes(option.value)}
                       onChange={() => handleOptionToggle(option.value)}
                       className="h-4 w-4 text-primary-green bg-gray-800 border-gray-600 rounded focus:ring-primary-green focus:ring-2"
                     />
-                    <span className="ml-3 text-sm text-white">{option.label}</span>
+                    <span className="ml-3 text-sm text-white">
+                      {option.label}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -204,13 +213,13 @@ export default function Filters({
     );
   };
 
-  const SingleSelectDropdown = ({ 
-    label, 
-    value, 
-    options, 
-    onChange, 
-    isOpen, 
-    onToggle 
+  const SingleSelectDropdown = ({
+    label,
+    value,
+    options,
+    onChange,
+    isOpen,
+    onToggle,
   }: {
     label: string;
     value: string;
@@ -219,23 +228,25 @@ export default function Filters({
     isOpen: boolean;
     onToggle: () => void;
   }) => {
-    const selectedOption = options.find(opt => opt.value === value);
+    const selectedOption = options.find((opt) => opt.value === value);
 
     return (
       <div className="relative">
         <button
           onClick={onToggle}
           className={`flex items-center justify-between w-full px-4 py-3 text-left bg-gray-800/50 border border-border-subtle rounded-xl hover:bg-gray-800/70 transition-all duration-200 ${
-            value !== "all" ? 'border-primary-green/50 bg-primary-green/10' : ''
+            value !== "all" ? "border-primary-green/50 bg-primary-green/10" : ""
           }`}
         >
-          <span className={`text-sm ${value !== "all" ? 'text-primary-green' : 'text-gray-300'}`}>
+          <span
+            className={`text-sm ${value !== "all" ? "text-primary-green" : "text-gray-300"}`}
+          >
             {selectedOption?.label || label}
           </span>
-          <ChevronDown 
+          <ChevronDown
             className={`h-4 w-4 transition-transform duration-200 ${
-              isOpen ? 'rotate-180' : ''
-            } ${value !== "all" ? 'text-primary-green' : 'text-gray-400'}`} 
+              isOpen ? "rotate-180" : ""
+            } ${value !== "all" ? "text-primary-green" : "text-gray-400"}`}
           />
         </button>
 
@@ -258,8 +269,8 @@ export default function Filters({
                     }}
                     className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${
                       value === option.value
-                        ? 'bg-primary-green/20 text-primary-green'
-                        : 'text-white hover:bg-gray-800/50'
+                        ? "bg-primary-green/20 text-primary-green"
+                        : "text-white hover:bg-gray-800/50"
                     }`}
                   >
                     {option.label}
@@ -277,7 +288,7 @@ export default function Filters({
     <div className="space-y-6">
       {/* Filtros activos */}
       {getActiveFiltersCount() > 0 && (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center space-x-2"
@@ -305,7 +316,9 @@ export default function Filters({
             options={countries}
             onChange={onCountriesChange}
             isOpen={openDropdown === "countries"}
-            onToggle={() => setOpenDropdown(openDropdown === "countries" ? null : "countries")}
+            onToggle={() =>
+              setOpenDropdown(openDropdown === "countries" ? null : "countries")
+            }
           />
         </div>
 
@@ -320,7 +333,9 @@ export default function Filters({
             options={sectors}
             onChange={onSectorsChange}
             isOpen={openDropdown === "sectors"}
-            onToggle={() => setOpenDropdown(openDropdown === "sectors" ? null : "sectors")}
+            onToggle={() =>
+              setOpenDropdown(openDropdown === "sectors" ? null : "sectors")
+            }
           />
         </div>
 
@@ -335,7 +350,9 @@ export default function Filters({
             options={minScores}
             onChange={onMinScoreChange}
             isOpen={openDropdown === "minScore"}
-            onToggle={() => setOpenDropdown(openDropdown === "minScore" ? null : "minScore")}
+            onToggle={() =>
+              setOpenDropdown(openDropdown === "minScore" ? null : "minScore")
+            }
           />
         </div>
 
@@ -350,7 +367,11 @@ export default function Filters({
             options={fundingStages}
             onChange={onFundingStagesChange}
             isOpen={openDropdown === "fundingStages"}
-            onToggle={() => setOpenDropdown(openDropdown === "fundingStages" ? null : "fundingStages")}
+            onToggle={() =>
+              setOpenDropdown(
+                openDropdown === "fundingStages" ? null : "fundingStages"
+              )
+            }
           />
         </div>
 
@@ -365,15 +386,19 @@ export default function Filters({
             options={revenueRanges}
             onChange={onRevenueRangesChange}
             isOpen={openDropdown === "revenueRanges"}
-            onToggle={() => setOpenDropdown(openDropdown === "revenueRanges" ? null : "revenueRanges")}
+            onToggle={() =>
+              setOpenDropdown(
+                openDropdown === "revenueRanges" ? null : "revenueRanges"
+              )
+            }
           />
         </div>
       </div>
 
       {/* Cerrar dropdown al hacer clic fuera */}
       {openDropdown && (
-        <div 
-          className="fixed inset-0 z-40" 
+        <div
+          className="fixed inset-0 z-40"
           onClick={() => setOpenDropdown(null)}
         />
       )}

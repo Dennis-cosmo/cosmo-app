@@ -218,20 +218,8 @@ export default function ExpensesPage() {
       return;
     }
 
-    if (!profile?.euTaxonomyActivities?.length) {
-      console.error("❌ No hay actividades económicas configuradas");
-      addToast(
-        "error",
-        t("expenses.page.toasts.no_activities")
-      );
-      return;
-    }
-
     console.log("🚀 Iniciando análisis por actividades...", {
       expensesCount: expenses.length,
-      activitiesCount: profile.euTaxonomyActivities.length,
-      expensesSample: expenses.slice(0, 3),
-      activities: profile.euTaxonomyActivities.map((a) => a.name),
       totalAmount: expenses.reduce((sum, exp) => sum + exp.amount, 0),
     });
 
@@ -242,8 +230,7 @@ export default function ExpensesPage() {
     );
 
     const userContext = {
-      organizationName: profile.organizationName || "Mi Empresa",
-      euTaxonomyActivities: profile.euTaxonomyActivities,
+      organizationName: profile?.organizationName || "Mi Empresa",
     };
 
     try {

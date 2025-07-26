@@ -17,7 +17,7 @@ import { ProfileSyncService } from "./services/profile-sync.service";
 import { ProfileSyncEventsService } from "./services/profile-sync-events.service";
 import { ProfileSyncValidatorService } from "./services/profile-sync-validator.service";
 import { CompanyProfilesModule } from "../company-profiles/company-profiles.module";
-import { CompanyProfile } from "../company-profiles/entities/company-profile.entity";
+import { CompanyProfile } from "@cosmo/database";
 
 @Module({
   imports: [

@@ -1,50 +1,43 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ConfigModule } from "@nestjs/config";
-
-import { TaxonomyService } from "./taxonomy.service";
-import { TaxonomySyncService } from "./taxonomy-sync.service";
 import { TaxonomyController } from "./taxonomy.controller";
 import { TaxonomyLoaderController } from "./taxonomy-loader.controller";
-
-// Servicios simplificados
-import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
-import { TaxonomyLoaderService } from "./services/taxonomy-loader.service";
 import { OrganizationTaxonomyService } from "./organization-taxonomy.service";
-
-import {
-  TaxonomySector,
-  TaxonomyActivity,
-  TaxonomySyncLog,
-  OrganizationTaxonomy,
-  Organization,
-} from "@cosmo/database";
+import { TaxonomyService } from "./taxonomy.service";
+import { TaxonomySyncService } from "./taxonomy-sync.service";
+import { TaxonomyLoaderService } from "./services/taxonomy-loader.service";
+import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
+import { OrganizationTaxonomy } from "@cosmo/database/entities/organization-taxonomy.entity";
+import { Organization } from "@cosmo/database/entities/organization.entity";
+import { TaxonomySector, TaxonomyActivity, TaxonomySyncLog, User } from "@cosmo/database";
+import { GhgModule } from "../ghg/ghg.module";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
+      OrganizationTaxonomy, 
+      Organization,
       TaxonomySector,
       TaxonomyActivity,
       TaxonomySyncLog,
-      OrganizationTaxonomy,
-      Organization,
+      User,
     ]),
-    ConfigModule,
+    GhgModule,
   ],
   controllers: [TaxonomyController, TaxonomyLoaderController],
   providers: [
+    OrganizationTaxonomyService,
     TaxonomyService,
     TaxonomySyncService,
-    LatamTaxonomyService,
     TaxonomyLoaderService,
-    OrganizationTaxonomyService,
+    LatamTaxonomyService,
   ],
   exports: [
+    OrganizationTaxonomyService,
     TaxonomyService,
     TaxonomySyncService,
-    LatamTaxonomyService,
     TaxonomyLoaderService,
-    OrganizationTaxonomyService,
+    LatamTaxonomyService,
   ],
 })
 export class TaxonomyModule {}

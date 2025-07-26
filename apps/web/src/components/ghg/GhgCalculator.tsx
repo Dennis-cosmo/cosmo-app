@@ -33,6 +33,14 @@ export interface ActivityData {
   country?: string;
   dataQuality: "measured" | "calculated" | "estimated" | "proxy";
   notes?: string;
+  metadata?: {
+    isFromTaxonomy?: boolean;
+    taxonomyId?: string;
+    originalActivityId?: string;
+    sectorName?: string;
+    country?: string;
+    source?: string;
+  };
 }
 
 export interface CalculationResult {
@@ -66,20 +74,108 @@ export const GhgCalculator: React.FC = () => {
   const loadActivityData = useCallback(async () => {
     try {
       setIsLoading(true);
+      
+      // Primero intentar cargar datos GHG existentes
       const response = await fetch("/api/ghg/activities", {
         headers: {
           Authorization: `Bearer ${session?.accessToken}`,
         },
       });
 
+      let existingData: ActivityData[] = [];
       if (response.ok) {
         const result = await response.json();
         if (result.success && Array.isArray(result.data)) {
-          setActivityDataList(result.data || []);
-        } else {
-          console.error("Formato de respuesta inesperado:", result);
-          setActivityDataList([]);
+          existingData = result.data || [];
         }
+      }
+
+      // Si no hay datos existentes, intentar sincronizar desde taxonomías
+      if (existingData.length === 0) {
+        console.log("No hay datos GHG existentes, sincronizando desde taxonomías...");
+        
+        const syncResponse = await fetch("/api/ghg/activities/taxonomy-sync", {
+          headers: {
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+        });
+
+        if (syncResponse.ok) {
+          const syncResult = await syncResponse.json();
+          if (syncResult.success && syncResult.data.syncedCount > 0) {
+            console.log(`Sincronizadas ${syncResult.data.syncedCount} actividades desde taxonomías`);
+            
+            // Recargar datos después de la sincronización
+            const reloadResponse = await fetch("/api/ghg/activities", {
+              headers: {
+                Authorization: `Bearer ${session?.accessToken}`,
+              },
+            });
+
+            if (reloadResponse.ok) {
+              const reloadResult = await reloadResponse.json();
+              if (reloadResult.success && Array.isArray(reloadResult.data)) {
+                existingData = reloadResult.data || [];
+              }
+            }
+          }
+        }
+      }
+
+      // También cargar actividades de taxonomía para mostrar como referencia
+      const taxonomyResponse = await fetch("/api/ghg/activities/taxonomy", {
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
+
+      let taxonomyActivities: any[] = [];
+      if (taxonomyResponse.ok) {
+        const taxonomyResult = await taxonomyResponse.json();
+        if (taxonomyResult.success && Array.isArray(taxonomyResult.data)) {
+          taxonomyActivities = taxonomyResult.data || [];
+        }
+      }
+
+      // Combinar datos existentes con actividades de taxonomía
+      const combinedData = [...existingData];
+      
+      // Agregar actividades de taxonomía que no estén ya en los datos existentes
+      taxonomyActivities.forEach(taxonomyActivity => {
+        const exists = existingData.some(existing => 
+          existing.metadata?.originalActivityId === taxonomyActivity.originalActivityId
+        );
+        
+        if (!exists) {
+          combinedData.push({
+            id: taxonomyActivity.id,
+            name: taxonomyActivity.name,
+            description: taxonomyActivity.description,
+            reportingPeriodStart: new Date().getFullYear() + "-01-01",
+            reportingPeriodEnd: new Date().getFullYear() + "-12-31",
+            scope: taxonomyActivity.scope,
+            category: taxonomyActivity.category,
+            activityAmount: 0, // Por completar
+            activityUnit: "LITERS",
+            dataQuality: "estimated" as const,
+            metadata: {
+              isFromTaxonomy: true,
+              taxonomyId: taxonomyActivity.taxonomyId,
+              originalActivityId: taxonomyActivity.originalActivityId,
+              sectorName: taxonomyActivity.sectorName,
+              country: taxonomyActivity.country,
+              source: taxonomyActivity.source,
+            },
+          });
+        }
+      });
+
+      setActivityDataList(combinedData);
+      
+      if (combinedData.length === 0) {
+        setError("No se encontraron actividades. Configure las taxonomías en su perfil primero.");
+      } else {
+        setError(null);
       }
     } catch (error) {
       console.error("Error loading activity data:", error);
@@ -334,11 +430,28 @@ export const GhgCalculator: React.FC = () => {
                           <div className={`p-2 rounded-lg border ${item.scope ? getScopeColor(item.scope) : 'border-gray-600'}`}>
                             {item.scope ? getScopeIcon(item.scope) : <AlertCircle className="w-5 h-5 text-gray-400" />}
                           </div>
-                          <div>
-                            <h5 className="font-medium text-white">{item.name}</h5>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <h5 className="font-medium text-white">{item.name}</h5>
+                              {item.metadata?.isFromTaxonomy && (
+                                <span className="px-2 py-1 text-xs bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30">
+                                  Taxonomía {item.metadata.source}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-sm text-gray-400">
                               {item.activityAmount} {item.activityUnit} • {item.scope ? item.scope.replace("_", " ").toUpperCase() : 'No definido'}
+                              {item.metadata?.sectorName && (
+                                <span className="ml-2 text-xs text-gray-500">
+                                  • {item.metadata.sectorName}
+                                </span>
+                              )}
                             </p>
+                            {item.metadata?.isFromTaxonomy && item.activityAmount === 0 && (
+                              <p className="text-xs text-amber-400 mt-1">
+                                ⚠️ Complete los datos de actividad para calcular emisiones
+                              </p>
+                            )}
                           </div>
                         </div>
                         <button

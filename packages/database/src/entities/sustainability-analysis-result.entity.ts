@@ -54,6 +54,16 @@ export class SustainabilityAnalysisResult {
   })
   overallSustainabilityScore?: number;
 
+  // Nuevos campos para taxonomías multi-país
+  @Column({ type: "varchar", length: 2, default: "EU", nullable: true })
+  taxonomyCountry?: string; // País de la taxonomía utilizada en el análisis
+
+  @Column({ type: "varchar", length: 50, default: "eu-taxonomy", nullable: true })
+  taxonomySource?: string; // Fuente de la taxonomía (eu-taxonomy, co-taxonomy, etc.)
+
+  @Column({ type: "jsonb", nullable: true })
+  multiCountryAnalysis?: any; // Análisis de sostenibilidad por país
+
   @Column({ name: "ai_model", length: 100, nullable: true })
   aiModel?: string;
 

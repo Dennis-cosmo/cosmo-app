@@ -141,7 +141,7 @@ export class CompanyProfile {
   @Column({ type: "text", nullable: true })
   sustainabilityNotes?: string;
 
-  // Alineación con taxonomía EU
+  // Alineación con taxonomía EU (legacy - mantener para compatibilidad)
   @Column({ type: "simple-array", nullable: true })
   euTaxonomySectorIds?: number[];
 
@@ -153,6 +153,16 @@ export class CompanyProfile {
 
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
   taxonomyAlignmentPercentage?: number;
+
+  // Nuevos campos para taxonomías multi-país
+  @Column({ type: "jsonb", nullable: true })
+  taxonomyData?: any; // Datos de taxonomías por país en formato JSONB
+
+  @Column({ type: "jsonb", nullable: true })
+  multiCountryTaxonomies?: any; // Configuración de taxonomías multi-país
+
+  @Column({ type: "varchar", length: 2, default: "EU", nullable: true })
+  primaryTaxonomyCountry?: string; // País principal para análisis de taxonomía
 
   // Análisis más reciente
   @Column({ name: "latest_analysis_id", nullable: true })

@@ -24,7 +24,7 @@ export class UsersService {
   async getUserProfile(id: string): Promise<any> {
     const user = await this.findOneById(id);
 
-    // Procesar las actividades económicas para el dashboard
+    // Procesar las actividades económicas para el dashboard (mantener compatibilidad con datos existentes)
     const taxonomyActivities =
       user.euTaxonomyActivities &&
       Array.isArray(user.euTaxonomyActivities) &&

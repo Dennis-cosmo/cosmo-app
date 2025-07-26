@@ -32,12 +32,9 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { IntegrationsModule } from "./integrations/integrations.module";
 import { SyncModule } from "./sync/sync.module";
 import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
-import {
-  CompanyProfile,
-  TaxonomySector,
-  TaxonomyActivity,
-} from "@cosmo/database";
+import { GhgModule } from "./ghg/ghg.module";
 import { PortfolioModule } from "./portfolios/portfolios.module";
+import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, GhgCalculation, GhgReport } from "@cosmo/database";
 
 @Module({
   imports: [
@@ -103,6 +100,10 @@ import { PortfolioModule } from "./portfolios/portfolios.module";
                 Portfolio,
                 PortfolioCompany,
                 PortfolioKPI,
+                GhgEmissionFactor,
+                GhgActivityData,
+                GhgCalculation,
+                GhgReport,
               ],
               synchronize: false, // Deshabilitado - usar solo migraciones
               logging: configService.get<string>("NODE_ENV") === "development",
@@ -130,6 +131,10 @@ import { PortfolioModule } from "./portfolios/portfolios.module";
               InvestorInteraction,
               Organization,
               OrganizationTaxonomy,
+              GhgEmissionFactor,
+              GhgActivityData,
+              GhgCalculation,
+              GhgReport,
             ],
             synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
@@ -189,6 +194,10 @@ import { PortfolioModule } from "./portfolios/portfolios.module";
               Portfolio,
               PortfolioCompany,
               PortfolioKPI,
+              GhgEmissionFactor,
+              GhgActivityData,
+              GhgCalculation,
+              GhgReport,
             ],
             synchronize: false, // Deshabilitado - usar solo migraciones
             logging: configService.get<string>("NODE_ENV") === "development",
@@ -218,6 +227,7 @@ import { PortfolioModule } from "./portfolios/portfolios.module";
     SyncModule,
     CompanyProfilesModule,
     PortfolioModule,
+    GhgModule,
   ],
   controllers: [AppController],
   providers: [

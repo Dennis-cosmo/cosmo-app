@@ -49,8 +49,15 @@ export class SustainabilityAnalyzerService {
         return cachedResult;
       }
 
-      // Construir el prompt con instrucciones específicas
-      const prompt = AI_PROMPTS.SUSTAINABILITY_ANALYSIS;
+      // Determinar la taxonomía principal del usuario
+      const primaryTaxonomyCountry = userContext.primaryTaxonomyCountry || "EU";
+      const taxonomySource = this.getTaxonomySource(primaryTaxonomyCountry);
+      
+      // Preparar contexto de taxonomía multi-país
+      const multiCountryContext = this.prepareMultiCountryTaxonomyContext(userContext, primaryTaxonomyCountry);
+
+      // Construir el prompt con instrucciones específicas según el país
+      const prompt = this.getPromptForCountry(primaryTaxonomyCountry, "SUSTAINABILITY_ANALYSIS");
 
       // Sistema de instrucciones para el análisis de sostenibilidad
       const systemInstruction = AI_SYSTEM_INSTRUCTIONS.SUSTAINABILITY_EXPERT;
@@ -67,9 +74,15 @@ export class SustainabilityAnalyzerService {
         notes: String(exp.notes ?? ""),
         paymentMethod: String(exp.paymentMethod ?? ""),
       }));
+
       const requestData = {
         expenses: expensesForAI,
-        userContext,
+        userContext: {
+          ...userContext,
+          primaryTaxonomyCountry,
+          taxonomySource,
+          multiCountryContext,
+        },
       };
 
       // Procesar con IA con timeout
@@ -206,8 +219,11 @@ export class SustainabilityAnalyzerService {
         return cachedResult;
       }
 
-      // Construir el prompt dinámico por actividades
-      const prompt = AI_PROMPTS.ACTIVITIES_ANALYSIS;
+      // Determinar la taxonomía principal del usuario
+      const primaryTaxonomyCountry = userContext.primaryTaxonomyCountry || "EU";
+      
+      // Construir el prompt dinámico por actividades según el país
+      const prompt = this.getPromptForCountry(primaryTaxonomyCountry, "ACTIVITIES_ANALYSIS");
       const systemInstruction = AI_SYSTEM_INSTRUCTIONS.ACTIVITIES_EXPERT;
 
       // Preparar datos para IA
@@ -501,6 +517,77 @@ export class SustainabilityAnalyzerService {
       // Aquí podrías intentar limpiar el texto o usar una librería como 'jsonrepair'
       return null;
     }
+  }
+
+  /**
+   * Obtiene la fuente de taxonomía basada en el país
+   */
+  private getTaxonomySource(country: string): string {
+    const taxonomySources: Record<string, string> = {
+      EU: "eu-taxonomy",
+      CO: "co-taxonomy",
+      CR: "cr-taxonomy", 
+      PA: "pa-taxonomy",
+    };
+    return taxonomySources[country] || "eu-taxonomy";
+  }
+
+  /**
+   * Prepara el contexto de taxonomía multi-país para el análisis
+   */
+  private prepareMultiCountryTaxonomyContext(userContext: any, primaryCountry: string): any {
+    const context: any = {
+      primaryCountry,
+      availableCountries: [],
+      taxonomies: {},
+    };
+
+    // Agregar taxonomías disponibles
+    if (userContext.taxonomyData) {
+      context.taxonomies = userContext.taxonomyData;
+      context.availableCountries = Object.keys(userContext.taxonomyData);
+    } else if (userContext.multiCountryTaxonomies) {
+      context.taxonomies = userContext.multiCountryTaxonomies;
+      context.availableCountries = Object.keys(userContext.multiCountryTaxonomies);
+    } else {
+      // Fallback a EU Taxonomy legacy
+      context.taxonomies = {
+        EU: {
+          sectors: userContext.euTaxonomySectorIds || [],
+          activities: userContext.euTaxonomyActivities || [],
+          alignment: userContext.taxonomyAlignmentPercentage || 0,
+        },
+      };
+      context.availableCountries = ["EU"];
+    }
+
+    return context;
+  }
+
+  /**
+   * Obtiene el prompt correcto según el país y tipo de análisis
+   */
+  private getPromptForCountry(country: string, analysisType: string): string {
+    const promptMap: Record<string, Record<string, string>> = {
+      EU: {
+        SUSTAINABILITY_ANALYSIS: AI_PROMPTS.SUSTAINABILITY_ANALYSIS,
+        ACTIVITIES_ANALYSIS: AI_PROMPTS.ACTIVITIES_ANALYSIS,
+      },
+      CO: {
+        SUSTAINABILITY_ANALYSIS: AI_PROMPTS.SUSTAINABILITY_ANALYSIS_CO,
+        ACTIVITIES_ANALYSIS: AI_PROMPTS.ACTIVITIES_ANALYSIS_CO,
+      },
+      CR: {
+        SUSTAINABILITY_ANALYSIS: AI_PROMPTS.SUSTAINABILITY_ANALYSIS_CR,
+        ACTIVITIES_ANALYSIS: AI_PROMPTS.ACTIVITIES_ANALYSIS_CR,
+      },
+      PA: {
+        SUSTAINABILITY_ANALYSIS: AI_PROMPTS.SUSTAINABILITY_ANALYSIS_PA,
+        ACTIVITIES_ANALYSIS: AI_PROMPTS.ACTIVITIES_ANALYSIS_PA,
+      },
+    };
+
+    return promptMap[country]?.[analysisType] || promptMap.EU[analysisType];
   }
 }
 

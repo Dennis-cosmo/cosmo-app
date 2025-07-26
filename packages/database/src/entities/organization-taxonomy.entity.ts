@@ -89,6 +89,16 @@ export class OrganizationTaxonomy {
   @Column({ type: "jsonb", nullable: true })
   metadata?: TaxonomyMetadata;
 
+  // Nuevos campos para taxonomías multi-país
+  @Column({ name: "primary_country", type: "varchar", length: 2, default: "EU", nullable: true })
+  primaryCountry?: string; // País principal de la organización
+
+  @Column({ name: "taxonomy_versions", type: "jsonb", nullable: true })
+  taxonomyVersions?: any; // Versiones de taxonomías por país
+
+  @Column({ name: "cross_country_mapping", type: "jsonb", nullable: true })
+  crossCountryMapping?: any; // Mapeo de taxonomías entre países
+
   // Campos para tracking
   @Column({ type: "boolean", default: true })
   isActive!: boolean;

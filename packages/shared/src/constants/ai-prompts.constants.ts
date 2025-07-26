@@ -189,6 +189,444 @@ export const AI_PROMPTS = {
     
     Provide your analysis in structured JSON format.
   `,
+
+  /**
+   * Colombia Taxonomy sustainability analysis prompt
+   * Used for: Standard expense sustainability classification according to Colombian Green Taxonomy
+   */
+  SUSTAINABILITY_ANALYSIS_CO: `
+    Analyze the following list of business expenses and determine which ones are sustainable according to the Colombian Green Taxonomy.
+
+    Instructions:
+    1. Use the user context information (economic sector and activities) to better understand the company type.
+    2. For each expense, evaluate:
+       - Whether it positively contributes to environmental objectives according to Colombian taxonomy.
+       - Whether it complies with the "Do No Significant Harm" (DNSH) principle.
+       - Whether it is aligned with sustainable activities in the company's sector.
+    3. Classify each expense as "sustainable" or "non-sustainable" according to these criteria.
+    4. For sustainable expenses, identify which environmental objectives they support:
+       - Climate change mitigation
+       - Climate change adaptation
+       - Sustainable use of water
+       - Circular economy
+       - Pollution prevention
+       - Protection of ecosystems
+    5. For non-sustainable expenses, suggest more sustainable alternatives when possible.
+    6. Calculate the monetary total and percentage for both categories.
+    7. Provide 3-5 specific recommendations to improve expense sustainability.
+
+    IMPORTANT:
+    - Respond ONLY with valid JSON, without explanations or additional text.
+    - Do not include any comments or explanations outside the JSON.
+    - Do not include any text before or after the JSON.
+    - The JSON must have the following exact structure:
+    {
+      "sustainableExpenses": [array of sustainable expenses with their reasons],
+      "nonSustainableExpenses": [array of non-sustainable expenses with their reasons],
+      "sustainableTotal": number (sum of sustainable expenses),
+      "nonSustainableTotal": number (sum of non-sustainable expenses),
+      "sustainablePercentage": number (percentage of sustainable expenses),
+      "recommendations": [array of improvement recommendations]
+    }
+  `,
+
+  /**
+   * Costa Rica Taxonomy sustainability analysis prompt
+   * Used for: Standard expense sustainability classification according to Costa Rican Green Taxonomy
+   */
+  SUSTAINABILITY_ANALYSIS_CR: `
+    Analyze the following list of business expenses and determine which ones are sustainable according to the Costa Rican Green Taxonomy.
+
+    Instructions:
+    1. Use the user context information (economic sector and activities) to better understand the company type.
+    2. For each expense, evaluate:
+       - Whether it positively contributes to environmental objectives according to Costa Rican taxonomy.
+       - Whether it complies with the "Do No Significant Harm" (DNSH) principle.
+       - Whether it is aligned with sustainable activities in the company's sector.
+    3. Classify each expense as "sustainable" or "non-sustainable" according to these criteria.
+    4. For sustainable expenses, identify which environmental objectives they support:
+       - Climate change mitigation
+       - Climate change adaptation
+       - Sustainable use of water
+       - Circular economy
+       - Pollution prevention
+       - Protection of ecosystems
+    5. For non-sustainable expenses, suggest more sustainable alternatives when possible.
+    6. Calculate the monetary total and percentage for both categories.
+    7. Provide 3-5 specific recommendations to improve expense sustainability.
+
+    IMPORTANT:
+    - Respond ONLY with valid JSON, without explanations or additional text.
+    - Do not include any comments or explanations outside the JSON.
+    - Do not include any text before or after the JSON.
+    - The JSON must have the following exact structure:
+    {
+      "sustainableExpenses": [array of sustainable expenses with their reasons],
+      "nonSustainableExpenses": [array of non-sustainable expenses with their reasons],
+      "sustainableTotal": number (sum of sustainable expenses),
+      "nonSustainableTotal": number (sum of non-sustainable expenses),
+      "sustainablePercentage": number (percentage of sustainable expenses),
+      "recommendations": [array of improvement recommendations]
+    }
+  `,
+
+  /**
+   * Panama Taxonomy sustainability analysis prompt
+   * Used for: Standard expense sustainability classification according to Panamanian Green Taxonomy
+   */
+  SUSTAINABILITY_ANALYSIS_PA: `
+    Analyze the following list of business expenses and determine which ones are sustainable according to the Panamanian Green Taxonomy.
+
+    Instructions:
+    1. Use the user context information (economic sector and activities) to better understand the company type.
+    2. For each expense, evaluate:
+       - Whether it positively contributes to environmental objectives according to Panamanian taxonomy.
+       - Whether it complies with the "Do No Significant Harm" (DNSH) principle.
+       - Whether it is aligned with sustainable activities in the company's sector.
+    3. Classify each expense as "sustainable" or "non-sustainable" according to these criteria.
+    4. For sustainable expenses, identify which environmental objectives they support:
+       - Climate change mitigation
+       - Climate change adaptation
+       - Sustainable use of water
+       - Circular economy
+       - Pollution prevention
+       - Protection of ecosystems
+    5. For non-sustainable expenses, suggest more sustainable alternatives when possible.
+    6. Calculate the monetary total and percentage for both categories.
+    7. Provide 3-5 specific recommendations to improve expense sustainability.
+
+    IMPORTANT:
+    - Respond ONLY with valid JSON, without explanations or additional text.
+    - Do not include any comments or explanations outside the JSON.
+    - Do not include any text before or after the JSON.
+    - The JSON must have the following exact structure:
+    {
+      "sustainableExpenses": [array of sustainable expenses with their reasons],
+      "nonSustainableExpenses": [array of non-sustainable expenses with their reasons],
+      "sustainableTotal": number (sum of sustainable expenses),
+      "nonSustainableTotal": number (sum of non-sustainable expenses),
+      "sustainablePercentage": number (percentage of sustainable expenses),
+      "recommendations": [array of improvement recommendations]
+    }
+  `,
+
+  /**
+   * Colombia Taxonomy activities-based analysis prompt
+   * Used for: Complex analysis relating expenses to specific economic activities according to Colombian taxonomy
+   */
+  ACTIVITIES_ANALYSIS_CO: `
+    Perform a sustainability analysis according to Colombian Green Taxonomy for business expenses organized by economic activities.
+
+    INPUT DATA:
+    - expenses: Array of objects with { id, description, amount, date, category, currency, supplier }
+    - userContext.activities: Array of the company's economic activities
+
+    DETAILED INSTRUCTIONS:
+    1. **ALIGNMENT ANALYSIS**:
+       - Evaluate each expense to determine if it relates to any of the economic activities
+       - An expense is ALIGNED if its description, category or supplier have direct or indirect relation
+       - An expense is NOT ALIGNED if it doesn't fit into any configured economic activity
+       - Be strict: only assign expenses that really make sense for each activity
+
+    2. **ALIGNED EXPENSES PROCESSING**:
+       - For expenses that ARE aligned with activities:
+         a) Assign them to the most appropriate activity
+         b) Calculate OpEx, CapEx and metrics per activity
+         c) Evaluate sustainability according to Colombian taxonomy
+       - For expenses that are NOT aligned with any activity:
+         a) Report them in a separate array "unassignedExpenses"
+         b) Explain why they don't align
+         c) Suggest what type of economic activity they would need
+
+    3. **FINANCIAL CALCULATIONS PER ACTIVITY** (only for aligned expenses):
+       - OpEx (Operational Expenses): Recurring expenses related to the activity
+       - CapEx (Capital Expenses): Investments related to the activity
+       - Turnover (Estimated Revenue): (OpEx + CapEx) * 2.5 as sectoral estimation
+       - If an activity has no aligned expenses, all its values will be 0
+
+    4. **DNSH INDICATORS** (Do Not Significant Harm) as percentages 0-100:
+       - Calculate only based on expenses actually assigned to each activity
+       - If no expenses are assigned, all indicators will be 0
+
+    5. **INTELLIGENT RECOMMENDATIONS**:
+       - For activities with expenses: recommend sustainability improvements
+       - For activities without expenses: suggest what types of expenses they should have
+       - For unaligned expenses: suggest missing economic activities
+
+    REQUIRED JSON FORMAT:
+    {
+      "activitiesResults": [
+        {
+          "activityId": "activity_id",
+          "activityName": "complete_activity_name", 
+          "activityCode": "ciiu_code_if_available",
+          "sectorName": "economic_sector",
+          "opex": number_or_0,
+          "capex": number_or_0,
+          "turnover": estimated_number_or_0,
+          "dnshIndicators": {
+            "climateChangeMitigation": percentage_0_100,
+            "climateChangeAdaptation": percentage_0_100,
+            "circularEconomy": percentage_0_100,
+            "water": percentage_0_100,
+            "pollution": percentage_0_100,
+            "biodiversity": percentage_0_100
+          },
+          "sustainableExpenses": [assigned_sustainable_expenses],
+          "nonSustainableExpenses": [assigned_non_sustainable_expenses],
+          "sustainableTotal": sum_sustainable_expenses,
+          "nonSustainableTotal": sum_non_sustainable_expenses,
+          "sustainablePercentage": sustainability_percentage,
+          "recommendations": ["specific_recommendations_for_this_activity"]
+        }
+      ],
+      "unassignedExpenses": [
+        {
+          "id": "expense_id",
+          "description": "expense_description",
+          "amount": numeric_amount,
+          "currency": "currency",
+          "reason": "explanation_why_not_aligned",
+          "suggestedActivity": "type_of_economic_activity_needed"
+        }
+      ],
+      "summary": {
+        "totalActivities": number_configured_activities,
+        "totalExpensesAnalyzed": total_input_expenses,
+        "assignedExpenses": number_assigned_expenses,
+        "unassignedExpenses": number_unassigned_expenses,
+        "totalAmountAnalyzed": sum_total_input_expenses,
+        "assignedAmount": sum_assigned_expenses,
+        "unassignedAmount": sum_unassigned_expenses,
+        "overallSustainablePercentage": global_percentage_only_assigned_expenses
+      },
+      "recommendations": {
+        "forActivities": ["recommendations_for_current_activities"],
+        "forUnassignedExpenses": ["what_to_do_with_unaligned_expenses"],
+        "suggestedNewActivities": ["economic_activities_they_should_add"]
+      }
+    }
+
+    CRITICAL RULES:
+    - Respond ONLY with valid JSON
+    - DO NOT include explanatory text outside JSON
+    - DO NOT force assignments that don't make sense
+    - It's better to report expenses as unaligned than make incorrect forced assignments
+    - The sum of assignedAmount + unassignedAmount = totalAmountAnalyzed
+    - Be honest: if expenses don't fit, report them as unassigned
+  `,
+
+  /**
+   * Costa Rica Taxonomy activities-based analysis prompt
+   * Used for: Complex analysis relating expenses to specific economic activities according to Costa Rican taxonomy
+   */
+  ACTIVITIES_ANALYSIS_CR: `
+    Perform a sustainability analysis according to Costa Rican Green Taxonomy for business expenses organized by economic activities.
+
+    INPUT DATA:
+    - expenses: Array of objects with { id, description, amount, date, category, currency, supplier }
+    - userContext.activities: Array of the company's economic activities
+
+    DETAILED INSTRUCTIONS:
+    1. **ALIGNMENT ANALYSIS**:
+       - Evaluate each expense to determine if it relates to any of the economic activities
+       - An expense is ALIGNED if its description, category or supplier have direct or indirect relation
+       - An expense is NOT ALIGNED if it doesn't fit into any configured economic activity
+       - Be strict: only assign expenses that really make sense for each activity
+
+    2. **ALIGNED EXPENSES PROCESSING**:
+       - For expenses that ARE aligned with activities:
+         a) Assign them to the most appropriate activity
+         b) Calculate OpEx, CapEx and metrics per activity
+         c) Evaluate sustainability according to Costa Rican taxonomy
+       - For expenses that are NOT aligned with any activity:
+         a) Report them in a separate array "unassignedExpenses"
+         b) Explain why they don't align
+         c) Suggest what type of economic activity they would need
+
+    3. **FINANCIAL CALCULATIONS PER ACTIVITY** (only for aligned expenses):
+       - OpEx (Operational Expenses): Recurring expenses related to the activity
+       - CapEx (Capital Expenses): Investments related to the activity
+       - Turnover (Estimated Revenue): (OpEx + CapEx) * 2.5 as sectoral estimation
+       - If an activity has no aligned expenses, all its values will be 0
+
+    4. **DNSH INDICATORS** (Do Not Significant Harm) as percentages 0-100:
+       - Calculate only based on expenses actually assigned to each activity
+       - If no expenses are assigned, all indicators will be 0
+
+    5. **INTELLIGENT RECOMMENDATIONS**:
+       - For activities with expenses: recommend sustainability improvements
+       - For activities without expenses: suggest what types of expenses they should have
+       - For unaligned expenses: suggest missing economic activities
+
+    REQUIRED JSON FORMAT:
+    {
+      "activitiesResults": [
+        {
+          "activityId": "activity_id",
+          "activityName": "complete_activity_name", 
+          "activityCode": "ciiu_code_if_available",
+          "sectorName": "economic_sector",
+          "opex": number_or_0,
+          "capex": number_or_0,
+          "turnover": estimated_number_or_0,
+          "dnshIndicators": {
+            "climateChangeMitigation": percentage_0_100,
+            "climateChangeAdaptation": percentage_0_100,
+            "circularEconomy": percentage_0_100,
+            "water": percentage_0_100,
+            "pollution": percentage_0_100,
+            "biodiversity": percentage_0_100
+          },
+          "sustainableExpenses": [assigned_sustainable_expenses],
+          "nonSustainableExpenses": [assigned_non_sustainable_expenses],
+          "sustainableTotal": sum_sustainable_expenses,
+          "nonSustainableTotal": sum_non_sustainable_expenses,
+          "sustainablePercentage": sustainability_percentage,
+          "recommendations": ["specific_recommendations_for_this_activity"]
+        }
+      ],
+      "unassignedExpenses": [
+        {
+          "id": "expense_id",
+          "description": "expense_description",
+          "amount": numeric_amount,
+          "currency": "currency",
+          "reason": "explanation_why_not_aligned",
+          "suggestedActivity": "type_of_economic_activity_needed"
+        }
+      ],
+      "summary": {
+        "totalActivities": number_configured_activities,
+        "totalExpensesAnalyzed": total_input_expenses,
+        "assignedExpenses": number_assigned_expenses,
+        "unassignedExpenses": number_unassigned_expenses,
+        "totalAmountAnalyzed": sum_total_input_expenses,
+        "assignedAmount": sum_assigned_expenses,
+        "unassignedAmount": sum_unassigned_expenses,
+        "overallSustainablePercentage": global_percentage_only_assigned_expenses
+      },
+      "recommendations": {
+        "forActivities": ["recommendations_for_current_activities"],
+        "forUnassignedExpenses": ["what_to_do_with_unaligned_expenses"],
+        "suggestedNewActivities": ["economic_activities_they_should_add"]
+      }
+    }
+
+    CRITICAL RULES:
+    - Respond ONLY with valid JSON
+    - DO NOT include explanatory text outside JSON
+    - DO NOT force assignments that don't make sense
+    - It's better to report expenses as unaligned than make incorrect forced assignments
+    - The sum of assignedAmount + unassignedAmount = totalAmountAnalyzed
+    - Be honest: if expenses don't fit, report them as unaligned
+  `,
+
+  /**
+   * Panama Taxonomy activities-based analysis prompt
+   * Used for: Complex analysis relating expenses to specific economic activities according to Panamanian taxonomy
+   */
+  ACTIVITIES_ANALYSIS_PA: `
+    Perform a sustainability analysis according to Panamanian Green Taxonomy for business expenses organized by economic activities.
+
+    INPUT DATA:
+    - expenses: Array of objects with { id, description, amount, date, category, currency, supplier }
+    - userContext.activities: Array of the company's economic activities
+
+    DETAILED INSTRUCTIONS:
+    1. **ALIGNMENT ANALYSIS**:
+       - Evaluate each expense to determine if it relates to any of the economic activities
+       - An expense is ALIGNED if its description, category or supplier have direct or indirect relation
+       - An expense is NOT ALIGNED if it doesn't fit into any configured economic activity
+       - Be strict: only assign expenses that really make sense for each activity
+
+    2. **ALIGNED EXPENSES PROCESSING**:
+       - For expenses that ARE aligned with activities:
+         a) Assign them to the most appropriate activity
+         b) Calculate OpEx, CapEx and metrics per activity
+         c) Evaluate sustainability according to Panamanian taxonomy
+       - For expenses that are NOT aligned with any activity:
+         a) Report them in a separate array "unassignedExpenses"
+         b) Explain why they don't align
+         c) Suggest what type of economic activity they would need
+
+    3. **FINANCIAL CALCULATIONS PER ACTIVITY** (only for aligned expenses):
+       - OpEx (Operational Expenses): Recurring expenses related to the activity
+       - CapEx (Capital Expenses): Investments related to the activity
+       - Turnover (Estimated Revenue): (OpEx + CapEx) * 2.5 as sectoral estimation
+       - If an activity has no aligned expenses, all its values will be 0
+
+    4. **DNSH INDICATORS** (Do Not Significant Harm) as percentages 0-100:
+       - Calculate only based on expenses actually assigned to each activity
+       - If no expenses are assigned, all indicators will be 0
+
+    5. **INTELLIGENT RECOMMENDATIONS**:
+       - For activities with expenses: recommend sustainability improvements
+       - For activities without expenses: suggest what types of expenses they should have
+       - For unaligned expenses: suggest missing economic activities
+
+    REQUIRED JSON FORMAT:
+    {
+      "activitiesResults": [
+        {
+          "activityId": "activity_id",
+          "activityName": "complete_activity_name", 
+          "activityCode": "cinu_code_if_available",
+          "sectorName": "economic_sector",
+          "opex": number_or_0,
+          "capex": number_or_0,
+          "turnover": estimated_number_or_0,
+          "dnshIndicators": {
+            "climateChangeMitigation": percentage_0_100,
+            "climateChangeAdaptation": percentage_0_100,
+            "circularEconomy": percentage_0_100,
+            "water": percentage_0_100,
+            "pollution": percentage_0_100,
+            "biodiversity": percentage_0_100
+          },
+          "sustainableExpenses": [assigned_sustainable_expenses],
+          "nonSustainableExpenses": [assigned_non_sustainable_expenses],
+          "sustainableTotal": sum_sustainable_expenses,
+          "nonSustainableTotal": sum_non_sustainable_expenses,
+          "sustainablePercentage": sustainability_percentage,
+          "recommendations": ["specific_recommendations_for_this_activity"]
+        }
+      ],
+      "unassignedExpenses": [
+        {
+          "id": "expense_id",
+          "description": "expense_description",
+          "amount": numeric_amount,
+          "currency": "currency",
+          "reason": "explanation_why_not_aligned",
+          "suggestedActivity": "type_of_economic_activity_needed"
+        }
+      ],
+      "summary": {
+        "totalActivities": number_configured_activities,
+        "totalExpensesAnalyzed": total_input_expenses,
+        "assignedExpenses": number_assigned_expenses,
+        "unassignedExpenses": number_unassigned_expenses,
+        "totalAmountAnalyzed": sum_total_input_expenses,
+        "assignedAmount": sum_assigned_expenses,
+        "unassignedAmount": sum_unassigned_expenses,
+        "overallSustainablePercentage": global_percentage_only_assigned_expenses
+      },
+      "recommendations": {
+        "forActivities": ["recommendations_for_current_activities"],
+        "forUnassignedExpenses": ["what_to_do_with_unaligned_expenses"],
+        "suggestedNewActivities": ["economic_activities_they_should_add"]
+      }
+    }
+
+    CRITICAL RULES:
+    - Respond ONLY with valid JSON
+    - DO NOT include explanatory text outside JSON
+    - DO NOT force assignments that don't make sense
+    - It's better to report expenses as unaligned than make incorrect forced assignments
+    - The sum of assignedAmount + unassignedAmount = totalAmountAnalyzed
+    - Be honest: if expenses don't fit, report them as unaligned
+  `,
 } as const;
 
 export const AI_SYSTEM_INSTRUCTIONS = {

@@ -6,6 +6,7 @@ import {
   TaxonomySector,
   TaxonomyActivity,
   TaxonomySyncLog,
+  User,
 } from "@cosmo/database";
 
 @Injectable()
@@ -18,7 +19,9 @@ export class TaxonomyService {
     @InjectRepository(TaxonomyActivity)
     private activityRepository: Repository<TaxonomyActivity>,
     @InjectRepository(TaxonomySyncLog)
-    private syncLogRepository: Repository<TaxonomySyncLog>
+    private syncLogRepository: Repository<TaxonomySyncLog>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>
   ) {}
 
   /**
@@ -138,6 +141,23 @@ export class TaxonomyService {
     } catch (error: any) {
       this.logger.error(`Error al buscar actividades: ${error.message}`);
       return [];
+    }
+  }
+
+  /**
+   * Obtiene un usuario con su organización
+   */
+  async getUserWithOrganization(userId: string): Promise<User | null> {
+    try {
+      return await this.userRepository.findOne({
+        where: { id: userId },
+        relations: ['organization'],
+      });
+    } catch (error: any) {
+      this.logger.error(
+        `Error al obtener usuario con organización: ${error.message}`
+      );
+      return null;
     }
   }
 }

@@ -7,12 +7,7 @@ import { GhgEmissionFactorsService } from "./services/ghg-emission-factors.servi
 import { GhgPdfGeneratorService } from "./services/ghg-pdf-generator.service";
 import { GhgReportsService } from "./services/ghg-reports-new.service";
 import { GhgTaxonomySyncService } from "./services/ghg-taxonomy-sync.service";
-import { GhgActivityData } from "@cosmo/database/entities/ghg-activity-data.entity";
-import { GhgCalculation } from "@cosmo/database/entities/ghg-calculation.entity";
-import { GhgEmissionFactor } from "@cosmo/database/entities/ghg-emission-factor.entity";
-import { GhgReport } from "@cosmo/database/entities/ghg-report.entity";
-import { OrganizationTaxonomy } from "@cosmo/database/entities/organization-taxonomy.entity";
-import { User } from "@cosmo/database/entities/user.entity";
+import { GhgActivityData, GhgCalculation, GhgEmissionFactor, GhgReport, OrganizationTaxonomy, User } from "@cosmo/database";
 import { CommonModule } from "../common/common.module";
 
 @Module({

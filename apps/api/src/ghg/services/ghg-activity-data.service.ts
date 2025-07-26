@@ -6,14 +6,9 @@ import {
 } from "@nestjs/common";
 import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
 import { Repository, Between, DataSource } from "typeorm";
-import { GhgActivityData } from "@cosmo/database/entities/ghg-activity-data.entity";
-import { GhgEmissionFactor } from "@cosmo/database/entities/ghg-emission-factor.entity";
+import { GhgActivityData, GhgEmissionFactor, OrganizationTaxonomy, EmissionScope, EmissionCategory, Unit, DataInputMethod, DataQuality } from "@cosmo/database";
 import { CreateActivityDataDto } from "../dto/create-activity-data.dto";
 import { UpdateActivityDataDto } from "../dto/update-activity-data.dto";
-import {
-  EmissionScope,
-  EmissionCategory,
-} from "@cosmo/database/entities/ghg-emission-factor.entity";
 
 @Injectable()
 export class GhgActivityDataService {
@@ -24,6 +19,8 @@ export class GhgActivityDataService {
     private readonly activityDataRepository: Repository<GhgActivityData>,
     @InjectRepository(GhgEmissionFactor)
     private readonly emissionFactorRepository: Repository<GhgEmissionFactor>,
+    @InjectRepository(OrganizationTaxonomy)
+    private readonly organizationTaxonomyRepository: Repository<OrganizationTaxonomy>,
     @InjectDataSource()
     private readonly dataSource: DataSource
   ) {}
@@ -483,12 +480,10 @@ export class GhgActivityDataService {
       this.logger.log(`Sincronizando actividades de taxonomía para usuario ${userId}`);
 
       // Obtener taxonomías de la organización
-      const organizationTaxonomies = await this.dataSource
-        .getRepository("OrganizationTaxonomy")
-        .find({
-          where: { organizationId, isActive: true },
-          relations: ["organization"],
-        });
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { organizationId, isActive: true },
+        relations: ["organization"],
+      });
 
       if (organizationTaxonomies.length === 0) {
         return {
@@ -527,7 +522,7 @@ export class GhgActivityDataService {
 
         // Convertir actividades de taxonomía a datos GHG
         const ghgActivityData = taxonomy.activities.map((activity: any) => {
-          const ghgData = new (this.dataSource.getRepository("GhgActivityData").target as any)();
+          const ghgData = new GhgActivityData();
           
           // Mapear campos básicos
           ghgData.name = `Actividad GHG - ${activity.name}`;
@@ -543,7 +538,7 @@ export class GhgActivityDataService {
           
           // Valores por defecto para actividad
           ghgData.activityAmount = 0; // El usuario deberá completar
-          ghgData.activityUnit = "LITERS"; // Valor por defecto
+          ghgData.activityUnit = Unit.LITERS; // Valor por defecto
           ghgData.activityUnitDescription = "Unidad por defecto - actualizar según necesidad";
           
           // Información de ubicación
@@ -552,8 +547,8 @@ export class GhgActivityDataService {
           ghgData.facilityLocation = "Ubicación por definir";
           
           // Calidad de datos
-          ghgData.inputMethod = "manual";
-          ghgData.dataQuality = "estimated";
+          ghgData.inputMethod = DataInputMethod.MANUAL;
+          ghgData.dataQuality = DataQuality.ESTIMATED;
           
           // Metadatos
           ghgData.metadata = {
@@ -602,28 +597,28 @@ export class GhgActivityDataService {
    * Mapea sector de taxonomía a scope y categoría GHG
    */
   private mapSectorToScope(sectorId: number, sectorName?: string): {
-    scope: "scope_1" | "scope_2" | "scope_3";
-    category: string;
+    scope: EmissionScope;
+    category: EmissionCategory;
   } {
     // Mapeo basado en sectorId y sectorName
     const sectorNameLower = (sectorName || "").toLowerCase();
     
     // Scope 1 - Emisiones directas
     if (sectorId === 4 || sectorNameLower.includes("energía") || sectorNameLower.includes("energy")) {
-      return { scope: "scope_1", category: "stationary_combustion" };
+      return { scope: EmissionScope.SCOPE_1, category: EmissionCategory.STATIONARY_COMBUSTION };
     }
     
     if (sectorId === 6 || sectorNameLower.includes("transporte") || sectorNameLower.includes("transport")) {
-      return { scope: "scope_1", category: "mobile_combustion" };
+      return { scope: EmissionScope.SCOPE_1, category: EmissionCategory.MOBILE_COMBUSTION };
     }
     
     // Scope 2 - Energía indirecta
     if (sectorNameLower.includes("electricidad") || sectorNameLower.includes("electricity")) {
-      return { scope: "scope_2", category: "purchased_electricity" };
+      return { scope: EmissionScope.SCOPE_2, category: EmissionCategory.PURCHASED_ELECTRICITY };
     }
     
     // Scope 3 - Otras indirectas (por defecto para la mayoría)
-    return { scope: "scope_3", category: "purchased_goods_services" };
+    return { scope: EmissionScope.SCOPE_3, category: EmissionCategory.PURCHASED_GOODS_SERVICES };
   }
 
   /**
@@ -635,11 +630,9 @@ export class GhgActivityDataService {
   ): Promise<any[]> {
     try {
       // Obtener taxonomías de la organización
-      const organizationTaxonomies = await this.dataSource
-        .getRepository("OrganizationTaxonomy")
-        .find({
-          where: { organizationId, isActive: true },
-        });
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { organizationId, isActive: true },
+      });
 
       const allActivities: any[] = [];
 

@@ -1,9 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
 import { Repository, DataSource } from "typeorm";
-import { GhgActivityData, DataInputMethod, DataQuality } from "@cosmo/database/entities/ghg-activity-data.entity";
-import { OrganizationTaxonomy } from "@cosmo/database/entities/organization-taxonomy.entity";
-import { EmissionScope, EmissionCategory, Unit } from "@cosmo/database/entities/ghg-emission-factor.entity";
+import { GhgActivityData, DataInputMethod, DataQuality, OrganizationTaxonomy, EmissionScope, EmissionCategory, Unit } from "@cosmo/database";
 
 @Injectable()
 export class GhgTaxonomySyncService {
@@ -12,6 +10,8 @@ export class GhgTaxonomySyncService {
   constructor(
     @InjectRepository(GhgActivityData)
     private readonly activityDataRepository: Repository<GhgActivityData>,
+    @InjectRepository(OrganizationTaxonomy)
+    private readonly organizationTaxonomyRepository: Repository<OrganizationTaxonomy>,
     @InjectDataSource()
     private readonly dataSource: DataSource
   ) {}
@@ -82,11 +82,9 @@ export class GhgTaxonomySyncService {
   }> {
     try {
       // Obtener taxonomías de la organización
-      const organizationTaxonomies = await this.dataSource
-        .getRepository("OrganizationTaxonomy")
-        .find({
-          where: { organizationId, isActive: true },
-        });
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { organizationId, isActive: true },
+      });
 
       if (organizationTaxonomies.length === 0) {
         return {
@@ -250,11 +248,9 @@ export class GhgTaxonomySyncService {
   ): Promise<any[]> {
     try {
       // Obtener taxonomías de la organización
-      const organizationTaxonomies = await this.dataSource
-        .getRepository("OrganizationTaxonomy")
-        .find({
-          where: { organizationId, isActive: true },
-        });
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { organizationId, isActive: true },
+      });
 
       const allActivities: any[] = [];
 
@@ -301,11 +297,9 @@ export class GhgTaxonomySyncService {
   }> {
     try {
       // Obtener taxonomías actuales
-      const organizationTaxonomies = await this.dataSource
-        .getRepository("OrganizationTaxonomy")
-        .find({
-          where: { organizationId, isActive: true },
-        });
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { organizationId, isActive: true },
+      });
 
       // Obtener todos los IDs de actividades de taxonomía actuales
       const currentActivityIds = new Set<string>();

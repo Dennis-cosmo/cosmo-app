@@ -7,9 +7,7 @@ import { TaxonomyService } from "./taxonomy.service";
 import { TaxonomySyncService } from "./taxonomy-sync.service";
 import { TaxonomyLoaderService } from "./services/taxonomy-loader.service";
 import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
-import { OrganizationTaxonomy } from "@cosmo/database/entities/organization-taxonomy.entity";
-import { Organization } from "@cosmo/database/entities/organization.entity";
-import { TaxonomySector, TaxonomyActivity, TaxonomySyncLog, User } from "@cosmo/database";
+import { OrganizationTaxonomy, Organization, TaxonomySector, TaxonomyActivity, TaxonomySyncLog, User } from "@cosmo/database";
 import { GhgModule } from "../ghg/ghg.module";
 
 @Module({

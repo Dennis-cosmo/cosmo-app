@@ -18,6 +18,7 @@ import { GhgActivityDataService } from "./services/ghg-activity-data.service";
 import { GhgCalculationService } from "./services/ghg-calculation.service";
 import { GhgPdfGeneratorService } from "./services/ghg-pdf-generator.service";
 import { GhgReportsService } from "./services/ghg-reports-new.service";
+import { GhgEmissionFactorsService } from "./services/ghg-emission-factors.service";
 import { GhgReportFormat } from "@cosmo/database/entities/ghg-report.entity";
 import { CreateActivityDataDto } from "./dto/create-activity-data.dto";
 import { UpdateActivityDataDto } from "./dto/update-activity-data.dto";
@@ -39,6 +40,7 @@ export class GhgController {
     private readonly calculationService: GhgCalculationService,
     private readonly pdfGeneratorService: GhgPdfGeneratorService,
     private readonly reportsService: GhgReportsService,
+    private readonly emissionFactorsService: GhgEmissionFactorsService,
     @InjectDataSource()
     private readonly dataSource: DataSource
   ) {}
@@ -353,6 +355,63 @@ export class GhgController {
       return result;
     } catch (error: any) {
       this.logger.error(`Error in quick calculation: ${error.message}`);
+      throw error;
+    }
+  }
+
+  // Initialize emission factors - temporary endpoint for setup
+  @Post("initialize-emission-factors")
+  async initializeEmissionFactors(@Request() req: any) {
+    try {
+      this.logger.log(`Initializing emission factors requested by user ${req.user.id}`);
+      await this.emissionFactorsService.initializeIfNeeded();
+      return { success: true, message: "Emission factors initialized successfully" };
+    } catch (error: any) {
+      this.logger.error(`Error initializing emission factors: ${error.message}`);
+      throw error;
+    }
+  }
+
+  // Get latest calculation for dashboard overview
+  @Get("dashboard/latest-calculation")
+  async getLatestCalculationForDashboard(@Request() req: any) {
+    try {
+      const latestCalculation = await this.calculationService.getLatestSuccessfulCalculation(req.user.id);
+      
+      if (!latestCalculation) {
+        return { 
+          success: true, 
+          data: null, 
+          message: "No calculations found" 
+        };
+      }
+
+      // Return structured data for dashboard
+      return {
+        success: true,
+        data: {
+          id: latestCalculation.id,
+          name: latestCalculation.name,
+          calculatedAt: latestCalculation.calculatedAt,
+          reportingPeriod: {
+            start: latestCalculation.reportingPeriodStart,
+            end: latestCalculation.reportingPeriodEnd
+          },
+          totals: {
+            scope1: parseFloat(latestCalculation.scope1Total.toString()),
+            scope2: parseFloat(latestCalculation.scope2Total.toString()),
+            scope3: parseFloat(latestCalculation.scope3Total.toString()),
+            total: parseFloat(latestCalculation.totalEmissions.toString())
+          },
+          breakdown: {
+            scope1: latestCalculation.scope1Breakdown,
+            scope2: latestCalculation.scope2Breakdown,
+            scope3: latestCalculation.scope3Breakdown
+          }
+        }
+      };
+    } catch (error: any) {
+      this.logger.error(`Error getting latest calculation for dashboard: ${error.message}`);
       throw error;
     }
   }

@@ -179,6 +179,18 @@ const authOptions: AuthOptions = {
   session: {
     strategy: "jwt",
     maxAge: 24 * 60 * 60, // 24 horas
+    updateAge: 60 * 60, // Actualizar cada hora
+  },
+  cookies: {
+    sessionToken: {
+      name: `next-auth.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: process.env.NODE_ENV === "production"
+      }
+    }
   },
   // Habilitar debugging solo en desarrollo
   debug: process.env.NODE_ENV === "development",

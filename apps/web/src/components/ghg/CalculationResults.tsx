@@ -104,43 +104,29 @@ export const CalculationResults: React.FC<CalculationResultsProps> = ({
       setIsGeneratingReport(true);
       
       // Generate the report
-      const response = await fetch(`/api/ghg/reports/generate/${calculation.id}?format=${format}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/ghg/reports/pdf`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
         },
+        body: JSON.stringify({ calculationId: calculation.id }),
       });
 
       if (!response.ok) {
         throw new Error('Failed to generate report');
       }
 
-      const result = await response.json();
-      
-      if (result.success) {
-        // Download the generated report
-        const downloadResponse = await fetch(`/api${result.data.downloadUrl}`, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          },
-        });
-
-        if (!downloadResponse.ok) {
-          throw new Error('Failed to download report');
-        }
-
-        // Create download link
-        const blob = await downloadResponse.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = result.data.fileName;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-      }
+      // Create download link directly from response
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ghg_report_${calculation.id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
     } catch (error) {
       console.error('Error downloading report:', error);
       // You could add a toast notification here

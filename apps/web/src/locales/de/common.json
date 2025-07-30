@@ -1888,6 +1888,67 @@
             "usage": "Verbrauch",
             "impact": "Wirkung"
         },
+        "ghg": {
+            "title": "THG-Emissionsrechner",
+            "subtitle": "Berechnen Sie Ihren CO₂-Fußabdruck nach dem THG-Protokoll",
+            "tab_name": "THG-Rechner",
+            "description": "Berechnen und verwalten Sie Treibhausgasemissionen nach dem THG-Protokoll",
+            "reporting_period": "Berichtszeitraum",
+            "loading": "THG-Emissionsdaten werden geladen...",
+            "error_loading": "Fehler beim Laden der THG-Daten",
+            "no_calculations": {
+                "title": "Keine THG-Emissionsberechnungen verfügbar",
+                "description": "Beginnen Sie mit der Berechnung des CO₂-Fußabdrucks Ihres Unternehmens nach dem THG-Protokoll. Erhalten Sie detaillierte Einblicke in Ihre Scope 1-, 2- und 3-Emissionen.",
+                "start_button": "THG-Rechner starten",
+                "footer": "Entspricht den THG-Protokoll-Standards"
+            },
+            "scopes": {
+                "scope_1": {
+                    "name": "Scope 1",
+                    "title": "Direkte Emissionen",
+                    "description": "Direkte Emissionen aus von der Organisation kontrollierten Quellen"
+                },
+                "scope_2": {
+                    "name": "Scope 2", 
+                    "title": "Indirekte Energie",
+                    "description": "Indirekte Emissionen aus eingekaufter Energie"
+                },
+                "scope_3": {
+                    "name": "Scope 3",
+                    "title": "Sonstige Indirekte", 
+                    "description": "Sonstige indirekte Emissionen in der Wertschöpfungskette"
+                }
+            },
+            "charts": {
+                "distribution_title": "Verteilung nach Scope",
+                "emissions_title": "Emissionen nach Scope", 
+                "total_emissions": "Gesamtemissionen",
+                "updated": "Aktualisiert",
+                "no_data": "Keine Daten anzuzeigen"
+            },
+            "units": {
+                "co2e": "CO₂e",
+                "tonnes": "t",
+                "kilotonnes": "kt",
+                "of_total": "vom Gesamten"
+            },
+            "calculator": {
+                "validation": {
+                    "incomplete_activities": "Unvollständige Aktivitäten",
+                    "incomplete_activities_description": "Vervollständigen Sie alle erforderlichen Daten vor der Berechnung:",
+                    "complete_activity": "Vervollständigen",
+                    "progress_overview": "Fortschrittsübersicht",
+                    "completed_activities": "Abgeschlossene Aktivitäten",
+                    "progress_by_scope": "Fortschritt nach Scope",
+                    "activity_amount_required": "Aktivitätsmenge erforderlich",
+                    "scope_required": "Scope erforderlich",
+                    "category_required": "Kategorie erforderlich",
+                    "all_data_complete": "Alle Daten sind vollständig",
+                    "ready_to_calculate": "Bereit zur Berechnung",
+                    "complete_missing_data": "Vervollständigen Sie fehlende Daten, um fortzufahren"
+                }
+            }
+        },
         "activities": {
             "economic_activities": "Wirtschaftliche Aktivitäten",
             "select_activity": "Aktivität auswählen",

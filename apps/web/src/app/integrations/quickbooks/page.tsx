@@ -11,7 +11,11 @@ export default function QuickBooksIntegrationPage() {
   const router = useRouter();
   const { t } = useTranslation();
   const [isConnected, setIsConnected] = useState(false);
-  const [syncStatus, setSyncStatus] = useState({
+  const [syncStatus, setSyncStatus] = useState<{
+    companyId: string | null;
+    lastSyncTime: string | null;
+    isRunning: boolean;
+  }>({
     companyId: null,
     lastSyncTime: null,
     isRunning: false
@@ -22,15 +26,184 @@ export default function QuickBooksIntegrationPage() {
     importPeriod: "1month",
   });
   const [savedConfig, setSavedConfig] = useState<any>(null);
+  const [isLoadingSync, setIsLoadingSync] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [companyId, setCompanyId] = useState<string | undefined>(undefined);
+  const [connectionStatus, setConnectionStatus] = useState<{
+    type: 'success' | 'error' | null;
+    message: string;
+  }>({ type: null, message: '' });
+
+  // Verificar parámetros de callback al cargar la página
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const status = urlParams.get('status');
+      const error = urlParams.get('error');
+      const company = urlParams.get('company');
+      const connected = urlParams.get('connected');
+      const message = urlParams.get('message');
+
+      console.log('🔍 Parámetros de URL detectados:', { status, error, company, connected, message });
+
+      if (status === 'success' && connected === 'true') {
+        console.log('✅ Conexión exitosa detectada, actualizando estado');
+        setIsConnected(true);
+        setCompanyId(company || undefined);
+        setConnectionStatus({
+          type: 'success',
+          message: 'QuickBooks conectado exitosamente. Iniciando sincronización automática...'
+        });
+
+        // Limpiar parámetros de la URL después de procesarlos
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('status');
+        cleanUrl.searchParams.delete('company');
+        cleanUrl.searchParams.delete('connected');
+        window.history.replaceState({}, '', cleanUrl.toString());
+
+        // Iniciar sincronización automática después de 2 segundos
+        setTimeout(() => {
+          handleSync();
+        }, 2000);
+      } else if (error) {
+        console.error('❌ Error en callback detectado:', error, message);
+        setConnectionStatus({
+          type: 'error',
+          message: message ? decodeURIComponent(message) : 'Error en la conexión con QuickBooks'
+        });
+
+        // Limpiar parámetros de error después de un tiempo
+        setTimeout(() => {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('error');
+          cleanUrl.searchParams.delete('message');
+          cleanUrl.searchParams.delete('timestamp');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        }, 5000);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (sessionStatus === "loading") return;
 
     if (!session) {
+      console.log('❌ No hay sesión, redirigiendo a login');
       router.push("/auth/login");
     }
   }, [session, sessionStatus, router]);
+
+  // Cargar estado de conexión y configuración cuando la sesión esté lista
+  useEffect(() => {
+    if (session?.accessToken && isConnected) {
+      loadConnectionStatus();
+    }
+  }, [session, isConnected]);
+
+  const loadConnectionStatus = async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/integrations/quickbooks/status`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session?.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Status cargado:', data);
+        setSyncStatus(prev => ({
+          ...prev,
+          companyId: data.data.companyId,
+          lastSyncTime: data.data.lastSyncTime,
+        }));
+      }
+    } catch (error) {
+      console.error('Error cargando status:', error);
+    }
+  };
+
+  const handleSavePreferences = async () => {
+    if (!session?.accessToken) return;
+    
+    setIsSaving(true);
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/integrations/quickbooks/preferences`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(currentConfig),
+      });
+
+      if (response.ok) {
+        setSavedConfig(currentConfig);
+        setConnectionStatus({
+          type: 'success',
+          message: 'Preferencias guardadas correctamente'
+        });
+        setTimeout(() => setConnectionStatus({ type: null, message: '' }), 3000);
+      }
+    } catch (error) {
+      console.error('Error guardando preferencias:', error);
+      setConnectionStatus({
+        type: 'error',
+        message: 'Error al guardar preferencias'
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSync = async () => {
+    if (!session?.accessToken || !isConnected) return;
+    
+    setIsLoadingSync(true);
+    setSyncStatus(prev => ({ ...prev, isRunning: true }));
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/integrations/quickbooks/sync`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Sincronización exitosa:', data);
+        
+        setSyncStatus(prev => ({
+          ...prev,
+          lastSyncTime: new Date().toISOString(),
+          isRunning: false
+        }));
+
+        setConnectionStatus({
+          type: 'success',
+          message: `Sincronización completada. ${data.data?.length || 0} elementos importados.`
+        });
+
+        // Redirigir a expenses después de un momento
+        setTimeout(() => {
+          router.push('/expenses?source=quickbooks');
+        }, 2000);
+      }
+    } catch (error) {
+      console.error('Error en sincronización:', error);
+      setConnectionStatus({
+        type: 'error',
+        message: 'Error durante la sincronización'
+      });
+      setSyncStatus(prev => ({ ...prev, isRunning: false }));
+    } finally {
+      setIsLoadingSync(false);
+    }
+  };
 
   return (
     <main className="py-6 px-4 sm:px-6 lg:px-8 bg-black text-white min-h-screen">
@@ -59,8 +232,8 @@ export default function QuickBooksIntegrationPage() {
           </Link>
         </div>
 
-        {/* Mensajes de estado */}
-        {sessionStatus === "authenticated" && (
+        {/* Mensajes de estado de conexión */}
+        {connectionStatus.type === 'success' && (
           <div className="bg-green-900/30 border border-green-800 rounded-lg p-4 mb-6">
             <div className="flex">
               <div className="flex-shrink-0">
@@ -79,12 +252,42 @@ export default function QuickBooksIntegrationPage() {
               </div>
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-green-300">
-                  {t("integrations.quickbooks.status.success.title")}
+                  ¡Conexión exitosa!
                 </h3>
                 <div className="mt-2 text-sm text-green-200">
                   <p className="text-white">
-                    {t("integrations.quickbooks.status.success.description")}
+                    {connectionStatus.message}
+                    {companyId && ` (ID de empresa: ${companyId})`}
                   </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {connectionStatus.type === 'error' && (
+          <div className="bg-red-900/30 border border-red-800 rounded-lg p-4 mb-6">
+            <div className="flex">
+              <div className="flex-shrink-0">
+                <svg
+                  className="h-5 w-5 text-red-400"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-red-300">
+                  Error en la conexión
+                </h3>
+                <div className="mt-2 text-sm text-red-200">
+                  <p className="text-white">{connectionStatus.message}</p>
                 </div>
               </div>
             </div>
@@ -323,12 +526,80 @@ export default function QuickBooksIntegrationPage() {
                       {isConnected && (
                         <div className="mt-4">
                           <div className="bg-cosmo-700 p-4 rounded-md">
-                            <h5 className="text-sm font-medium text-gray-300 mb-2">
-                              {t("integrations.quickbooks.page.actions.configure")}
+                            <h5 className="text-sm font-medium text-gray-300 mb-4">
+                              Configurar Sincronización
                             </h5>
-                            <p className="text-sm text-gray-400">
-                              {t("integrations.quickbooks.page.actions.configure_description")}
-                            </p>
+                            
+                            {/* Tipos de datos */}
+                            <div className="mb-4">
+                              <label className="text-sm font-medium text-white mb-2 block">
+                                Datos a importar:
+                              </label>
+                              <div className="space-y-2">
+                                {[
+                                  { id: "expenses", label: "Gastos/Expenses" },
+                                  { id: "invoices", label: "Facturas/Invoices" },
+                                  { id: "vendors", label: "Proveedores/Vendors" }
+                                ].map((option) => (
+                                  <label key={option.id} className="flex items-center">
+                                    <input
+                                      type="checkbox"
+                                      checked={currentConfig.dataTypes.includes(option.id)}
+                                      onChange={(e) => {
+                                        const newDataTypes = e.target.checked
+                                          ? [...currentConfig.dataTypes, option.id]
+                                          : currentConfig.dataTypes.filter(t => t !== option.id);
+                                        setCurrentConfig(prev => ({ ...prev, dataTypes: newDataTypes }));
+                                      }}
+                                      className="mr-2 text-eco-green focus:ring-eco-green"
+                                    />
+                                    <span className="text-sm text-gray-300">{option.label}</span>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Frecuencia de sincronización */}
+                            <div className="mb-4">
+                              <label className="text-sm font-medium text-white mb-2 block">
+                                Frecuencia de sincronización:
+                              </label>
+                              <select
+                                value={currentConfig.syncFrequency}
+                                onChange={(e) => setCurrentConfig(prev => ({ ...prev, syncFrequency: e.target.value }))}
+                                className="w-full p-2 bg-cosmo-800 border border-cosmo-600 rounded text-white text-sm focus:ring-eco-green focus:border-eco-green"
+                              >
+                                <option value="daily">Diario</option>
+                                <option value="12hours">Cada 12 horas</option>
+                                <option value="6hours">Cada 6 horas</option>
+                                <option value="hourly">Cada hora</option>
+                              </select>
+                            </div>
+
+                            {/* Período de importación */}
+                            <div className="mb-4">
+                              <label className="text-sm font-medium text-white mb-2 block">
+                                Período de datos:
+                              </label>
+                              <select
+                                value={currentConfig.importPeriod}
+                                onChange={(e) => setCurrentConfig(prev => ({ ...prev, importPeriod: e.target.value }))}
+                                className="w-full p-2 bg-cosmo-800 border border-cosmo-600 rounded text-white text-sm focus:ring-eco-green focus:border-eco-green"
+                              >
+                                <option value="1month">Último mes</option>
+                                <option value="3months">Últimos 3 meses</option>
+                                <option value="6months">Últimos 6 meses</option>
+                                <option value="1year">Último año</option>
+                              </select>
+                            </div>
+
+                            <button
+                              onClick={handleSavePreferences}
+                              disabled={isSaving}
+                              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green hover:bg-lime-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
+                            >
+                              {isSaving ? "Guardando..." : "Guardar Configuración"}
+                            </button>
                           </div>
                         </div>
                       )}
@@ -479,12 +750,33 @@ export default function QuickBooksIntegrationPage() {
             {t("integrations.quickbooks.page.actions.cancel")}
           </Link>
 
-          {/* Botón de sincronización simplificado */}
+          {/* Botón de sincronización */}
           <button
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green hover:bg-eco-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
-            disabled={!isConnected || syncStatus.isRunning}
+            onClick={handleSync}
+            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green hover:bg-eco-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green disabled:opacity-50"
+            disabled={!isConnected || isLoadingSync || syncStatus.isRunning}
           >
-            {syncStatus.isRunning ? t("integrations.quickbooks.page.actions.syncing") : t("integrations.quickbooks.page.actions.sync")}
+{isLoadingSync || syncStatus.isRunning ? (
+              <>
+                <div className="flex items-center">
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium">Sincronizando datos...</span>
+                    <span className="text-xs opacity-75">Obteniendo gastos de QuickBooks</span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <svg className="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Sincronizar Datos
+              </>
+            )}
           </button>
         </div>
       </div>

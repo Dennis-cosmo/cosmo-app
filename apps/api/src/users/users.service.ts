@@ -91,6 +91,23 @@ export class UsersService {
     }
   }
 
+  async saveQuickBooksTokens(
+    userId: string,
+    tokenData: {
+      accessToken: string;
+      refreshToken: string;
+      companyId: string;
+      expiresIn: number;
+      tokenType: string;
+    }
+  ): Promise<void> {
+    await this.usersRepository.update(userId, {
+      quickbooksAccessToken: tokenData.accessToken,
+      quickbooksRefreshToken: tokenData.refreshToken,
+      quickbooksCompanyId: tokenData.companyId,
+    });
+  }
+
   // Aquí añadiríamos más métodos como:
   // - update para actualizar el perfil
   // - findAll para admin

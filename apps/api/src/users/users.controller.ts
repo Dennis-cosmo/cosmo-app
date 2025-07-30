@@ -1,6 +1,9 @@
 import {
   Controller,
   Get,
+  Post,
+  Body,
+  Param,
   Req,
   UseGuards,
   Delete,
@@ -34,5 +37,24 @@ export class UsersController {
   async deleteAccount(@Req() req: any) {
     const userId = req.user.id;
     return this.usersService.deleteAccount(userId);
+  }
+
+  @Post(":userId/quickbooks-tokens")
+  async saveQuickBooksTokens(
+    @Param("userId") userId: string,
+    @Body() body: {
+      accessToken: string;
+      refreshToken: string;
+      companyId: string;
+      expiresIn: number;
+      tokenType: string;
+    }
+  ) {
+    await this.usersService.saveQuickBooksTokens(userId, body);
+    
+    return {
+      success: true,
+      message: "QuickBooks tokens saved successfully",
+    };
   }
 }

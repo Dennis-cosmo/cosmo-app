@@ -12,8 +12,18 @@ export default withAuth(
 
       // Redirigir usuarios de banco/inversión que intenten acceder al dashboard de empresas
       // EXCEPCIÓN: Permitir acceso temporal a company-profile para debugging
+      // EXCEPCIÓN: Permitir acceso a integraciones si vienen de un callback OAuth
+      const isOAuthCallback = req.nextUrl.searchParams.has("status") || 
+                              req.nextUrl.searchParams.has("code") ||
+                              req.nextUrl.searchParams.has("connected") ||
+                              req.nextUrl.searchParams.has("company");
+      
+      // EXCEPCIÓN: Permitir siempre acceso a páginas de integración con parámetros OAuth
+      const isIntegrationCallback = pathname.startsWith("/integrations/") && isOAuthCallback;
+      
       if (
         (userType === "bank" || userType === "investment") &&
+        !isIntegrationCallback && // ✅ PERMITIR CALLBACKS OAUTH SIEMPRE
         (pathname.startsWith("/dashboard") ||
           pathname.startsWith("/expenses") ||
           pathname.startsWith("/reports") ||
@@ -62,11 +72,12 @@ export default withAuth(
       authorized: ({ token, req }) => {
         const { pathname } = req.nextUrl;
 
-        // Permitir acceso a rutas públicas
+        // Permitir acceso a rutas públicas y callbacks OAuth
         if (
           pathname === "/" ||
           pathname.startsWith("/auth/") ||
           pathname.startsWith("/api/auth/") ||
+          pathname.startsWith("/api/integrations/") || // Permitir callbacks OAuth
           pathname.startsWith("/_next/") ||
           pathname.startsWith("/static/") ||
           pathname.startsWith("/assets/") ||

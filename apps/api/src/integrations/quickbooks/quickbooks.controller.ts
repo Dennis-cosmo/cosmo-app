@@ -1,4 +1,6 @@
-import { Controller, Post, Body, UseGuards, Req } from "@nestjs/common";
+import { Controller, Post, Body, UseGuards, Req, Param } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
 import { QuickBooksService } from "./quickbooks.service";
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard";
 import { Request } from "express";
@@ -11,17 +13,29 @@ interface RequestWithUser extends Request {
 @Controller("integrations/quickbooks")
 @UseGuards(JwtAuthGuard)
 export class QuickBooksController {
-  constructor(private readonly quickBooksService: QuickBooksService) {}
+  constructor(
+    private readonly quickBooksService: QuickBooksService,
+    @InjectRepository(User)
+    private userRepository: Repository<User>
+  ) {}
 
   @Post("sync")
   async syncExpenses(@Req() req: RequestWithUser) {
-    const user = req.user;
+    // Obtener usuario actualizado desde la BD para tener los tokens de QuickBooks
+    const freshUser = await this.userRepository.findOne({ 
+      where: { id: req.user.id } 
+    });
+    
+    if (!freshUser) {
+      return { success: false, error: "Usuario no encontrado" };
+    }
+
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - 30); // Últimos 30 días
     const endDate = new Date();
 
     const expenses = await this.quickBooksService.getExpenses(
-      user,
+      freshUser,
       startDate,
       endDate
     );
@@ -46,6 +60,33 @@ export class QuickBooksController {
     return {
       success: true,
       message: "Token actualizado correctamente",
+    };
+  }
+
+  @Post("preferences")
+  async savePreferences(
+    @Req() req: RequestWithUser,
+    @Body() body: { 
+      dataTypes: string[]; 
+      syncFrequency: string; 
+      importPeriod: string;
+    }
+  ) {
+    await this.quickBooksService.savePreferences(req.user, body);
+
+    return {
+      success: true,
+      message: "Preferencias guardadas correctamente",
+    };
+  }
+
+  @Post("status")
+  async getConnectionStatus(@Req() req: RequestWithUser) {
+    const status = await this.quickBooksService.getConnectionStatus(req.user);
+    
+    return {
+      success: true,
+      data: status,
     };
   }
 }

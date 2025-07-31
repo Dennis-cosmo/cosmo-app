@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "../../hooks/useTranslation";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
@@ -12,6 +13,7 @@ import { ActivitiesAnalysisResults } from "../../components/sustainability/Activ
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
 import { BatchProgressBar } from "../../components/ui/BatchProgressBar";
 import { useUserProfile } from "../../hooks/useUserProfile";
+import { useOrganizationTaxonomies } from "../../hooks/useOrganizationTaxonomies";
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
 import CSVUploadButton from "../../components/expenses/CSVUploadButton";
 import QuickBooksSyncStatus from "../../components/expenses/QuickBooksSyncStatus";
@@ -21,9 +23,12 @@ import { BarChart3, Leaf, RotateCcw, Sparkles } from "lucide-react";
 // Tipo unificado para gastos
 type UnifiedExpense = QuickBooksExpense | CSVExpense;
 
-export default function ExpensesPage() {
+// Componente interno que usa useSearchParams
+function ExpensesPageContent() {
   const { data: session, status } = useSession();
   const { t } = useTranslation();
+  const searchParams = useSearchParams();
+  const { showSuccess } = useToast();
 
   const [expenses, setExpenses] = useState<UnifiedExpense[]>([]);
   const [dataSource, setDataSource] = useState<"quickbooks" | "csv" | null>(
@@ -32,8 +37,15 @@ export default function ExpensesPage() {
   const [syncStatus, setSyncStatus] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Hook para perfil de usuario (actividades económicas)
+  // Hook para perfil de usuario
   const { profile, loading: profileLoading } = useUserProfile();
+
+  // Hook para taxonomías de organización (nueva fuente de actividades económicas)
+  const {
+    getAllActivities,
+    hasTaxonomies,
+    loading: taxonomiesLoading,
+  } = useOrganizationTaxonomies();
 
   // Hook para análisis de sostenibilidad por actividades
   const {
@@ -132,6 +144,26 @@ export default function ExpensesPage() {
     resetNewAnalysisFlag,
   ]);
 
+  // Manejar redirección desde QuickBooks sincronización
+  useEffect(() => {
+    const source = searchParams.get("source");
+    if (source === "quickbooks" && session?.accessToken) {
+      showSuccess(
+        "Sincronización Completada",
+        "Los datos de QuickBooks han sido importados exitosamente. Cargando datos...",
+        3000
+      );
+
+      // Auto-cargar los datos de QuickBooks
+      setTimeout(() => {
+        loadQuickBooksData();
+      }, 1000); // Delay pequeño para que el usuario vea el mensaje
+
+      // Limpiar el parámetro de la URL sin recargar la página
+      window.history.replaceState({}, "", "/expenses");
+    }
+  }, [searchParams, showSuccess, session?.accessToken]);
+
   if (status === "loading") {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
@@ -148,19 +180,50 @@ export default function ExpensesPage() {
   const loadQuickBooksData = async () => {
     setIsLoading(true);
     try {
-      // Aquí deberías llamar a la función que obtiene los gastos de QuickBooks
-      // Por ahora, simulamos la carga
-      const response = await fetch("/api/expenses/quickbooks", {
-        headers: {
-          Authorization: `Bearer ${session?.accessToken}`,
-        },
-      });
+      // Llamar al endpoint real de sincronización de QuickBooks
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/integrations/quickbooks/sync`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session?.accessToken}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
       if (response.ok) {
-        const qbData = await response.json();
-        handleQuickBooksDataLoaded(qbData);
+        const qbResponse = await response.json();
+
+        // La respuesta viene en formato {success: true, data: [...]}
+        const qbData = qbResponse.data || [];
+        console.log("📦 QuickBooks data received:", qbData);
+
+        if (Array.isArray(qbData)) {
+          if (qbData.length === 0) {
+            showSuccess(
+              "Sin Datos QuickBooks",
+              "No se encontraron transacciones en QuickBooks. Se mostrarán datos de ejemplo para demostración.",
+              5000
+            );
+          }
+          handleQuickBooksDataLoaded(qbData);
+        } else {
+          console.error("❌ QuickBooks data is not an array:", qbData);
+          showSuccess(
+            "Error",
+            "Los datos recibidos no tienen el formato correcto",
+            3000
+          );
+        }
       } else {
-        console.error("Error al cargar datos de QuickBooks");
+        const errorText = await response.text();
+        console.error("❌ Error al cargar datos de QuickBooks:", errorText);
+        showSuccess(
+          "Error",
+          "No se pudieron cargar los datos de QuickBooks",
+          3000
+        );
       }
     } catch (error) {
       console.error("Error al cargar datos de QuickBooks:", error);
@@ -211,10 +274,7 @@ export default function ExpensesPage() {
   const handleNewAnalysisByActivities = async () => {
     if (!expenses.length) {
       console.error("❌ No hay gastos para analizar");
-      addToast(
-        "error",
-        t("expenses.page.toasts.no_data")
-      );
+      addToast("error", t("expenses.page.toasts.no_data"));
       return;
     }
 
@@ -271,16 +331,10 @@ export default function ExpensesPage() {
 
         // Mostrar información adicional
         setTimeout(() => {
-          addToast(
-            "info",
-            t("expenses.page.toasts.profile_updated")
-          );
+          addToast("info", t("expenses.page.toasts.profile_updated"));
         }, 1500);
       } else {
-        addToast(
-          "error",
-          t("expenses.page.toasts.save_error")
-        );
+        addToast("error", t("expenses.page.toasts.save_error"));
       }
     } catch (error: any) {
       console.error("Error saving analysis:", error);
@@ -331,8 +385,14 @@ export default function ExpensesPage() {
       label: t("expenses.page.stats.total"),
       value: `${expenses[0]?.currency || "EUR"} ${totalAmount.toFixed(2)}`,
     },
-    { label: t("expenses.page.stats.categories"), value: categoriesCount.toString() },
-    { label: t("expenses.page.stats.items"), value: expenses.length.toString() },
+    {
+      label: t("expenses.page.stats.categories"),
+      value: categoriesCount.toString(),
+    },
+    {
+      label: t("expenses.page.stats.items"),
+      value: expenses.length.toString(),
+    },
     {
       label: t("expenses.page.stats.source"),
       value:
@@ -350,16 +410,18 @@ export default function ExpensesPage() {
         {/* Encabezado de la página */}
         <div className="mb-8 sm:flex sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">{t("expenses.page.title")}</h1>
+            <h1 className="text-2xl font-bold text-white">
+              {t("expenses.page.title")}
+            </h1>
             <p className="mt-1 text-sm text-gray-400">
               {t("expenses.page.subtitle")}
             </p>
           </div>
           <div className="mt-4 sm:mt-0 flex space-x-3">
-            {expenses.length > 0 && profile?.euTaxonomyActivities?.length && (
+            {expenses.length > 0 && hasTaxonomies() && (
               <button
                 onClick={handleNewAnalysisByActivities}
-                disabled={isAnalyzing || profileLoading}
+                disabled={isAnalyzing || profileLoading || taxonomiesLoading}
                 className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green disabled:opacity-50 transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
               >
                 {isAnalyzing ? (
@@ -448,49 +510,6 @@ export default function ExpensesPage() {
         <div className="mb-8 flex flex-wrap gap-4">
           <CSVUploadButton onDataLoaded={handleCSVDataLoaded} />
 
-          {dataSource === "quickbooks" && (
-            <button
-              onClick={loadQuickBooksData}
-              disabled={isLoading}
-              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green disabled:opacity-50 transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
-            >
-              {isLoading ? (
-                <svg
-                  className="animate-spin -ml-1 mr-2 h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-              ) : (
-                <svg
-                  className="-ml-1 mr-2 h-4 w-4"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              )}
-              {isLoading ? t("expenses.page.loading") : t("expenses.page.reload_quickbooks")}
-            </button>
-          )}
-
           {dataSource && (
             <button
               onClick={clearData}
@@ -573,8 +592,9 @@ export default function ExpensesPage() {
 
         {/* Información de estado cuando no hay actividades configuradas */}
         {expenses.length > 0 &&
-          !profile?.euTaxonomyActivities?.length &&
-          !profileLoading && (
+          !hasTaxonomies() &&
+          !profileLoading &&
+          !taxonomiesLoading && (
             <div className="mb-8 bg-warning-yellow/10 border border-warning-yellow/30 rounded-lg p-4 backdrop-blur-sm">
               <h3 className="text-lg font-medium text-warning-yellow mb-2">
                 {t("expenses.page.configuration_required")}
@@ -636,5 +656,13 @@ export default function ExpensesPage() {
       {/* Toast Container */}
       <ToastContainer toasts={toasts} onRemove={removeToast} />
     </div>
+  );
+}
+
+export default function ExpensesPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ExpensesPageContent />
+    </Suspense>
   );
 }

@@ -22,10 +22,10 @@ const COLORS = ["#A5CE3A", "#FFD600", "#FF4D4F"];
 export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
   const [formData, setFormData] = useState({
     name: "",
-    scope: "SCOPE_1",
-    category: "STATIONARY_COMBUSTION",
+    scope: "scope_1",
+    category: "stationary_combustion",
     activityAmount: "",
-    activityUnit: "LITERS",
+    activityUnit: "liters",
     description: "",
   });
   const [loading, setLoading] = useState(false);
@@ -67,7 +67,7 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
       };
 
       // Crear la actividad en el backend
-      await post<any>("/ghg/activities", activityData);
+      await post<any>(`${process.env.NEXT_PUBLIC_API_URL}/ghg/activities`, activityData);
 
       // 2. Crear cálculo
       const calculationData = {
@@ -76,11 +76,11 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
         reportingPeriodEnd: new Date().toISOString().split("T")[0],
       };
 
-      const calculation = await post<any>("/ghg/calculations", calculationData);
+      const calculation = await post<any>(`${process.env.NEXT_PUBLIC_API_URL}/ghg/calculations`, calculationData);
 
       // 3. Realizar cálculo
       const res = await post<any>(
-        `/ghg/calculations/${calculation.id}/calculate`,
+        `${process.env.NEXT_PUBLIC_API_URL}/ghg/calculations/${calculation.id}/calculate`,
         {}
       );
 
@@ -96,9 +96,12 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
     setDownloading(true);
     setError(null);
     try {
-      const res = await fetch("/api/ghg/reports/pdf", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/ghg/reports/pdf`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem('token')}` 
+        },
         body: JSON.stringify({ calculationId: result.id }),
       });
 
@@ -168,9 +171,9 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
               onChange={handleInputChange}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white focus:outline-none focus:border-primary-green"
             >
-              <option value="SCOPE_1">Scope 1 - Emisiones Directas</option>
-              <option value="SCOPE_2">Scope 2 - Energía Comprada</option>
-              <option value="SCOPE_3">Scope 3 - Otras Indirectas</option>
+              <option value="scope_1">Scope 1 - Emisiones Directas</option>
+              <option value="scope_2">Scope 2 - Energía Comprada</option>
+              <option value="scope_3">Scope 3 - Otras Indirectas</option>
             </select>
           </div>
 
@@ -184,13 +187,13 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
               onChange={handleInputChange}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white focus:outline-none focus:border-primary-green"
             >
-              <option value="STATIONARY_COMBUSTION">
+              <option value="stationary_combustion">
                 Combustión Estacionaria
               </option>
-              <option value="MOBILE_COMBUSTION">Combustión Móvil</option>
-              <option value="ELECTRICITY">Electricidad</option>
-              <option value="HEATING">Calefacción</option>
-              <option value="COOLING">Refrigeración</option>
+              <option value="mobile_combustion">Combustión Móvil</option>
+              <option value="purchased_electricity">Electricidad</option>
+              <option value="purchased_heat">Calefacción</option>
+              <option value="purchased_cooling">Refrigeración</option>
             </select>
           </div>
 
@@ -220,11 +223,11 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
               onChange={handleInputChange}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white focus:outline-none focus:border-primary-green"
             >
-              <option value="LITERS">Litros</option>
-              <option value="KWH">kWh</option>
-              <option value="KG">kg</option>
-              <option value="TONNES">Toneladas</option>
-              <option value="MWH">MWh</option>
+              <option value="liters">Litros</option>
+              <option value="kWh">kWh</option>
+              <option value="kg">kg</option>
+              <option value="tonnes">Toneladas</option>
+              <option value="MWh">MWh</option>
             </select>
           </div>
         </div>

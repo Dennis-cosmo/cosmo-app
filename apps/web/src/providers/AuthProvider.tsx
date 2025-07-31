@@ -10,10 +10,9 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   return (
     <SessionProvider
-      refetchInterval={0}
-      refetchOnWindowFocus={false}
-      // Avoid hydration errors in SSR
-      session={null}
+      refetchInterval={5 * 60} // Refetch cada 5 minutos
+      refetchOnWindowFocus={true} // Refetch cuando se enfoca la ventana
+      // Permitir que NextAuth maneje la sesión automáticamente
     >
       {children}
     </SessionProvider>

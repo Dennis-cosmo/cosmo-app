@@ -970,6 +970,67 @@
             "usage": "Usage",
             "impact": "Impact"
         },
+        "ghg": {
+            "title": "GHG Emissions Calculator",
+            "subtitle": "Calculate your carbon footprint following the GHG Protocol",
+            "tab_name": "GHG Calculator",
+            "description": "Calculate and manage greenhouse gas emissions according to the GHG Protocol",
+            "reporting_period": "Reporting period",
+            "loading": "Loading GHG emissions data...",
+            "error_loading": "Error loading GHG data",
+            "no_calculations": {
+                "title": "No GHG emission calculations available",
+                "description": "Start calculating your company's carbon footprint following the GHG protocol. Get detailed insights about your Scope 1, 2 and 3 emissions.",
+                "start_button": "Start GHG Calculator",
+                "footer": "Complies with GHG Protocol standards"
+            },
+            "scopes": {
+                "scope_1": {
+                    "name": "Scope 1",
+                    "title": "Direct Emissions",
+                    "description": "Direct emissions from sources controlled by the organization"
+                },
+                "scope_2": {
+                    "name": "Scope 2", 
+                    "title": "Indirect Energy",
+                    "description": "Indirect emissions from purchased energy"
+                },
+                "scope_3": {
+                    "name": "Scope 3",
+                    "title": "Other Indirect", 
+                    "description": "Other indirect emissions in the value chain"
+                }
+            },
+            "charts": {
+                "distribution_title": "Distribution by Scope",
+                "emissions_title": "Emissions by Scope", 
+                "total_emissions": "Total emissions",
+                "updated": "Updated",
+                "no_data": "No data to display"
+            },
+            "units": {
+                "co2e": "CO₂e",
+                "tonnes": "t",
+                "kilotonnes": "kt",
+                "of_total": "of total"
+            },
+            "calculator": {
+                "validation": {
+                    "incomplete_activities": "Incomplete activities",
+                    "incomplete_activities_description": "Complete all required data before calculating:",
+                    "complete_activity": "Complete",
+                    "progress_overview": "Progress overview",
+                    "completed_activities": "Completed activities",
+                    "progress_by_scope": "Progress by Scope",
+                    "activity_amount_required": "Activity amount required",
+                    "scope_required": "Scope required",
+                    "category_required": "Category required",
+                    "all_data_complete": "All data is complete",
+                    "ready_to_calculate": "Ready to calculate",
+                    "complete_missing_data": "Complete missing data to continue"
+                }
+            }
+        },
         "activities": {
             "economic_activities": "Economic Activities",
             "select_activity": "Select an Activity",

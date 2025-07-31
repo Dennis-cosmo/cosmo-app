@@ -163,10 +163,14 @@ export class GhgCalculationService {
       const result: CalculationResultDto = {
         id: calculation.id,
         name: calculation.name,
-        reportingPeriodStart: calculation.reportingPeriodStart
+        reportingPeriodStart: (calculation.reportingPeriodStart instanceof Date 
+          ? calculation.reportingPeriodStart 
+          : new Date(calculation.reportingPeriodStart))
           .toISOString()
           .split("T")[0],
-        reportingPeriodEnd: calculation.reportingPeriodEnd
+        reportingPeriodEnd: (calculation.reportingPeriodEnd instanceof Date 
+          ? calculation.reportingPeriodEnd 
+          : new Date(calculation.reportingPeriodEnd))
           .toISOString()
           .split("T")[0],
         scope1Total: calculation.scope1Total,
@@ -176,7 +180,9 @@ export class GhgCalculationService {
         scopeBreakdown,
         intensityMetrics,
         status: calculation.status,
-        calculatedAt: calculation.calculatedAt!.toISOString(),
+        calculatedAt: (calculation.calculatedAt instanceof Date 
+          ? calculation.calculatedAt 
+          : new Date(calculation.calculatedAt!)).toISOString(),
         metadata: calculation.metadata,
       };
 
@@ -546,5 +552,25 @@ export class GhgCalculationService {
     const calculation = await this.getCalculationById(calculationId, userId);
     await this.calculationRepository.remove(calculation);
     this.logger.log(`Deleted calculation ${calculationId}`);
+  }
+
+  /**
+   * Gets the latest successful calculation for a user (for dashboard)
+   */
+  async getLatestSuccessfulCalculation(userId: string): Promise<GhgCalculation | null> {
+    try {
+      const calculation = await this.calculationRepository.findOne({
+        where: { 
+          userId,
+          status: CalculationStatus.CALCULATED
+        },
+        order: { calculatedAt: "DESC" }
+      });
+
+      return calculation;
+    } catch (error: any) {
+      this.logger.error(`Error getting latest calculation for user ${userId}: ${error.message}`);
+      return null;
+    }
   }
 }

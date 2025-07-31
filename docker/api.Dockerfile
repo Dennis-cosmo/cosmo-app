@@ -48,4 +48,4 @@ EXPOSE 4000
 
 # Comando de arranque - usar node directo en el dist de la API
 WORKDIR /app/apps/api
-CMD ["node", "dist/main.js"]
+CMD ["node", "dist/apps/api/src/main.js"]

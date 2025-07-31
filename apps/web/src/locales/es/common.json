@@ -917,6 +917,67 @@
             "usage": "Uso",
             "impact": "Impacto"
         },
+        "ghg": {
+            "title": "Calculadora de Emisiones GHG",
+            "subtitle": "Calcula tu huella de carbono siguiendo el GHG Protocol",
+            "tab_name": "Calculadora GHG",
+            "description": "Calcula y gestiona las emisiones de gases de efecto invernadero según el Protocolo GHG",
+            "reporting_period": "Período de reporte",
+            "loading": "Cargando datos de emisiones GHG...",
+            "error_loading": "Error cargando datos GHG",
+            "no_calculations": {
+                "title": "No hay cálculos de emisiones GHG disponibles",
+                "description": "Comienza a calcular la huella de carbono de tu empresa siguiendo el protocolo GHG. Obtén insights detallados sobre tus emisiones de Scope 1, 2 y 3.",
+                "start_button": "Comenzar Calculadora GHG",
+                "footer": "Cumple con los estándares del GHG Protocol"
+            },
+            "scopes": {
+                "scope_1": {
+                    "name": "Scope 1",
+                    "title": "Emisiones Directas",
+                    "description": "Emisiones directas de fuentes controladas por la organización"
+                },
+                "scope_2": {
+                    "name": "Scope 2", 
+                    "title": "Energía Indirecta",
+                    "description": "Emisiones indirectas de energía comprada"
+                },
+                "scope_3": {
+                    "name": "Scope 3",
+                    "title": "Otras Indirectas", 
+                    "description": "Otras emisiones indirectas en la cadena de valor"
+                }
+            },
+            "charts": {
+                "distribution_title": "Distribución por Scope",
+                "emissions_title": "Emisiones por Scope", 
+                "total_emissions": "Total emisiones",
+                "updated": "Actualizado",
+                "no_data": "No hay datos para mostrar"
+            },
+            "units": {
+                "co2e": "CO₂e",
+                "tonnes": "t",
+                "kilotonnes": "kt",
+                "of_total": "del total"
+            },
+            "calculator": {
+                "validation": {
+                    "incomplete_activities": "Actividades incompletas",
+                    "incomplete_activities_description": "Completa todos los datos requeridos antes de calcular:",
+                    "complete_activity": "Completar",
+                    "progress_overview": "Resumen de progreso",
+                    "completed_activities": "Actividades completadas",
+                    "progress_by_scope": "Progreso por Scope",
+                    "activity_amount_required": "Se requiere cantidad de actividad",
+                    "scope_required": "Se requiere scope",
+                    "category_required": "Se requiere categoría",
+                    "all_data_complete": "Todos los datos están completos",
+                    "ready_to_calculate": "Listo para calcular",
+                    "complete_missing_data": "Completa los datos faltantes para continuar"
+                }
+            }
+        },
         "activities": {
             "economic_activities": "Actividades Económicas",
             "select_activity": "Selecciona una Actividad",

@@ -1,16 +1,5 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -27,10 +16,10 @@ import {
   Link,
   Building,
   Factory,
-  Globe,
   ChevronLeft,
   ChevronRight,
   Users,
+  AlertCircle,
 } from "lucide-react";
 
 // Nuevos imports para análisis de sostenibilidad
@@ -43,20 +32,10 @@ import IconPrincipal from "../../components/logos/IconPrincipal";
 
 // Import GHG Calculator
 import { GhgCalculator } from "../../components/ghg/GhgCalculator";
+import { GhgDashboardCharts } from "../../components/ghg/GhgDashboardCharts";
+import { GhgEmptyState } from "../../components/ghg/GhgEmptyState";
+import { useGhgCalculations } from "../../hooks/useGhgCalculations";
 
-// Datos estáticos para gráficos
-const pieData = [
-  { name: "Scope 1", value: 30 },
-  { name: "Scope 2", value: 20 },
-  { name: "Scope 3", value: 50 },
-];
-const pieColors = ["#00FF9D", "#A3E635", "#6EE7B7"];
-
-const barData = [
-  { name: "Energy", Renewable: 60, NonRenewable: 40 },
-  { name: "Water", Usage: 80 },
-  { name: "Biodiversity", Impact: 30 },
-];
 
 export default function DashboardUpdated() {
   const { profile } = useUserProfile();
@@ -87,6 +66,13 @@ export default function DashboardUpdated() {
     loadLatestAnalysis,
     loadAnalysisStats,
   } = useSustainabilityAnalysisByActivities();
+
+  // Hook para cálculos GHG
+  const {
+    latestCalculation: ghgCalculation,
+    isLoading: isLoadingGhg,
+    error: ghgError,
+  } = useGhgCalculations();
 
   useEffect(() => {
     if (profile) {
@@ -194,7 +180,7 @@ export default function DashboardUpdated() {
     { id: "overview", label: t("dashboard.overview"), icon: BarChart3 },
     { id: "activities", label: t("dashboard.activities_title"), icon: Target },
     { id: "sustainability", label: t("dashboard.sustainability"), icon: Leaf },
-    { id: "ghg", label: "Calculadora GHG", icon: Factory },
+    { id: "ghg", label: t("dashboard.ghg.tab_name"), icon: Factory },
     { id: "reports", label: t("dashboard.reports"), icon: FileText },
     { id: "analytics", label: t("dashboard.analytics"), icon: TrendingUp },
   ];
@@ -282,72 +268,27 @@ export default function DashboardUpdated() {
         </div>
       </div>
 
-      {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Emissions Chart */}
-        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
-          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <Factory className="w-5 h-5 text-gray-400" />
-            {t("dashboard.charts.ghg_emissions")}
-          </h3>
-          <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-              <Pie
-                data={pieData}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                outerRadius={80}
-                innerRadius={40}
-                label={({ name, percent }) =>
-                  `${name}: ${(percent * 100).toFixed(0)}%`
-                }
-              >
-                {pieData.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={pieColors[index % pieColors.length]}
-                  />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Environmental Metrics */}
-        <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
-          <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <Globe className="w-5 h-5 text-gray-400" />
-            {t("dashboard.charts.environmental_metrics")}
-          </h3>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={barData}>
-              <XAxis
-                dataKey="name"
-                stroke="#9CA3AF"
-                tick={{ fill: "#9CA3AF", fontSize: 12 }}
-              />
-              <YAxis
-                stroke="#9CA3AF"
-                tick={{ fill: "#9CA3AF", fontSize: 12 }}
-              />
-              <Tooltip
-                contentStyle={{
-                  background: "#1F2937",
-                  border: "1px solid #374151",
-                  borderRadius: "8px",
-                }}
-                itemStyle={{ color: "#fff" }}
-                labelStyle={{ color: "#fff" }}
-              />
-              <Bar dataKey="Renewable" fill="#a5ce3a" />
-              <Bar dataKey="NonRenewable" fill="#6B7280" />
-              <Bar dataKey="Usage" fill="#3B82F6" />
-              <Bar dataKey="Impact" fill="#F59E0B" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+      {/* GHG Charts Section */}
+      <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+        {ghgCalculation ? (
+          <GhgDashboardCharts calculationData={ghgCalculation} />
+        ) : isLoadingGhg ? (
+          <div className="text-center py-12">
+            <div className="inline-flex items-center gap-2 text-gray-400">
+              <div className="w-5 h-5 border-2 border-gray-400 border-t-primary-green rounded-full animate-spin"></div>
+{t("dashboard.ghg.loading")}
+            </div>
+          </div>
+        ) : ghgError ? (
+          <div className="text-center py-12">
+            <div className="inline-flex items-center gap-2 text-red-400">
+              <AlertCircle className="w-5 h-5" />
+{t("dashboard.ghg.error_loading")}: {ghgError}
+            </div>
+          </div>
+        ) : (
+          <GhgEmptyState onStartCalculation={() => setActiveTab("ghg")} />
+        )}
       </div>
 
       {/* Quick Actions */}
@@ -707,11 +648,10 @@ export default function DashboardUpdated() {
           </div>
           <div>
             <h2 className="text-xl font-bold text-white">
-              Calculadora de Emisiones GHG
+              {t("dashboard.ghg.title")}
             </h2>
             <p className="text-gray-400">
-              Calcula y gestiona las emisiones de gases de efecto invernadero
-              según el Protocolo GHG
+              {t("dashboard.ghg.description")}
             </p>
           </div>
         </div>

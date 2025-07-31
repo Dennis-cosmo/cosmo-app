@@ -23,7 +23,7 @@ export interface UserProfile {
   certifications?: string[];
   sustainabilityBudgetRange?: string;
   sustainabilityNotes?: string;
- 
+
   // Campos comunes para todos los tipos
   operatingCountries?: string[];
 
@@ -97,35 +97,47 @@ export function useUserProfile() {
           if (userData) {
             // Obtener taxonomías de organización y enriquecer el perfil
             const organizationActivities = getAllActivities();
-            
+
             // Enriquecer el perfil con las taxonomías de organización
             const enrichedProfile = {
               ...userData,
               // Mantener compatibilidad con campos existentes
               euTaxonomyActivities: organizationActivities,
               // Procesar actividades para el dashboard (mantener compatibilidad)
-              taxonomyActivities: organizationActivities.map((activity: any) => ({
-                name: activity.name + (activity.naceCodes?.length ? `: ${activity.naceCodes.join(", ")}` : ""),
-                sectorName: activity.sectorName || "",
-                naceCodes: activity.naceCodes || [],
-                sectorId: activity.sectorId,
-                id: activity.id,
-                opEx: "$0",
-                capEx: "$0",
-                turnover: "$0",
-                criteria: [
-                  {
-                    label: `Taxonomía ${activity.source || 'EU'}`,
-                    color: "bg-eco-green/20 border-eco-green text-eco-green",
-                  },
-                ],
-                minimumSafeguards: ["OECD"],
-                article: "SFDR: Article 8",
-              })),
+              taxonomyActivities: organizationActivities.map(
+                (activity: any) => ({
+                  name:
+                    activity.name +
+                    (Array.isArray(activity.naceCodes) &&
+                    activity.naceCodes.length > 0
+                      ? `: ${activity.naceCodes.join(", ")}`
+                      : ""),
+                  sectorName: activity.sectorName || "",
+                  naceCodes: Array.isArray(activity.naceCodes)
+                    ? activity.naceCodes
+                    : [],
+                  sectorId: activity.sectorId,
+                  id: activity.id,
+                  opEx: "$0",
+                  capEx: "$0",
+                  turnover: "$0",
+                  criteria: [
+                    {
+                      label: `Taxonomía ${activity.source || "EU"}`,
+                      color: "bg-eco-green/20 border-eco-green text-eco-green",
+                    },
+                  ],
+                  minimumSafeguards: ["OECD"],
+                  article: "SFDR: Article 8",
+                })
+              ),
             };
 
             // Verificar que las actividades de taxonomía estén presentes
-            if (enrichedProfile.taxonomyActivities && enrichedProfile.taxonomyActivities.length > 0) {
+            if (
+              enrichedProfile.taxonomyActivities &&
+              enrichedProfile.taxonomyActivities.length > 0
+            ) {
               console.log(
                 `Actividades de taxonomía de organización: ${enrichedProfile.taxonomyActivities.length}`
               );

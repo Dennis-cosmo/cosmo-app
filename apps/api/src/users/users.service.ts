@@ -2,16 +2,21 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import type { Repository } from "typeorm";
 import { User } from "@cosmo/database";
+import { OrganizationTaxonomyService } from "../taxonomy/organization-taxonomy.service";
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
-    private usersRepository: Repository<User>
+    private usersRepository: Repository<User>,
+    private organizationTaxonomyService: OrganizationTaxonomyService
   ) {}
 
   async findOneById(id: string): Promise<any> {
-    const user = await this.usersRepository.findOne({ where: { id } });
+    const user = await this.usersRepository.findOne({
+      where: { id },
+      relations: ["organization", "organization.organizationTaxonomies"],
+    });
 
     if (!user) {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
@@ -24,37 +29,52 @@ export class UsersService {
   async getUserProfile(id: string): Promise<any> {
     const user = await this.findOneById(id);
 
-    // Procesar las actividades económicas para el dashboard (mantener compatibilidad con datos existentes)
-    const taxonomyActivities =
-      user.euTaxonomyActivities &&
-      Array.isArray(user.euTaxonomyActivities) &&
-      user.euTaxonomyActivities.length > 0
-        ? user.euTaxonomyActivities.map((activity: any) => {
-            return {
-              name:
-                activity.name +
-                (activity.naceCodes?.length
-                  ? `: ${activity.naceCodes.join(", ")}`
-                  : ""),
-              sectorName: activity.sectorName || "",
-              naceCodes: activity.naceCodes || [],
-              sectorId: activity.sectorId,
-              id: activity.id,
-              // Datos simulados para mantener la estructura existente del dashboard
-              opEx: "$0",
-              capEx: "$0",
-              turnover: "$0",
-              criteria: [
-                {
-                  label: "Taxonomía EU",
-                  color: "bg-eco-green/20 border-eco-green text-eco-green",
-                },
-              ],
-              minimumSafeguards: ["OECD"],
-              article: "SFDR: Article 8",
-            };
-          })
-        : [];
+    // Obtener las actividades económicas de la organización en lugar del usuario
+    let taxonomyActivities = [];
+
+    if (user.organization?.id) {
+      try {
+        const orgTaxonomies =
+          await this.organizationTaxonomyService.getOrganizationTaxonomies(
+            user.organization.id
+          );
+
+        // Procesar las actividades económicas de la organización
+        taxonomyActivities = orgTaxonomies
+          .filter((taxonomy: any) => taxonomy.isActive)
+          .flatMap(
+            (taxonomy: any) =>
+              taxonomy.activities?.map((activity: any) => ({
+                name:
+                  activity.name +
+                  (activity.naceCodes?.length
+                    ? `: ${activity.naceCodes.join(", ")}`
+                    : ""),
+                sectorName: activity.sectorName || "",
+                naceCodes: activity.naceCodes || [],
+                sectorId: activity.sectorId,
+                id: activity.id,
+                // Datos simulados para mantener la estructura existente del dashboard
+                opEx: "$0",
+                capEx: "$0",
+                turnover: "$0",
+                criteria: [
+                  {
+                    label: "Taxonomía EU",
+                    color: "bg-eco-green/20 border-eco-green text-eco-green",
+                  },
+                ],
+                minimumSafeguards: ["OECD"],
+                article: "SFDR: Article 8",
+              })) || []
+          );
+      } catch (error) {
+        console.error(
+          `Error obteniendo taxonomías de organización para usuario ${id}:`,
+          error
+        );
+      }
+    }
 
     console.log(
       `Usuario ${id}: Actividades de taxonomía encontradas: ${taxonomyActivities.length}`

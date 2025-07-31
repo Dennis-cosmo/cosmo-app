@@ -15,7 +15,7 @@ export class UsersService {
   async findOneById(id: string): Promise<any> {
     const user = await this.usersRepository.findOne({
       where: { id },
-      relations: ["organization", "organization.organizationTaxonomies"],
+      relations: ["organization"],
     });
 
     if (!user) {

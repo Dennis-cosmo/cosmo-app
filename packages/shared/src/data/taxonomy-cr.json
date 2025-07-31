@@ -180,14 +180,14 @@
       "name": "Infraestructura para el transporte",
       "description": "Infraestructura para el transporte",
       "sectorId": "H",
-      "ciiu": "4290, 6130, 6190,\n 6311"
+      "ciiu": "4290, 6130, 6190, 6311"
     },
     {
       "id": "T4",
       "name": "Transporte interurbano (carga y pasajeros)",
       "description": "Transporte interurbano (carga y pasajeros)",
       "sectorId": "H",
-      "ciiu": "4911, 4912, 4921,\n 4922, 4923, 5021,\n 5022"
+      "ciiu": "4911, 4912, 4921, 4922, 4923, 5021, 5022"
     },
     {
       "id": "T5",
@@ -222,7 +222,7 @@
       "name": "Medidas individuales y servicios profesionales",
       "description": "Medidas individuales y servicios profesionales",
       "sectorId": "F",
-      "ciiu": "7110, 7120, 7210,\n 7410, 7490"
+      "ciiu": "7110, 7120, 7210, 7410, 7490"
     },
     {
       "id": "C4",
@@ -278,7 +278,7 @@
       "name": "Fabricación de tecnologías bajas en carbono",
       "description": "Fabricación de tecnologías bajas en carbono",
       "sectorId": "C",
-      "ciiu": "2513, 2610, 2710,\n 2720, 2731, 2732,\n 2811, 2910"
+      "ciiu": "2513, 2610, 2710, 2720, 2731, 2732, 2811, 2910"
     },
     {
       "id": "M2",
@@ -292,14 +292,14 @@
       "name": "Fabricación de aluminio secundario",
       "description": "Fabricación de aluminio secundario",
       "sectorId": "C",
-      "ciiu": "2420, 2432, 2511,\n 2599"
+      "ciiu": "2420, 2432, 2511, 2599"
     },
     {
       "id": "M4",
       "name": "Fabricación de hierro y acero",
       "description": "Fabricación de hierro y acero",
       "sectorId": "C",
-      "ciiu": "2410, 2431, 2511,\n 2599, 3830"
+      "ciiu": "2410, 2431, 2511, 2599, 3830"
     },
     {
       "id": "M5",

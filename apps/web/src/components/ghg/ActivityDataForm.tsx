@@ -50,19 +50,34 @@ const CATEGORY_OPTIONS = {
     { value: "purchased_cooling", label: "Refrigeración Comprada" },
   ],
   scope_3: [
-    { value: "purchased_goods_services", label: "Bienes y Servicios Comprados" },
+    {
+      value: "purchased_goods_services",
+      label: "Bienes y Servicios Comprados",
+    },
     { value: "capital_goods", label: "Bienes de Capital" },
-    { value: "fuel_energy_activities", label: "Actividades de Combustible y Energía" },
+    {
+      value: "fuel_energy_activities",
+      label: "Actividades de Combustible y Energía",
+    },
     { value: "upstream_transportation", label: "Transporte Upstream" },
     { value: "waste_generated", label: "Residuos Generados" },
     { value: "business_travel", label: "Viajes de Negocio" },
     { value: "employee_commuting", label: "Transporte de Empleados" },
     { value: "upstream_leased_assets", label: "Activos Arrendados Upstream" },
     { value: "downstream_transportation", label: "Transporte Downstream" },
-    { value: "processing_sold_products", label: "Procesamiento de Productos Vendidos" },
+    {
+      value: "processing_sold_products",
+      label: "Procesamiento de Productos Vendidos",
+    },
     { value: "use_sold_products", label: "Uso de Productos Vendidos" },
-    { value: "end_of_life_sold_products", label: "Fin de Vida de Productos Vendidos" },
-    { value: "downstream_leased_assets", label: "Activos Arrendados Downstream" },
+    {
+      value: "end_of_life_sold_products",
+      label: "Fin de Vida de Productos Vendidos",
+    },
+    {
+      value: "downstream_leased_assets",
+      label: "Activos Arrendados Downstream",
+    },
     { value: "franchises", label: "Franquicias" },
     { value: "investments", label: "Inversiones" },
   ],
@@ -125,9 +140,21 @@ const GENERAL_UNIT_OPTIONS = [
 ];
 
 const DATA_QUALITY_OPTIONS = [
-  { value: "measured", label: "Medido", description: "Datos de medición directa" },
-  { value: "calculated", label: "Calculado", description: "Calculado a partir de otros datos" },
-  { value: "estimated", label: "Estimado", description: "Estimación aproximada" },
+  {
+    value: "measured",
+    label: "Medido",
+    description: "Datos de medición directa",
+  },
+  {
+    value: "calculated",
+    label: "Calculado",
+    description: "Calculado a partir de otros datos",
+  },
+  {
+    value: "estimated",
+    label: "Estimado",
+    description: "Estimación aproximada",
+  },
   { value: "proxy", label: "Proxy", description: "Datos sustitutos" },
 ];
 
@@ -136,7 +163,10 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
   isLoading,
   editingActivity,
   onCancel,
-  reportingPeriod = { start: new Date().getFullYear() + "-01-01", end: new Date().getFullYear() + "-12-31" },
+  reportingPeriod = {
+    start: new Date().getFullYear() + "-01-01",
+    end: new Date().getFullYear() + "-12-31",
+  },
 }) => {
   const [formData, setFormData] = useState<Partial<ActivityData>>(
     editingActivity || {
@@ -164,15 +194,19 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
       // Convertir fechas si vienen como Date objects
       const formattedActivity = {
         ...editingActivity,
-        reportingPeriodStart: editingActivity.reportingPeriodStart 
-          ? (typeof editingActivity.reportingPeriodStart === 'string' 
-              ? editingActivity.reportingPeriodStart.split('T')[0]
-              : new Date(editingActivity.reportingPeriodStart).toISOString().split('T')[0])
+        reportingPeriodStart: editingActivity.reportingPeriodStart
+          ? typeof editingActivity.reportingPeriodStart === "string"
+            ? editingActivity.reportingPeriodStart.split("T")[0]
+            : new Date(editingActivity.reportingPeriodStart)
+                .toISOString()
+                .split("T")[0]
           : reportingPeriod.start,
         reportingPeriodEnd: editingActivity.reportingPeriodEnd
-          ? (typeof editingActivity.reportingPeriodEnd === 'string'
-              ? editingActivity.reportingPeriodEnd.split('T')[0] 
-              : new Date(editingActivity.reportingPeriodEnd).toISOString().split('T')[0])
+          ? typeof editingActivity.reportingPeriodEnd === "string"
+            ? editingActivity.reportingPeriodEnd.split("T")[0]
+            : new Date(editingActivity.reportingPeriodEnd)
+                .toISOString()
+                .split("T")[0]
           : reportingPeriod.end,
       };
       console.log("Setting form data for editing:", formattedActivity);
@@ -216,8 +250,12 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
     }
 
     if (formData.reportingPeriodStart && formData.reportingPeriodEnd) {
-      if (new Date(formData.reportingPeriodStart) >= new Date(formData.reportingPeriodEnd)) {
-        newErrors.reportingPeriodEnd = "La fecha de fin debe ser posterior a la de inicio";
+      if (
+        new Date(formData.reportingPeriodStart) >=
+        new Date(formData.reportingPeriodEnd)
+      ) {
+        newErrors.reportingPeriodEnd =
+          "La fecha de fin debe ser posterior a la de inicio";
       }
     }
 
@@ -227,13 +265,13 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
     onSubmit(formData as ActivityData);
-    
+
     // Reset form solo si no estamos editando
     if (!editingActivity) {
       setFormData({
@@ -255,14 +293,14 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
   };
 
   const handleInputChange = (field: keyof ActivityData, value: any) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [field]: value,
     }));
 
     // Clear error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
         [field]: "",
       }));
@@ -270,12 +308,15 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
 
     // Update category and unit when scope changes
     if (field === "scope") {
-      const firstCategory = CATEGORY_OPTIONS[value as keyof typeof CATEGORY_OPTIONS]?.[0];
-      const scopeUnits = UNIT_OPTIONS_BY_SCOPE[value as keyof typeof UNIT_OPTIONS_BY_SCOPE] || GENERAL_UNIT_OPTIONS;
+      const firstCategory =
+        CATEGORY_OPTIONS[value as keyof typeof CATEGORY_OPTIONS]?.[0];
+      const scopeUnits =
+        UNIT_OPTIONS_BY_SCOPE[value as keyof typeof UNIT_OPTIONS_BY_SCOPE] ||
+        GENERAL_UNIT_OPTIONS;
       const firstUnit = scopeUnits[0];
-      
+
       if (firstCategory && firstUnit) {
-        setFormData(prev => ({
+        setFormData((prev) => ({
           ...prev,
           scope: value,
           category: firstCategory.value,
@@ -285,9 +326,22 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
     }
   };
 
-  const selectedScope = SCOPE_OPTIONS.find(s => s.value === formData.scope);
-  const availableCategories = CATEGORY_OPTIONS[formData.scope as keyof typeof CATEGORY_OPTIONS] || [];
-  const availableUnits = UNIT_OPTIONS_BY_SCOPE[formData.scope as keyof typeof UNIT_OPTIONS_BY_SCOPE] || GENERAL_UNIT_OPTIONS;
+  const selectedScope = SCOPE_OPTIONS.find((s) => s.value === formData.scope);
+  const availableCategories =
+    CATEGORY_OPTIONS[formData.scope as keyof typeof CATEGORY_OPTIONS] || [];
+
+  // Combinar unidades específicas del scope con unidades generales, eliminando duplicados
+  const scopeSpecificUnits =
+    UNIT_OPTIONS_BY_SCOPE[
+      formData.scope as keyof typeof UNIT_OPTIONS_BY_SCOPE
+    ] || [];
+  const availableUnits = [
+    ...scopeSpecificUnits,
+    ...GENERAL_UNIT_OPTIONS,
+  ].filter(
+    (unit, index, self) =>
+      index === self.findIndex((u) => u.value === unit.value)
+  );
 
   if (!showForm) {
     return (
@@ -325,7 +379,10 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Nombre * {editingActivity?.metadata?.isFromTaxonomy && <span className="text-xs text-amber-400">(Taxonomía EU)</span>}
+              Nombre *{" "}
+              {editingActivity?.metadata?.isFromTaxonomy && (
+                <span className="text-xs text-amber-400">(Taxonomía EU)</span>
+              )}
             </label>
             <input
               type="text"
@@ -333,8 +390,8 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
               onChange={(e) => handleInputChange("name", e.target.value)}
               disabled={editingActivity?.metadata?.isFromTaxonomy}
               className={`w-full px-3 py-2 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary-green ${
-                editingActivity?.metadata?.isFromTaxonomy 
-                  ? "bg-gray-600 border-gray-500 cursor-not-allowed opacity-75" 
+                editingActivity?.metadata?.isFromTaxonomy
+                  ? "bg-gray-600 border-gray-500 cursor-not-allowed opacity-75"
                   : "bg-gray-700 border-gray-600"
               }`}
               placeholder="ej. Consumo de electricidad oficina"
@@ -354,7 +411,9 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
             <input
               type="text"
               value={formData.facilityName || ""}
-              onChange={(e) => handleInputChange("facilityName", e.target.value)}
+              onChange={(e) =>
+                handleInputChange("facilityName", e.target.value)
+              }
               className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary-green"
               placeholder="ej. Oficina Principal"
             />
@@ -383,7 +442,9 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
             <input
               type="date"
               value={formData.reportingPeriodStart || ""}
-              onChange={(e) => handleInputChange("reportingPeriodStart", e.target.value)}
+              onChange={(e) =>
+                handleInputChange("reportingPeriodStart", e.target.value)
+              }
               className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-primary-green"
             />
             {errors.reportingPeriodStart && (
@@ -401,7 +462,9 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
             <input
               type="date"
               value={formData.reportingPeriodEnd || ""}
-              onChange={(e) => handleInputChange("reportingPeriodEnd", e.target.value)}
+              onChange={(e) =>
+                handleInputChange("reportingPeriodEnd", e.target.value)
+              }
               className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-primary-green"
             />
             {errors.reportingPeriodEnd && (
@@ -417,15 +480,18 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Scope * {editingActivity?.metadata?.isFromTaxonomy && <span className="text-xs text-amber-400">(Taxonomía EU)</span>}
+              Scope *{" "}
+              {editingActivity?.metadata?.isFromTaxonomy && (
+                <span className="text-xs text-amber-400">(Taxonomía EU)</span>
+              )}
             </label>
             <select
               value={formData.scope || ""}
               onChange={(e) => handleInputChange("scope", e.target.value)}
               disabled={editingActivity?.metadata?.isFromTaxonomy}
               className={`w-full px-3 py-2 border rounded-lg text-white focus:outline-none focus:border-primary-green ${
-                editingActivity?.metadata?.isFromTaxonomy 
-                  ? "bg-gray-600 border-gray-500 cursor-not-allowed opacity-75" 
+                editingActivity?.metadata?.isFromTaxonomy
+                  ? "bg-gray-600 border-gray-500 cursor-not-allowed opacity-75"
                   : "bg-gray-700 border-gray-600"
               }`}
             >
@@ -436,21 +502,26 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
               ))}
             </select>
             {selectedScope && (
-              <p className="text-gray-400 text-xs mt-1">{selectedScope.description}</p>
+              <p className="text-gray-400 text-xs mt-1">
+                {selectedScope.description}
+              </p>
             )}
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Categoría * {editingActivity?.metadata?.isFromTaxonomy && <span className="text-xs text-amber-400">(Taxonomía EU)</span>}
+              Categoría *{" "}
+              {editingActivity?.metadata?.isFromTaxonomy && (
+                <span className="text-xs text-amber-400">(Taxonomía EU)</span>
+              )}
             </label>
             <select
               value={formData.category || ""}
               onChange={(e) => handleInputChange("category", e.target.value)}
               disabled={editingActivity?.metadata?.isFromTaxonomy}
               className={`w-full px-3 py-2 border rounded-lg text-white focus:outline-none focus:border-primary-green ${
-                editingActivity?.metadata?.isFromTaxonomy 
-                  ? "bg-gray-600 border-gray-500 cursor-not-allowed opacity-75" 
+                editingActivity?.metadata?.isFromTaxonomy
+                  ? "bg-gray-600 border-gray-500 cursor-not-allowed opacity-75"
                   : "bg-gray-700 border-gray-600"
               }`}
             >
@@ -474,7 +545,12 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
               step="0.01"
               min="0"
               value={formData.activityAmount || ""}
-              onChange={(e) => handleInputChange("activityAmount", parseFloat(e.target.value) || 0)}
+              onChange={(e) =>
+                handleInputChange(
+                  "activityAmount",
+                  parseFloat(e.target.value) || 0
+                )
+              }
               className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary-green"
               placeholder="0.00"
             />
@@ -492,7 +568,9 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
             </label>
             <select
               value={formData.activityUnit || ""}
-              onChange={(e) => handleInputChange("activityUnit", e.target.value)}
+              onChange={(e) =>
+                handleInputChange("activityUnit", e.target.value)
+              }
               className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-primary-green"
             >
               {availableUnits.map((unit) => (
@@ -578,7 +656,11 @@ export const ActivityDataForm: React.FC<ActivityDataFormProps> = ({
             disabled={isLoading}
             className="bg-primary-green hover:bg-primary-green-hover text-black font-medium"
           >
-            {isLoading ? "Guardando..." : editingActivity ? "Actualizar" : "Guardar Datos"}
+            {isLoading
+              ? "Guardando..."
+              : editingActivity
+                ? "Actualizar"
+                : "Guardar Datos"}
           </Button>
         </div>
       </form>

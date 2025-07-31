@@ -15,7 +15,7 @@ export class UsersService {
   async findOneById(id: string): Promise<any> {
     const user = await this.usersRepository.findOne({
       where: { id },
-      relations: ["organization", "organization.organizationTaxonomies"],
+      relations: ["organization"],
     });
 
     if (!user) {
@@ -44,29 +44,46 @@ export class UsersService {
           .filter((taxonomy: any) => taxonomy.isActive)
           .flatMap(
             (taxonomy: any) =>
-              taxonomy.activities?.map((activity: any) => ({
-                name:
-                  activity.name +
-                  (activity.naceCodes?.length
-                    ? `: ${activity.naceCodes.join(", ")}`
-                    : ""),
-                sectorName: activity.sectorName || "",
-                naceCodes: activity.naceCodes || [],
-                sectorId: activity.sectorId,
-                id: activity.id,
-                // Datos simulados para mantener la estructura existente del dashboard
-                opEx: "$0",
-                capEx: "$0",
-                turnover: "$0",
-                criteria: [
-                  {
-                    label: "Taxonomía EU",
-                    color: "bg-eco-green/20 border-eco-green text-eco-green",
-                  },
-                ],
-                minimumSafeguards: ["OECD"],
-                article: "SFDR: Article 8",
-              })) || []
+              taxonomy.activities?.map((activity: any) => {
+                // Determinar qué códigos usar según el país
+                const isEU = activity.country === "EU";
+                const codes = isEU ? activity.naceCodes : activity.ciiuCodes;
+                const codesLabel = isEU ? "NACE" : "CIIU";
+
+                return {
+                  name:
+                    activity.name +
+                    (Array.isArray(codes) && codes.length > 0
+                      ? `: ${codes.join(", ")}`
+                      : ""),
+                  sectorName: activity.sectorName || "",
+                  naceCodes: isEU
+                    ? Array.isArray(activity.naceCodes)
+                      ? activity.naceCodes
+                      : []
+                    : [],
+                  ciiuCodes: !isEU
+                    ? Array.isArray(activity.ciiuCodes)
+                      ? activity.ciiuCodes
+                      : []
+                    : [],
+                  sectorId: activity.sectorId,
+                  id: activity.id,
+                  country: activity.country,
+                  // Datos simulados para mantener la estructura existente del dashboard
+                  opEx: "$0",
+                  capEx: "$0",
+                  turnover: "$0",
+                  criteria: [
+                    {
+                      label: `Taxonomía ${isEU ? "EU" : activity.country}`,
+                      color: "bg-eco-green/20 border-eco-green text-eco-green",
+                    },
+                  ],
+                  minimumSafeguards: ["OECD"],
+                  article: "SFDR: Article 8",
+                };
+              }) || []
           );
       } catch (error) {
         console.error(

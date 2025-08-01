@@ -68,6 +68,44 @@ export interface CompanyProfile {
   investmentNeed?: string;
   investmentPurpose?: string[];
 
+  // === NUEVOS CAMPOS FINANCIEROS ===
+
+  // Información financiera detallada
+  totalAssets?: number;
+  totalLiabilities?: number;
+  equity?: number;
+  ebitda?: number;
+  operatingCashFlow?: number;
+  freeCashFlow?: number;
+
+  // Métricas de sostenibilidad financiera
+  sustainableRevenueRatio?: number;
+  sustainableTurnover?: number;
+  sustainableCapex?: number;
+  sustainableOpex?: number;
+
+  // Información de financiamiento verde
+  greenFinancingInstruments?: string[];
+  totalGreenFinancing?: number;
+  greenFinancingRatio?: number;
+
+  // Información de inversores y stakeholders
+  investorTypes?: string[];
+  totalFundingRaised?: number;
+  lastFundingRound?: string;
+  lastFundingAmount?: number;
+
+  // Métricas de riesgo ESG
+  esgRiskScore?: number;
+  esgRiskFactors?: string[];
+  climateRiskScore?: number;
+
+  // Información de reporting y compliance
+  reportingFrameworks?: string[];
+  hasEsgReport?: boolean;
+  hasCarbonDisclosure?: boolean;
+  hasSustainabilityAudit?: boolean;
+
   // Metadatos del perfil
   profileCompletionPercentage?: number;
   lastUpdatedByUser?: Date;

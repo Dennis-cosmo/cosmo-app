@@ -188,6 +188,86 @@ export class CompanyProfile {
   @Column({ type: "simple-array", nullable: true })
   investmentPurpose?: string[]; // ["expansion", "sustainability", "technology"]
 
+  // === NUEVOS CAMPOS FINANCIEROS ===
+
+  // Información financiera detallada
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalAssets?: number; // Activos totales
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalLiabilities?: number; // Pasivos totales
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  equity?: number; // Patrimonio neto
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  ebitda?: number; // EBITDA
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  operatingCashFlow?: number; // Flujo de caja operativo
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  freeCashFlow?: number; // Flujo de caja libre
+
+  // Métricas de sostenibilidad financiera
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  sustainableRevenueRatio?: number; // % de ingresos sostenibles
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  sustainableTurnover?: number; // Facturación sostenible
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  sustainableCapex?: number; // Gastos de capital sostenibles
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  sustainableOpex?: number; // Gastos operativos sostenibles
+
+  // Información de financiamiento verde
+  @Column({ type: "simple-array", nullable: true })
+  greenFinancingInstruments?: string[]; // ["green_bonds", "sustainability_linked_loans", "green_credits"]
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalGreenFinancing?: number; // Financiamiento verde total
+
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  greenFinancingRatio?: number; // % de financiamiento verde
+
+  // Información de inversores y stakeholders
+  @Column({ type: "simple-array", nullable: true })
+  investorTypes?: string[]; // ["venture_capital", "private_equity", "impact_investors", "banks"]
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalFundingRaised?: number; // Total de financiamiento recaudado
+
+  @Column({ type: "varchar", nullable: true })
+  lastFundingRound?: string; // Última ronda de financiamiento
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  lastFundingAmount?: number; // Monto de la última ronda
+
+  // Métricas de riesgo ESG
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  esgRiskScore?: number; // Puntuación de riesgo ESG
+
+  @Column({ type: "simple-array", nullable: true })
+  esgRiskFactors?: string[]; // Factores de riesgo ESG identificados
+
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  climateRiskScore?: number; // Puntuación de riesgo climático
+
+  // Información de reporting y compliance
+  @Column({ type: "simple-array", nullable: true })
+  reportingFrameworks?: string[]; // ["GRI", "SASB", "TCFD", "CDP"]
+
+  @Column({ type: "boolean", default: false })
+  hasEsgReport?: boolean; // Tiene reporte ESG
+
+  @Column({ type: "boolean", default: false })
+  hasCarbonDisclosure?: boolean; // Tiene divulgación de carbono
+
+  @Column({ type: "boolean", default: false })
+  hasSustainabilityAudit?: boolean; // Tiene auditoría de sostenibilidad
+
   // Metadatos del perfil
   @Column({
     name: "profile_completion_percentage",

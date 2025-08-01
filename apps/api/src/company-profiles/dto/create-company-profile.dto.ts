@@ -185,5 +185,126 @@ export class CreateCompanyProfileDto {
 
   @IsArray({ message: "Los propósitos de inversión deben ser un array" })
   @IsOptional()
-  investmentPurpose?: string[];
+  investmentPurpose?: string[]; // ["expansion", "sustainability", "technology"]
+
+  // === NUEVOS CAMPOS FINANCIEROS ===
+
+  // Información financiera detallada
+  @IsNumber({}, { message: "Los activos totales deben ser un número" })
+  @IsOptional()
+  totalAssets?: number;
+
+  @IsNumber({}, { message: "Los pasivos totales deben ser un número" })
+  @IsOptional()
+  totalLiabilities?: number;
+
+  @IsNumber({}, { message: "El patrimonio neto debe ser un número" })
+  @IsOptional()
+  equity?: number;
+
+  @IsNumber({}, { message: "El EBITDA debe ser un número" })
+  @IsOptional()
+  ebitda?: number;
+
+  @IsNumber({}, { message: "El flujo de caja operativo debe ser un número" })
+  @IsOptional()
+  operatingCashFlow?: number;
+
+  @IsNumber({}, { message: "El flujo de caja libre debe ser un número" })
+  @IsOptional()
+  freeCashFlow?: number;
+
+  // Métricas de sostenibilidad financiera
+  @IsNumber(
+    {},
+    { message: "El ratio de ingresos sostenibles debe ser un número" }
+  )
+  @IsOptional()
+  sustainableRevenueRatio?: number;
+
+  @IsNumber({}, { message: "La facturación sostenible debe ser un número" })
+  @IsOptional()
+  sustainableTurnover?: number;
+
+  @IsNumber(
+    {},
+    { message: "Los gastos de capital sostenibles deben ser un número" }
+  )
+  @IsOptional()
+  sustainableCapex?: number;
+
+  @IsNumber(
+    {},
+    { message: "Los gastos operativos sostenibles deben ser un número" }
+  )
+  @IsOptional()
+  sustainableOpex?: number;
+
+  // Información de financiamiento verde
+  @IsArray({
+    message: "Los instrumentos de financiamiento verde deben ser un array",
+  })
+  @IsOptional()
+  greenFinancingInstruments?: string[];
+
+  @IsNumber({}, { message: "El financiamiento verde total debe ser un número" })
+  @IsOptional()
+  totalGreenFinancing?: number;
+
+  @IsNumber(
+    {},
+    { message: "El ratio de financiamiento verde debe ser un número" }
+  )
+  @IsOptional()
+  greenFinancingRatio?: number;
+
+  // Información de inversores y stakeholders
+  @IsArray({ message: "Los tipos de inversores deben ser un array" })
+  @IsOptional()
+  investorTypes?: string[];
+
+  @IsNumber(
+    {},
+    { message: "El total de financiamiento recaudado debe ser un número" }
+  )
+  @IsOptional()
+  totalFundingRaised?: number;
+
+  @IsString({ message: "La última ronda de financiamiento debe ser texto" })
+  @IsOptional()
+  lastFundingRound?: string;
+
+  @IsNumber({}, { message: "El monto de la última ronda debe ser un número" })
+  @IsOptional()
+  lastFundingAmount?: number;
+
+  // Métricas de riesgo ESG
+  @IsNumber({}, { message: "La puntuación de riesgo ESG debe ser un número" })
+  @IsOptional()
+  esgRiskScore?: number;
+
+  @IsArray({ message: "Los factores de riesgo ESG deben ser un array" })
+  @IsOptional()
+  esgRiskFactors?: string[];
+
+  @IsNumber(
+    {},
+    { message: "La puntuación de riesgo climático debe ser un número" }
+  )
+  @IsOptional()
+  climateRiskScore?: number;
+
+  // Información de reporting y compliance
+  @IsArray({ message: "Los frameworks de reporting deben ser un array" })
+  @IsOptional()
+  reportingFrameworks?: string[];
+
+  @IsOptional()
+  hasEsgReport?: boolean;
+
+  @IsOptional()
+  hasCarbonDisclosure?: boolean;
+
+  @IsOptional()
+  hasSustainabilityAudit?: boolean;
 }

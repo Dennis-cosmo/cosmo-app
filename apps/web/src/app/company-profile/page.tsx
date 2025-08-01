@@ -9,8 +9,22 @@ import {
 } from "../../hooks/useCompanyProfile";
 import LogoPrincipal from "@cosmo/web/components/logos/LogoPrincipal";
 import IconPrincipal from "@cosmo/web/components/logos/IconPrincipal";
-import { CheckCircle, Building2, Phone, Leaf, DollarSign, RefreshCw, AlertCircle } from "lucide-react";
+import {
+  CheckCircle,
+  Building2,
+  Phone,
+  Leaf,
+  DollarSign,
+  RefreshCw,
+  AlertCircle,
+  FileText,
+  TrendingUp,
+  Shield,
+} from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
+import FinancialProfileSection from "../../components/company-profile/FinancialProfileSection";
+import TaxonomyValidationSection from "../../components/company-profile/TaxonomyValidationSection";
+import { Tabs, TabPanel } from "../../components/ui/Tabs";
 
 // Opciones para los campos de selección
 const companySizeOptions = [
@@ -116,11 +130,30 @@ const investmentPurposeOptions = [
   { value: "research", label: "research" },
 ];
 
+// Configuración de tabs
+const tabs = [
+  {
+    id: "general",
+    label: "Información General",
+    icon: <FileText className="w-5 h-5" />,
+  },
+  {
+    id: "financial",
+    label: "Perfil Financiero",
+    icon: <TrendingUp className="w-5 h-5" />,
+  },
+  {
+    id: "validation",
+    label: "Validación Green Finance",
+    icon: <Shield className="w-5 h-5" />,
+  },
+];
+
 export default function CompanyProfilePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const { t, currentLanguage } = useTranslation();
-  
+
   const {
     profile,
     loading: profileLoading,
@@ -140,7 +173,24 @@ export default function CompanyProfilePage() {
 
   const [formData, setFormData] = useState<UpdateCompanyProfileData>({
     companyName: "",
+    companyLegalName: "",
+    taxId: "",
+    industry: "",
+    companySize: "",
+    website: "",
+    country: "",
+    address: "",
+    description: "",
+    contactEmail: "",
+    contactPhone: "",
+    contactPerson: "",
+    contactPosition: "",
     sustainabilityMaturityLevel: "beginner",
+    sustainabilityBudgetRange: "",
+    sustainabilityNotes: "",
+    revenueRange: "",
+    fundingStage: "",
+    investmentNeed: "",
   });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -148,6 +198,7 @@ export default function CompanyProfilePage() {
   const [selectedInvestmentPurpose, setSelectedInvestmentPurpose] = useState<
     string[]
   >([]);
+  const [activeTab, setActiveTab] = useState("general");
 
   // Redirigir si no está autenticado
   useEffect(() => {
@@ -258,6 +309,30 @@ export default function CompanyProfilePage() {
     retryLoad();
   };
 
+  const handleUpdateProfile = async (updateData: UpdateCompanyProfileData) => {
+    if (!profile) return;
+
+    try {
+      setSaving(true);
+      setSaveError(null);
+
+      await updateProfile(updateData);
+      setSaveSuccess(true);
+
+      // Ocultar mensaje de éxito después de 3 segundos
+      setTimeout(() => {
+        setSaveSuccess(false);
+      }, 3000);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      setSaveError(
+        error instanceof Error ? error.message : "Error al actualizar el perfil"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   // Mostrar loading mientras se carga la sesión o el perfil
   if (status === "loading" || (profileLoading && !hasAttemptedLoad)) {
     return (
@@ -331,9 +406,7 @@ export default function CompanyProfilePage() {
             <h2 className="text-2xl font-bold text-white mb-4">
               {t("company_profile.page.error.title")}
             </h2>
-            <p className="text-gray-300 mb-6">
-              {profileError}
-            </p>
+            <p className="text-gray-300 mb-6">{profileError}</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={handleRetryLoad}
@@ -345,7 +418,9 @@ export default function CompanyProfilePage() {
                 ) : (
                   <RefreshCw className="w-4 h-4" />
                 )}
-                {profileLoading ? t("company_profile.page.error.retrying") : t("company_profile.page.error.retry")}
+                {profileLoading
+                  ? t("company_profile.page.error.retrying")
+                  : t("company_profile.page.error.retry")}
               </button>
               <button
                 onClick={() => router.push("/dashboard")}
@@ -421,7 +496,9 @@ export default function CompanyProfilePage() {
               <div className="mt-4 pt-4 border-t border-border-subtle">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-sm text-gray-400">{t("company_profile.page.visibility.status")}</span>
+                    <span className="text-sm text-gray-400">
+                      {t("company_profile.page.visibility.status")}
+                    </span>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-medium ${
                         isVisible
@@ -429,7 +506,9 @@ export default function CompanyProfilePage() {
                           : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
                       }`}
                     >
-                      {isVisible ? t("company_profile.page.visibility.visible") : t("company_profile.page.visibility.private")}
+                      {isVisible
+                        ? t("company_profile.page.visibility.visible")
+                        : t("company_profile.page.visibility.private")}
                     </span>
                   </div>
 
@@ -443,7 +522,9 @@ export default function CompanyProfilePage() {
                         ? isVisible
                           ? t("company_profile.page.visibility.hiding")
                           : t("company_profile.page.visibility.publishing")
-                        : t("company_profile.page.visibility.toggle_visibility")}
+                        : t(
+                            "company_profile.page.visibility.toggle_visibility"
+                          )}
                     </button>
                   )}
                 </div>
@@ -465,7 +546,9 @@ export default function CompanyProfilePage() {
                 disabled={profileLoading}
                 className="text-sm underline hover:no-underline disabled:opacity-50"
               >
-                {profileLoading ? t("company_profile.page.error.retrying") : t("company_profile.page.error.retry")}
+                {profileLoading
+                  ? t("company_profile.page.error.retrying")
+                  : t("company_profile.page.error.retry")}
               </button>
             </div>
           </div>
@@ -499,8 +582,18 @@ export default function CompanyProfilePage() {
 
         {/* Form */}
         <form onSubmit={handleSave} className="space-y-8">
-          {/* Información Básica */}
-          <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
+          {/* Tabs */}
+          <Tabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            className="mb-6"
+          />
+
+          {/* Tab Panels */}
+          <TabPanel isActive={activeTab === "general"}>
+            {/* Información Básica */}
+            <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
             <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
               <Building2 className="w-6 h-6 text-primary-green inline mr-2" />
               {t("company_profile.form.basic_info.title")}
@@ -518,7 +611,9 @@ export default function CompanyProfilePage() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.basic_info.company_name_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.basic_info.company_name_placeholder"
+                  )}
                 />
               </div>
 
@@ -532,7 +627,9 @@ export default function CompanyProfilePage() {
                   value={formData.companyLegalName}
                   onChange={handleChange}
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.basic_info.legal_name_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.basic_info.legal_name_placeholder"
+                  )}
                 />
               </div>
 
@@ -546,7 +643,9 @@ export default function CompanyProfilePage() {
                   value={formData.taxId}
                   onChange={handleChange}
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.basic_info.tax_id_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.basic_info.tax_id_placeholder"
+                  )}
                 />
               </div>
 
@@ -560,7 +659,9 @@ export default function CompanyProfilePage() {
                   value={formData.website}
                   onChange={handleChange}
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.basic_info.website_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.basic_info.website_placeholder"
+                  )}
                 />
               </div>
 
@@ -577,7 +678,9 @@ export default function CompanyProfilePage() {
                 >
                   {industryOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.value === "" ? t("company_profile.options.select") : t(`company_profile.options.industry.${option.label}`)}
+                      {option.value === ""
+                        ? t("company_profile.options.select")
+                        : t(`company_profile.options.industry.${option.label}`)}
                     </option>
                   ))}
                 </select>
@@ -596,7 +699,11 @@ export default function CompanyProfilePage() {
                 >
                   {companySizeOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.value === "" ? t("company_profile.options.select") : t(`company_profile.options.company_size.${option.label}`)}
+                      {option.value === ""
+                        ? t("company_profile.options.select")
+                        : t(
+                            `company_profile.options.company_size.${option.label}`
+                          )}
                     </option>
                   ))}
                 </select>
@@ -615,7 +722,11 @@ export default function CompanyProfilePage() {
                 >
                   {countryOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.value === "" ? t("company_profile.options.select") : t(`company_profile.options.countries.${option.label}`)}
+                      {option.value === ""
+                        ? t("company_profile.options.select")
+                        : t(
+                            `company_profile.options.countries.${option.label}`
+                          )}
                     </option>
                   ))}
                 </select>
@@ -631,7 +742,9 @@ export default function CompanyProfilePage() {
                   value={formData.address}
                   onChange={handleChange}
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.contact.address_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.contact.address_placeholder"
+                  )}
                 />
               </div>
             </div>
@@ -647,7 +760,9 @@ export default function CompanyProfilePage() {
                 required
                 rows={4}
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent resize-none"
-                placeholder={t("company_profile.form.basic_info.description_placeholder")}
+                placeholder={t(
+                  "company_profile.form.basic_info.description_placeholder"
+                )}
               />
             </div>
           </div>
@@ -671,7 +786,9 @@ export default function CompanyProfilePage() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.contact.email_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.contact.email_placeholder"
+                  )}
                 />
               </div>
 
@@ -685,7 +802,9 @@ export default function CompanyProfilePage() {
                   value={formData.contactPhone}
                   onChange={handleChange}
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.contact.phone_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.contact.phone_placeholder"
+                  )}
                 />
               </div>
 
@@ -700,7 +819,9 @@ export default function CompanyProfilePage() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.contact.person_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.contact.person_placeholder"
+                  )}
                 />
               </div>
 
@@ -714,7 +835,9 @@ export default function CompanyProfilePage() {
                   value={formData.contactPosition}
                   onChange={handleChange}
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t("company_profile.form.contact.position_placeholder")}
+                  placeholder={t(
+                    "company_profile.form.contact.position_placeholder"
+                  )}
                 />
               </div>
             </div>
@@ -741,7 +864,9 @@ export default function CompanyProfilePage() {
                 >
                   {sustainabilityMaturityOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {t(`company_profile.options.sustainability_maturity.${option.label}`)}
+                      {t(
+                        `company_profile.options.sustainability_maturity.${option.label}`
+                      )}
                     </option>
                   ))}
                 </select>
@@ -759,7 +884,11 @@ export default function CompanyProfilePage() {
                 >
                   {sustainabilityBudgetOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.value === "" ? t("company_profile.options.select") : t(`company_profile.options.budget_ranges.${option.label}`)}
+                      {option.value === ""
+                        ? t("company_profile.options.select")
+                        : t(
+                            `company_profile.options.budget_ranges.${option.label}`
+                          )}
                     </option>
                   ))}
                 </select>
@@ -776,7 +905,9 @@ export default function CompanyProfilePage() {
                 onChange={handleChange}
                 rows={3}
                 className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent resize-none"
-                placeholder={t("company_profile.form.sustainability.notes_placeholder")}
+                placeholder={t(
+                  "company_profile.form.sustainability.notes_placeholder"
+                )}
               />
             </div>
           </div>
@@ -802,7 +933,11 @@ export default function CompanyProfilePage() {
                 >
                   {revenueRangeOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.value === "" ? t("company_profile.options.select") : t(`company_profile.options.revenue_range.${option.label}`)}
+                      {option.value === ""
+                        ? t("company_profile.options.select")
+                        : t(
+                            `company_profile.options.revenue_range.${option.label}`
+                          )}
                     </option>
                   ))}
                 </select>
@@ -821,7 +956,11 @@ export default function CompanyProfilePage() {
                 >
                   {fundingStageOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.value === "" ? t("company_profile.options.select") : t(`company_profile.options.funding_stage.${option.label}`)}
+                      {option.value === ""
+                        ? t("company_profile.options.select")
+                        : t(
+                            `company_profile.options.funding_stage.${option.label}`
+                          )}
                     </option>
                   ))}
                 </select>
@@ -839,7 +978,11 @@ export default function CompanyProfilePage() {
                 >
                   {investmentNeedOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.value === "" ? t("company_profile.options.select") : t(`company_profile.options.investment_amount.${option.label}`)}
+                      {option.value === ""
+                        ? t("company_profile.options.select")
+                        : t(
+                            `company_profile.options.investment_amount.${option.label}`
+                          )}
                     </option>
                   ))}
                 </select>
@@ -866,13 +1009,34 @@ export default function CompanyProfilePage() {
                       className="focus:ring-2"
                     />
                     <span className="text-sm text-gray-300">
-                      {t(`company_profile.options.investment_purpose.${option.label}`)}
+                      {t(
+                        `company_profile.options.investment_purpose.${option.label}`
+                      )}
                     </span>
                   </label>
                 ))}
               </div>
             </div>
           </div>
+          </TabPanel>
+
+          <TabPanel isActive={activeTab === "financial"}>
+            {/* Perfil Financiero */}
+            <FinancialProfileSection
+              profile={profile!}
+              onUpdate={handleUpdateProfile}
+              isEditing={!saving}
+            />
+          </TabPanel>
+
+          <TabPanel isActive={activeTab === "validation"}>
+            {/* Validación de Estándares Green Finance */}
+            <TaxonomyValidationSection
+              profileId={hasProfile ? profile!.id : ""}
+              isEditing={!saving}
+              hasProfile={hasProfile}
+            />
+          </TabPanel>
 
           {/* Botones de Acción */}
           <div className="flex flex-col sm:flex-row gap-4 justify-between">

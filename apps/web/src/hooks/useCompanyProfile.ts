@@ -60,6 +60,44 @@ export interface CompanyProfile {
   investmentNeed?: string;
   investmentPurpose?: string[];
 
+  // === NUEVOS CAMPOS FINANCIEROS ===
+
+  // Información financiera detallada
+  totalAssets?: number;
+  totalLiabilities?: number;
+  equity?: number;
+  ebitda?: number;
+  operatingCashFlow?: number;
+  freeCashFlow?: number;
+
+  // Métricas de sostenibilidad financiera
+  sustainableRevenueRatio?: number;
+  sustainableTurnover?: number;
+  sustainableCapex?: number;
+  sustainableOpex?: number;
+
+  // Información de financiamiento verde
+  greenFinancingInstruments?: string[];
+  totalGreenFinancing?: number;
+  greenFinancingRatio?: number;
+
+  // Información de inversores y stakeholders
+  investorTypes?: string[];
+  totalFundingRaised?: number;
+  lastFundingRound?: string;
+  lastFundingAmount?: number;
+
+  // Métricas de riesgo ESG
+  esgRiskScore?: number;
+  esgRiskFactors?: string[];
+  climateRiskScore?: number;
+
+  // Información de reporting y compliance
+  reportingFrameworks?: string[];
+  hasEsgReport?: boolean;
+  hasCarbonDisclosure?: boolean;
+  hasSustainabilityAudit?: boolean;
+
   // Metadatos del perfil
   profileCompletionPercentage?: number;
   lastUpdatedByUser?: Date;
@@ -96,6 +134,44 @@ export interface UpdateCompanyProfileData {
   fundingStage?: string;
   investmentNeed?: string;
   investmentPurpose?: string[];
+
+  // === NUEVOS CAMPOS FINANCIEROS ===
+
+  // Información financiera detallada
+  totalAssets?: number;
+  totalLiabilities?: number;
+  equity?: number;
+  ebitda?: number;
+  operatingCashFlow?: number;
+  freeCashFlow?: number;
+
+  // Métricas de sostenibilidad financiera
+  sustainableRevenueRatio?: number;
+  sustainableTurnover?: number;
+  sustainableCapex?: number;
+  sustainableOpex?: number;
+
+  // Información de financiamiento verde
+  greenFinancingInstruments?: string[];
+  totalGreenFinancing?: number;
+  greenFinancingRatio?: number;
+
+  // Información de inversores y stakeholders
+  investorTypes?: string[];
+  totalFundingRaised?: number;
+  lastFundingRound?: string;
+  lastFundingAmount?: number;
+
+  // Métricas de riesgo ESG
+  esgRiskScore?: number;
+  esgRiskFactors?: string[];
+  climateRiskScore?: number;
+
+  // Información de reporting y compliance
+  reportingFrameworks?: string[];
+  hasEsgReport?: boolean;
+  hasCarbonDisclosure?: boolean;
+  hasSustainabilityAudit?: boolean;
 }
 
 export function useCompanyProfile() {
@@ -131,7 +207,7 @@ export function useCompanyProfile() {
       setError(null);
     } catch (err: any) {
       console.error("Error loading company profile:", err);
-      
+
       if (err.response?.status === 401) {
         // Token inválido o expirado, pero no redirigir automáticamente
         console.warn("Token inválido para company profile");
@@ -147,7 +223,10 @@ export function useCompanyProfile() {
         setError("Error del servidor. Por favor, inténtalo más tarde.");
       } else {
         // Otros errores
-        const errorMessage = err.response?.data?.message || err.message || "Error al cargar el perfil de empresa";
+        const errorMessage =
+          err.response?.data?.message ||
+          err.message ||
+          "Error al cargar el perfil de empresa";
         setProfile(null);
         setError(errorMessage);
       }
@@ -158,110 +237,112 @@ export function useCompanyProfile() {
   }, [session?.accessToken]);
 
   // Crear nuevo perfil
-  const createProfile = useCallback(async (
-    data: UpdateCompanyProfileData
-  ): Promise<CompanyProfile> => {
-    if (!session?.accessToken) {
-      throw new Error("No hay sesión activa");
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/company-profiles`,
-        data,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
-
-      const newProfile = response.data;
-      setProfile(newProfile);
-      setError(null);
-      return newProfile;
-    } catch (err: any) {
-      console.error("Error creating company profile:", err);
-      
-      let errorMessage = "Error al crear el perfil";
-      
-      if (err.response?.status === 401) {
-        errorMessage = "Token de autenticación inválido o expirado";
-      } else if (err.response?.status === 403) {
-        errorMessage = "No tienes permisos para crear un perfil de empresa";
-      } else if (err.response?.status === 409) {
-        errorMessage = "Ya existe un perfil de empresa para este usuario";
-      } else if (err.response?.status >= 500) {
-        errorMessage = "Error del servidor. Por favor, inténtalo más tarde.";
-      } else if (err.response?.data?.message) {
-        errorMessage = err.response.data.message;
-      } else if (err.message) {
-        errorMessage = err.message;
+  const createProfile = useCallback(
+    async (data: UpdateCompanyProfileData): Promise<CompanyProfile> => {
+      if (!session?.accessToken) {
+        throw new Error("No hay sesión activa");
       }
-      
-      setError(errorMessage);
-      throw new Error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  }, [session?.accessToken]);
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL}/company-profiles`,
+          data,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.accessToken}`,
+            },
+          }
+        );
+
+        const newProfile = response.data;
+        setProfile(newProfile);
+        setError(null);
+        return newProfile;
+      } catch (err: any) {
+        console.error("Error creating company profile:", err);
+
+        let errorMessage = "Error al crear el perfil";
+
+        if (err.response?.status === 401) {
+          errorMessage = "Token de autenticación inválido o expirado";
+        } else if (err.response?.status === 403) {
+          errorMessage = "No tienes permisos para crear un perfil de empresa";
+        } else if (err.response?.status === 409) {
+          errorMessage = "Ya existe un perfil de empresa para este usuario";
+        } else if (err.response?.status >= 500) {
+          errorMessage = "Error del servidor. Por favor, inténtalo más tarde.";
+        } else if (err.response?.data?.message) {
+          errorMessage = err.response.data.message;
+        } else if (err.message) {
+          errorMessage = err.message;
+        }
+
+        setError(errorMessage);
+        throw new Error(errorMessage);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [session?.accessToken]
+  );
 
   // Actualizar perfil existente
-  const updateProfile = useCallback(async (
-    data: UpdateCompanyProfileData
-  ): Promise<CompanyProfile> => {
-    if (!session?.accessToken) {
-      throw new Error("No hay sesión activa");
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await axios.put(
-        `${process.env.NEXT_PUBLIC_API_URL}/company-profiles/my-profile`,
-        data,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
-
-      const updatedProfile = response.data;
-      setProfile(updatedProfile);
-      setError(null);
-      return updatedProfile;
-    } catch (err: any) {
-      console.error("Error updating company profile:", err);
-      
-      let errorMessage = "Error al actualizar el perfil";
-      
-      if (err.response?.status === 401) {
-        errorMessage = "Token de autenticación inválido o expirado";
-      } else if (err.response?.status === 403) {
-        errorMessage = "No tienes permisos para actualizar este perfil";
-      } else if (err.response?.status === 404) {
-        errorMessage = "Perfil de empresa no encontrado";
-      } else if (err.response?.status >= 500) {
-        errorMessage = "Error del servidor. Por favor, inténtalo más tarde.";
-      } else if (err.response?.data?.message) {
-        errorMessage = err.response.data.message;
-      } else if (err.message) {
-        errorMessage = err.message;
+  const updateProfile = useCallback(
+    async (data: UpdateCompanyProfileData): Promise<CompanyProfile> => {
+      if (!session?.accessToken) {
+        throw new Error("No hay sesión activa");
       }
-      
-      setError(errorMessage);
-      throw new Error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  }, [session?.accessToken]);
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await axios.put(
+          `${process.env.NEXT_PUBLIC_API_URL}/company-profiles/my-profile`,
+          data,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.accessToken}`,
+            },
+          }
+        );
+
+        const updatedProfile = response.data;
+        setProfile(updatedProfile);
+        setError(null);
+        return updatedProfile;
+      } catch (err: any) {
+        console.error("Error updating company profile:", err);
+
+        let errorMessage = "Error al actualizar el perfil";
+
+        if (err.response?.status === 401) {
+          errorMessage = "Token de autenticación inválido o expirado";
+        } else if (err.response?.status === 403) {
+          errorMessage = "No tienes permisos para actualizar este perfil";
+        } else if (err.response?.status === 404) {
+          errorMessage = "Perfil de empresa no encontrado";
+        } else if (err.response?.status >= 500) {
+          errorMessage = "Error del servidor. Por favor, inténtalo más tarde.";
+        } else if (err.response?.data?.message) {
+          errorMessage = err.response.data.message;
+        } else if (err.message) {
+          errorMessage = err.message;
+        }
+
+        setError(errorMessage);
+        throw new Error(errorMessage);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [session?.accessToken]
+  );
 
   // Toggle de visibilidad (mostrar/ocultar perfil)
   const toggleVisibility = useCallback(async (): Promise<CompanyProfile> => {
@@ -290,9 +371,9 @@ export function useCompanyProfile() {
       return updatedProfile;
     } catch (err: any) {
       console.error("Error toggling visibility:", err);
-      
+
       let errorMessage = "Error al cambiar la visibilidad del perfil";
-      
+
       if (err.response?.status === 401) {
         errorMessage = "Token de autenticación inválido o expirado";
       } else if (err.response?.status === 403) {
@@ -306,7 +387,7 @@ export function useCompanyProfile() {
       } else if (err.message) {
         errorMessage = err.message;
       }
-      
+
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {

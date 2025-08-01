@@ -735,6 +735,11 @@ export class CompanyProfilesService {
       "sustainabilityMaturityLevel",
       "revenueRange",
       "fundingStage",
+      // Nuevos campos financieros requeridos
+      "annualRevenue",
+      "totalAssets",
+      "sustainableRevenueRatio",
+      "greenFinancingInstruments",
     ];
 
     const optionalFields = [
@@ -747,6 +752,27 @@ export class CompanyProfilesService {
       "sustainabilityNotes",
       "investmentNeed",
       "investmentPurpose",
+      // Nuevos campos financieros opcionales
+      "totalGreenInvestment",
+      "ebitda",
+      "operatingCashFlow",
+      "freeCashFlow",
+      "sustainableTurnover",
+      "sustainableCapex",
+      "sustainableOpex",
+      "totalGreenFinancing",
+      "greenFinancingRatio",
+      "investorTypes",
+      "totalFundingRaised",
+      "lastFundingRound",
+      "lastFundingAmount",
+      "esgRiskScore",
+      "esgRiskFactors",
+      "climateRiskScore",
+      "reportingFrameworks",
+      "hasEsgReport",
+      "hasCarbonDisclosure",
+      "hasSustainabilityAudit",
     ];
 
     let completedRequiredFields = 0;

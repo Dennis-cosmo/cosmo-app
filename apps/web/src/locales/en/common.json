@@ -704,16 +704,6 @@
                     "Access to preferential lending terms"
                 ]
             },
-            "portfolio_builder": {
-                "title": "Portfolio Builder for Investors",
-                "description": "Design, monitor, and optimize sustainable investment portfolios. Perfect for structuring green bonds and evaluating climate risk.",
-                "features": [
-                    "Curate impact-driven portfolios with ESG criteria",
-                    "Project-level due diligence for green assets",
-                    "Green bond mapping & compliance monitoring",
-                    "Real-time impact & risk dashboard"
-                ]
-            },
             "risk_analysis": {
                 "title": "ESG Risk Analysis",
                 "description": "Turn ESG risks into strategic advantages with data-driven assessments and tailored recommendations across your entire value chain.",
@@ -991,19 +981,19 @@
                     "description": "Direct emissions from sources controlled by the organization"
                 },
                 "scope_2": {
-                    "name": "Scope 2", 
+                    "name": "Scope 2",
                     "title": "Indirect Energy",
                     "description": "Indirect emissions from purchased energy"
                 },
                 "scope_3": {
                     "name": "Scope 3",
-                    "title": "Other Indirect", 
+                    "title": "Other Indirect",
                     "description": "Other indirect emissions in the value chain"
                 }
             },
             "charts": {
                 "distribution_title": "Distribution by Scope",
-                "emissions_title": "Emissions by Scope", 
+                "emissions_title": "Emissions by Scope",
                 "total_emissions": "Total emissions",
                 "updated": "Updated",
                 "no_data": "No data to display"
@@ -2016,7 +2006,6 @@
         "portfolio_name_placeholder": "Enter portfolio name",
         "portfolio_description": "Portfolio Description",
         "portfolio_description_placeholder": "Describe your portfolio strategy and objectives",
-        "portfolio_summary": "Portfolio Summary",
         "total_companies": "Total Companies",
         "avg_esg_score": "Avg ESG Score",
         "saving": "Saving...",
@@ -2033,7 +2022,6 @@
         "overview": "Overview",
         "analysis": "Analysis",
         "settings": "Settings",
-        "portfolio_overview": "Portfolio Overview",
         "companies": "Companies",
         "avg_sustainability": "Avg Sustainability",
         "avg_taxonomy": "Avg Taxonomy",
@@ -2093,8 +2081,6 @@
             "button": "Get Started Now"
         },
         "percentage_of_total": "% of total",
-        "total_companies": "Total Companies",
-        "total_investment": "Total Investment",
         "average_score": "Average Score",
         "new_portfolio": "New Portfolio"
     },

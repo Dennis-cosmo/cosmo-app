@@ -1372,7 +1372,6 @@
         "portfolio_name_placeholder": "Portfolio-Namen eingeben",
         "portfolio_description": "Portfolio-Beschreibung",
         "portfolio_description_placeholder": "Beschreiben Sie Ihre Portfolio-Strategie und Ziele",
-        "portfolio_summary": "Portfolio-Zusammenfassung",
         "total_companies": "Gesamtunternehmen",
         "avg_esg_score": "Durchschnittlicher ESG-Score",
         "saving": "Speichern...",
@@ -1389,7 +1388,6 @@
         "overview": "Übersicht",
         "analysis": "Analyse",
         "settings": "Einstellungen",
-        "portfolio_overview": "Portfolio-Übersicht",
         "companies": "Unternehmen",
         "avg_sustainability": "Durchschnittliche Nachhaltigkeit",
         "avg_taxonomy": "Durchschnittliche Taxonomie",
@@ -1449,8 +1447,6 @@
             "button": "Jetzt Beginnen"
         },
         "percentage_of_total": "% vom Gesamtbetrag",
-        "total_companies": "Gesamtunternehmen",
-        "total_investment": "Gesamtinvestition",
         "average_score": "Durchschnittliche Punktzahl",
         "new_portfolio": "Neues Portfolio"
     },
@@ -1620,16 +1616,6 @@
                     "Zeigen Sie Umweltleistungsdaten",
                     "Unterstützung für grüne Anleihen & nachhaltigkeitsgebundene Kredite",
                     "Zugang zu bevorzugten Kreditbedingungen"
-                ]
-            },
-            "portfolio_builder": {
-                "title": "Portfolio-Builder für Investoren",
-                "description": "Entwerfen, überwachen und optimieren Sie nachhaltige Anlageportfolios. Perfekt für die Strukturierung grüner Anleihen und die Bewertung von Klimarisiken.",
-                "features": [
-                    "Kuratieren Sie wirkungsorientierte Portfolios mit ESG-Kriterien",
-                    "Projektebene Due Diligence für grüne Vermögenswerte",
-                    "Grüne Anleihen-Mapping & Compliance-Überwachung",
-                    "Echtzeit-Wirkungs- & Risiko-Dashboard"
                 ]
             },
             "risk_analysis": {
@@ -1909,19 +1895,19 @@
                     "description": "Direkte Emissionen aus von der Organisation kontrollierten Quellen"
                 },
                 "scope_2": {
-                    "name": "Scope 2", 
+                    "name": "Scope 2",
                     "title": "Indirekte Energie",
                     "description": "Indirekte Emissionen aus eingekaufter Energie"
                 },
                 "scope_3": {
                     "name": "Scope 3",
-                    "title": "Sonstige Indirekte", 
+                    "title": "Sonstige Indirekte",
                     "description": "Sonstige indirekte Emissionen in der Wertschöpfungskette"
                 }
             },
             "charts": {
                 "distribution_title": "Verteilung nach Scope",
-                "emissions_title": "Emissionen nach Scope", 
+                "emissions_title": "Emissionen nach Scope",
                 "total_emissions": "Gesamtemissionen",
                 "updated": "Aktualisiert",
                 "no_data": "Keine Daten anzuzeigen"

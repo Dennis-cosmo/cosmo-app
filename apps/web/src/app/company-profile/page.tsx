@@ -20,10 +20,12 @@ import {
   FileText,
   TrendingUp,
   Shield,
+  Target,
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import FinancialProfileSection from "../../components/company-profile/FinancialProfileSection";
 import TaxonomyValidationSection from "../../components/company-profile/TaxonomyValidationSection";
+import ProfileValidationSection from "../../components/company-profile/ProfileValidationSection";
 import { Tabs, TabPanel } from "../../components/ui/Tabs";
 
 // Opciones para los campos de selección
@@ -144,6 +146,11 @@ const tabs = [
   },
   {
     id: "validation",
+    label: "Validación del Perfil",
+    icon: <Target className="w-5 h-5" />,
+  },
+  {
+    id: "taxonomy",
     label: "Validación Green Finance",
     icon: <Shield className="w-5 h-5" />,
   },
@@ -594,430 +601,434 @@ export default function CompanyProfilePage() {
           <TabPanel isActive={activeTab === "general"}>
             {/* Información Básica */}
             <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
-            <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
-              <Building2 className="w-6 h-6 text-primary-green inline mr-2" />
-              {t("company_profile.form.basic_info.title")}
-            </h3>
+              <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                <Building2 className="w-6 h-6 text-primary-green inline mr-2" />
+                {t("company_profile.form.basic_info.title")}
+              </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.basic_info.company_name")} *
-                </label>
-                <input
-                  type="text"
-                  name="companyName"
-                  value={formData.companyName}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.basic_info.company_name_placeholder"
-                  )}
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.basic_info.legal_name")}
-                </label>
-                <input
-                  type="text"
-                  name="companyLegalName"
-                  value={formData.companyLegalName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.basic_info.legal_name_placeholder"
-                  )}
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.basic_info.tax_id")}
-                </label>
-                <input
-                  type="text"
-                  name="taxId"
-                  value={formData.taxId}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.basic_info.tax_id_placeholder"
-                  )}
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.basic_info.website")}
-                </label>
-                <input
-                  type="text"
-                  name="website"
-                  value={formData.website}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.basic_info.website_placeholder"
-                  )}
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.business.industry")} *
-                </label>
-                <select
-                  name="industry"
-                  value={formData.industry}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {industryOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.value === ""
-                        ? t("company_profile.options.select")
-                        : t(`company_profile.options.industry.${option.label}`)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.business.company_size")} *
-                </label>
-                <select
-                  name="companySize"
-                  value={formData.companySize}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {companySizeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.value === ""
-                        ? t("company_profile.options.select")
-                        : t(
-                            `company_profile.options.company_size.${option.label}`
-                          )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.contact.country")} *
-                </label>
-                <select
-                  name="country"
-                  value={formData.country}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {countryOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.value === ""
-                        ? t("company_profile.options.select")
-                        : t(
-                            `company_profile.options.countries.${option.label}`
-                          )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.contact.address")}
-                </label>
-                <input
-                  type="text"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.contact.address_placeholder"
-                  )}
-                />
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <label className="block text-gray-300 text-sm font-medium mb-2">
-                {t("company_profile.form.basic_info.description")} *
-              </label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                required
-                rows={4}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent resize-none"
-                placeholder={t(
-                  "company_profile.form.basic_info.description_placeholder"
-                )}
-              />
-            </div>
-          </div>
-
-          {/* Información de Contacto */}
-          <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
-            <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
-              <Phone className="w-6 h-6 text-primary-green inline mr-2" />
-              {t("company_profile.form.contact.title")}
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.contact.email")} *
-                </label>
-                <input
-                  type="email"
-                  name="contactEmail"
-                  value={formData.contactEmail}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.contact.email_placeholder"
-                  )}
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.contact.phone")}
-                </label>
-                <input
-                  type="tel"
-                  name="contactPhone"
-                  value={formData.contactPhone}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.contact.phone_placeholder"
-                  )}
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.contact.person")} *
-                </label>
-                <input
-                  type="text"
-                  name="contactPerson"
-                  value={formData.contactPerson}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.contact.person_placeholder"
-                  )}
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.contact.position")}
-                </label>
-                <input
-                  type="text"
-                  name="contactPosition"
-                  value={formData.contactPosition}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  placeholder={t(
-                    "company_profile.form.contact.position_placeholder"
-                  )}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Información de Sostenibilidad */}
-          <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
-            <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
-              <Leaf className="w-6 h-6 text-primary-green inline mr-2" />
-              {t("company_profile.form.sustainability.title")}
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.sustainability.maturity_level")} *
-                </label>
-                <select
-                  name="sustainabilityMaturityLevel"
-                  value={formData.sustainabilityMaturityLevel}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {sustainabilityMaturityOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {t(
-                        `company_profile.options.sustainability_maturity.${option.label}`
-                      )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.sustainability.budget")}
-                </label>
-                <select
-                  name="sustainabilityBudgetRange"
-                  value={formData.sustainabilityBudgetRange}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {sustainabilityBudgetOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.value === ""
-                        ? t("company_profile.options.select")
-                        : t(
-                            `company_profile.options.budget_ranges.${option.label}`
-                          )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <label className="block text-gray-300 text-sm font-medium mb-2">
-                {t("company_profile.form.sustainability.notes")}
-              </label>
-              <textarea
-                name="sustainabilityNotes"
-                value={formData.sustainabilityNotes}
-                onChange={handleChange}
-                rows={3}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent resize-none"
-                placeholder={t(
-                  "company_profile.form.sustainability.notes_placeholder"
-                )}
-              />
-            </div>
-          </div>
-
-          {/* Información Financiera e Inversión */}
-          <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
-            <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
-              <DollarSign className="w-6 h-6 text-primary-green inline mr-2" />
-              {t("company_profile.form.investment.title")}
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.business.revenue_range")} *
-                </label>
-                <select
-                  name="revenueRange"
-                  value={formData.revenueRange}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {revenueRangeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.value === ""
-                        ? t("company_profile.options.select")
-                        : t(
-                            `company_profile.options.revenue_range.${option.label}`
-                          )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.investment.funding_stage")} *
-                </label>
-                <select
-                  name="fundingStage"
-                  value={formData.fundingStage}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {fundingStageOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.value === ""
-                        ? t("company_profile.options.select")
-                        : t(
-                            `company_profile.options.funding_stage.${option.label}`
-                          )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-gray-300 text-sm font-medium mb-2">
-                  {t("company_profile.form.investment.investment_amount")}
-                </label>
-                <select
-                  name="investmentNeed"
-                  value={formData.investmentNeed}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                >
-                  {investmentNeedOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.value === ""
-                        ? t("company_profile.options.select")
-                        : t(
-                            `company_profile.options.investment_amount.${option.label}`
-                          )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Propósito de la inversión */}
-            <div className="mt-6">
-              <label className="block text-gray-300 text-sm font-medium mb-3">
-                {t("company_profile.form.investment.investment_purpose")}
-              </label>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {investmentPurposeOptions.map((option) => (
-                  <label
-                    key={option.value}
-                    className="flex items-center space-x-2 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedInvestmentPurpose.includes(option.value)}
-                      onChange={() =>
-                        handleInvestmentPurposeChange(option.value)
-                      }
-                      className="focus:ring-2"
-                    />
-                    <span className="text-sm text-gray-300">
-                      {t(
-                        `company_profile.options.investment_purpose.${option.label}`
-                      )}
-                    </span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.basic_info.company_name")} *
                   </label>
-                ))}
+                  <input
+                    type="text"
+                    name="companyName"
+                    value={formData.companyName}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.basic_info.company_name_placeholder"
+                    )}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.basic_info.legal_name")}
+                  </label>
+                  <input
+                    type="text"
+                    name="companyLegalName"
+                    value={formData.companyLegalName}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.basic_info.legal_name_placeholder"
+                    )}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.basic_info.tax_id")}
+                  </label>
+                  <input
+                    type="text"
+                    name="taxId"
+                    value={formData.taxId}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.basic_info.tax_id_placeholder"
+                    )}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.basic_info.website")}
+                  </label>
+                  <input
+                    type="text"
+                    name="website"
+                    value={formData.website}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.basic_info.website_placeholder"
+                    )}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.business.industry")} *
+                  </label>
+                  <select
+                    name="industry"
+                    value={formData.industry}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {industryOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value === ""
+                          ? t("company_profile.options.select")
+                          : t(
+                              `company_profile.options.industry.${option.label}`
+                            )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.business.company_size")} *
+                  </label>
+                  <select
+                    name="companySize"
+                    value={formData.companySize}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {companySizeOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value === ""
+                          ? t("company_profile.options.select")
+                          : t(
+                              `company_profile.options.company_size.${option.label}`
+                            )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.contact.country")} *
+                  </label>
+                  <select
+                    name="country"
+                    value={formData.country}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {countryOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value === ""
+                          ? t("company_profile.options.select")
+                          : t(
+                              `company_profile.options.countries.${option.label}`
+                            )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.contact.address")}
+                  </label>
+                  <input
+                    type="text"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.contact.address_placeholder"
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <label className="block text-gray-300 text-sm font-medium mb-2">
+                  {t("company_profile.form.basic_info.description")} *
+                </label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  required
+                  rows={4}
+                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent resize-none"
+                  placeholder={t(
+                    "company_profile.form.basic_info.description_placeholder"
+                  )}
+                />
               </div>
             </div>
-          </div>
+
+            {/* Información de Contacto */}
+            <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
+              <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                <Phone className="w-6 h-6 text-primary-green inline mr-2" />
+                {t("company_profile.form.contact.title")}
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.contact.email")} *
+                  </label>
+                  <input
+                    type="email"
+                    name="contactEmail"
+                    value={formData.contactEmail}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.contact.email_placeholder"
+                    )}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.contact.phone")}
+                  </label>
+                  <input
+                    type="tel"
+                    name="contactPhone"
+                    value={formData.contactPhone}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.contact.phone_placeholder"
+                    )}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.contact.person")} *
+                  </label>
+                  <input
+                    type="text"
+                    name="contactPerson"
+                    value={formData.contactPerson}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.contact.person_placeholder"
+                    )}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.contact.position")}
+                  </label>
+                  <input
+                    type="text"
+                    name="contactPosition"
+                    value={formData.contactPosition}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    placeholder={t(
+                      "company_profile.form.contact.position_placeholder"
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Información de Sostenibilidad */}
+            <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
+              <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                <Leaf className="w-6 h-6 text-primary-green inline mr-2" />
+                {t("company_profile.form.sustainability.title")}
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.sustainability.maturity_level")} *
+                  </label>
+                  <select
+                    name="sustainabilityMaturityLevel"
+                    value={formData.sustainabilityMaturityLevel}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {sustainabilityMaturityOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {t(
+                          `company_profile.options.sustainability_maturity.${option.label}`
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.sustainability.budget")}
+                  </label>
+                  <select
+                    name="sustainabilityBudgetRange"
+                    value={formData.sustainabilityBudgetRange}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {sustainabilityBudgetOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value === ""
+                          ? t("company_profile.options.select")
+                          : t(
+                              `company_profile.options.budget_ranges.${option.label}`
+                            )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <label className="block text-gray-300 text-sm font-medium mb-2">
+                  {t("company_profile.form.sustainability.notes")}
+                </label>
+                <textarea
+                  name="sustainabilityNotes"
+                  value={formData.sustainabilityNotes}
+                  onChange={handleChange}
+                  rows={3}
+                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent resize-none"
+                  placeholder={t(
+                    "company_profile.form.sustainability.notes_placeholder"
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Información Financiera e Inversión */}
+            <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
+              <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                <DollarSign className="w-6 h-6 text-primary-green inline mr-2" />
+                {t("company_profile.form.investment.title")}
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.business.revenue_range")} *
+                  </label>
+                  <select
+                    name="revenueRange"
+                    value={formData.revenueRange}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {revenueRangeOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value === ""
+                          ? t("company_profile.options.select")
+                          : t(
+                              `company_profile.options.revenue_range.${option.label}`
+                            )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.investment.funding_stage")} *
+                  </label>
+                  <select
+                    name="fundingStage"
+                    value={formData.fundingStage}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {fundingStageOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value === ""
+                          ? t("company_profile.options.select")
+                          : t(
+                              `company_profile.options.funding_stage.${option.label}`
+                            )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    {t("company_profile.form.investment.investment_amount")}
+                  </label>
+                  <select
+                    name="investmentNeed"
+                    value={formData.investmentNeed}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {investmentNeedOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.value === ""
+                          ? t("company_profile.options.select")
+                          : t(
+                              `company_profile.options.investment_amount.${option.label}`
+                            )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Propósito de la inversión */}
+              <div className="mt-6">
+                <label className="block text-gray-300 text-sm font-medium mb-3">
+                  {t("company_profile.form.investment.investment_purpose")}
+                </label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {investmentPurposeOptions.map((option) => (
+                    <label
+                      key={option.value}
+                      className="flex items-center space-x-2 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedInvestmentPurpose.includes(
+                          option.value
+                        )}
+                        onChange={() =>
+                          handleInvestmentPurposeChange(option.value)
+                        }
+                        className="focus:ring-2"
+                      />
+                      <span className="text-sm text-gray-300">
+                        {t(
+                          `company_profile.options.investment_purpose.${option.label}`
+                        )}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
           </TabPanel>
 
           <TabPanel isActive={activeTab === "financial"}>
@@ -1030,6 +1041,18 @@ export default function CompanyProfilePage() {
           </TabPanel>
 
           <TabPanel isActive={activeTab === "validation"}>
+            {/* Validación del Perfil */}
+            {hasProfile && profile && (
+              <ProfileValidationSection
+                profile={profile}
+                onValidationComplete={(result) => {
+                  console.log("Validation result:", result);
+                }}
+              />
+            )}
+          </TabPanel>
+
+          <TabPanel isActive={activeTab === "taxonomy"}>
             {/* Validación de Estándares Green Finance */}
             <TaxonomyValidationSection
               profileId={hasProfile ? profile!.id : ""}

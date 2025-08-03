@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSession } from "next-auth/react";
 import {
   DollarSign,
   TrendingUp,
@@ -78,6 +79,7 @@ export default function FinancialProfileSection({
   onUpdate,
   isEditing,
 }: FinancialProfileSectionProps) {
+  const { data: session } = useSession();
   const [formData, setFormData] = useState({
     // Información financiera básica
     totalAssets: profile.totalAssets || "",
@@ -133,64 +135,181 @@ export default function FinancialProfileSection({
     setFormData((prev) => ({ ...prev, [field]: newArray }));
   };
 
-  const handleSave = () => {
-    const updateData: UpdateCompanyProfileData = {
-      // Convertir strings vacíos a undefined para campos numéricos
-      totalAssets: formData.totalAssets
-        ? Number(formData.totalAssets)
-        : undefined,
-      totalLiabilities: formData.totalLiabilities
-        ? Number(formData.totalLiabilities)
-        : undefined,
-      equity: formData.equity ? Number(formData.equity) : undefined,
-      ebitda: formData.ebitda ? Number(formData.ebitda) : undefined,
-      operatingCashFlow: formData.operatingCashFlow
-        ? Number(formData.operatingCashFlow)
-        : undefined,
-      freeCashFlow: formData.freeCashFlow
-        ? Number(formData.freeCashFlow)
-        : undefined,
-      sustainableRevenueRatio: formData.sustainableRevenueRatio
-        ? Number(formData.sustainableRevenueRatio)
-        : undefined,
-      sustainableTurnover: formData.sustainableTurnover
-        ? Number(formData.sustainableTurnover)
-        : undefined,
-      sustainableCapex: formData.sustainableCapex
-        ? Number(formData.sustainableCapex)
-        : undefined,
-      sustainableOpex: formData.sustainableOpex
-        ? Number(formData.sustainableOpex)
-        : undefined,
-      greenFinancingInstruments: formData.greenFinancingInstruments,
-      totalGreenFinancing: formData.totalGreenFinancing
-        ? Number(formData.totalGreenFinancing)
-        : undefined,
-      greenFinancingRatio: formData.greenFinancingRatio
-        ? Number(formData.greenFinancingRatio)
-        : undefined,
-      investorTypes: formData.investorTypes,
-      totalFundingRaised: formData.totalFundingRaised
-        ? Number(formData.totalFundingRaised)
-        : undefined,
-      lastFundingRound: formData.lastFundingRound || undefined,
-      lastFundingAmount: formData.lastFundingAmount
-        ? Number(formData.lastFundingAmount)
-        : undefined,
-      esgRiskScore: formData.esgRiskScore
-        ? Number(formData.esgRiskScore)
-        : undefined,
-      esgRiskFactors: formData.esgRiskFactors,
-      climateRiskScore: formData.climateRiskScore
-        ? Number(formData.climateRiskScore)
-        : undefined,
-      reportingFrameworks: formData.reportingFrameworks,
-      hasEsgReport: formData.hasEsgReport,
-      hasCarbonDisclosure: formData.hasCarbonDisclosure,
-      hasSustainabilityAudit: formData.hasSustainabilityAudit,
-    };
+    const handleSave = async () => {
+    try {
+      if (!session?.accessToken) {
+        console.error("No hay token de autenticación disponible");
+        // Continuar sin validación si no hay token
+        const updateData: UpdateCompanyProfileData = {
+          totalAssets: formData.totalAssets ? Number(formData.totalAssets) : undefined,
+          totalLiabilities: formData.totalLiabilities ? Number(formData.totalLiabilities) : undefined,
+          equity: formData.equity ? Number(formData.equity) : undefined,
+          ebitda: formData.ebitda ? Number(formData.ebitda) : undefined,
+          operatingCashFlow: formData.operatingCashFlow ? Number(formData.operatingCashFlow) : undefined,
+          freeCashFlow: formData.freeCashFlow ? Number(formData.freeCashFlow) : undefined,
+          sustainableRevenueRatio: formData.sustainableRevenueRatio ? Number(formData.sustainableRevenueRatio) : undefined,
+          sustainableTurnover: formData.sustainableTurnover ? Number(formData.sustainableTurnover) : undefined,
+          sustainableCapex: formData.sustainableCapex ? Number(formData.sustainableCapex) : undefined,
+          sustainableOpex: formData.sustainableOpex ? Number(formData.sustainableOpex) : undefined,
+          greenFinancingInstruments: formData.greenFinancingInstruments,
+          totalGreenFinancing: formData.totalGreenFinancing ? Number(formData.totalGreenFinancing) : undefined,
+          greenFinancingRatio: formData.greenFinancingRatio ? Number(formData.greenFinancingRatio) : undefined,
+          investorTypes: formData.investorTypes,
+          totalFundingRaised: formData.totalFundingRaised ? Number(formData.totalFundingRaised) : undefined,
+          lastFundingRound: formData.lastFundingRound,
+          lastFundingAmount: formData.lastFundingAmount ? Number(formData.lastFundingAmount) : undefined,
+          esgRiskScore: formData.esgRiskScore ? Number(formData.esgRiskScore) : undefined,
+          esgRiskFactors: formData.esgRiskFactors,
+          climateRiskScore: formData.climateRiskScore ? Number(formData.climateRiskScore) : undefined,
+          reportingFrameworks: formData.reportingFrameworks,
+          hasEsgReport: formData.hasEsgReport,
+          hasCarbonDisclosure: formData.hasCarbonDisclosure,
+          hasSustainabilityAudit: formData.hasSustainabilityAudit,
+        };
+        onUpdate(updateData);
+        return;
+      }
 
-    onUpdate(updateData);
+      // Primero validar y obtener campos calculados
+      const validationResponse = await fetch(
+        "/api/company-profile/validation/validate",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${session.accessToken}`,
+          },
+          body: JSON.stringify({
+            ...profile,
+            ...formData,
+          }),
+        }
+      );
+
+      let calculatedFields = {};
+      if (validationResponse.ok) {
+        const validationResult = await validationResponse.json();
+        calculatedFields = validationResult.calculatedFields || {};
+      }
+
+      const updateData: UpdateCompanyProfileData = {
+        // Convertir strings vacíos a undefined para campos numéricos
+        totalAssets: formData.totalAssets
+          ? Number(formData.totalAssets)
+          : undefined,
+        totalLiabilities: formData.totalLiabilities
+          ? Number(formData.totalLiabilities)
+          : undefined,
+        equity: formData.equity ? Number(formData.equity) : undefined,
+        ebitda: formData.ebitda ? Number(formData.ebitda) : undefined,
+        operatingCashFlow: formData.operatingCashFlow
+          ? Number(formData.operatingCashFlow)
+          : undefined,
+        freeCashFlow: formData.freeCashFlow
+          ? Number(formData.freeCashFlow)
+          : undefined,
+        sustainableRevenueRatio: formData.sustainableRevenueRatio
+          ? Number(formData.sustainableRevenueRatio)
+          : undefined,
+        sustainableTurnover: formData.sustainableTurnover
+          ? Number(formData.sustainableTurnover)
+          : undefined,
+        sustainableCapex: formData.sustainableCapex
+          ? Number(formData.sustainableCapex)
+          : undefined,
+        sustainableOpex: formData.sustainableOpex
+          ? Number(formData.sustainableOpex)
+          : undefined,
+        greenFinancingInstruments: formData.greenFinancingInstruments,
+        totalGreenFinancing: formData.totalGreenFinancing
+          ? Number(formData.totalGreenFinancing)
+          : undefined,
+        greenFinancingRatio: formData.greenFinancingRatio
+          ? Number(formData.greenFinancingRatio)
+          : undefined,
+        investorTypes: formData.investorTypes,
+        totalFundingRaised: formData.totalFundingRaised
+          ? Number(formData.totalFundingRaised)
+          : undefined,
+        lastFundingRound: formData.lastFundingRound || undefined,
+        lastFundingAmount: formData.lastFundingAmount
+          ? Number(formData.lastFundingAmount)
+          : undefined,
+        esgRiskScore: formData.esgRiskScore
+          ? Number(formData.esgRiskScore)
+          : undefined,
+        esgRiskFactors: formData.esgRiskFactors,
+        climateRiskScore: formData.climateRiskScore
+          ? Number(formData.climateRiskScore)
+          : undefined,
+        reportingFrameworks: formData.reportingFrameworks,
+        hasEsgReport: formData.hasEsgReport,
+        hasCarbonDisclosure: formData.hasCarbonDisclosure,
+        hasSustainabilityAudit: formData.hasSustainabilityAudit,
+        // Incluir campos calculados
+        ...calculatedFields,
+      };
+
+      onUpdate(updateData);
+    } catch (error) {
+      console.error("Error validating profile:", error);
+      // Si falla la validación, guardar sin campos calculados
+      const updateData: UpdateCompanyProfileData = {
+        totalAssets: formData.totalAssets
+          ? Number(formData.totalAssets)
+          : undefined,
+        totalLiabilities: formData.totalLiabilities
+          ? Number(formData.totalLiabilities)
+          : undefined,
+        equity: formData.equity ? Number(formData.equity) : undefined,
+        ebitda: formData.ebitda ? Number(formData.ebitda) : undefined,
+        operatingCashFlow: formData.operatingCashFlow
+          ? Number(formData.operatingCashFlow)
+          : undefined,
+        freeCashFlow: formData.freeCashFlow
+          ? Number(formData.freeCashFlow)
+          : undefined,
+        sustainableRevenueRatio: formData.sustainableRevenueRatio
+          ? Number(formData.sustainableRevenueRatio)
+          : undefined,
+        sustainableTurnover: formData.sustainableTurnover
+          ? Number(formData.sustainableTurnover)
+          : undefined,
+        sustainableCapex: formData.sustainableCapex
+          ? Number(formData.sustainableCapex)
+          : undefined,
+        sustainableOpex: formData.sustainableOpex
+          ? Number(formData.sustainableOpex)
+          : undefined,
+        greenFinancingInstruments: formData.greenFinancingInstruments,
+        totalGreenFinancing: formData.totalGreenFinancing
+          ? Number(formData.totalGreenFinancing)
+          : undefined,
+        greenFinancingRatio: formData.greenFinancingRatio
+          ? Number(formData.greenFinancingRatio)
+          : undefined,
+        investorTypes: formData.investorTypes,
+        totalFundingRaised: formData.totalFundingRaised
+          ? Number(formData.totalFundingRaised)
+          : undefined,
+        lastFundingRound: formData.lastFundingRound,
+        lastFundingAmount: formData.lastFundingAmount
+          ? Number(formData.lastFundingAmount)
+          : undefined,
+        esgRiskScore: formData.esgRiskScore
+          ? Number(formData.esgRiskScore)
+          : undefined,
+        esgRiskFactors: formData.esgRiskFactors,
+        climateRiskScore: formData.climateRiskScore
+          ? Number(formData.climateRiskScore)
+          : undefined,
+        reportingFrameworks: formData.reportingFrameworks,
+        hasEsgReport: formData.hasEsgReport,
+        hasCarbonDisclosure: formData.hasCarbonDisclosure,
+        hasSustainabilityAudit: formData.hasSustainabilityAudit,
+      };
+      onUpdate(updateData);
+    }
   };
 
   const renderFinancialMetric = (

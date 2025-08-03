@@ -18,6 +18,7 @@ import {
   Report,
 } from "@cosmo/database";
 import { S3Service } from "../common/services/s3.service";
+import { CompanyProfileValidationService } from "./company-profile-validation.service";
 
 export interface CompanyProfileFilters {
   industry?: string;
@@ -57,7 +58,8 @@ export class CompanyProfilesService {
     private sustainabilityAnalysisRepository: Repository<SustainabilityAnalysisResult>,
     @InjectRepository(Report)
     private reportRepository: Repository<Report>,
-    private s3Service: S3Service
+    private s3Service: S3Service,
+    private validationService: CompanyProfileValidationService
   ) {}
 
   async createProfile(
@@ -73,15 +75,21 @@ export class CompanyProfilesService {
       throw new Error("Ya existe un perfil para este usuario");
     }
 
-    const completionPercentage = this.calculateCompletionPercentage(createDto);
+    // Validar y sincronizar datos del registro
+    const validationResult =
+      await this.validationService.validateAndSyncProfile(userId, createDto);
+
+    // Aplicar campos calculados
+    const enrichedDto = {
+      ...createDto,
+      ...validationResult.calculatedFields,
+    };
 
     const profile = new CompanyProfile();
     Object.assign(profile, {
       userId,
-      ...createDto,
-      profileCompletionPercentage: this.calculateCompletionPercentage({
-        ...createDto,
-      } as any),
+      ...enrichedDto,
+      profileCompletionPercentage: validationResult.completionPercentage,
     });
 
     return await this.companyProfileRepository.save(profile);
@@ -92,6 +100,19 @@ export class CompanyProfilesService {
     updateDto: UpdateCompanyProfileDto
   ): Promise<CompanyProfile> {
     const profile = await this.getProfileByUserId(userId);
+
+    // Validar y sincronizar datos del registro
+    const validationResult =
+      await this.validationService.validateAndSyncProfile(userId, {
+        ...profile,
+        ...updateDto,
+      });
+
+    // Aplicar campos calculados
+    const enrichedUpdateDto = {
+      ...updateDto,
+      ...validationResult.calculatedFields,
+    };
 
     // Preservar campos críticos de sostenibilidad que no deben sobrescribirse
     const sustainabilityData = {
@@ -109,7 +130,7 @@ export class CompanyProfilesService {
     };
 
     // Actualizar con los nuevos datos del formulario
-    Object.assign(profile, updateDto);
+    Object.assign(profile, enrichedUpdateDto);
 
     // Restaurar los datos de sostenibilidad preservados
     Object.assign(profile, sustainabilityData);
@@ -128,8 +149,7 @@ export class CompanyProfilesService {
       }
     }
 
-    profile.profileCompletionPercentage =
-      this.calculateCompletionPercentage(profile);
+    profile.profileCompletionPercentage = validationResult.completionPercentage;
     profile.lastUpdatedByUser = new Date();
 
     // Si el perfil está completo al 100%, automáticamente hacerlo visible

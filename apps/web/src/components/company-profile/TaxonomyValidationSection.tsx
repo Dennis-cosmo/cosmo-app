@@ -8,6 +8,7 @@ import {
   Info,
 } from "lucide-react";
 import { Button } from "../ui/Button";
+import { useSession } from "next-auth/react";
 
 export interface TaxonomyValidationResult {
   country: string;
@@ -72,18 +73,26 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
     setError(null);
 
     try {
-      const response = await fetch(
-        `/api/taxonomy/validation/company-profile/${profileId}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            countries: ["EU", "CO", "CR", "PA"],
-          }),
+      const response = await fetch("/api/taxonomy/validation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          profileId,
+        }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          setError(
+            "Error de autenticación. Por favor, inicia sesión nuevamente."
+          );
+        } else {
+          setError(`Error del servidor: ${response.status}`);
         }
-      );
+        return;
+      }
 
       const result = await response.json();
 
@@ -141,6 +150,9 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
   };
 
   const formatCurrency = (value: number) => {
+    if (typeof value !== "number" || isNaN(value)) {
+      return "$0";
+    }
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
@@ -150,6 +162,9 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
   };
 
   const formatPercentage = (value: number) => {
+    if (typeof value !== "number" || isNaN(value)) {
+      return "0.0%";
+    }
     return `${value.toFixed(1)}%`;
   };
 
@@ -190,7 +205,7 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
         </div>
       )}
 
-      {validationData && (
+      {validationData && validationData.greenFinanceMetrics && (
         <div className="space-y-6">
           {/* Métricas de Green Finance */}
           <div className="rounded-lg p-6">
@@ -206,7 +221,10 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
                   <TrendingUp className="w-4 h-4 text-green-500" />
                 </div>
                 <p className="text-2xl font-bold text-white">
-                  {validationData.greenFinanceMetrics.overallScore.toFixed(1)}
+                  {typeof validationData.greenFinanceMetrics.overallScore ===
+                  "number"
+                    ? validationData.greenFinanceMetrics.overallScore.toFixed(1)
+                    : "0.0"}
                 </p>
                 <p className="text-xs text-gray-400">/ 100</p>
               </div>
@@ -217,14 +235,14 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
                     Alineación Taxonomía
                   </span>
                   {getStatusIcon(
-                    validationData.greenFinanceMetrics.taxonomyAlignment
+                    validationData.greenFinanceMetrics.taxonomyAlignment || 0
                   )}
                 </div>
                 <p
-                  className={`text-2xl font-bold ${getStatusColor(validationData.greenFinanceMetrics.taxonomyAlignment)}`}
+                  className={`text-2xl font-bold ${getStatusColor(validationData.greenFinanceMetrics.taxonomyAlignment || 0)}`}
                 >
                   {formatPercentage(
-                    validationData.greenFinanceMetrics.taxonomyAlignment
+                    validationData.greenFinanceMetrics.taxonomyAlignment || 0
                   )}
                 </p>
               </div>
@@ -235,14 +253,16 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
                     Ingresos Sostenibles
                   </span>
                   {getStatusIcon(
-                    validationData.greenFinanceMetrics.sustainableRevenueRatio
+                    validationData.greenFinanceMetrics
+                      .sustainableRevenueRatio || 0
                   )}
                 </div>
                 <p
-                  className={`text-2xl font-bold ${getStatusColor(validationData.greenFinanceMetrics.sustainableRevenueRatio)}`}
+                  className={`text-2xl font-bold ${getStatusColor(validationData.greenFinanceMetrics.sustainableRevenueRatio || 0)}`}
                 >
                   {formatPercentage(
-                    validationData.greenFinanceMetrics.sustainableRevenueRatio
+                    validationData.greenFinanceMetrics
+                      .sustainableRevenueRatio || 0
                   )}
                 </p>
               </div>
@@ -253,14 +273,14 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
                     Financiamiento Verde
                   </span>
                   {getStatusIcon(
-                    validationData.greenFinanceMetrics.greenFinancingRatio
+                    validationData.greenFinanceMetrics.greenFinancingRatio || 0
                   )}
                 </div>
                 <p
-                  className={`text-2xl font-bold ${getStatusColor(validationData.greenFinanceMetrics.greenFinancingRatio)}`}
+                  className={`text-2xl font-bold ${getStatusColor(validationData.greenFinanceMetrics.greenFinancingRatio || 0)}`}
                 >
                   {formatPercentage(
-                    validationData.greenFinanceMetrics.greenFinancingRatio
+                    validationData.greenFinanceMetrics.greenFinancingRatio || 0
                   )}
                 </p>
               </div>
@@ -273,64 +293,70 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
               Alineación por Taxonomía
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {validationData.validationResults.map((result) => (
-                <div key={result.country} className="bg-gray-50 rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm font-medium text-white">
-                        {result.country === "EU"
-                          ? "🇪🇺 Unión Europea"
-                          : result.country === "CO"
-                            ? "🇨🇴 Colombia"
-                            : result.country === "CR"
-                              ? "🇨🇷 Costa Rica"
-                              : result.country === "PA"
-                                ? "🇵🇦 Panamá"
-                                : result.country}
+              {validationData.validationResults &&
+                validationData.validationResults.map((result) => (
+                  <div
+                    key={result.country}
+                    className="bg-gray-800/50 border border-gray-700 rounded-lg p-4"
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm font-medium text-white">
+                          {result.country === "EU"
+                            ? "🇪🇺 Unión Europea"
+                            : result.country === "CO"
+                              ? "🇨🇴 Colombia"
+                              : result.country === "CR"
+                                ? "🇨🇷 Costa Rica"
+                                : result.country === "PA"
+                                  ? "🇵🇦 Panamá"
+                                  : result.country}
+                        </span>
+                        {getStatusIcon(result.alignmentPercentage || 0)}
+                      </div>
+                      <span
+                        className={`text-lg font-bold ${getStatusColor(result.alignmentPercentage || 0)}`}
+                      >
+                        {formatPercentage(result.alignmentPercentage || 0)}
                       </span>
-                      {getStatusIcon(result.alignmentPercentage)}
                     </div>
-                    <span
-                      className={`text-lg font-bold ${getStatusColor(result.alignmentPercentage)}`}
-                    >
-                      {formatPercentage(result.alignmentPercentage)}
-                    </span>
-                  </div>
 
-                  <div className="text-sm text-gray-300 space-y-1">
-                    <p>
-                      Actividades alineadas: {result.alignedActivities}/
-                      {result.totalActivities}
-                    </p>
-                    {result.alignedSectors.length > 0 && (
-                      <p>Sectores: {result.alignedSectors.join(", ")}</p>
-                    )}
-                  </div>
-
-                  {result.missingRequirements.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-xs font-medium text-gray-300 mb-1">
-                        Requisitos faltantes:
+                    <div className="text-sm text-gray-300 space-y-1">
+                      <p>
+                        Actividades alineadas: {result.alignedActivities || 0}/
+                        {result.totalActivities || 0}
                       </p>
-                      <ul className="text-xs text-gray-300 space-y-1">
-                        {result.missingRequirements
-                          .slice(0, 2)
-                          .map((req, index) => (
-                            <li key={index} className="flex items-start">
-                              <XCircle className="w-3 h-3 text-red-400 mt-0.5 mr-1 flex-shrink-0" />
-                              {req}
-                            </li>
-                          ))}
-                        {result.missingRequirements.length > 2 && (
-                          <li className="text-gray-400">
-                            +{result.missingRequirements.length - 2} más...
-                          </li>
+                      {result.alignedSectors &&
+                        result.alignedSectors.length > 0 && (
+                          <p>Sectores: {result.alignedSectors.join(", ")}</p>
                         )}
-                      </ul>
                     </div>
-                  )}
-                </div>
-              ))}
+
+                    {result.missingRequirements &&
+                      result.missingRequirements.length > 0 && (
+                        <div className="mt-3">
+                          <p className="text-xs font-medium text-gray-300 mb-1">
+                            Requisitos faltantes:
+                          </p>
+                          <ul className="text-xs text-gray-300 space-y-1">
+                            {result.missingRequirements
+                              .slice(0, 2)
+                              .map((req, index) => (
+                                <li key={index} className="flex items-start">
+                                  <XCircle className="w-3 h-3 text-red-400 mt-0.5 mr-1 flex-shrink-0" />
+                                  {req}
+                                </li>
+                              ))}
+                            {result.missingRequirements.length > 2 && (
+                              <li className="text-gray-400">
+                                +{result.missingRequirements.length - 2} más...
+                              </li>
+                            )}
+                          </ul>
+                        </div>
+                      )}
+                  </div>
+                ))}
             </div>
           </div>
 

@@ -166,10 +166,6 @@ taxonomy-check: ## Check Excel file structure and sheets
 	@echo "🔍 Checking Excel file structure..."
 	@cd taxonomies && python3 read_excel.py
 
-taxonomy-extract-co: ## Extract Colombia data only
-	@echo "🇨🇴 Extracting Colombia taxonomy data..."
-	@cd taxonomies && python3 extract_colombia.py
-
 taxonomy-extract-latam: ## Extract Panama and Costa Rica data
 	@echo "🌎 Extracting LATAM taxonomy data..."
 	@cd taxonomies && python3 extract_latam.py
@@ -182,6 +178,71 @@ taxonomy-clean: ## Clean generated taxonomy files
 	@echo "🧹 Cleaning generated taxonomy files..."
 	@rm -f packages/shared/src/data/taxonomy-*.json
 	@rm -f taxonomies/generated-json/*.json
+
+# ----------------------------------------
+# 🗄️ Taxonomy Database Sync
+# ----------------------------------------
+
+taxonomy-sync-latam: ## Sync LATAM taxonomies from JSON to database
+	@echo "🔄 Syncing LATAM taxonomies to database..."
+	@curl -X POST http://localhost:4000/taxonomy/sync/latam
+
+taxonomy-sync-eu: ## Sync EU taxonomy from external API to database
+	@echo "🇪🇺 Syncing EU taxonomy to database..."
+	@curl -X POST http://localhost:4000/taxonomy/sync
+
+taxonomy-sync-all: ## Sync all taxonomies (EU + LATAM) to database
+	@echo "🌍 Syncing all taxonomies to database..."
+	@curl -X POST http://localhost:4000/taxonomy/sync/all
+
+taxonomy-sync-country: ## Sync specific country taxonomy (EU, CO, CR, PA)
+	@echo "🇺🇸 Syncing specific country taxonomy..."
+	@read -p "Enter country code (EU, CO, CR, PA): " country; \
+	curl -X POST http://localhost:4000/taxonomy/sync/$$country
+
+taxonomy-sync-auto: ## Run automatic taxonomy sync script
+	@echo "🤖 Running automatic taxonomy sync..."
+	@./scripts/init-taxonomies.sh
+
+taxonomy-sync-check: ## Check if taxonomies are synced in database
+	@echo "🔍 Checking taxonomy sync status..."
+	@if docker ps | grep -q "cosmo.*api.*Up"; then \
+		echo "🐳 Using Docker container..."; \
+		docker exec $$(docker ps --filter "name=cosmo.*api" --format "{{.Names}}" | head -1) \
+			sh -c "cd /app && node -e \"const { DataSource } = require('typeorm'); const { TaxonomySector, TaxonomyActivity } = require('./packages/database/dist/entities'); const ds = new DataSource(require('./packages/database/dist/config/typeorm').default); ds.initialize().then(async () => { const sectors = await ds.getRepository(TaxonomySector).count(); const activities = await ds.getRepository(TaxonomyActivity).count(); console.log('📊 Taxonomy Status:'); console.log('   Sectors:', sectors); console.log('   Activities:', activities); console.log('   Countries:', await ds.getRepository(TaxonomySector).createQueryBuilder().select('DISTINCT country', 'country').getRawMany().then(r => r.map(x => x.country).join(', ')); ds.destroy(); });\""; \
+	else \
+		echo "❌ Docker container not running. Start with: make docker_up_dev"; \
+	fi
+
+taxonomy-status: ## Get detailed taxonomy status and update recommendations
+	@echo "📊 Getting detailed taxonomy status..."
+	@if docker ps | grep -q "cosmo.*api.*Up"; then \
+		echo "🐳 Using Docker container..."; \
+		docker exec $$(docker ps --filter "name=cosmo.*api" --format "{{.Names}}" | head -1) \
+			sh -c "cd /app && wget -qO- http://localhost:4000/taxonomy/status"; \
+	else \
+		echo "❌ Docker container not running. Start with: make docker_up_dev"; \
+	fi
+
+taxonomy-check-updates: ## Check if taxonomies need updates
+	@echo "🔍 Checking if taxonomies need updates..."
+	@if docker ps | grep -q "cosmo.*api.*Up"; then \
+		echo "🐳 Using Docker container..."; \
+		docker exec $$(docker ps --filter "name=cosmo.*api" --format "{{.Names}}" | head -1) \
+			sh -c "cd /app && wget -qO- http://localhost:4000/taxonomy/check-updates"; \
+	else \
+		echo "❌ Docker container not running. Start with: make docker_up_dev"; \
+	fi
+
+taxonomy-full-sync: ## Complete taxonomy workflow: generate JSONs + sync to DB
+	@echo "🔄 Complete taxonomy workflow..."
+	@echo "1. Generating JSON files from Excel..."
+	@make taxonomy-generate
+	@echo "2. Syncing LATAM taxonomies to database..."
+	@make taxonomy-sync-latam
+	@echo "3. Syncing EU taxonomy to database..."
+	@make taxonomy-sync-eu
+	@echo "✅ Complete taxonomy sync finished!"
 
 # ----------------------------------------
 # ��� Docker

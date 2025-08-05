@@ -9,6 +9,7 @@ import { TaxonomyService } from "./taxonomy.service";
 import { TaxonomySyncService } from "./taxonomy-sync.service";
 import { TaxonomyLoaderService } from "./services/taxonomy-loader.service";
 import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
+import { TaxonomyUpdateCheckerService } from "./services/taxonomy-update-checker.service";
 import {
   OrganizationTaxonomy,
   Organization,
@@ -45,6 +46,7 @@ import { GhgModule } from "../ghg/ghg.module";
     TaxonomySyncService,
     TaxonomyLoaderService,
     LatamTaxonomyService,
+    TaxonomyUpdateCheckerService,
   ],
   exports: [
     OrganizationTaxonomyService,
@@ -53,6 +55,7 @@ import { GhgModule } from "../ghg/ghg.module";
     TaxonomySyncService,
     TaxonomyLoaderService,
     LatamTaxonomyService,
+    TaxonomyUpdateCheckerService,
   ],
 })
 export class TaxonomyModule {}

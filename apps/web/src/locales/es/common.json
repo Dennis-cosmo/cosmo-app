@@ -457,23 +457,23 @@
                         "max_reached_alert": "Ya has seleccionado el número máximo de {count} actividades. Por favor, deselecciona una actividad existente antes de seleccionar una nueva.",
                         "max_limit": "Máximo {count} actividades"
                     },
-                "country_selector": {
-                    "label": "Seleccionar país y taxonomía",
-                    "placeholder": "Elige un país para ver las taxonomías disponibles",
-                    "available_taxonomies": "Taxonomías disponibles",
-                    "other_countries": "Otros países",
-                    "help_text": "Selecciona tu país para acceder a la taxonomía apropiada para tu región.",
-                    "country_not_available": "La taxonomía para {country} aún no está disponible. Por favor selecciona otro país o contacta soporte."
-                },
-                "countries": {
-                    "label": "Países de taxonomía",
-                    "help_text": "Selecciona hasta {count} países para acceder a sus taxonomías específicas.",
-                    "max_reached_alert": "Ya has seleccionado el número máximo de {count} países. Por favor, deselecciona un país existente antes de seleccionar uno nuevo.",
-                    "selected_countries": "Países seleccionados",
-                    "selected_countries_count": "{count} países seleccionados",
-                    "no_countries_selected": "Selecciona países para comenzar",
-                    "no_countries_selected_description": "Elige uno o más países para acceder a sus taxonomías específicas y seleccionar sectores y actividades."
-                },
+                    "country_selector": {
+                        "label": "Seleccionar país y taxonomía",
+                        "placeholder": "Elige un país para ver las taxonomías disponibles",
+                        "available_taxonomies": "Taxonomías disponibles",
+                        "other_countries": "Otros países",
+                        "help_text": "Selecciona tu país para acceder a la taxonomía apropiada para tu región.",
+                        "country_not_available": "La taxonomía para {country} aún no está disponible. Por favor selecciona otro país o contacta soporte."
+                    },
+                    "countries": {
+                        "label": "Países de taxonomía",
+                        "help_text": "Selecciona hasta {count} países para acceder a sus taxonomías específicas.",
+                        "max_reached_alert": "Ya has seleccionado el número máximo de {count} países. Por favor, deselecciona un país existente antes de seleccionar uno nuevo.",
+                        "selected_countries": "Países seleccionados",
+                        "selected_countries_count": "{count} países seleccionados",
+                        "no_countries_selected": "Selecciona países para comenzar",
+                        "no_countries_selected_description": "Elige uno o más países para acceder a sus taxonomías específicas y seleccionar sectores y actividades."
+                    },
                     "empty_state": {
                         "title": "No hay sectores seleccionados",
                         "description": "Selecciona uno o más sectores económicos para ver las actividades disponibles."
@@ -649,16 +649,6 @@
                     "Muestra datos de rendimiento ambiental",
                     "Soporte para bonos verdes y préstamos vinculados a sostenibilidad",
                     "Acceso a términos de préstamo preferenciales"
-                ]
-            },
-            "portfolio_builder": {
-                "title": "Constructor de Portafolios para Inversores",
-                "description": "Diseña, monitorea y optimiza portafolios de inversión sostenible. Perfecto para estructurar bonos verdes y evaluar riesgo climático.",
-                "features": [
-                    "Crea portafolios orientados al impacto con criterios ESG",
-                    "Diligencia debida a nivel de proyecto para activos verdes",
-                    "Mapeo de bonos verdes y monitoreo de cumplimiento",
-                    "Dashboard de impacto y riesgo en tiempo real"
                 ]
             },
             "risk_analysis": {
@@ -938,19 +928,19 @@
                     "description": "Emisiones directas de fuentes controladas por la organización"
                 },
                 "scope_2": {
-                    "name": "Scope 2", 
+                    "name": "Scope 2",
                     "title": "Energía Indirecta",
                     "description": "Emisiones indirectas de energía comprada"
                 },
                 "scope_3": {
                     "name": "Scope 3",
-                    "title": "Otras Indirectas", 
+                    "title": "Otras Indirectas",
                     "description": "Otras emisiones indirectas en la cadena de valor"
                 }
             },
             "charts": {
                 "distribution_title": "Distribución por Scope",
-                "emissions_title": "Emisiones por Scope", 
+                "emissions_title": "Emisiones por Scope",
                 "total_emissions": "Total emisiones",
                 "updated": "Actualizado",
                 "no_data": "No hay datos para mostrar"
@@ -1267,12 +1257,13 @@
                 "over_50m": "Más de €50,000,000"
             },
             "funding_stage": {
-                "bootstrap": "Autofinanciada",
+                "pre_seed": "Pre-seed",
                 "seed": "Seed",
-                "series-a": "Serie A",
-                "series-b": "Serie B",
-                "series-c": "Serie C+",
-                "ipo": "Cotizada en bolsa",
+                "series_a": "Serie A",
+                "series_b": "Serie B",
+                "series_c": "Serie C",
+                "series_d": "Serie D",
+                "ipo": "IPO",
                 "acquired": "Adquirida"
             },
             "investment_amount": {
@@ -1299,6 +1290,45 @@
                 "talent": "Contratación de talento",
                 "marketing": "Marketing y ventas",
                 "research": "Investigación y desarrollo"
+            },
+            "green_financing_instruments": {
+                "green_bonds": "Bonos Verdes",
+                "sustainability_bonds": "Bonos de Sostenibilidad",
+                "green_loans": "Préstamos Verdes",
+                "sustainability_linked_loans": "Préstamos Vinculados a Sostenibilidad",
+                "green_equity": "Capital Verde",
+                "impact_investment": "Inversión de Impacto",
+                "climate_finance": "Financiamiento Climático"
+            },
+            "investor_types": {
+                "venture_capital": "Capital de Riesgo",
+                "private_equity": "Capital Privado",
+                "angel_investors": "Inversores Ángel",
+                "institutional": "Institucionales",
+                "corporate": "Corporativos",
+                "government": "Gobierno",
+                "foundations": "Fundaciones",
+                "family_offices": "Family Offices"
+            },
+            "reporting_frameworks": {
+                "gri": "GRI (Global Reporting Initiative)",
+                "sasb": "SASB (Sustainability Accounting Standards Board)",
+                "tcfd": "TCFD (Task Force on Climate-related Financial Disclosures)",
+                "cdp": "CDP (Carbon Disclosure Project)",
+                "un_pri": "UN PRI (Principles for Responsible Investment)",
+                "eu_taxonomy": "EU-Taxonomie",
+                "sfdr": "SFDR (Sustainable Finance Disclosure Regulation)",
+                "esrs": "ESRS (European Sustainability Reporting Standards)"
+            },
+            "esg_risk_factors": {
+                "climate_change": "Cambio Climático",
+                "water_scarcity": "Escasez de Agua",
+                "biodiversity_loss": "Pérdida de Biodiversidad",
+                "labor_rights": "Derechos Laborales",
+                "data_privacy": "Privacidad de Datos",
+                "corruption": "Corrupción",
+                "regulatory_compliance": "Cumplimiento Regulatorio",
+                "supply_chain": "Cadena de Suministro"
             }
         },
         "actions": {
@@ -1307,7 +1337,139 @@
             "saved": "¡Perfil guardado exitosamente!",
             "update": "Actualizar Perfil",
             "create": "Crear Perfil",
-            "error": "Error al guardar el perfil"
+            "error": "Error al guardar el perfil",
+            "save_changes": "Guardar Cambios",
+            "saving_changes": "Guardando...",
+            "changes_saved": "Cambios guardados exitosamente"
+        },
+        "sections": {
+            "financial": {
+                "title": "Perfil Financiero",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "Perfil Financiero No Disponible",
+                    "description": "Completa la información básica de tu empresa para acceder al perfil financiero"
+                },
+                "basic_financial": {
+                    "title": "Información Financiera Básica",
+                    "total_assets": "Activos Totales",
+                    "total_liabilities": "Pasivos Totales",
+                    "equity": "Patrimonio Neto",
+                    "ebitda": "EBITDA",
+                    "operating_cash_flow": "Flujo de Caja Operativo",
+                    "free_cash_flow": "Flujo de Caja Libre"
+                },
+                "sustainable_metrics": {
+                    "title": "Métricas de Sostenibilidad Financiera",
+                    "sustainable_revenue_ratio": "Ratio de Ingresos Sostenibles",
+                    "sustainable_turnover": "Facturación Sostenible",
+                    "sustainable_capex": "CAPEX Sostenible",
+                    "sustainable_opex": "OPEX Sostenible"
+                },
+                "green_financing": {
+                    "title": "Financiamiento Verde",
+                    "green_financing_instruments": "Instrumentos de Financiamiento Verde",
+                    "total_green_financing": "Financiamiento Verde Total",
+                    "green_financing_ratio": "Ratio de Financiamiento Verde"
+                },
+                "investor_info": {
+                    "title": "Información de Inversores",
+                    "investor_types": "Tipos de Inversores",
+                    "total_funding_raised": "Financiamiento Total Recaudado",
+                    "last_funding_round": "Última Ronda de Financiamiento",
+                    "last_funding_amount": "Monto de la Última Ronda"
+                },
+                "esg_risks": {
+                    "title": "Riesgos ESG",
+                    "esg_risk_score": "Puntuación de Riesgo ESG",
+                    "esg_risk_factors": "Factores de Riesgo ESG",
+                    "climate_risk_score": "Puntuación de Riesgo Climático"
+                },
+                "reporting_compliance": {
+                    "title": "Reporting y Compliance",
+                    "reporting_frameworks": "Marcos de Reporting",
+                    "has_esg_report": "Reporte ESG",
+                    "has_carbon_disclosure": "Divulgación de Carbono",
+                    "has_sustainability_audit": "Auditoría de Sostenibilidad"
+                }
+            },
+            "esg": {
+                "title": "Perfil ESG",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "Perfil ESG No Disponible",
+                    "description": "Completa la información básica de tu empresa para acceder al perfil ESG"
+                },
+                "environmental": {
+                    "title": "Indicadores Ambientales",
+                    "biodiversity_sensitive_areas": "Áreas Sensibles de Biodiversidad",
+                    "emissions_to_water": "Emisiones al Agua",
+                    "hazardous_waste_ratio": "Ratio de Residuos Peligrosos",
+                    "emissions_of_air_pollutants": "Emisiones de Contaminantes del Aire",
+                    "proportion_recycled_materials": "Proporción de Materiales Reciclados"
+                },
+                "social": {
+                    "title": "Indicadores Sociales",
+                    "work_related_accidents": "Accidentes Laborales",
+                    "days_lost_to_injuries": "Días Perdidos por Lesiones",
+                    "diverse_supplier_spending": "Gasto en Proveedores Diversos",
+                    "incidents_of_discrimination": "Incidentes de Discriminación",
+                    "gender_pay_gap": "Brecha Salarial de Género",
+                    "women_in_executive_level": "Mujeres en Nivel Ejecutivo",
+                    "employees_in_reskilling": "Empleados en Recualificación",
+                    "investments_in_repurposing": "Inversiones en Reutilización"
+                },
+                "governance": {
+                    "title": "Gobierno Corporativo",
+                    "earnings_in_non_cooperative_tax_jurisdictions": "Ganancias en Jurisdicciones No Cooperativas",
+                    "collective_bargaining_agreements": "Acuerdos de Negociación Colectiva",
+                    "grievance_handling_mechanism": "Mecanismo de Manejo de Quejas",
+                    "whistleblower_protection": "Protección de Denunciantes",
+                    "supplier_code_of_conduct": "Código de Conducta de Proveedores",
+                    "investments_violating_oecd_guidelines": "Inversiones que Violan Directrices OCDE",
+                    "investments_without_accident_prevention": "Inversiones sin Prevención de Accidentes"
+                },
+                "overall": {
+                    "title": "Puntuación ESG General",
+                    "overall_esg_score": "Puntuación ESG General",
+                    "last_esg_assessment": "Última Evaluación ESG"
+                }
+            }
+        },
+        "tabs": {
+            "general": "Información General",
+            "financial": "Perfil Financiero",
+            "esg": "Perfil ESG",
+            "validation": "Validación del Perfil",
+            "taxonomy": "Validación Green Finance"
+        },
+        "placeholders": {
+            "number": "0.00",
+            "percentage": "0.00",
+            "currency": "0.00",
+            "count": "0",
+            "date": "YYYY-MM-DD",
+            "select": "Seleccionar...",
+            "enter_value": "Ingresa un valor"
+        },
+        "units": {
+            "km2": "km²",
+            "tons": "toneladas",
+            "percentage": "%",
+            "days": "días",
+            "currency": "USD",
+            "count": "",
+            "score": "/100"
+        },
+        "messages": {
+            "not_specified": "No especificado",
+            "yes": "Sí",
+            "no": "No",
+            "loading": "Cargando...",
+            "error_loading": "Error al cargar los datos",
+            "save_success": "Datos guardados exitosamente",
+            "save_error": "Error al guardar los datos",
+            "validation_required": "Por favor completa los campos requeridos"
         }
     },
     "investors": {
@@ -1460,8 +1622,6 @@
         "portfolio_name_placeholder": "Ingresa el nombre del portafolio",
         "portfolio_description": "Descripción del Portafolio",
         "portfolio_description_placeholder": "Describe la estrategia y objetivos de tu portafolio",
-        "portfolio_summary": "Resumen del Portafolio",
-        "total_companies": "Total de Empresas",
         "avg_esg_score": "Puntuación ESG Promedio",
         "saving": "Guardando...",
         "save_portfolio": "Guardar Portafolio",
@@ -1477,7 +1637,6 @@
         "overview": "Vista General",
         "analysis": "Análisis",
         "settings": "Configuración",
-        "portfolio_overview": "Vista General del Portafolio",
         "companies": "Empresas",
         "avg_sustainability": "Sostenibilidad Promedio",
         "avg_taxonomy": "Taxonomía Promedio",
@@ -1538,7 +1697,6 @@
         },
         "percentage_of_total": "% del total",
         "total_companies": "Total Empresas",
-        "total_investment": "Inversión Total",
         "average_score": "Score Promedio",
         "new_portfolio": "Nuevo Portfolio"
     },
@@ -1658,10 +1816,9 @@
                 "download_error": "Error al descargar el reporte",
                 "report_deleted": "Reporte eliminado exitosamente",
                 "delete_error": "Error al eliminar el reporte"
-                        }
+            }
         }
     },
-
     "integrations": {
         "title": "Integraciones",
         "page": {
@@ -1723,7 +1880,6 @@
                 "view_documentation": "Ver Documentación"
             }
         },
-
         "other_erps": {
             "title": "Otros Sistemas ERP",
             "description": "Conecta con otros sistemas ERP para sincronización de gastos",

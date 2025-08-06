@@ -3,8 +3,6 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
-  Inject,
-  forwardRef,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, SelectQueryBuilder } from "typeorm";
@@ -18,6 +16,7 @@ import {
   Report,
 } from "@cosmo/database";
 import { S3Service } from "../common/services/s3.service";
+import { CompanyProfileValidationService } from "./company-profile-validation.service";
 
 export interface CompanyProfileFilters {
   industry?: string;
@@ -57,34 +56,60 @@ export class CompanyProfilesService {
     private sustainabilityAnalysisRepository: Repository<SustainabilityAnalysisResult>,
     @InjectRepository(Report)
     private reportRepository: Repository<Report>,
-    private s3Service: S3Service
+    private s3Service: S3Service,
+    private validationService: CompanyProfileValidationService
   ) {}
 
   async createProfile(
     userId: string,
     createDto: CreateCompanyProfileDto
   ): Promise<CompanyProfile> {
+    console.log(`🔍 Iniciando createProfile para userId: ${userId}`);
+    console.log(`📝 DTO recibido:`, JSON.stringify(createDto, null, 2));
+
     // Verificar si ya existe un perfil
     const existingProfile = await this.companyProfileRepository.findOne({
       where: { userId },
     });
 
     if (existingProfile) {
+      console.log(`⚠️ Ya existe un perfil para el usuario: ${userId}`);
       throw new Error("Ya existe un perfil para este usuario");
     }
 
-    const completionPercentage = this.calculateCompletionPercentage(createDto);
+    console.log(`✅ No existe perfil previo, procediendo con la creación`);
+
+    // Validar y sincronizar datos del registro
+    console.log(`🔧 Iniciando validación y sincronización...`);
+    const validationResult =
+      await this.validationService.validateAndSyncProfile(userId, createDto);
+
+    console.log(`✅ Validación completada:`, {
+      isValid: validationResult.isValid,
+      completionPercentage: validationResult.completionPercentage,
+      missingFields: validationResult.missingFields,
+    });
+
+    // Aplicar campos calculados
+    const enrichedDto = {
+      ...createDto,
+      ...validationResult.calculatedFields,
+    };
+
+    console.log(`📊 DTO enriquecido:`, JSON.stringify(enrichedDto, null, 2));
 
     const profile = new CompanyProfile();
     Object.assign(profile, {
       userId,
-      ...createDto,
-      profileCompletionPercentage: this.calculateCompletionPercentage({
-        ...createDto,
-      } as any),
+      ...enrichedDto,
+      profileCompletionPercentage: validationResult.completionPercentage,
     });
 
-    return await this.companyProfileRepository.save(profile);
+    console.log(`💾 Guardando perfil en la base de datos...`);
+    const savedProfile = await this.companyProfileRepository.save(profile);
+    console.log(`✅ Perfil guardado exitosamente con ID: ${savedProfile.id}`);
+
+    return savedProfile;
   }
 
   async updateProfile(
@@ -92,6 +117,162 @@ export class CompanyProfilesService {
     updateDto: UpdateCompanyProfileDto
   ): Promise<CompanyProfile> {
     const profile = await this.getProfileByUserId(userId);
+    return this.updateProfileById(profile.id, updateDto);
+  }
+
+  async updateProfileById(
+    profileId: string,
+    updateDto: UpdateCompanyProfileDto
+  ): Promise<CompanyProfile> {
+    console.log(`🔍 Iniciando updateProfileById para profileId: ${profileId}`);
+    console.log(`📝 DTO recibido:`, JSON.stringify(updateDto, null, 2));
+
+    const profile = await this.getProfileById(profileId);
+    if (!profile) {
+      throw new NotFoundException("Perfil no encontrado");
+    }
+
+    // Para actualizaciones específicas de ESG, no necesitamos validación completa
+    if (
+      updateDto.overallESGScore !== undefined ||
+      updateDto.lastESGAssessment ||
+      updateDto.biodiversitySensitiveAreas !== undefined ||
+      updateDto.emissionsToWater !== undefined ||
+      updateDto.hazardousWasteRatio !== undefined ||
+      updateDto.emissionsOfAirPollutants !== undefined ||
+      updateDto.proportionRecycledMaterials !== undefined ||
+      updateDto.workRelatedAccidents !== undefined ||
+      updateDto.daysLostToInjuries !== undefined ||
+      updateDto.diverseSupplierSpending !== undefined ||
+      updateDto.incidentsOfDiscrimination !== undefined ||
+      updateDto.genderPayGap !== undefined ||
+      updateDto.womenInExecutiveLevel !== undefined ||
+      updateDto.employeesInReskilling !== undefined ||
+      updateDto.investmentsInRepurposing !== undefined ||
+      updateDto.earningsInNonCooperativeTaxJurisdictions !== undefined ||
+      updateDto.collectiveBargainingAgreements !== undefined ||
+      updateDto.grievanceHandlingMechanism !== undefined ||
+      updateDto.whistleblowerProtection !== undefined ||
+      updateDto.supplierCodeOfConduct !== undefined ||
+      updateDto.investmentsViolatingOecdGuidelines !== undefined ||
+      updateDto.investmentsWithoutAccidentPrevention !== undefined
+    ) {
+      console.log(`📊 Actualizando datos ESG específicos`);
+
+      // Actualizar solo los campos ESG individuales
+      if (updateDto.overallESGScore !== undefined) {
+        profile.overallESGScore = updateDto.overallESGScore;
+      }
+      if (updateDto.lastESGAssessment) {
+        profile.lastESGAssessment = new Date(updateDto.lastESGAssessment);
+      }
+      if (updateDto.biodiversitySensitiveAreas !== undefined) {
+        profile.biodiversitySensitiveAreas =
+          updateDto.biodiversitySensitiveAreas;
+      }
+      if (updateDto.emissionsToWater !== undefined) {
+        profile.emissionsToWater = updateDto.emissionsToWater;
+      }
+      if (updateDto.hazardousWasteRatio !== undefined) {
+        profile.hazardousWasteRatio = updateDto.hazardousWasteRatio;
+      }
+      if (updateDto.emissionsOfAirPollutants !== undefined) {
+        profile.emissionsOfAirPollutants = updateDto.emissionsOfAirPollutants;
+      }
+      if (updateDto.proportionRecycledMaterials !== undefined) {
+        profile.proportionRecycledMaterials =
+          updateDto.proportionRecycledMaterials;
+      }
+      if (updateDto.workRelatedAccidents !== undefined) {
+        profile.workRelatedAccidents = updateDto.workRelatedAccidents;
+      }
+      if (updateDto.daysLostToInjuries !== undefined) {
+        profile.daysLostToInjuries = updateDto.daysLostToInjuries;
+      }
+      if (updateDto.diverseSupplierSpending !== undefined) {
+        profile.diverseSupplierSpending = updateDto.diverseSupplierSpending;
+      }
+      if (updateDto.incidentsOfDiscrimination !== undefined) {
+        profile.incidentsOfDiscrimination = updateDto.incidentsOfDiscrimination;
+      }
+      if (updateDto.genderPayGap !== undefined) {
+        profile.genderPayGap = updateDto.genderPayGap;
+      }
+      if (updateDto.womenInExecutiveLevel !== undefined) {
+        profile.womenInExecutiveLevel = updateDto.womenInExecutiveLevel;
+      }
+      if (updateDto.employeesInReskilling !== undefined) {
+        profile.employeesInReskilling = updateDto.employeesInReskilling;
+      }
+      if (updateDto.investmentsInRepurposing !== undefined) {
+        profile.investmentsInRepurposing = updateDto.investmentsInRepurposing;
+      }
+      if (updateDto.earningsInNonCooperativeTaxJurisdictions !== undefined) {
+        profile.earningsInNonCooperativeTaxJurisdictions =
+          updateDto.earningsInNonCooperativeTaxJurisdictions;
+      }
+      if (updateDto.collectiveBargainingAgreements !== undefined) {
+        profile.collectiveBargainingAgreements =
+          updateDto.collectiveBargainingAgreements;
+      }
+      if (updateDto.grievanceHandlingMechanism !== undefined) {
+        profile.grievanceHandlingMechanism =
+          updateDto.grievanceHandlingMechanism;
+      }
+      if (updateDto.whistleblowerProtection !== undefined) {
+        profile.whistleblowerProtection = updateDto.whistleblowerProtection;
+      }
+      if (updateDto.supplierCodeOfConduct !== undefined) {
+        profile.supplierCodeOfConduct = updateDto.supplierCodeOfConduct;
+      }
+      if (updateDto.investmentsViolatingOecdGuidelines !== undefined) {
+        profile.investmentsViolatingOecdGuidelines =
+          updateDto.investmentsViolatingOecdGuidelines;
+      }
+      if (updateDto.investmentsWithoutAccidentPrevention !== undefined) {
+        profile.investmentsWithoutAccidentPrevention =
+          updateDto.investmentsWithoutAccidentPrevention;
+      }
+
+      profile.lastUpdatedByUser = new Date();
+
+      console.log(`💾 Guardando perfil con datos ESG actualizados`);
+      return await this.companyProfileRepository.save(profile);
+    }
+
+    // Para otras actualizaciones, usar la lógica completa de validación
+    console.log(`🔧 Usando lógica completa de validación`);
+    const validationResult =
+      await this.validationService.validateAndSyncProfile(profile.userId, {
+        ...updateDto,
+        // Solo incluir campos básicos del perfil existente que sean compatibles con el DTO
+        companyName: profile.companyName,
+        companyLegalName: profile.companyLegalName,
+        taxId: profile.taxId,
+        industry: profile.industry,
+        companySize: profile.companySize,
+        website: profile.website,
+        country: profile.country,
+        address: profile.address,
+        description: profile.description,
+        contactEmail: profile.contactEmail,
+        contactPhone: profile.contactPhone,
+        contactPerson: profile.contactPerson,
+        contactPosition: profile.contactPosition,
+        sustainabilityMaturityLevel: profile.sustainabilityMaturityLevel,
+        sustainabilityBudgetRange: profile.sustainabilityBudgetRange,
+        sustainabilityNotes: profile.sustainabilityNotes,
+        revenueRange: profile.revenueRange,
+        fundingStage: profile.fundingStage,
+        investmentNeed: profile.investmentNeed,
+        investmentPurpose: profile.investmentPurpose,
+      });
+
+    // Aplicar campos calculados
+    const enrichedUpdateDto = {
+      ...updateDto,
+      ...validationResult.calculatedFields,
+    };
 
     // Preservar campos críticos de sostenibilidad que no deben sobrescribirse
     const sustainabilityData = {
@@ -109,7 +290,7 @@ export class CompanyProfilesService {
     };
 
     // Actualizar con los nuevos datos del formulario
-    Object.assign(profile, updateDto);
+    Object.assign(profile, enrichedUpdateDto);
 
     // Restaurar los datos de sostenibilidad preservados
     Object.assign(profile, sustainabilityData);
@@ -120,7 +301,7 @@ export class CompanyProfilesService {
       profile.overallSustainabilityScore === undefined
     ) {
       try {
-        await this.loadLatestAnalysisData(userId, profile);
+        await this.loadLatestAnalysisData(profile.userId, profile);
       } catch (error) {
         // Si no hay análisis o falla la carga, establecer 0 por defecto
         profile.overallSustainabilityScore = 0;
@@ -128,8 +309,7 @@ export class CompanyProfilesService {
       }
     }
 
-    profile.profileCompletionPercentage =
-      this.calculateCompletionPercentage(profile);
+    profile.profileCompletionPercentage = validationResult.completionPercentage;
     profile.lastUpdatedByUser = new Date();
 
     // Si el perfil está completo al 100%, automáticamente hacerlo visible
@@ -735,6 +915,11 @@ export class CompanyProfilesService {
       "sustainabilityMaturityLevel",
       "revenueRange",
       "fundingStage",
+      // Nuevos campos financieros requeridos
+      "annualRevenue",
+      "totalAssets",
+      "sustainableRevenueRatio",
+      "greenFinancingInstruments",
     ];
 
     const optionalFields = [
@@ -747,6 +932,27 @@ export class CompanyProfilesService {
       "sustainabilityNotes",
       "investmentNeed",
       "investmentPurpose",
+      // Nuevos campos financieros opcionales
+      "totalGreenInvestment",
+      "ebitda",
+      "operatingCashFlow",
+      "freeCashFlow",
+      "sustainableTurnover",
+      "sustainableCapex",
+      "sustainableOpex",
+      "totalGreenFinancing",
+      "greenFinancingRatio",
+      "investorTypes",
+      "totalFundingRaised",
+      "lastFundingRound",
+      "lastFundingAmount",
+      "esgRiskScore",
+      "esgRiskFactors",
+      "climateRiskScore",
+      "reportingFrameworks",
+      "hasEsgReport",
+      "hasCarbonDisclosure",
+      "hasSustainabilityAudit",
     ];
 
     let completedRequiredFields = 0;

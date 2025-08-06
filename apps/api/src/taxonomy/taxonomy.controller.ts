@@ -1,4 +1,13 @@
-import { Controller, Get, Query, Post, Logger, Param, Request, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Query,
+  Post,
+  Logger,
+  Param,
+  Request,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiOperation,
   ApiQuery,
@@ -10,6 +19,7 @@ import { TaxonomyService } from "./taxonomy.service";
 import { TaxonomySyncService } from "./taxonomy-sync.service";
 import { LatamTaxonomyService } from "./services/latam-taxonomy.service";
 import { OrganizationTaxonomyService } from "./organization-taxonomy.service";
+import { TaxonomyUpdateCheckerService } from "./services/taxonomy-update-checker.service";
 import { Public } from "../auth/decorators/public.decorator";
 import { AdminOnly } from "../auth/decorators/admin-only.decorator";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
@@ -28,7 +38,8 @@ export class TaxonomyController {
     private readonly taxonomyService: TaxonomyService,
     private readonly taxonomySyncService: TaxonomySyncService,
     private readonly latamTaxonomyService: LatamTaxonomyService,
-    private readonly organizationTaxonomyService: OrganizationTaxonomyService
+    private readonly organizationTaxonomyService: OrganizationTaxonomyService,
+    private readonly taxonomyUpdateCheckerService: TaxonomyUpdateCheckerService
   ) {}
 
   // Endpoints legacy para mantener compatibilidad
@@ -339,7 +350,14 @@ export class TaxonomyController {
     status: 200,
     description: "Lista de países disponibles",
   })
-  async getAvailableCountries(): Promise<{ countries: Array<{ code: string; name: string; flag: string; description: string }> }> {
+  async getAvailableCountries(): Promise<{
+    countries: Array<{
+      code: string;
+      name: string;
+      flag: string;
+      description: string;
+    }>;
+  }> {
     const countries = [
       {
         code: "EU",
@@ -374,7 +392,8 @@ export class TaxonomyController {
   @Get("organization")
   @ApiOperation({
     summary: "Obtener taxonomías de la organización del usuario autenticado",
-    description: "Retorna todas las taxonomías configuradas para la organización del usuario",
+    description:
+      "Retorna todas las taxonomías configuradas para la organización del usuario",
   })
   @ApiResponse({
     status: 200,
@@ -391,7 +410,7 @@ export class TaxonomyController {
   }> {
     try {
       const userId = req.user.id;
-      
+
       // Obtener el usuario con su organización
       const user = await this.taxonomyService.getUserWithOrganization(userId);
       if (!user?.organization?.id) {
@@ -399,10 +418,13 @@ export class TaxonomyController {
       }
 
       const organizationId = user.organization.id;
-      const organizationTaxonomies = await this.organizationTaxonomyService.getOrganizationTaxonomies(organizationId);
+      const organizationTaxonomies =
+        await this.organizationTaxonomyService.getOrganizationTaxonomies(
+          organizationId
+        );
 
       // Procesar las taxonomías para el frontend
-      const processedTaxonomies = organizationTaxonomies.map(taxonomy => ({
+      const processedTaxonomies = organizationTaxonomies.map((taxonomy) => ({
         id: taxonomy.id,
         source: taxonomy.source,
         country: taxonomy.country,
@@ -417,10 +439,14 @@ export class TaxonomyController {
 
       // Calcular resumen
       const totalCountries = processedTaxonomies.length;
-      const totalSectors = processedTaxonomies.reduce((sum, tax) => 
-        sum + (tax.sectors?.length || 0), 0);
-      const totalActivities = processedTaxonomies.reduce((sum, tax) => 
-        sum + (tax.activities?.length || 0), 0);
+      const totalSectors = processedTaxonomies.reduce(
+        (sum, tax) => sum + (tax.sectors?.length || 0),
+        0
+      );
+      const totalActivities = processedTaxonomies.reduce(
+        (sum, tax) => sum + (tax.activities?.length || 0),
+        0
+      );
 
       return {
         organizationId,
@@ -435,6 +461,48 @@ export class TaxonomyController {
       this.logger.error(
         `Error obteniendo taxonomías de organización: ${error.message}`
       );
+      throw error;
+    }
+  }
+
+  @Public()
+  @Get("status")
+  @ApiOperation({
+    summary: "Obtener estado detallado de todas las taxonomías",
+    description:
+      "Retorna información detallada sobre el estado de sincronización de todas las taxonomías",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Estado detallado de las taxonomías",
+  })
+  async getTaxonomyStatus(): Promise<any> {
+    try {
+      return await this.taxonomyUpdateCheckerService.getTaxonomyStatus();
+    } catch (error: any) {
+      this.logger.error(
+        `Error obteniendo estado de taxonomías: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  @Public()
+  @Get("check-updates")
+  @ApiOperation({
+    summary: "Verificar si las taxonomías necesitan actualización",
+    description:
+      "Verifica si las taxonomías necesitan actualización basándose en logs de sincronización y datos existentes",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Resultado de la verificación de actualizaciones",
+  })
+  async checkForUpdates(): Promise<any> {
+    try {
+      return await this.taxonomyUpdateCheckerService.checkForUpdates();
+    } catch (error: any) {
+      this.logger.error(`Error verificando actualizaciones: ${error.message}`);
       throw error;
     }
   }

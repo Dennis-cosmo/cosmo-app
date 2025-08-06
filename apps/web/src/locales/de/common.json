@@ -65,7 +65,16 @@
         "print": "Drucken",
         "copied": "Kopiert",
         "open": "Öffnen",
-        "preview": "Vorschau"
+        "preview": "Vorschau",
+        "save": "Profil speichern",
+        "saving": "Speicherung läuft...",
+        "saved": "Profil erfolgreich gespeichert!",
+        "create": "Profil erstellen",
+        "update": "Profil aktualisieren",
+        "error": "Fehler beim Speichern des Profils",
+        "save_changes": "Änderungen speichern",
+        "saving_changes": "Speicherung läuft...",
+        "changes_saved": "Änderungen erfolgreich gespeichert"
     },
     "status": {
         "loading": "Lädt...",
@@ -1211,6 +1220,55 @@
                 "talent": "Talenterwerb",
                 "marketing": "Marketing & Vertrieb",
                 "research": "Forschung & Entwicklung"
+            },
+            "funding_stage": {
+                "pre_seed": "Pre-seed",
+                "seed": "Seed",
+                "series_a": "Serie A",
+                "series_b": "Serie B",
+                "series_c": "Serie C",
+                "series_d": "Serie D",
+                "ipo": "IPO",
+                "acquired": "Übernommen"
+            },
+            "green_financing_instruments": {
+                "green_bonds": "Grüne Anleihen",
+                "sustainability_bonds": "Nachhaltigkeitsanleihen",
+                "green_loans": "Grüne Kredite",
+                "sustainability_linked_loans": "Nachhaltigkeitsgebundene Kredite",
+                "green_equity": "Grünes Eigenkapital",
+                "impact_investment": "Impact-Investitionen",
+                "climate_finance": "Klimafinanzierung"
+            },
+            "investor_types": {
+                "venture_capital": "Wagniskapital",
+                "private_equity": "Private Equity",
+                "angel_investors": "Business Angels",
+                "institutional": "Institutionelle",
+                "corporate": "Unternehmen",
+                "government": "Regierung",
+                "foundations": "Stiftungen",
+                "family_offices": "Family Offices"
+            },
+            "reporting_frameworks": {
+                "gri": "GRI (Global Reporting Initiative)",
+                "sasb": "SASB (Sustainability Accounting Standards Board)",
+                "tcfd": "TCFD (Task Force on Climate-related Financial Disclosures)",
+                "cdp": "CDP (Carbon Disclosure Project)",
+                "un_pri": "UN PRI (Principles for Responsible Investment)",
+                "eu_taxonomy": "EU-Taxonomie",
+                "sfdr": "SFDR (Sustainable Finance Disclosure Regulation)",
+                "esrs": "ESRS (European Sustainability Reporting Standards)"
+            },
+            "esg_risk_factors": {
+                "climate_change": "Klimawandel",
+                "water_scarcity": "Wasserknappheit",
+                "biodiversity_loss": "Biodiversitätsverlust",
+                "labor_rights": "Arbeitsrechte",
+                "data_privacy": "Datenschutz",
+                "corruption": "Korruption",
+                "regulatory_compliance": "Regulatorische Compliance",
+                "supply_chain": "Lieferkette"
             }
         },
         "actions": {
@@ -1219,7 +1277,139 @@
             "saved": "Profil erfolgreich gespeichert!",
             "error": "Fehler beim Speichern des Profils",
             "update": "Profil aktualisieren",
-            "cancel": "Abbrechen"
+            "cancel": "Abbrechen",
+            "save_changes": "Änderungen speichern",
+            "saving_changes": "Speicherung läuft...",
+            "changes_saved": "Änderungen erfolgreich gespeichert"
+        },
+        "sections": {
+            "financial": {
+                "title": "Finanzprofil",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "Finanzprofil nicht verfügbar",
+                    "description": "Vervollständigen Sie die grundlegenden Informationen Ihres Unternehmens, um auf das Finanzprofil zuzugreifen"
+                },
+                "basic_financial": {
+                    "title": "Grundlegende Finanzinformationen",
+                    "total_assets": "Gesamtvermögen",
+                    "total_liabilities": "Gesamtverbindlichkeiten",
+                    "equity": "Eigenkapital",
+                    "ebitda": "EBITDA",
+                    "operating_cash_flow": "Operativer Cashflow",
+                    "free_cash_flow": "Freier Cashflow"
+                },
+                "sustainable_metrics": {
+                    "title": "Nachhaltige Finanzkennzahlen",
+                    "sustainable_revenue_ratio": "Nachhaltiges Umsatzverhältnis",
+                    "sustainable_turnover": "Nachhaltiger Umsatz",
+                    "sustainable_capex": "Nachhaltiges CAPEX",
+                    "sustainable_opex": "Nachhaltiges OPEX"
+                },
+                "green_financing": {
+                    "title": "Grüne Finanzierung",
+                    "green_financing_instruments": "Instrumente der grünen Finanzierung",
+                    "total_green_financing": "Gesamte grüne Finanzierung",
+                    "green_financing_ratio": "Verhältnis der grünen Finanzierung"
+                },
+                "investor_info": {
+                    "title": "Investoreninformationen",
+                    "investor_types": "Investorentypen",
+                    "total_funding_raised": "Gesamte aufgebrachte Finanzierung",
+                    "last_funding_round": "Letzte Finanzierungsrunde",
+                    "last_funding_amount": "Betrag der letzten Finanzierungsrunde"
+                },
+                "esg_risks": {
+                    "title": "ESG-Risiken",
+                    "esg_risk_score": "ESG-Risikobewertung",
+                    "esg_risk_factors": "ESG-Risikofaktoren",
+                    "climate_risk_score": "Klimarisikobewertung"
+                },
+                "reporting_compliance": {
+                    "title": "Berichterstattung und Compliance",
+                    "reporting_frameworks": "Berichterstattungsrahmen",
+                    "has_esg_report": "ESG-Bericht",
+                    "has_carbon_disclosure": "CO2-Offenlegung",
+                    "has_sustainability_audit": "Nachhaltigkeitsaudit"
+                }
+            },
+            "esg": {
+                "title": "ESG-Profil",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "ESG-Profil nicht verfügbar",
+                    "description": "Vervollständigen Sie die grundlegenden Informationen Ihres Unternehmens, um auf das ESG-Profil zuzugreifen"
+                },
+                "environmental": {
+                    "title": "Umweltindikatoren",
+                    "biodiversity_sensitive_areas": "Biodiversitätssensible Gebiete",
+                    "emissions_to_water": "Emissionen ins Wasser",
+                    "hazardous_waste_ratio": "Verhältnis gefährlicher Abfälle",
+                    "emissions_of_air_pollutants": "Emissionen von Luftschadstoffen",
+                    "proportion_recycled_materials": "Anteil recycelter Materialien"
+                },
+                "social": {
+                    "title": "Soziale Indikatoren",
+                    "work_related_accidents": "Arbeitsunfälle",
+                    "days_lost_to_injuries": "Durch Verletzungen verlorene Tage",
+                    "diverse_supplier_spending": "Ausgaben für diverse Lieferanten",
+                    "incidents_of_discrimination": "Diskriminierungsvorfälle",
+                    "gender_pay_gap": "Geschlechterlohngefälle",
+                    "women_in_executive_level": "Frauen auf Führungsebene",
+                    "employees_in_reskilling": "Mitarbeiter in Weiterbildung",
+                    "investments_in_repurposing": "Investitionen in Umnutzung"
+                },
+                "governance": {
+                    "title": "Unternehmensführung",
+                    "earnings_in_non_cooperative_tax_jurisdictions": "Einnahmen in nicht kooperativen Steuerhoheitsgebieten",
+                    "collective_bargaining_agreements": "Tarifverträge",
+                    "grievance_handling_mechanism": "Beschwerdeverfahren",
+                    "whistleblower_protection": "Hinweisgeberschutz",
+                    "supplier_code_of_conduct": "Verhaltenskodex für Lieferanten",
+                    "investments_violating_oecd_guidelines": "Investitionen, die OECD-Richtlinien verletzen",
+                    "investments_without_accident_prevention": "Investitionen ohne Unfallprävention"
+                },
+                "overall": {
+                    "title": "Gesamt-ESG-Bewertung",
+                    "overall_esg_score": "Gesamt-ESG-Bewertung",
+                    "last_esg_assessment": "Letzte ESG-Bewertung"
+                }
+            }
+        },
+        "tabs": {
+            "general": "Allgemeine Informationen",
+            "financial": "Finanzprofil",
+            "esg": "ESG-Profil",
+            "validation": "Profilvalidierung",
+            "taxonomy": "Green Finance Validierung"
+        },
+        "placeholders": {
+            "number": "0,00",
+            "percentage": "0,00",
+            "currency": "0,00",
+            "count": "0",
+            "date": "JJJJ-MM-TT",
+            "select": "Auswählen...",
+            "enter_value": "Wert eingeben"
+        },
+        "units": {
+            "km2": "km²",
+            "tons": "Tonnen",
+            "percentage": "%",
+            "days": "Tage",
+            "currency": "EUR",
+            "count": "",
+            "score": "/100"
+        },
+        "messages": {
+            "not_specified": "Nicht angegeben",
+            "yes": "Ja",
+            "no": "Nein",
+            "loading": "Wird geladen...",
+            "error_loading": "Fehler beim Laden der Daten",
+            "save_success": "Daten erfolgreich gespeichert",
+            "save_error": "Fehler beim Speichern der Daten",
+            "validation_required": "Bitte füllen Sie die erforderlichen Felder aus"
         }
     },
     "investors": {
@@ -1372,7 +1562,6 @@
         "portfolio_name_placeholder": "Portfolio-Namen eingeben",
         "portfolio_description": "Portfolio-Beschreibung",
         "portfolio_description_placeholder": "Beschreiben Sie Ihre Portfolio-Strategie und Ziele",
-        "portfolio_summary": "Portfolio-Zusammenfassung",
         "total_companies": "Gesamtunternehmen",
         "avg_esg_score": "Durchschnittlicher ESG-Score",
         "saving": "Speichern...",
@@ -1389,7 +1578,6 @@
         "overview": "Übersicht",
         "analysis": "Analyse",
         "settings": "Einstellungen",
-        "portfolio_overview": "Portfolio-Übersicht",
         "companies": "Unternehmen",
         "avg_sustainability": "Durchschnittliche Nachhaltigkeit",
         "avg_taxonomy": "Durchschnittliche Taxonomie",
@@ -1449,8 +1637,6 @@
             "button": "Jetzt Beginnen"
         },
         "percentage_of_total": "% vom Gesamtbetrag",
-        "total_companies": "Gesamtunternehmen",
-        "total_investment": "Gesamtinvestition",
         "average_score": "Durchschnittliche Punktzahl",
         "new_portfolio": "Neues Portfolio"
     },
@@ -1620,16 +1806,6 @@
                     "Zeigen Sie Umweltleistungsdaten",
                     "Unterstützung für grüne Anleihen & nachhaltigkeitsgebundene Kredite",
                     "Zugang zu bevorzugten Kreditbedingungen"
-                ]
-            },
-            "portfolio_builder": {
-                "title": "Portfolio-Builder für Investoren",
-                "description": "Entwerfen, überwachen und optimieren Sie nachhaltige Anlageportfolios. Perfekt für die Strukturierung grüner Anleihen und die Bewertung von Klimarisiken.",
-                "features": [
-                    "Kuratieren Sie wirkungsorientierte Portfolios mit ESG-Kriterien",
-                    "Projektebene Due Diligence für grüne Vermögenswerte",
-                    "Grüne Anleihen-Mapping & Compliance-Überwachung",
-                    "Echtzeit-Wirkungs- & Risiko-Dashboard"
                 ]
             },
             "risk_analysis": {
@@ -1909,19 +2085,19 @@
                     "description": "Direkte Emissionen aus von der Organisation kontrollierten Quellen"
                 },
                 "scope_2": {
-                    "name": "Scope 2", 
+                    "name": "Scope 2",
                     "title": "Indirekte Energie",
                     "description": "Indirekte Emissionen aus eingekaufter Energie"
                 },
                 "scope_3": {
                     "name": "Scope 3",
-                    "title": "Sonstige Indirekte", 
+                    "title": "Sonstige Indirekte",
                     "description": "Sonstige indirekte Emissionen in der Wertschöpfungskette"
                 }
             },
             "charts": {
                 "distribution_title": "Verteilung nach Scope",
-                "emissions_title": "Emissionen nach Scope", 
+                "emissions_title": "Emissionen nach Scope",
                 "total_emissions": "Gesamtemissionen",
                 "updated": "Aktualisiert",
                 "no_data": "Keine Daten anzuzeigen"
@@ -2095,163 +2271,6 @@
             "climate_adaptation": "Klimaanpassung",
             "water_resources": "Wasserressourcen",
             "pollution_control": "Verschmutzungskontrolle"
-        }
-    },
-    "company_profile": {
-        "page": {
-            "title": "Unternehmensprofil",
-            "back_to_dashboard": "← Zurück zum Dashboard",
-            "loading": "Unternehmensprofil wird geladen...",
-            "completion": {
-                "title": "Profilvollständigkeit",
-                "description": "Vervollständigen Sie Ihr Profil, um es mit Investoren zu teilen (mindestens 70% erforderlich)",
-                "percentage": "%"
-            },
-            "visibility": {
-                "status": "Status:",
-                "visible": "Für Investoren sichtbar",
-                "private": "Privat",
-                "hiding": "Wird versteckt...",
-                "publishing": "Wird veröffentlicht...",
-                "toggle_visibility": "Sichtbarkeit umschalten"
-            }
-        },
-        "form": {
-            "basic_info": {
-                "title": "Grundinformationen",
-                "company_name": "Unternehmensname",
-                "company_name_placeholder": "Handelsname Ihres Unternehmens",
-                "legal_name": "Rechtlicher Name",
-                "legal_name_placeholder": "Vollständiger rechtlicher/steuerlicher Name",
-                "tax_id": "Steuernummer",
-                "tax_id_placeholder": "Unternehmenssteuernummer",
-                "website": "Website",
-                "website_placeholder": "https://ihrunternehmen.com",
-                "description": "Unternehmensbeschreibung",
-                "description_placeholder": "Beschreiben Sie Ihr Unternehmen, Mission und Hauptaktivitäten..."
-            },
-            "contact": {
-                "title": "Kontaktinformationen",
-                "email": "E-Mail",
-                "email_placeholder": "kontakt@ihrunternehmen.com",
-                "phone": "Telefon",
-                "phone_placeholder": "+49 30 0000000",
-                "person": "Kontaktperson",
-                "person_placeholder": "Vollständiger Name des Hauptkontakts",
-                "position": "Position",
-                "position_placeholder": "Direktor, Manager, etc.",
-                "address": "Adresse",
-                "address_placeholder": "Vollständige Unternehmensadresse",
-                "country": "Land"
-            },
-            "business": {
-                "title": "Geschäftsinformationen",
-                "industry": "Branche",
-                "company_size": "Unternehmensgröße",
-                "revenue_range": "Umsatzbereich"
-            },
-            "sustainability": {
-                "title": "Nachhaltigkeitsprofil",
-                "maturity_level": "Nachhaltigkeitsreifegrad",
-                "budget": "Jährliches Nachhaltigkeitsbudget",
-                "notes": "Zusätzliche Notizen",
-                "notes_placeholder": "Erzählen Sie uns mehr über Ihre Nachhaltigkeitsinitiativen, Herausforderungen oder zukünftige Pläne..."
-            },
-            "investment": {
-                "title": "Investitionsinformationen",
-                "funding_stage": "Finanzierungsphase",
-                "investment_amount": "Benötigter Investitionsbetrag",
-                "investment_purpose": "Investitionszweck"
-            }
-        },
-        "options": {
-            "select": "Auswählen...",
-            "company_size": {
-                "1-10": "1-10 Mitarbeiter",
-                "11-50": "11-50 Mitarbeiter",
-                "51-200": "51-200 Mitarbeiter",
-                "201-1000": "201-1000 Mitarbeiter",
-                "1000+": "Mehr als 1000 Mitarbeiter"
-            },
-            "industry": {
-                "technology": "Technologie",
-                "manufacturing": "Fertigung",
-                "retail": "Einzelhandel",
-                "finance": "Finanzdienstleistungen",
-                "healthcare": "Gesundheitswesen",
-                "education": "Bildung",
-                "energy": "Energie",
-                "transportation": "Transport",
-                "agriculture": "Landwirtschaft",
-                "construction": "Bauwesen",
-                "consulting": "Beratung",
-                "other": "Andere"
-            },
-            "countries": {
-                "spain": "Spanien",
-                "france": "Frankreich",
-                "germany": "Deutschland",
-                "italy": "Italien",
-                "portugal": "Portugal",
-                "netherlands": "Niederlande",
-                "belgium": "Belgien",
-                "austria": "Österreich",
-                "poland": "Polen",
-                "colombia": "Kolumbien",
-                "costa_rica": "Costa Rica",
-                "panama": "Panama",
-                "mexico": "Mexiko",
-                "other": "Andere"
-            },
-            "sustainability_maturity": {
-                "beginner": "Anfänger - Beginn der Nachhaltigkeitsreise",
-                "developing": "Entwickelnd - Implementierung grundlegender Praktiken",
-                "intermediate": "Fortgeschritten - Etablierte Praktiken",
-                "advanced": "Erweitert - Sektorführer",
-                "leader": "Führer - Vorbild"
-            },
-            "revenue_range": {
-                "under_100k": "Weniger als 100.000 €",
-                "100k_500k": "100.000 € - 500.000 €",
-                "500k_1m": "500.000 € - 1.000.000 €",
-                "1m_5m": "1.000.000 € - 5.000.000 €",
-                "5m_10m": "5.000.000 € - 10.000.000 €",
-                "10m_50m": "10.000.000 € - 50.000.000 €",
-                "over_50m": "Mehr als 50.000.000 €"
-            },
-            "funding_stage": {
-                "bootstrap": "Eigenfinanziert",
-                "seed": "Seed",
-                "series-a": "Series A",
-                "series-b": "Series B",
-                "series-c": "Series C+",
-                "ipo": "Börsennotiert",
-                "acquired": "Übernommen"
-            },
-            "investment_amount": {
-                "under_100k": "Weniger als 100.000 €",
-                "100k_500k": "100.000 € - 500.000 €",
-                "500k_1m": "500.000 € - 1.000.000 €",
-                "1m_5m": "1.000.000 € - 5.000.000 €",
-                "5m_10m": "5.000.000 € - 10.000.000 €",
-                "over_10m": "Mehr als 10.000.000 €",
-                "not_seeking": "Suche keine Investition"
-            },
-            "budget_ranges": {
-                "under_5000": "Weniger als 5.000 € pro Jahr",
-                "5000_20000": "Zwischen 5.000 € und 20.000 € pro Jahr",
-                "20000_50000": "Zwischen 20.000 € und 50.000 € pro Jahr",
-                "50000_100000": "Zwischen 50.000 € und 100.000 € pro Jahr",
-                "over_100000": "Mehr als 100.000 € pro Jahr"
-            }
-        },
-        "actions": {
-            "save": "Profil speichern",
-            "saving": "Speicherung läuft...",
-            "saved": "Profil erfolgreich gespeichert!",
-            "create": "Profil erstellen",
-            "update": "Profil aktualisieren",
-            "error": "Fehler beim Speichern des Profils"
         }
     },
     "reports": {

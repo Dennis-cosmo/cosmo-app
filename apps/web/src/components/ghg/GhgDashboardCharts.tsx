@@ -33,22 +33,22 @@ export const GhgDashboardCharts: React.FC<GhgDashboardChartsProps> = ({
   calculationData,
 }) => {
   const { t } = useTranslation();
-  // Prepare data for charts
+  // Prepare data for charts - usando tonos verdes de la paleta Cosmo
   const pieData = [
     {
       name: t("dashboard.ghg.scopes.scope_1.name"),
       value: calculationData.totals.scope1,
-      color: "#ef4444",
+      color: "#7a9226", // Primary-600 - Verde oscuro para scope 1
     },
     {
       name: t("dashboard.ghg.scopes.scope_2.name"), 
       value: calculationData.totals.scope2,
-      color: "#f59e0b",
+      color: "#a5ce3a", // Primary-400 - Verde principal para scope 2
     },
     {
       name: t("dashboard.ghg.scopes.scope_3.name"),
       value: calculationData.totals.scope3,
-      color: "#3b82f6",
+      color: "#c5e066", // Primary-green-light para scope 3
     },
   ].filter(item => item.value > 0);
 
@@ -214,7 +214,7 @@ export const GhgDashboardCharts: React.FC<GhgDashboardChartsProps> = ({
                 />
                 <Bar 
                   dataKey="emissions" 
-                  fill="#00FF9D" 
+                  fill="#a5ce3a" 
                   radius={[4, 4, 0, 0]}
                   name="Emisiones"
                 />
@@ -234,13 +234,13 @@ export const GhgDashboardCharts: React.FC<GhgDashboardChartsProps> = ({
       {/* Scope Breakdown Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Scope 1 */}
-        <div className="bg-red-900/20 rounded-lg p-4 border border-red-500/30">
+        <div className="bg-primary-800/20 rounded-lg p-4 border border-primary-600/30">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-red-500/20 rounded-lg">
-              <Factory className="w-5 h-5 text-red-400" />
+            <div className="p-2 bg-primary-600/20 rounded-lg">
+              <Factory className="w-5 h-5 text-primary-600" />
             </div>
             <div>
-              <h5 className="font-medium text-red-400">{t("dashboard.ghg.scopes.scope_1.name")}</h5>
+              <h5 className="font-medium text-primary-600">{t("dashboard.ghg.scopes.scope_1.name")}</h5>
               <p className="text-xs text-gray-400">{t("dashboard.ghg.scopes.scope_1.title")}</p>
             </div>
           </div>
@@ -256,13 +256,13 @@ export const GhgDashboardCharts: React.FC<GhgDashboardChartsProps> = ({
         </div>
 
         {/* Scope 2 */}
-        <div className="bg-yellow-900/20 rounded-lg p-4 border border-yellow-500/30">
+        <div className="bg-primary-green/20 rounded-lg p-4 border border-primary-green/30">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-yellow-500/20 rounded-lg">
-              <Zap className="w-5 h-5 text-yellow-400" />
+            <div className="p-2 bg-primary-green/20 rounded-lg">
+              <Zap className="w-5 h-5 text-primary-green" />
             </div>
             <div>
-              <h5 className="font-medium text-yellow-400">{t("dashboard.ghg.scopes.scope_2.name")}</h5>
+              <h5 className="font-medium text-primary-green">{t("dashboard.ghg.scopes.scope_2.name")}</h5>
               <p className="text-xs text-gray-400">{t("dashboard.ghg.scopes.scope_2.title")}</p>
             </div>
           </div>
@@ -278,13 +278,13 @@ export const GhgDashboardCharts: React.FC<GhgDashboardChartsProps> = ({
         </div>
 
         {/* Scope 3 */}
-        <div className="bg-blue-900/20 rounded-lg p-4 border border-blue-500/30">
+        <div className="bg-primary-green-light/20 rounded-lg p-4 border border-primary-green-light/30">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-blue-500/20 rounded-lg">
-              <Plane className="w-5 h-5 text-blue-400" />
+            <div className="p-2 bg-primary-green-light/20 rounded-lg">
+              <Plane className="w-5 h-5 text-primary-green-light" />
             </div>
             <div>
-              <h5 className="font-medium text-blue-400">{t("dashboard.ghg.scopes.scope_3.name")}</h5>
+              <h5 className="font-medium text-primary-green-light">{t("dashboard.ghg.scopes.scope_3.name")}</h5>
               <p className="text-xs text-gray-400">{t("dashboard.ghg.scopes.scope_3.title")}</p>
             </div>
           </div>

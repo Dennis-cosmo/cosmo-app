@@ -188,6 +188,267 @@ export class CompanyProfile {
   @Column({ type: "simple-array", nullable: true })
   investmentPurpose?: string[]; // ["expansion", "sustainability", "technology"]
 
+  // === NUEVOS CAMPOS FINANCIEROS ===
+
+  // Información financiera detallada
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalAssets?: number; // Activos totales
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalLiabilities?: number; // Pasivos totales
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  equity?: number; // Patrimonio neto
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  ebitda?: number; // EBITDA
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  operatingCashFlow?: number; // Flujo de caja operativo
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  freeCashFlow?: number; // Flujo de caja libre
+
+  // Métricas de sostenibilidad financiera
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  sustainableRevenueRatio?: number; // % de ingresos sostenibles
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  sustainableTurnover?: number; // Facturación sostenible
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  sustainableCapex?: number; // Gastos de capital sostenibles
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  sustainableOpex?: number; // Gastos operativos sostenibles
+
+  // Información de financiamiento verde
+  @Column({ type: "simple-array", nullable: true })
+  greenFinancingInstruments?: string[]; // ["green_bonds", "sustainability_linked_loans", "green_credits"]
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalGreenFinancing?: number; // Financiamiento verde total
+
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  greenFinancingRatio?: number; // % de financiamiento verde
+
+  // Información de inversores y stakeholders
+  @Column({ type: "simple-array", nullable: true })
+  investorTypes?: string[]; // ["venture_capital", "private_equity", "impact_investors", "banks"]
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  totalFundingRaised?: number; // Total de financiamiento recaudado
+
+  @Column({ type: "varchar", nullable: true })
+  lastFundingRound?: string; // Última ronda de financiamiento
+
+  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  lastFundingAmount?: number; // Monto de la última ronda
+
+  // Métricas de riesgo ESG
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  esgRiskScore?: number; // Puntuación de riesgo ESG
+
+  @Column({ type: "simple-array", nullable: true })
+  esgRiskFactors?: string[]; // Factores de riesgo ESG identificados
+
+  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  climateRiskScore?: number; // Puntuación de riesgo climático
+
+  // Información de reporting y compliance
+  @Column({ type: "simple-array", nullable: true })
+  reportingFrameworks?: string[]; // ["GRI", "SASB", "TCFD", "CDP"]
+
+  @Column({ type: "boolean", default: false })
+  hasEsgReport?: boolean; // Tiene reporte ESG
+
+  @Column({ type: "boolean", default: false })
+  hasCarbonDisclosure?: boolean; // Tiene divulgación de carbono
+
+  @Column({ type: "boolean", default: false })
+  hasSustainabilityAudit?: boolean; // Tiene auditoría de sostenibilidad
+
+  // === CAMPOS ESG ===
+
+  // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
+
+  // Biodiversity
+  @Column({
+    name: "biodiversity_sensitive_areas",
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  biodiversitySensitiveAreas?: number; // km²
+
+  @Column({
+    name: "emissions_to_water",
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  emissionsToWater?: number; // tons
+
+  @Column({
+    name: "hazardous_waste_ratio",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  hazardousWasteRatio?: number; // %
+
+  @Column({
+    name: "emissions_of_air_pollutants",
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  emissionsOfAirPollutants?: number; // tons
+
+  @Column({
+    name: "proportion_recycled_materials",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  proportionRecycledMaterials?: number; // %
+
+  // === CAMPOS SOCIALES (SOCIAL) ===
+
+  // Occupational Health & Safety
+  @Column({ name: "work_related_accidents", type: "integer", nullable: true })
+  @Index()
+  workRelatedAccidents?: number;
+
+  @Column({ name: "days_lost_to_injuries", type: "integer", nullable: true })
+  daysLostToInjuries?: number;
+
+  // Diversity, Equity & Inclusion
+  @Column({
+    name: "diverse_supplier_spending",
+    type: "decimal",
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
+  diverseSupplierSpending?: number; // USD
+
+  @Column({
+    name: "incidents_of_discrimination",
+    type: "integer",
+    nullable: true,
+  })
+  incidentsOfDiscrimination?: number;
+
+  @Column({
+    name: "gender_pay_gap",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  genderPayGap?: number; // %
+
+  @Column({
+    name: "women_in_executive_level",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  womenInExecutiveLevel?: number; // %
+
+  // Just Transition
+  @Column({ name: "employees_in_reskilling", type: "integer", nullable: true })
+  employeesInReskilling?: number;
+
+  @Column({
+    name: "investments_in_repurposing",
+    type: "decimal",
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
+  investmentsInRepurposing?: number; // USD
+
+  // === CAMPOS DE GOBIERNO CORPORATIVO (GOVERNANCE) ===
+
+  // Business Ethics
+  @Column({
+    name: "earnings_in_non_cooperative_tax_jurisdictions",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  earningsInNonCooperativeTaxJurisdictions?: number; // %
+
+  @Column({
+    name: "collective_bargaining_agreements",
+    type: "boolean",
+    default: false,
+  })
+  @Index()
+  collectiveBargainingAgreements?: boolean;
+
+  @Column({
+    name: "grievance_handling_mechanism",
+    type: "boolean",
+    default: false,
+  })
+  grievanceHandlingMechanism?: boolean;
+
+  @Column({ name: "whistleblower_protection", type: "boolean", default: false })
+  @Index()
+  whistleblowerProtection?: boolean;
+
+  // Value Chain
+  @Column({ name: "supplier_code_of_conduct", type: "boolean", default: false })
+  @Index()
+  supplierCodeOfConduct?: boolean;
+
+  @Column({
+    name: "investments_violating_oecd_guidelines",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  investmentsViolatingOecdGuidelines?: number; // %
+
+  @Column({
+    name: "investments_without_accident_prevention",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  investmentsWithoutAccidentPrevention?: number; // %
+
+  // === CAMPOS ESG GENERALES ===
+
+  @Column({
+    name: "overall_esg_score",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  overallESGScore?: number; // Puntuación ESG general (0-100)
+
+  @Column({ name: "last_esg_assessment", type: "timestamp", nullable: true })
+  lastESGAssessment?: Date; // Fecha de la última evaluación ESG
+
   // Metadatos del perfil
   @Column({
     name: "profile_completion_percentage",

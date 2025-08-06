@@ -506,7 +506,6 @@ export default function RegisterForm() {
             acceptPrivacy: formData.acceptPrivacy,
           };
         }
-        break;
 
       case 6:
         // Solo para empresas - verificación
@@ -587,7 +586,14 @@ export default function RegisterForm() {
             companyLegalName: z.string().optional(),
             taxId: z.string().optional(),
             companySize: z.string().optional(),
-            website: z.string().url().optional().or(z.literal("")),
+            website: z
+              .string()
+              .refine(
+                urlValidator,
+                t("auth.register_form.validation_errors.invalid_url")
+              )
+              .optional()
+              .or(z.literal("")),
           });
         } else if (formData.registrationType === RegistrationType.BANK) {
           return z.object({
@@ -635,12 +641,14 @@ export default function RegisterForm() {
                 )
               ),
             investmentDetails: z.object({
-              investmentType: z
-                .enum([InvestmentType.SUSTAINABLE, InvestmentType.TRANSITION], {
+              investmentType: z.enum(
+                [InvestmentType.SUSTAINABLE, InvestmentType.TRANSITION],
+                {
                   required_error: t(
                     "auth.register_form.validation_errors.investment_type_required"
                   ),
-                }),
+                }
+              ),
               legalEntityRegistration: z.string().optional(),
               ultimateBeneficiaryOwner: z.string().optional(),
               esgCertificationPath: z.string().optional(),
@@ -712,7 +720,6 @@ export default function RegisterForm() {
               ),
           });
         }
-        break;
 
       case 6:
         // Solo para empresas - verificación
@@ -1280,23 +1287,6 @@ export default function RegisterForm() {
           className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder={t("auth.register_form.placeholders.website")}
         />
-      </div>
-
-      <div className="flex justify-between pt-8">
-        <button
-          type="button"
-          onClick={handlePrevious}
-          className="px-6 py-2.5 bg-cosmo-800/50 text-white rounded-lg hover:bg-cosmo-700/50 transition-colors duration-200 border border-emerald-900/30"
-        >
-          {t("auth.register_form.buttons.previous")}
-        </button>
-        <button
-          type="button"
-          onClick={handleNext}
-          className="px-6 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors duration-200"
-        >
-          {t("auth.register_form.buttons.next")}
-        </button>
       </div>
     </div>
   );
@@ -2119,7 +2109,6 @@ export default function RegisterForm() {
         } else {
           return renderVerificationStep();
         }
-        break;
 
       case 6:
         // Solo para empresas - verificación

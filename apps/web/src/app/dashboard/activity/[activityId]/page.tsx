@@ -108,16 +108,16 @@ export default function ActivityDetailPage() {
   };
 
   const getDnshIndicatorColor = (value: number) => {
-    if (value >= 80) return "text-primary-green";
-    if (value >= 60) return "text-yellow-400";
-    return "text-red-400";
+    if (value >= 80) return "text-primary-green"; // Verde claro - excelente
+    if (value >= 60) return "text-primary-600"; // Verde medio - bueno
+    return "text-primary-800"; // Verde oscuro - necesita mejora
   };
 
   const getDnshIndicatorBgColor = (value: number) => {
     if (value >= 80)
       return "bg-gradient-to-r from-primary-green to-primary-green-light";
-    if (value >= 60) return "bg-gradient-to-r from-yellow-400 to-yellow-300";
-    return "bg-gradient-to-r from-red-500 to-red-400";
+    if (value >= 60) return "bg-gradient-to-r from-primary-600 to-primary-green";
+    return "bg-gradient-to-r from-primary-800 to-primary-600";
   };
 
   const getDnshIcon = (key: string) => {
@@ -215,9 +215,9 @@ export default function ActivityDetailPage() {
         <main className="max-w-7xl mx-auto px-4 py-12">
           <div className="text-center">
             <div className="flex justify-center mb-4">
-              <AlertTriangle className="w-16 h-16 text-red-400" />
+              <AlertTriangle className="w-16 h-16 text-error-red" />
             </div>
-            <h2 className="text-2xl font-bold mb-4 text-red-400">Error</h2>
+            <h2 className="text-2xl font-bold mb-4 text-error-red">Error</h2>
             <p className="text-gray-400 mb-6">{error}</p>
             <button
               onClick={() => router.push("/dashboard")}
@@ -302,7 +302,7 @@ export default function ActivityDetailPage() {
                     ? "text-primary-green"
                     : activityDetail.sustainablePercentage >= 50
                       ? "text-yellow-400"
-                      : "text-red-400"
+                      : "text-error-red"
                 }`}
               >
                 {activityDetail.sustainablePercentage.toFixed(1)}%
@@ -391,14 +391,14 @@ export default function ActivityDetailPage() {
               </p>
             </div>
 
-            <div className="bg-red-900/10 p-6 rounded-lg border border-red-500/20">
+            <div className="bg-error-red/10 p-6 rounded-lg border border-error-red/20">
               <div className="flex items-center gap-3 mb-4">
-                <XCircle className="w-6 h-6 text-red-400" />
-                <h3 className="text-lg font-medium text-red-400">
+                <XCircle className="w-6 h-6 text-error-red" />
+                <h3 className="text-lg font-medium text-error-red">
                   Gastos No Sostenibles
                 </h3>
               </div>
-              <p className="text-3xl font-bold text-red-400 mb-1">
+              <p className="text-3xl font-bold text-error-red mb-1">
                 {formatCurrency(activityDetail.nonSustainableTotal)}
               </p>
               <p className="text-sm text-gray-300">
@@ -562,7 +562,7 @@ export default function ActivityDetailPage() {
           <div className="bg-gray-900/50 rounded-xl p-8 border border-gray-700/50">
             <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
               <XCircle className="w-6 h-6 text-red-400" />
-              <span className="text-red-400">
+              <span className="text-error-red">
                 Gastos No Sostenibles (
                 {activityDetail.nonSustainableExpenses.length})
               </span>
@@ -572,13 +572,13 @@ export default function ActivityDetailPage() {
                 {activityDetail.nonSustainableExpenses.map((expense, index) => (
                   <div
                     key={index}
-                    className="bg-red-900/10 p-4 rounded-lg border border-red-500/20"
+                    className="bg-error-red/10 p-4 rounded-lg border border-error-red/20"
                   >
                     <div className="flex justify-between items-start mb-2">
                       <h4 className="font-medium text-white text-sm">
                         {expense.description || "Sin descripción"}
                       </h4>
-                      <span className="text-red-400 font-bold">
+                      <span className="text-error-red font-bold">
                         {formatCurrency(expense.amount || 0)}
                       </span>
                     </div>

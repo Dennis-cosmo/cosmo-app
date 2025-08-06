@@ -250,7 +250,7 @@
                 "fund_name": "Nombre del fondo",
                 "legal_name": "Nombre legal/fiscal",
                 "tax_id": "A12345678",
-                "website": "https://tuempresa.com",
+                "website": "www.tuempresa.com o tuempresa.com",
                 "address": "Dirección completa de la empresa",
                 "authorized_representative": "Nombre del representante autorizado",
                 "representative_position": "Director, Gerente, etc.",

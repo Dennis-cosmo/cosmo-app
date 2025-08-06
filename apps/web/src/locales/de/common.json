@@ -299,7 +299,7 @@
                 "fund_name": "Fondsname",
                 "legal_name": "Rechtlicher/Steuerlicher Name",
                 "tax_id": "A12345678",
-                "website": "https://ihrunternehmen.com",
+                "website": "www.ihrunternehmen.com oder ihrunternehmen.com",
                 "address": "Vollständige Unternehmensadresse",
                 "authorized_representative": "Name des bevollmächtigten Vertreters",
                 "representative_position": "Direktor, Manager, etc.",

@@ -587,7 +587,14 @@ export default function RegisterForm() {
             companyLegalName: z.string().optional(),
             taxId: z.string().optional(),
             companySize: z.string().optional(),
-            website: z.string().url().optional().or(z.literal("")),
+            website: z
+              .string()
+              .refine(
+                urlValidator,
+                t("auth.register_form.validation_errors.invalid_url")
+              )
+              .optional()
+              .or(z.literal("")),
           });
         } else if (formData.registrationType === RegistrationType.BANK) {
           return z.object({
@@ -1282,22 +1289,6 @@ export default function RegisterForm() {
         />
       </div>
 
-      <div className="flex justify-between pt-8">
-        <button
-          type="button"
-          onClick={handlePrevious}
-          className="px-6 py-2.5 bg-cosmo-800/50 text-white rounded-lg hover:bg-cosmo-700/50 transition-colors duration-200 border border-emerald-900/30"
-        >
-          {t("auth.register_form.buttons.previous")}
-        </button>
-        <button
-          type="button"
-          onClick={handleNext}
-          className="px-6 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors duration-200"
-        >
-          {t("auth.register_form.buttons.next")}
-        </button>
-      </div>
     </div>
   );
 

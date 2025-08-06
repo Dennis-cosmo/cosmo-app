@@ -65,7 +65,10 @@
         "print": "Print",
         "copied": "Copied",
         "open": "Open",
-        "preview": "Preview"
+        "preview": "Preview",
+        "save_changes": "Save Changes",
+        "saving_changes": "Saving...",
+        "changes_saved": "Changes saved successfully"
     },
     "status": {
         "loading": "Loading...",
@@ -1329,12 +1332,13 @@
                 "over_50m": "More than €50,000,000"
             },
             "funding_stage": {
-                "bootstrap": "Self-funded",
+                "pre_seed": "Pre-seed",
                 "seed": "Seed",
-                "series-a": "Series A",
-                "series-b": "Series B",
-                "series-c": "Series C+",
-                "ipo": "Publicly traded",
+                "series_a": "Series A",
+                "series_b": "Series B",
+                "series_c": "Series C",
+                "series_d": "Series D",
+                "ipo": "IPO",
                 "acquired": "Acquired"
             },
             "investment_amount": {
@@ -1356,12 +1360,51 @@
             },
             "investment_purpose": {
                 "expansion": "Business Expansion",
-                "sustainability": "Sustainability Initiatives",
+                "sustainability": "Sustainability Projects",
                 "technology": "Technology Development",
                 "infrastructure": "Infrastructure",
                 "talent": "Talent Acquisition",
                 "marketing": "Marketing & Sales",
                 "research": "Research & Development"
+            },
+            "green_financing_instruments": {
+                "green_bonds": "Green Bonds",
+                "sustainability_bonds": "Sustainability Bonds",
+                "green_loans": "Green Loans",
+                "sustainability_linked_loans": "Sustainability-Linked Loans",
+                "green_equity": "Green Equity",
+                "impact_investment": "Impact Investment",
+                "climate_finance": "Climate Finance"
+            },
+            "investor_types": {
+                "venture_capital": "Venture Capital",
+                "private_equity": "Private Equity",
+                "angel_investors": "Angel Investors",
+                "institutional": "Institutional",
+                "corporate": "Corporate",
+                "government": "Government",
+                "foundations": "Foundations",
+                "family_offices": "Family Offices"
+            },
+            "reporting_frameworks": {
+                "gri": "GRI (Global Reporting Initiative)",
+                "sasb": "SASB (Sustainability Accounting Standards Board)",
+                "tcfd": "TCFD (Task Force on Climate-related Financial Disclosures)",
+                "cdp": "CDP (Carbon Disclosure Project)",
+                "un_pri": "UN PRI (Principles for Responsible Investment)",
+                "eu_taxonomy": "EU Taxonomy",
+                "sfdr": "SFDR (Sustainable Finance Disclosure Regulation)",
+                "esrs": "ESRS (European Sustainability Reporting Standards)"
+            },
+            "esg_risk_factors": {
+                "climate_change": "Climate Change",
+                "water_scarcity": "Water Scarcity",
+                "biodiversity_loss": "Biodiversity Loss",
+                "labor_rights": "Labor Rights",
+                "data_privacy": "Data Privacy",
+                "corruption": "Corruption",
+                "regulatory_compliance": "Regulatory Compliance",
+                "supply_chain": "Supply Chain"
             }
         },
         "actions": {
@@ -1371,7 +1414,139 @@
             "create": "Create Profile",
             "update": "Update Profile",
             "cancel": "Cancel",
-            "error": "Error saving profile"
+            "error": "Error saving profile",
+            "save_changes": "Save Changes",
+            "saving_changes": "Saving...",
+            "changes_saved": "Changes saved successfully"
+        },
+        "sections": {
+            "financial": {
+                "title": "Financial Profile",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "Financial Profile Not Available",
+                    "description": "Complete your company's basic information to access the financial profile"
+                },
+                "basic_financial": {
+                    "title": "Basic Financial Information",
+                    "total_assets": "Total Assets",
+                    "total_liabilities": "Total Liabilities",
+                    "equity": "Equity",
+                    "ebitda": "EBITDA",
+                    "operating_cash_flow": "Operating Cash Flow",
+                    "free_cash_flow": "Free Cash Flow"
+                },
+                "sustainable_metrics": {
+                    "title": "Sustainable Financial Metrics",
+                    "sustainable_revenue_ratio": "Sustainable Revenue Ratio",
+                    "sustainable_turnover": "Sustainable Turnover",
+                    "sustainable_capex": "Sustainable CAPEX",
+                    "sustainable_opex": "Sustainable OPEX"
+                },
+                "green_financing": {
+                    "title": "Green Financing",
+                    "green_financing_instruments": "Green Financing Instruments",
+                    "total_green_financing": "Total Green Financing",
+                    "green_financing_ratio": "Green Financing Ratio"
+                },
+                "investor_info": {
+                    "title": "Investor Information",
+                    "investor_types": "Investor Types",
+                    "total_funding_raised": "Total Funding Raised",
+                    "last_funding_round": "Last Funding Round",
+                    "last_funding_amount": "Last Funding Amount"
+                },
+                "esg_risks": {
+                    "title": "ESG Risks",
+                    "esg_risk_score": "ESG Risk Score",
+                    "esg_risk_factors": "ESG Risk Factors",
+                    "climate_risk_score": "Climate Risk Score"
+                },
+                "reporting_compliance": {
+                    "title": "Reporting and Compliance",
+                    "reporting_frameworks": "Reporting Frameworks",
+                    "has_esg_report": "ESG Report",
+                    "has_carbon_disclosure": "Carbon Disclosure",
+                    "has_sustainability_audit": "Sustainability Audit"
+                }
+            },
+            "esg": {
+                "title": "ESG Profile",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "ESG Profile Not Available",
+                    "description": "Complete your company's basic information to access the ESG profile"
+                },
+                "environmental": {
+                    "title": "Environmental Indicators",
+                    "biodiversity_sensitive_areas": "Biodiversity Sensitive Areas",
+                    "emissions_to_water": "Emissions to Water",
+                    "hazardous_waste_ratio": "Hazardous Waste Ratio",
+                    "emissions_of_air_pollutants": "Emissions of Air Pollutants",
+                    "proportion_recycled_materials": "Proportion of Recycled Materials"
+                },
+                "social": {
+                    "title": "Social Indicators",
+                    "work_related_accidents": "Work-related Accidents",
+                    "days_lost_to_injuries": "Days Lost to Injuries",
+                    "diverse_supplier_spending": "Diverse Supplier Spending",
+                    "incidents_of_discrimination": "Incidents of Discrimination",
+                    "gender_pay_gap": "Gender Pay Gap",
+                    "women_in_executive_level": "Women in Executive Level",
+                    "employees_in_reskilling": "Employees in Reskilling",
+                    "investments_in_repurposing": "Investments in Repurposing"
+                },
+                "governance": {
+                    "title": "Corporate Governance",
+                    "earnings_in_non_cooperative_tax_jurisdictions": "Earnings in Non-cooperative Tax Jurisdictions",
+                    "collective_bargaining_agreements": "Collective Bargaining Agreements",
+                    "grievance_handling_mechanism": "Grievance Handling Mechanism",
+                    "whistleblower_protection": "Whistleblower Protection",
+                    "supplier_code_of_conduct": "Supplier Code of Conduct",
+                    "investments_violating_oecd_guidelines": "Investments Violating OECD Guidelines",
+                    "investments_without_accident_prevention": "Investments Without Accident Prevention"
+                },
+                "overall": {
+                    "title": "Overall ESG Score",
+                    "overall_esg_score": "Overall ESG Score",
+                    "last_esg_assessment": "Last ESG Assessment"
+                }
+            }
+        },
+        "tabs": {
+            "general": "General Information",
+            "financial": "Financial Profile",
+            "esg": "ESG Profile",
+            "validation": "Profile Validation",
+            "taxonomy": "Green Finance Validation"
+        },
+        "placeholders": {
+            "number": "0.00",
+            "percentage": "0.00",
+            "currency": "0.00",
+            "count": "0",
+            "date": "YYYY-MM-DD",
+            "select": "Select...",
+            "enter_value": "Enter a value"
+        },
+        "units": {
+            "km2": "km²",
+            "tons": "tons",
+            "percentage": "%",
+            "days": "days",
+            "currency": "USD",
+            "count": "",
+            "score": "/100"
+        },
+        "messages": {
+            "not_specified": "Not specified",
+            "yes": "Yes",
+            "no": "No",
+            "loading": "Loading...",
+            "error_loading": "Error loading data",
+            "save_success": "Data saved successfully",
+            "save_error": "Error saving data",
+            "validation_required": "Please complete required fields"
         }
     },
     "reports": {

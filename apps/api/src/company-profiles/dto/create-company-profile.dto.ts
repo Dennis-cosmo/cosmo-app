@@ -307,4 +307,153 @@ export class CreateCompanyProfileDto {
 
   @IsOptional()
   hasSustainabilityAudit?: boolean;
+
+  // === CAMPOS ESG COMO COLUMNAS INDEPENDIENTES ===
+
+  // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
+
+  // Biodiversity
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "Las áreas sensibles de biodiversidad deben ser un número" }
+  )
+  biodiversitySensitiveAreas?: number; // km²
+
+  @IsOptional()
+  @IsNumber({}, { message: "Las emisiones al agua deben ser un número" })
+  emissionsToWater?: number; // tons
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "El ratio de residuos peligrosos debe ser un número" }
+  )
+  hazardousWasteRatio?: number; // %
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "Las emisiones de contaminantes del aire deben ser un número" }
+  )
+  emissionsOfAirPollutants?: number; // tons
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "La proporción de materiales reciclados debe ser un número" }
+  )
+  proportionRecycledMaterials?: number; // %
+
+  // === CAMPOS SOCIALES (SOCIAL) ===
+
+  // Occupational Health & Safety
+  @IsOptional()
+  @IsNumber({}, { message: "Los accidentes laborales deben ser un número" })
+  workRelatedAccidents?: number;
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "Los días perdidos por lesiones deben ser un número" }
+  )
+  daysLostToInjuries?: number;
+
+  // Diversity, Equity & Inclusion
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "El gasto en proveedores diversos debe ser un número" }
+  )
+  diverseSupplierSpending?: number; // USD
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "Los incidentes de discriminación deben ser un número" }
+  )
+  incidentsOfDiscrimination?: number;
+
+  @IsOptional()
+  @IsNumber({}, { message: "La brecha salarial de género debe ser un número" })
+  genderPayGap?: number; // %
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    {
+      message: "El porcentaje de mujeres en nivel ejecutivo debe ser un número",
+    }
+  )
+  womenInExecutiveLevel?: number; // %
+
+  // Just Transition
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "Los empleados en recualificación deben ser un número" }
+  )
+  employeesInReskilling?: number;
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: "Las inversiones en reutilización deben ser un número" }
+  )
+  investmentsInRepurposing?: number; // USD
+
+  // === CAMPOS DE GOBIERNO CORPORATIVO (GOVERNANCE) ===
+
+  // Business Ethics
+  @IsOptional()
+  @IsNumber(
+    {},
+    {
+      message:
+        "Las ganancias en jurisdicciones fiscales no cooperativas deben ser un número",
+    }
+  )
+  earningsInNonCooperativeTaxJurisdictions?: number; // %
+
+  @IsOptional()
+  collectiveBargainingAgreements?: boolean;
+
+  @IsOptional()
+  grievanceHandlingMechanism?: boolean;
+
+  @IsOptional()
+  whistleblowerProtection?: boolean;
+
+  // Value Chain
+  @IsOptional()
+  supplierCodeOfConduct?: boolean;
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    {
+      message:
+        "Las inversiones que violan las directrices de la OCDE deben ser un número",
+    }
+  )
+  investmentsViolatingOecdGuidelines?: number; // %
+
+  @IsOptional()
+  @IsNumber(
+    {},
+    {
+      message:
+        "Las inversiones sin prevención de accidentes deben ser un número",
+    }
+  )
+  investmentsWithoutAccidentPrevention?: number; // %
+
+  // === CAMPOS ESG GENERALES ===
+
+  @IsOptional()
+  @IsNumber({}, { message: "La puntuación ESG general debe ser un número" })
+  overallESGScore?: number; // 0-100
+
+  @IsOptional()
+  lastESGAssessment?: string | Date; // Fecha de la última evaluación ESG
 }

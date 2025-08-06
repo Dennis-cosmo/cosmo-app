@@ -43,6 +43,40 @@ export enum KPIType {
   PORTFOLIO_FINANCIAL_PERFORMANCE = "portfolio_financial_performance",
   PORTFOLIO_ESG_PERFORMANCE = "portfolio_esg_performance",
   PORTFOLIO_GREEN_FINANCING_EXPOSURE = "portfolio_green_financing_exposure",
+
+  // === NUEVOS KPIs ESG ===
+
+  // KPIs Environmental
+  BIODIVERSITY_SENSITIVE_AREAS = "biodiversity_sensitive_areas",
+  EMISSIONS_TO_WATER = "emissions_to_water",
+  HAZARDOUS_WASTE_RATIO = "hazardous_waste_ratio",
+  EMISSIONS_OF_AIR_POLLUTANTS = "emissions_of_air_pollutants",
+  PROPORTION_RECYCLED_MATERIALS = "proportion_recycled_materials",
+
+  // KPIs Social
+  WORK_RELATED_ACCIDENTS = "work_related_accidents",
+  DAYS_LOST_TO_INJURIES = "days_lost_to_injuries",
+  DIVERSE_SUPPLIER_SPENDING = "diverse_supplier_spending",
+  INCIDENTS_OF_DISCRIMINATION = "incidents_of_discrimination",
+  GENDER_PAY_GAP = "gender_pay_gap",
+  WOMEN_IN_EXECUTIVE_LEVEL = "women_in_executive_level",
+  EMPLOYEES_IN_RESKILLING = "employees_in_reskilling",
+  INVESTMENTS_IN_REPURPOSING = "investments_in_repurposing",
+
+  // KPIs Governance
+  EARNINGS_IN_NON_COOPERATIVE_TAX_JURISDICTIONS = "earnings_in_non_cooperative_tax_jurisdictions",
+  COLLECTIVE_BARGAINING_AGREEMENTS = "collective_bargaining_agreements",
+  GRIEVANCE_HANDLING_MECHANISM = "grievance_handling_mechanism",
+  WHISTLEBLOWER_PROTECTION = "whistleblower_protection",
+  SUPPLIER_CODE_OF_CONDUCT = "supplier_code_of_conduct",
+  INVESTMENTS_VIOLATING_OECD_GUIDELINES = "investments_violating_oecd_guidelines",
+  INVESTMENTS_WITHOUT_ACCIDENT_PREVENTION = "investments_without_accident_prevention",
+
+  // KPIs agregados del portfolio ESG
+  PORTFOLIO_ENVIRONMENTAL_SCORE = "portfolio_environmental_score",
+  PORTFOLIO_SOCIAL_SCORE = "portfolio_social_score",
+  PORTFOLIO_GOVERNANCE_SCORE = "portfolio_governance_score",
+  PORTFOLIO_OVERALL_ESG_SCORE = "portfolio_overall_esg_score",
 }
 
 export enum PortfolioVisibility {
@@ -142,6 +176,12 @@ export interface CompanyProfile {
   hasEsgReport?: boolean;
   hasCarbonDisclosure?: boolean;
   hasSustainabilityAudit?: boolean;
+
+  // === NUEVOS CAMPOS ESG ===
+  esgProfile?: any; // Perfil ESG completo
+  esgKpis?: any[]; // KPIs ESG individuales
+  overallESGScore?: number; // Puntuación ESG general (0-100)
+  lastESGAssessment?: Date; // Fecha de la última evaluación ESG
 }
 
 // DTOs para creación y actualización
@@ -216,6 +256,44 @@ export interface PortfolioFilters {
   hasCarbonDisclosure?: boolean;
   hasSustainabilityAudit?: boolean;
   reportingFrameworks?: string[];
+
+  // === NUEVOS FILTROS ESG ===
+
+  // Filtros de puntuación ESG general
+  minOverallESGScore?: number;
+  maxOverallESGScore?: number;
+
+  // Filtros Environmental
+  minBiodiversitySensitiveAreas?: number;
+  maxBiodiversitySensitiveAreas?: number;
+  maxEmissionsToWater?: number;
+  maxHazardousWasteRatio?: number;
+  maxEmissionsOfAirPollutants?: number;
+  minProportionRecycledMaterials?: number;
+  maxProportionRecycledMaterials?: number;
+
+  // Filtros Social
+  maxWorkRelatedAccidents?: number;
+  maxDaysLostToInjuries?: number;
+  minDiverseSupplierSpending?: number;
+  maxDiverseSupplierSpending?: number;
+  maxIncidentsOfDiscrimination?: number;
+  maxGenderPayGap?: number;
+  minWomenInExecutiveLevel?: number;
+  maxWomenInExecutiveLevel?: number;
+  minEmployeesInReskilling?: number;
+  maxEmployeesInReskilling?: number;
+  minInvestmentsInRepurposing?: number;
+  maxInvestmentsInRepurposing?: number;
+
+  // Filtros Governance
+  maxEarningsInNonCooperativeTaxJurisdictions?: number;
+  hasCollectiveBargainingAgreements?: boolean;
+  hasGrievanceHandlingMechanism?: boolean;
+  hasWhistleblowerProtection?: boolean;
+  hasSupplierCodeOfConduct?: boolean;
+  maxInvestmentsViolatingOECDGuidelines?: number;
+  maxInvestmentsWithoutAccidentPrevention?: number;
 }
 
 export interface PortfolioComparison {

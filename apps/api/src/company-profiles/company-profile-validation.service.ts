@@ -63,6 +63,12 @@ export class CompanyProfileValidationService {
     profileData: CreateCompanyProfileDto | UpdateCompanyProfileDto
   ): Promise<ValidationResult> {
     try {
+      console.log(`🔍 Iniciando validateAndSyncProfile para userId: ${userId}`);
+      console.log(
+        `📝 ProfileData recibido:`,
+        JSON.stringify(profileData, null, 2)
+      );
+
       // Obtener información del usuario y organización
       const user = await this.userRepository.findOne({
         where: { id: userId },
@@ -70,43 +76,85 @@ export class CompanyProfileValidationService {
       });
 
       if (!user || !user.organization) {
+        console.log(
+          `❌ Usuario u organización no encontrada para userId: ${userId}`
+        );
         throw new Error("Usuario u organización no encontrada");
       }
+
+      console.log(`✅ Usuario y organización encontrados:`, {
+        userId: user.id,
+        organizationId: user.organization.id,
+        organizationName: user.organization.name,
+      });
 
       const organization = user.organization;
       const existingProfile = await this.companyProfileRepository.findOne({
         where: { userId },
       });
 
+      if (existingProfile) {
+        console.log(`⚠️ Ya existe un perfil para el usuario: ${userId}`);
+      } else {
+        console.log(`✅ No existe perfil previo para el usuario: ${userId}`);
+      }
+
       // Validar campos requeridos
+      console.log(`🔧 Validando campos requeridos...`);
       const missingFields = this.validateRequiredFields(profileData);
+      console.log(`📋 Campos faltantes:`, missingFields);
 
       // Sincronizar datos del registro
+      console.log(`🔄 Sincronizando datos del registro...`);
       const syncedData = this.syncRegistrationData(profileData, organization);
+      console.log(
+        `✅ Datos sincronizados:`,
+        JSON.stringify(syncedData, null, 2)
+      );
 
       // Calcular campos derivados
+      console.log(`🧮 Calculando campos derivados...`);
       const calculatedFields = this.calculateFinancialFields(syncedData);
+      console.log(
+        `📊 Campos calculados:`,
+        JSON.stringify(calculatedFields, null, 2)
+      );
 
       // Generar recomendaciones
+      console.log(`💡 Generando recomendaciones...`);
       const recommendations = this.generateRecommendations(
         syncedData,
         calculatedFields,
         missingFields
       );
+      console.log(`💭 Recomendaciones:`, recommendations);
 
       // Calcular porcentaje de completitud
+      console.log(`📈 Calculando porcentaje de completitud...`);
       const completionPercentage =
         this.calculateCompletionPercentage(syncedData);
+      console.log(`📊 Porcentaje de completitud: ${completionPercentage}%`);
 
-      return {
+      const result = {
         isValid: missingFields.length === 0,
         missingFields,
         recommendations,
         calculatedFields,
         completionPercentage,
       };
+
+      console.log(`✅ Validación completada:`, {
+        isValid: result.isValid,
+        completionPercentage: result.completionPercentage,
+        missingFieldsCount: result.missingFields.length,
+      });
+
+      return result;
     } catch (error) {
-      this.logger.error(`Error validating profile: ${error instanceof Error ? error.message : String(error)}`);
+      console.log(`❌ Error en validateAndSyncProfile:`, error);
+      this.logger.error(
+        `Error validating profile: ${error instanceof Error ? error.message : String(error)}`
+      );
       throw error;
     }
   }
@@ -115,8 +163,11 @@ export class CompanyProfileValidationService {
    * Valida campos requeridos según el tipo de empresa
    */
   private validateRequiredFields(profileData: any): string[] {
-    const requiredFields = [
-      "companyName",
+    // Para el registro inicial, solo requerir campos básicos
+    const requiredFields = ["companyName"];
+
+    // Campos opcionales pero recomendados
+    const recommendedFields = [
       "industry",
       "companySize",
       "country",
@@ -126,23 +177,44 @@ export class CompanyProfileValidationService {
       "sustainabilityMaturityLevel",
     ];
 
-    // Campos financieros requeridos según el tamaño de la empresa
-    const companySize = profileData.companySize;
-    if (companySize === "201-1000" || companySize === "1000+") {
-      requiredFields.push(
-        "annualRevenue",
-        "totalAssets",
-        "ebitda",
-        "sustainableRevenueRatio"
-      );
-    }
-
     const missingFields: string[] = [];
+
+    // Verificar campos requeridos
     requiredFields.forEach((field) => {
       if (!profileData[field] || profileData[field] === "") {
         missingFields.push(field);
       }
     });
+
+    // Para campos recomendados, solo agregar a missingFields si están completamente ausentes
+    // pero no fallar la validación
+    recommendedFields.forEach((field) => {
+      if (!profileData[field] || profileData[field] === "") {
+        // Solo agregar a missingFields para recomendaciones, no para fallar la validación
+        if (!missingFields.includes(field)) {
+          missingFields.push(field);
+        }
+      }
+    });
+
+    // Campos financieros requeridos solo para empresas grandes (no para registro inicial)
+    const companySize = profileData.companySize;
+    if (companySize === "201-1000" || companySize === "1000+") {
+      const financialFields = [
+        "annualRevenue",
+        "totalAssets",
+        "ebitda",
+        "sustainableRevenueRatio",
+      ];
+
+      financialFields.forEach((field) => {
+        if (!profileData[field] || profileData[field] === "") {
+          if (!missingFields.includes(field)) {
+            missingFields.push(field);
+          }
+        }
+      });
+    }
 
     return missingFields;
   }
@@ -386,6 +458,8 @@ export class CompanyProfileValidationService {
       "reportingFrameworks",
     ];
 
+    const esgFields = ["esgProfile", "overallESGScore", "lastESGAssessment"];
+
     const optionalFields = [
       "companyLegalName",
       "website",
@@ -400,6 +474,7 @@ export class CompanyProfileValidationService {
 
     let completedRequired = 0;
     let completedFinancial = 0;
+    let completedESG = 0;
     let completedOptional = 0;
 
     // Contar campos requeridos
@@ -420,6 +495,18 @@ export class CompanyProfileValidationService {
       }
     });
 
+    // Contar campos ESG
+    esgFields.forEach((field) => {
+      if (field === "esgProfile") {
+        // Verificar si hay datos ESG
+        if (profileData[field] && this.hasESGData(profileData[field])) {
+          completedESG++;
+        }
+      } else if (profileData[field] && profileData[field] !== "") {
+        completedESG++;
+      }
+    });
+
     // Contar campos opcionales
     optionalFields.forEach((field) => {
       if (profileData[field] && profileData[field] !== "") {
@@ -427,15 +514,56 @@ export class CompanyProfileValidationService {
       }
     });
 
-    // Cálculo ponderado: 60% requeridos, 30% financieros, 10% opcionales
-    const requiredPercentage = (completedRequired / requiredFields.length) * 60;
+    // Cálculo ponderado: 50% requeridos, 25% financieros, 15% ESG, 10% opcionales
+    const requiredPercentage = (completedRequired / requiredFields.length) * 50;
     const financialPercentage =
-      (completedFinancial / financialFields.length) * 30;
+      (completedFinancial / financialFields.length) * 25;
+    const esgPercentage = (completedESG / esgFields.length) * 15;
     const optionalPercentage = (completedOptional / optionalFields.length) * 10;
 
     return Math.round(
-      requiredPercentage + financialPercentage + optionalPercentage
+      requiredPercentage +
+        financialPercentage +
+        esgPercentage +
+        optionalPercentage
     );
+  }
+
+  private hasESGData(esgProfile: any): boolean {
+    if (!esgProfile) return false;
+
+    // Verificar si hay datos en alguna categoría ESG
+    const hasEnvironmental =
+      esgProfile.environmental &&
+      (esgProfile.environmental.biodiversity?.biodiversitySensitiveAreas ||
+        esgProfile.environmental.pollution?.emissionsToWater ||
+        esgProfile.environmental.pollution?.hazardousWasteRatio ||
+        esgProfile.environmental.pollution?.emissionsOfAirPollutants ||
+        esgProfile.environmental.circularEconomy?.proportionRecycledMaterials);
+
+    const hasSocial =
+      esgProfile.social &&
+      (esgProfile.social.occupationalHealthSafety?.workRelatedAccidents ||
+        esgProfile.social.occupationalHealthSafety?.daysLostToInjuries ||
+        esgProfile.social.diversityEquityInclusion?.diverseSupplierSpending ||
+        esgProfile.social.diversityEquityInclusion?.incidentsOfDiscrimination ||
+        esgProfile.social.diversityEquityInclusion?.genderPayGap ||
+        esgProfile.social.diversityEquityInclusion?.womenInExecutiveLevel ||
+        esgProfile.social.justTransition?.employeesInReskilling ||
+        esgProfile.social.justTransition?.investmentsInRepurposing);
+
+    const hasGovernance =
+      esgProfile.governance &&
+      (esgProfile.governance.businessEthics
+        ?.earningsInNonCooperativeTaxJurisdictions ||
+        esgProfile.governance.businessEthics?.collectiveBargainingAgreements ||
+        esgProfile.governance.businessEthics?.grievanceHandlingMechanism ||
+        esgProfile.governance.businessEthics?.whistleblowerProtection ||
+        esgProfile.governance.valueChain?.supplierCodeOfConduct ||
+        esgProfile.governance.valueChain?.investmentsViolatingOECDGuidelines ||
+        esgProfile.governance.valueChain?.investmentsWithoutAccidentPrevention);
+
+    return hasEnvironmental || hasSocial || hasGovernance;
   }
 
   /**

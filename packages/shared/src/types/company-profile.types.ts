@@ -12,6 +12,90 @@ export enum SustainabilityMaturityLevel {
   LEADER = "leader",
 }
 
+// === NUEVOS ENUMS ESG ===
+export enum ESGCategory {
+  ENVIRONMENTAL = "environmental",
+  SOCIAL = "social",
+  GOVERNANCE = "governance",
+}
+
+export enum EnvironmentalTheme {
+  BIODIVERSITY = "biodiversity",
+  POLLUTION = "pollution",
+  CIRCULAR_ECONOMY = "circular_economy",
+}
+
+export enum SocialTheme {
+  OCCUPATIONAL_HEALTH_SAFETY = "occupational_health_safety",
+  DIVERSITY_EQUITY_INCLUSION = "diversity_equity_inclusion",
+  JUST_TRANSITION = "just_transition",
+}
+
+export enum GovernanceTheme {
+  BUSINESS_ETHICS = "business_ethics",
+  VALUE_CHAIN = "value_chain",
+}
+
+export interface ESGKPI {
+  id: string;
+  category: ESGCategory;
+  theme: EnvironmentalTheme | SocialTheme | GovernanceTheme;
+  kpiName: string;
+  value?: number | string | boolean;
+  unit?: string;
+  description?: string;
+  targetValue?: number | string;
+  reportingFrequency?: string;
+  lastUpdated?: Date;
+}
+
+export interface ESGProfile {
+  environmental: {
+    biodiversity: {
+      biodiversitySensitiveAreas?: number; // km²
+    };
+    pollution: {
+      emissionsToWater?: number; // tons
+      hazardousWasteRatio?: number; // %
+      emissionsOfAirPollutants?: number; // tons
+    };
+    circularEconomy: {
+      proportionRecycledMaterials?: number; // %
+    };
+  };
+  social: {
+    occupationalHealthSafety: {
+      workRelatedAccidents?: number; // count
+      daysLostToInjuries?: number; // days
+    };
+    diversityEquityInclusion: {
+      diverseSupplierSpending?: number; // currency
+      incidentsOfDiscrimination?: number; // count
+      genderPayGap?: number; // %
+      womenInExecutiveLevel?: number; // %
+    };
+    justTransition: {
+      employeesInReskilling?: number; // %
+      investmentsInRepurposing?: number; // currency
+    };
+  };
+  governance: {
+    businessEthics: {
+      earningsInNonCooperativeTaxJurisdictions?: number; // currency
+      collectiveBargainingAgreements?: boolean;
+      grievanceHandlingMechanism?: boolean;
+      whistleblowerProtection?: boolean;
+    };
+    valueChain: {
+      supplierCodeOfConduct?: boolean;
+      investmentsViolatingOecdGuidelines?: number; // currency
+      investmentsWithoutAccidentPrevention?: number; // currency
+    };
+  };
+  overallESGScore?: number; // 0-100
+  lastESGAssessment?: Date;
+}
+
 export interface CompanyProfile {
   id: string;
   userId: string;
@@ -105,6 +189,38 @@ export interface CompanyProfile {
   hasEsgReport?: boolean;
   hasCarbonDisclosure?: boolean;
   hasSustainabilityAudit?: boolean;
+
+  // === CAMPOS ESG INDIVIDUALES ===
+
+  // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
+  biodiversitySensitiveAreas?: number; // km²
+  emissionsToWater?: number; // tons
+  hazardousWasteRatio?: number; // %
+  emissionsOfAirPollutants?: number; // tons
+  proportionRecycledMaterials?: number; // %
+
+  // === CAMPOS SOCIALES (SOCIAL) ===
+  workRelatedAccidents?: number; // count
+  daysLostToInjuries?: number; // days
+  diverseSupplierSpending?: number; // currency
+  incidentsOfDiscrimination?: number; // count
+  genderPayGap?: number; // %
+  womenInExecutiveLevel?: number; // %
+  employeesInReskilling?: number; // %
+  investmentsInRepurposing?: number; // currency
+
+  // === CAMPOS DE GOBIERNO CORPORATIVO (GOVERNANCE) ===
+  earningsInNonCooperativeTaxJurisdictions?: number; // %
+  collectiveBargainingAgreements?: boolean;
+  grievanceHandlingMechanism?: boolean;
+  whistleblowerProtection?: boolean;
+  supplierCodeOfConduct?: boolean;
+  investmentsViolatingOecdGuidelines?: number; // %
+  investmentsWithoutAccidentPrevention?: number; // %
+
+  // === CAMPOS ESG GENERALES ===
+  overallESGScore?: number; // 0-100
+  lastESGAssessment?: Date;
 
   // Metadatos del perfil
   profileCompletionPercentage?: number;

@@ -43,7 +43,7 @@ const fieldLabels: Record<string, string> = {
   sustainableRevenueRatio: "Porcentaje de ingresos sostenibles",
 };
 
-export default function ProfileValidationSection({
+export function ProfileValidationSection({
   profile,
   onValidationComplete,
 }: ProfileValidationSectionProps) {
@@ -68,7 +68,7 @@ export default function ProfileValidationSection({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${session.accessToken}`,
+          Authorization: `Bearer ${session.accessToken}`,
         },
         body: JSON.stringify(profile),
       });

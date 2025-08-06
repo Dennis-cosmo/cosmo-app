@@ -68,6 +68,29 @@ export class CompanyProfilesController {
     return this.companyProfilesService.updateProfile(userId, updateDto);
   }
 
+  @Patch(":id")
+  async updateProfileById(
+    @Param("id") id: string,
+    @Body() updateDto: UpdateCompanyProfileDto,
+    @Request() req: any
+  ) {
+    // Verificar que el usuario sea el propietario del perfil
+    const userId = req.user.id;
+    const profile = await this.companyProfilesService.getProfileById(id);
+
+    if (!profile) {
+      throw new NotFoundException("Perfil no encontrado");
+    }
+
+    if (profile.userId !== userId) {
+      throw new ForbiddenException(
+        "No tienes permisos para actualizar este perfil"
+      );
+    }
+
+    return this.companyProfilesService.updateProfileById(id, updateDto);
+  }
+
   @Post("toggle-visibility")
   @HttpCode(HttpStatus.OK)
   async toggleVisibility(@Request() req: any) {

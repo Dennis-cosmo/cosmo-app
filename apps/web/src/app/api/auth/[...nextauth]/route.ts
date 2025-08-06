@@ -137,7 +137,10 @@ const authOptions: AuthOptions = {
     },
     async session({ session, token }) {
       if (token) {
-        console.log("session callback - token presente");
+        // Solo loggear una vez para evitar spam
+        if (process.env.NODE_ENV === "development") {
+          console.log("session callback - token presente");
+        }
 
         // Asegurarnos de que el objeto session.user existe y tiene las propiedades necesarias
         if (!session.user) {
@@ -154,19 +157,17 @@ const authOptions: AuthOptions = {
           };
         }
 
-        session.user.id = token.id as string;
-        session.user.email = token.email as string;
-        session.user.name = token.name as string;
-        session.user.firstName = token.firstName as string;
-        session.user.lastName = token.lastName as string;
-        session.user.isAdmin = token.isAdmin as boolean;
-        session.user.organizationName = token.organizationName as string;
-        session.user.onboardingCompleted = token.onboardingCompleted as boolean;
-        session.user.registrationType = token.registrationType as
-          | "company"
-          | "bank"
-          | "investment";
-        session.accessToken = token.accessToken as string;
+        // Solo actualizar si los valores son diferentes para evitar loops
+        if (session.user.id !== token.id) session.user.id = token.id as string;
+        if (session.user.email !== token.email) session.user.email = token.email as string;
+        if (session.user.name !== token.name) session.user.name = token.name as string;
+        if (session.user.firstName !== token.firstName) session.user.firstName = token.firstName as string;
+        if (session.user.lastName !== token.lastName) session.user.lastName = token.lastName as string;
+        if (session.user.isAdmin !== token.isAdmin) session.user.isAdmin = token.isAdmin as boolean;
+        if (session.user.organizationName !== token.organizationName) session.user.organizationName = token.organizationName as string;
+        if (session.user.onboardingCompleted !== token.onboardingCompleted) session.user.onboardingCompleted = token.onboardingCompleted as boolean;
+        if (session.user.registrationType !== token.registrationType) session.user.registrationType = token.registrationType as "company" | "bank" | "investment";
+        if (session.accessToken !== token.accessToken) session.accessToken = token.accessToken as string;
       }
       return session;
     },
@@ -179,7 +180,7 @@ const authOptions: AuthOptions = {
   session: {
     strategy: "jwt",
     maxAge: 24 * 60 * 60, // 24 horas
-    updateAge: 60 * 60, // Actualizar cada hora
+    updateAge: 24 * 60 * 60, // Actualizar solo cuando expire la sesión
   },
   cookies: {
     sessionToken: {

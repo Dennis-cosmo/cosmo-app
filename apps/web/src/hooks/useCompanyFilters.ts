@@ -59,6 +59,44 @@ const defaultFilters: PortfolioFilters = {
   hasCarbonDisclosure: undefined,
   hasSustainabilityAudit: undefined,
   reportingFrameworks: [],
+
+  // === NUEVOS FILTROS ESG ===
+
+  // Filtros de puntuación ESG general
+  minOverallESGScore: undefined,
+  maxOverallESGScore: undefined,
+
+  // Filtros Environmental
+  minBiodiversitySensitiveAreas: undefined,
+  maxBiodiversitySensitiveAreas: undefined,
+  maxEmissionsToWater: undefined,
+  maxHazardousWasteRatio: undefined,
+  maxEmissionsOfAirPollutants: undefined,
+  minProportionRecycledMaterials: undefined,
+  maxProportionRecycledMaterials: undefined,
+
+  // Filtros Social
+  maxWorkRelatedAccidents: undefined,
+  maxDaysLostToInjuries: undefined,
+  minDiverseSupplierSpending: undefined,
+  maxDiverseSupplierSpending: undefined,
+  maxIncidentsOfDiscrimination: undefined,
+  maxGenderPayGap: undefined,
+  minWomenInExecutiveLevel: undefined,
+  maxWomenInExecutiveLevel: undefined,
+  minEmployeesInReskilling: undefined,
+  maxEmployeesInReskilling: undefined,
+  minInvestmentsInRepurposing: undefined,
+  maxInvestmentsInRepurposing: undefined,
+
+  // Filtros Governance
+  maxEarningsInNonCooperativeTaxJurisdictions: undefined,
+  hasCollectiveBargainingAgreements: undefined,
+  hasGrievanceHandlingMechanism: undefined,
+  hasWhistleblowerProtection: undefined,
+  hasSupplierCodeOfConduct: undefined,
+  maxInvestmentsViolatingOECDGuidelines: undefined,
+  maxInvestmentsWithoutAccidentPrevention: undefined,
 };
 
 export const useCompanyFilters = (): UseCompanyFiltersReturn => {
@@ -120,7 +158,41 @@ export const useCompanyFilters = (): UseCompanyFiltersReturn => {
       filters.hasEsgReport !== undefined ||
       filters.hasCarbonDisclosure !== undefined ||
       filters.hasSustainabilityAudit !== undefined ||
-      (filters.reportingFrameworks && filters.reportingFrameworks.length > 0)
+      (filters.reportingFrameworks && filters.reportingFrameworks.length > 0) ||
+      // === NUEVOS FILTROS ESG ===
+
+      // Filtros de puntuación ESG general
+      filters.minOverallESGScore !== undefined ||
+      filters.maxOverallESGScore !== undefined ||
+      // Filtros Environmental
+      filters.minBiodiversitySensitiveAreas !== undefined ||
+      filters.maxBiodiversitySensitiveAreas !== undefined ||
+      filters.maxEmissionsToWater !== undefined ||
+      filters.maxHazardousWasteRatio !== undefined ||
+      filters.maxEmissionsOfAirPollutants !== undefined ||
+      filters.minProportionRecycledMaterials !== undefined ||
+      filters.maxProportionRecycledMaterials !== undefined ||
+      // Filtros Social
+      filters.maxWorkRelatedAccidents !== undefined ||
+      filters.maxDaysLostToInjuries !== undefined ||
+      filters.minDiverseSupplierSpending !== undefined ||
+      filters.maxDiverseSupplierSpending !== undefined ||
+      filters.maxIncidentsOfDiscrimination !== undefined ||
+      filters.maxGenderPayGap !== undefined ||
+      filters.minWomenInExecutiveLevel !== undefined ||
+      filters.maxWomenInExecutiveLevel !== undefined ||
+      filters.minEmployeesInReskilling !== undefined ||
+      filters.maxEmployeesInReskilling !== undefined ||
+      filters.minInvestmentsInRepurposing !== undefined ||
+      filters.maxInvestmentsInRepurposing !== undefined ||
+      // Filtros Governance
+      filters.maxEarningsInNonCooperativeTaxJurisdictions !== undefined ||
+      filters.hasCollectiveBargainingAgreements !== undefined ||
+      filters.hasGrievanceHandlingMechanism !== undefined ||
+      filters.hasWhistleblowerProtection !== undefined ||
+      filters.hasSupplierCodeOfConduct !== undefined ||
+      filters.maxInvestmentsViolatingOECDGuidelines !== undefined ||
+      filters.maxInvestmentsWithoutAccidentPrevention !== undefined
     );
   }, [filters]);
 
@@ -295,6 +367,66 @@ export const useCompanyFilters = (): UseCompanyFiltersReturn => {
     if (filters.reportingFrameworks && filters.reportingFrameworks.length > 0) {
       summary.push(
         `${filters.reportingFrameworks.length} framework(s) de reporting`
+      );
+    }
+
+    // === NUEVOS FILTROS ESG ===
+
+    // Filtros de puntuación ESG general
+    if (
+      filters.minOverallESGScore !== undefined ||
+      filters.maxOverallESGScore !== undefined
+    ) {
+      const esgScoreRange = [];
+      if (filters.minOverallESGScore !== undefined)
+        esgScoreRange.push(`≥${filters.minOverallESGScore}`);
+      if (filters.maxOverallESGScore !== undefined)
+        esgScoreRange.push(`≤${filters.maxOverallESGScore}`);
+      summary.push(`Score ESG: ${esgScoreRange.join(" - ")}`);
+    }
+
+    // Filtros Environmental
+    if (filters.maxEmissionsToWater !== undefined) {
+      summary.push(`Emisiones Agua ≤${filters.maxEmissionsToWater} tons`);
+    }
+
+    if (filters.maxHazardousWasteRatio !== undefined) {
+      summary.push(`Residuos Peligrosos ≤${filters.maxHazardousWasteRatio}%`);
+    }
+
+    if (filters.minProportionRecycledMaterials !== undefined) {
+      summary.push(
+        `Materiales Reciclados ≥${filters.minProportionRecycledMaterials}%`
+      );
+    }
+
+    // Filtros Social
+    if (filters.maxWorkRelatedAccidents !== undefined) {
+      summary.push(`Accidentes ≤${filters.maxWorkRelatedAccidents}`);
+    }
+
+    if (filters.maxGenderPayGap !== undefined) {
+      summary.push(`Brecha Salarial ≤${filters.maxGenderPayGap}%`);
+    }
+
+    if (filters.minWomenInExecutiveLevel !== undefined) {
+      summary.push(`Mujeres Ejecutivas ≥${filters.minWomenInExecutiveLevel}%`);
+    }
+
+    // Filtros Governance
+    if (filters.hasCollectiveBargainingAgreements !== undefined) {
+      summary.push(
+        filters.hasCollectiveBargainingAgreements
+          ? "Con Convenios Colectivos"
+          : "Sin Convenios Colectivos"
+      );
+    }
+
+    if (filters.hasWhistleblowerProtection !== undefined) {
+      summary.push(
+        filters.hasWhistleblowerProtection
+          ? "Con Protección Denunciantes"
+          : "Sin Protección Denunciantes"
       );
     }
 

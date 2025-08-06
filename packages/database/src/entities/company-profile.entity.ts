@@ -268,6 +268,187 @@ export class CompanyProfile {
   @Column({ type: "boolean", default: false })
   hasSustainabilityAudit?: boolean; // Tiene auditoría de sostenibilidad
 
+  // === CAMPOS ESG ===
+
+  // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
+
+  // Biodiversity
+  @Column({
+    name: "biodiversity_sensitive_areas",
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  biodiversitySensitiveAreas?: number; // km²
+
+  @Column({
+    name: "emissions_to_water",
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  emissionsToWater?: number; // tons
+
+  @Column({
+    name: "hazardous_waste_ratio",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  hazardousWasteRatio?: number; // %
+
+  @Column({
+    name: "emissions_of_air_pollutants",
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  emissionsOfAirPollutants?: number; // tons
+
+  @Column({
+    name: "proportion_recycled_materials",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  proportionRecycledMaterials?: number; // %
+
+  // === CAMPOS SOCIALES (SOCIAL) ===
+
+  // Occupational Health & Safety
+  @Column({ name: "work_related_accidents", type: "integer", nullable: true })
+  @Index()
+  workRelatedAccidents?: number;
+
+  @Column({ name: "days_lost_to_injuries", type: "integer", nullable: true })
+  daysLostToInjuries?: number;
+
+  // Diversity, Equity & Inclusion
+  @Column({
+    name: "diverse_supplier_spending",
+    type: "decimal",
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
+  diverseSupplierSpending?: number; // USD
+
+  @Column({
+    name: "incidents_of_discrimination",
+    type: "integer",
+    nullable: true,
+  })
+  incidentsOfDiscrimination?: number;
+
+  @Column({
+    name: "gender_pay_gap",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  genderPayGap?: number; // %
+
+  @Column({
+    name: "women_in_executive_level",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  womenInExecutiveLevel?: number; // %
+
+  // Just Transition
+  @Column({ name: "employees_in_reskilling", type: "integer", nullable: true })
+  employeesInReskilling?: number;
+
+  @Column({
+    name: "investments_in_repurposing",
+    type: "decimal",
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
+  investmentsInRepurposing?: number; // USD
+
+  // === CAMPOS DE GOBIERNO CORPORATIVO (GOVERNANCE) ===
+
+  // Business Ethics
+  @Column({
+    name: "earnings_in_non_cooperative_tax_jurisdictions",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  earningsInNonCooperativeTaxJurisdictions?: number; // %
+
+  @Column({
+    name: "collective_bargaining_agreements",
+    type: "boolean",
+    default: false,
+  })
+  @Index()
+  collectiveBargainingAgreements?: boolean;
+
+  @Column({
+    name: "grievance_handling_mechanism",
+    type: "boolean",
+    default: false,
+  })
+  grievanceHandlingMechanism?: boolean;
+
+  @Column({ name: "whistleblower_protection", type: "boolean", default: false })
+  @Index()
+  whistleblowerProtection?: boolean;
+
+  // Value Chain
+  @Column({ name: "supplier_code_of_conduct", type: "boolean", default: false })
+  @Index()
+  supplierCodeOfConduct?: boolean;
+
+  @Column({
+    name: "investments_violating_oecd_guidelines",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  investmentsViolatingOecdGuidelines?: number; // %
+
+  @Column({
+    name: "investments_without_accident_prevention",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  investmentsWithoutAccidentPrevention?: number; // %
+
+  // === CAMPOS ESG GENERALES ===
+
+  @Column({
+    name: "overall_esg_score",
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    nullable: true,
+  })
+  @Index()
+  overallESGScore?: number; // Puntuación ESG general (0-100)
+
+  @Column({ name: "last_esg_assessment", type: "timestamp", nullable: true })
+  lastESGAssessment?: Date; // Fecha de la última evaluación ESG
+
   // Metadatos del perfil
   @Column({
     name: "profile_completion_percentage",

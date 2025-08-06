@@ -16,11 +16,13 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
+  AlertCircle,
 } from "lucide-react";
 import {
   CompanyProfile,
   UpdateCompanyProfileData,
 } from "../../hooks/useCompanyProfile";
+import { useTranslation } from "../../hooks/useTranslation";
 
 interface FinancialProfileSectionProps {
   profile: CompanyProfile;
@@ -74,49 +76,69 @@ const fundingRoundOptions = [
   { value: "acquired", label: "Acquired" },
 ];
 
-export default function FinancialProfileSection({
+export function FinancialProfileSection({
   profile,
   onUpdate,
   isEditing,
 }: FinancialProfileSectionProps) {
   const { data: session } = useSession();
+  const { t } = useTranslation();
+
   const [formData, setFormData] = useState({
     // Información financiera básica
-    totalAssets: profile.totalAssets || "",
-    totalLiabilities: profile.totalLiabilities || "",
-    equity: profile.equity || "",
-    ebitda: profile.ebitda || "",
-    operatingCashFlow: profile.operatingCashFlow || "",
-    freeCashFlow: profile.freeCashFlow || "",
+    totalAssets: profile?.totalAssets || "",
+    totalLiabilities: profile?.totalLiabilities || "",
+    equity: profile?.equity || "",
+    ebitda: profile?.ebitda || "",
+    operatingCashFlow: profile?.operatingCashFlow || "",
+    freeCashFlow: profile?.freeCashFlow || "",
 
     // Métricas de sostenibilidad financiera
-    sustainableRevenueRatio: profile.sustainableRevenueRatio || "",
-    sustainableTurnover: profile.sustainableTurnover || "",
-    sustainableCapex: profile.sustainableCapex || "",
-    sustainableOpex: profile.sustainableOpex || "",
+    sustainableRevenueRatio: profile?.sustainableRevenueRatio || "",
+    sustainableTurnover: profile?.sustainableTurnover || "",
+    sustainableCapex: profile?.sustainableCapex || "",
+    sustainableOpex: profile?.sustainableOpex || "",
 
     // Financiamiento verde
-    greenFinancingInstruments: profile.greenFinancingInstruments || [],
-    totalGreenFinancing: profile.totalGreenFinancing || "",
-    greenFinancingRatio: profile.greenFinancingRatio || "",
+    greenFinancingInstruments: profile?.greenFinancingInstruments || [],
+    totalGreenFinancing: profile?.totalGreenFinancing || "",
+    greenFinancingRatio: profile?.greenFinancingRatio || "",
 
     // Información de inversores
-    investorTypes: profile.investorTypes || [],
-    totalFundingRaised: profile.totalFundingRaised || "",
-    lastFundingRound: profile.lastFundingRound || "",
-    lastFundingAmount: profile.lastFundingAmount || "",
+    investorTypes: profile?.investorTypes || [],
+    totalFundingRaised: profile?.totalFundingRaised || "",
+    lastFundingRound: profile?.lastFundingRound || "",
+    lastFundingAmount: profile?.lastFundingAmount || "",
 
     // Riesgos ESG
-    esgRiskScore: profile.esgRiskScore || "",
-    esgRiskFactors: profile.esgRiskFactors || [],
-    climateRiskScore: profile.climateRiskScore || "",
+    esgRiskScore: profile?.esgRiskScore || "",
+    esgRiskFactors: profile?.esgRiskFactors || [],
+    climateRiskScore: profile?.climateRiskScore || "",
 
     // Reporting y compliance
-    reportingFrameworks: profile.reportingFrameworks || [],
-    hasEsgReport: profile.hasEsgReport || false,
-    hasCarbonDisclosure: profile.hasCarbonDisclosure || false,
-    hasSustainabilityAudit: profile.hasSustainabilityAudit || false,
+    reportingFrameworks: profile?.reportingFrameworks || [],
+    hasEsgReport: profile?.hasEsgReport || false,
+    hasCarbonDisclosure: profile?.hasCarbonDisclosure || false,
+    hasSustainabilityAudit: profile?.hasSustainabilityAudit || false,
   });
+
+  // Validación adicional para evitar errores cuando profile es null
+  if (!profile) {
+    return (
+      <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-8 rounded-lg border border-border-subtle text-center">
+        <div className="text-gray-400 mb-4">
+          <TrendingUp className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+          <h3 className="text-lg font-semibold text-white mb-2">
+            Perfil Financiero No Disponible
+          </h3>
+          <p className="text-gray-400">
+            Completa la información básica de tu empresa para acceder al perfil
+            financiero
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const handleInputChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -135,32 +157,60 @@ export default function FinancialProfileSection({
     setFormData((prev) => ({ ...prev, [field]: newArray }));
   };
 
-    const handleSave = async () => {
+  const handleSave = async () => {
     try {
       if (!session?.accessToken) {
         console.error("No hay token de autenticación disponible");
         // Continuar sin validación si no hay token
         const updateData: UpdateCompanyProfileData = {
-          totalAssets: formData.totalAssets ? Number(formData.totalAssets) : undefined,
-          totalLiabilities: formData.totalLiabilities ? Number(formData.totalLiabilities) : undefined,
+          totalAssets: formData.totalAssets
+            ? Number(formData.totalAssets)
+            : undefined,
+          totalLiabilities: formData.totalLiabilities
+            ? Number(formData.totalLiabilities)
+            : undefined,
           equity: formData.equity ? Number(formData.equity) : undefined,
           ebitda: formData.ebitda ? Number(formData.ebitda) : undefined,
-          operatingCashFlow: formData.operatingCashFlow ? Number(formData.operatingCashFlow) : undefined,
-          freeCashFlow: formData.freeCashFlow ? Number(formData.freeCashFlow) : undefined,
-          sustainableRevenueRatio: formData.sustainableRevenueRatio ? Number(formData.sustainableRevenueRatio) : undefined,
-          sustainableTurnover: formData.sustainableTurnover ? Number(formData.sustainableTurnover) : undefined,
-          sustainableCapex: formData.sustainableCapex ? Number(formData.sustainableCapex) : undefined,
-          sustainableOpex: formData.sustainableOpex ? Number(formData.sustainableOpex) : undefined,
+          operatingCashFlow: formData.operatingCashFlow
+            ? Number(formData.operatingCashFlow)
+            : undefined,
+          freeCashFlow: formData.freeCashFlow
+            ? Number(formData.freeCashFlow)
+            : undefined,
+          sustainableRevenueRatio: formData.sustainableRevenueRatio
+            ? Number(formData.sustainableRevenueRatio)
+            : undefined,
+          sustainableTurnover: formData.sustainableTurnover
+            ? Number(formData.sustainableTurnover)
+            : undefined,
+          sustainableCapex: formData.sustainableCapex
+            ? Number(formData.sustainableCapex)
+            : undefined,
+          sustainableOpex: formData.sustainableOpex
+            ? Number(formData.sustainableOpex)
+            : undefined,
           greenFinancingInstruments: formData.greenFinancingInstruments,
-          totalGreenFinancing: formData.totalGreenFinancing ? Number(formData.totalGreenFinancing) : undefined,
-          greenFinancingRatio: formData.greenFinancingRatio ? Number(formData.greenFinancingRatio) : undefined,
+          totalGreenFinancing: formData.totalGreenFinancing
+            ? Number(formData.totalGreenFinancing)
+            : undefined,
+          greenFinancingRatio: formData.greenFinancingRatio
+            ? Number(formData.greenFinancingRatio)
+            : undefined,
           investorTypes: formData.investorTypes,
-          totalFundingRaised: formData.totalFundingRaised ? Number(formData.totalFundingRaised) : undefined,
+          totalFundingRaised: formData.totalFundingRaised
+            ? Number(formData.totalFundingRaised)
+            : undefined,
           lastFundingRound: formData.lastFundingRound,
-          lastFundingAmount: formData.lastFundingAmount ? Number(formData.lastFundingAmount) : undefined,
-          esgRiskScore: formData.esgRiskScore ? Number(formData.esgRiskScore) : undefined,
+          lastFundingAmount: formData.lastFundingAmount
+            ? Number(formData.lastFundingAmount)
+            : undefined,
+          esgRiskScore: formData.esgRiskScore
+            ? Number(formData.esgRiskScore)
+            : undefined,
           esgRiskFactors: formData.esgRiskFactors,
-          climateRiskScore: formData.climateRiskScore ? Number(formData.climateRiskScore) : undefined,
+          climateRiskScore: formData.climateRiskScore
+            ? Number(formData.climateRiskScore)
+            : undefined,
           reportingFrameworks: formData.reportingFrameworks,
           hasEsgReport: formData.hasEsgReport,
           hasCarbonDisclosure: formData.hasCarbonDisclosure,
@@ -177,7 +227,7 @@ export default function FinancialProfileSection({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${session.accessToken}`,
+            Authorization: `Bearer ${session.accessToken}`,
           },
           body: JSON.stringify({
             ...profile,
@@ -324,48 +374,63 @@ export default function FinancialProfileSection({
         <span className="text-sm font-medium text-gray-300">{label}</span>
       </div>
       <span className="text-sm font-semibold text-white">
-        {value ? `${value.toLocaleString()}${unit}` : "No especificado"}
+        {value
+          ? `${value.toLocaleString()}${unit}`
+          : t("company_profile.messages.not_specified")}
       </span>
     </div>
   );
 
   const renderRiskIndicator = (score: number | undefined, label: string) => {
-    if (!score) return null;
+    if (score === undefined || score === null) {
+      return (
+        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <span className="text-sm font-medium text-gray-300">{label}</span>
+          <span className="text-sm text-gray-400">
+            {t("company_profile.messages.not_specified")}
+          </span>
+        </div>
+      );
+    }
 
     const getRiskColor = (score: number) => {
-      if (score <= 20) return "text-primary-green bg-green-900/30";
-      if (score <= 40) return "text-primary-green bg-blue-900/30";
-      if (score <= 60) return "text-yellow-400 bg-yellow-900/30";
-      if (score <= 80) return "text-yellow-400 bg-orange-900/30";
-      return "text-red-400 bg-red-900/30";
+      if (score <= 20) return "text-green-400";
+      if (score <= 40) return "text-yellow-400";
+      if (score <= 60) return "text-orange-400";
+      return "text-red-400";
     };
 
     const getRiskIcon = (score: number) => {
-      if (score <= 20) return <CheckCircle className="w-4 h-4" />;
-      if (score <= 40) return <Shield className="w-4 h-4" />;
-      if (score <= 60) return <AlertTriangle className="w-4 h-4" />;
-      return <XCircle className="w-4 h-4" />;
+      if (score <= 20)
+        return <CheckCircle className="w-5 h-5 text-green-400" />;
+      if (score <= 40)
+        return <AlertCircle className="w-5 h-5 text-yellow-400" />;
+      if (score <= 60)
+        return <AlertTriangle className="w-5 h-5 text-orange-400" />;
+      return <XCircle className="w-5 h-5 text-red-400" />;
     };
 
     return (
-      <div
-        className={`flex items-center space-x-2 p-2 rounded-lg ${getRiskColor(score)}`}
-      >
-        {getRiskIcon(score)}
-        <span className="text-sm font-medium">
-          {label}: {score}
+      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+        <div className="flex items-center space-x-2">
+          {getRiskIcon(score)}
+          <span className="text-sm font-medium text-gray-300">{label}</span>
+        </div>
+        <span className={`text-sm font-semibold ${getRiskColor(score)}`}>
+          {score}/100
         </span>
       </div>
     );
   };
 
+  // Renderizar modo de visualización
   if (!isEditing) {
     return (
       <div className="space-y-6">
         <div className="flex items-center space-x-2">
           <DollarSign className="w-6 h-6 text-primary-green" />
           <h3 className="text-xl font-semibold text-white">
-            Perfil Financiero
+            {t("company_profile.sections.financial.title")}
           </h3>
         </div>
 
@@ -374,42 +439,50 @@ export default function FinancialProfileSection({
           <div className="flex items-center space-x-2 mb-4">
             <Building2 className="w-5 h-5 text-primary-green" />
             <h4 className="text-lg font-medium text-white">
-              Información Financiera Básica
+              {t("company_profile.sections.financial.basic_financial.title")}
             </h4>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {renderFinancialMetric(
-              "Activos Totales",
+              t(
+                "company_profile.sections.financial.basic_financial.total_assets"
+              ),
               profile.totalAssets,
               "",
               <DollarSign className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Pasivos Totales",
+              t(
+                "company_profile.sections.financial.basic_financial.total_liabilities"
+              ),
               profile.totalLiabilities,
               "",
               <TrendingUp className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Patrimonio Neto",
+              t("company_profile.sections.financial.basic_financial.equity"),
               profile.equity,
               "",
               <Shield className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "EBITDA",
+              t("company_profile.sections.financial.basic_financial.ebitda"),
               profile.ebitda,
               "",
               <BarChart3 className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Flujo de Caja Operativo",
+              t(
+                "company_profile.sections.financial.basic_financial.operating_cash_flow"
+              ),
               profile.operatingCashFlow,
               "",
               <Target className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Flujo de Caja Libre",
+              t(
+                "company_profile.sections.financial.basic_financial.free_cash_flow"
+              ),
               profile.freeCashFlow,
               "",
               <Award className="w-4 h-4 text-gray-500" />
@@ -422,30 +495,40 @@ export default function FinancialProfileSection({
           <div className="flex items-center space-x-2 mb-4">
             <Leaf className="w-5 h-5 text-primary-green" />
             <h4 className="text-lg font-medium text-white">
-              Métricas de Sostenibilidad Financiera
+              {t(
+                "company_profile.sections.financial.sustainable_metrics.title"
+              )}
             </h4>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {renderFinancialMetric(
-              "Ratio de Ingresos Sostenibles",
+              t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_revenue_ratio"
+              ),
               profile.sustainableRevenueRatio,
-              "%",
+              ` ${t("company_profile.units.percentage")}`,
               <Leaf className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Facturación Sostenible",
+              t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_turnover"
+              ),
               profile.sustainableTurnover,
               "",
               <TrendingUp className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Gastos de Capital Sostenibles",
+              t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_capex"
+              ),
               profile.sustainableCapex,
               "",
               <Building2 className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Gastos Operativos Sostenibles",
+              t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_opex"
+              ),
               profile.sustainableOpex,
               "",
               <BarChart3 className="w-4 h-4 text-gray-500" />
@@ -458,20 +541,24 @@ export default function FinancialProfileSection({
           <div className="flex items-center space-x-2 mb-4">
             <Leaf className="w-5 h-5 text-primary-green" />
             <h4 className="text-lg font-medium text-white">
-              Financiamiento Verde
+              {t("company_profile.sections.financial.green_financing.title")}
             </h4>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {renderFinancialMetric(
-              "Financiamiento Verde Total",
+              t(
+                "company_profile.sections.financial.green_financing.total_green_financing"
+              ),
               profile.totalGreenFinancing,
               "",
               <DollarSign className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Ratio de Financiamiento Verde",
+              t(
+                "company_profile.sections.financial.green_financing.green_financing_ratio"
+              ),
               profile.greenFinancingRatio,
-              "%",
+              ` ${t("company_profile.units.percentage")}`,
               <Leaf className="w-4 h-4 text-gray-500" />
             )}
           </div>
@@ -479,7 +566,10 @@ export default function FinancialProfileSection({
             profile.greenFinancingInstruments.length > 0 && (
               <div className="mt-4">
                 <h5 className="text-sm font-medium text-gray-300 mb-2">
-                  Instrumentos de Financiamiento Verde:
+                  {t(
+                    "company_profile.sections.financial.green_financing.green_financing_instruments"
+                  )}
+                  :
                 </h5>
                 <div className="flex flex-wrap gap-2">
                   {profile.greenFinancingInstruments.map(
@@ -488,9 +578,9 @@ export default function FinancialProfileSection({
                         key={index}
                         className="px-3 py-1 bg-green-900/30 text-green-300 text-sm rounded-full"
                       >
-                        {greenFinancingInstrumentsOptions.find(
-                          (opt) => opt.value === instrument
-                        )?.label || instrument}
+                        {t(
+                          `company_profile.options.green_financing_instruments.${instrument}`
+                        )}
                       </span>
                     )
                   )}
@@ -504,18 +594,22 @@ export default function FinancialProfileSection({
           <div className="flex items-center space-x-2 mb-4">
             <Users className="w-5 h-5 text-primary-green" />
             <h4 className="text-lg font-medium text-white">
-              Información de Inversores
+              {t("company_profile.sections.financial.investor_info.title")}
             </h4>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {renderFinancialMetric(
-              "Total de Financiamiento",
+              t(
+                "company_profile.sections.financial.investor_info.total_funding_raised"
+              ),
               profile.totalFundingRaised,
               "",
               <DollarSign className="w-4 h-4 text-gray-500" />
             )}
             {renderFinancialMetric(
-              "Última Ronda",
+              t(
+                "company_profile.sections.financial.investor_info.last_funding_amount"
+              ),
               profile.lastFundingAmount,
               "",
               <TrendingUp className="w-4 h-4 text-gray-500" />
@@ -523,18 +617,26 @@ export default function FinancialProfileSection({
           </div>
           {profile.lastFundingRound && (
             <div className="mt-4">
-              <span className="text-sm text-gray-600">Etapa: </span>
+              <span className="text-sm text-gray-600">
+                {t(
+                  "company_profile.sections.financial.investor_info.last_funding_round"
+                )}
+                :{" "}
+              </span>
               <span className="text-sm font-medium text-white">
-                {fundingRoundOptions.find(
-                  (opt) => opt.value === profile.lastFundingRound
-                )?.label || profile.lastFundingRound}
+                {t(
+                  `company_profile.options.funding_stage.${profile.lastFundingRound}`
+                )}
               </span>
             </div>
           )}
           {profile.investorTypes && profile.investorTypes.length > 0 && (
             <div className="mt-4">
               <h5 className="text-sm font-medium text-gray-300 mb-2">
-                Tipos de Inversores:
+                {t(
+                  "company_profile.sections.financial.investor_info.investor_types"
+                )}
+                :
               </h5>
               <div className="flex flex-wrap gap-2">
                 {profile.investorTypes.map((type, index) => (
@@ -542,8 +644,7 @@ export default function FinancialProfileSection({
                     key={index}
                     className="px-3 py-1 bg-blue-900/30 text-blue-300 text-sm rounded-full"
                   >
-                    {investorTypesOptions.find((opt) => opt.value === type)
-                      ?.label || type}
+                    {t(`company_profile.options.investor_types.${type}`)}
                   </span>
                 ))}
               </div>
@@ -555,16 +656,29 @@ export default function FinancialProfileSection({
         <div className="p-6 rounded-lg border border-gray-700">
           <div className="flex items-center space-x-2 mb-4">
             <Shield className="w-5 h-5 text-yellow-400" />
-            <h4 className="text-lg font-medium text-white">Riesgos ESG</h4>
+            <h4 className="text-lg font-medium text-white">
+              {t("company_profile.sections.financial.esg_risks.title")}
+            </h4>
           </div>
           <div className="space-y-3">
-            {renderRiskIndicator(profile.esgRiskScore, "Riesgo ESG")}
-            {renderRiskIndicator(profile.climateRiskScore, "Riesgo Climático")}
+            {renderRiskIndicator(
+              profile.esgRiskScore,
+              t("company_profile.sections.financial.esg_risks.esg_risk_score")
+            )}
+            {renderRiskIndicator(
+              profile.climateRiskScore,
+              t(
+                "company_profile.sections.financial.esg_risks.climate_risk_score"
+              )
+            )}
           </div>
           {profile.esgRiskFactors && profile.esgRiskFactors.length > 0 && (
             <div className="mt-4">
               <h5 className="text-sm font-medium text-gray-300 mb-2">
-                Factores de Riesgo ESG:
+                {t(
+                  "company_profile.sections.financial.esg_risks.esg_risk_factors"
+                )}
+                :
               </h5>
               <div className="flex flex-wrap gap-2">
                 {profile.esgRiskFactors.map((factor, index) => (
@@ -572,7 +686,7 @@ export default function FinancialProfileSection({
                     key={index}
                     className="px-3 py-1 bg-orange-900/30 text-orange-300 text-sm rounded-full"
                   >
-                    {factor}
+                    {t(`company_profile.options.esg_risk_factors.${factor}`)}
                   </span>
                 ))}
               </div>
@@ -585,7 +699,9 @@ export default function FinancialProfileSection({
           <div className="flex items-center space-x-2 mb-4">
             <FileText className="w-5 h-5 text-blue-400" />
             <h4 className="text-lg font-medium text-white">
-              Reporting y Compliance
+              {t(
+                "company_profile.sections.financial.reporting_compliance.title"
+              )}
             </h4>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -595,7 +711,11 @@ export default function FinancialProfileSection({
               ) : (
                 <XCircle className="w-5 h-5 text-red-600" />
               )}
-              <span className="text-sm text-gray-300">Reporte ESG</span>
+              <span className="text-sm text-gray-300">
+                {t(
+                  "company_profile.sections.financial.reporting_compliance.has_esg_report"
+                )}
+              </span>
             </div>
             <div className="flex items-center space-x-2">
               {profile.hasCarbonDisclosure ? (
@@ -604,7 +724,9 @@ export default function FinancialProfileSection({
                 <XCircle className="w-5 h-5 text-red-600" />
               )}
               <span className="text-sm text-gray-300">
-                Divulgación de Carbono
+                {t(
+                  "company_profile.sections.financial.reporting_compliance.has_carbon_disclosure"
+                )}
               </span>
             </div>
             <div className="flex items-center space-x-2">
@@ -614,7 +736,9 @@ export default function FinancialProfileSection({
                 <XCircle className="w-5 h-5 text-red-600" />
               )}
               <span className="text-sm text-gray-300">
-                Auditoría de Sostenibilidad
+                {t(
+                  "company_profile.sections.financial.reporting_compliance.has_sustainability_audit"
+                )}
               </span>
             </div>
           </div>
@@ -622,17 +746,20 @@ export default function FinancialProfileSection({
             profile.reportingFrameworks.length > 0 && (
               <div className="mt-4">
                 <h5 className="text-sm font-medium text-gray-300 mb-2">
-                  Frameworks de Reporting:
+                  {t(
+                    "company_profile.sections.financial.reporting_compliance.reporting_frameworks"
+                  )}
+                  :
                 </h5>
                 <div className="flex flex-wrap gap-2">
                   {profile.reportingFrameworks.map((framework, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full"
+                      className="px-3 py-1 bg-blue-900/30 text-blue-300 text-sm rounded-full"
                     >
-                      {reportingFrameworksOptions.find(
-                        (opt) => opt.value === framework
-                      )?.label || framework}
+                      {t(
+                        `company_profile.options.reporting_frameworks.${framework.toLowerCase()}`
+                      )}
                     </span>
                   ))}
                 </div>
@@ -643,20 +770,21 @@ export default function FinancialProfileSection({
     );
   }
 
+  // Renderizar modo de edición
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <DollarSign className="w-6 h-6 text-primary-green" />
           <h3 className="text-xl font-semibold text-white">
-            Perfil Financiero
+            {t("company_profile.sections.financial.title")}
           </h3>
         </div>
         <button
           onClick={handleSave}
           className="px-4 py-2 bg-primary-green text-black rounded-lg hover:bg-primary-green-hover transition-colors"
         >
-          Guardar Cambios
+          {t("company_profile.actions.save_changes")}
         </button>
       </div>
 
@@ -665,25 +793,29 @@ export default function FinancialProfileSection({
         <div className="flex items-center space-x-2 mb-4">
           <Building2 className="w-5 h-5 text-primary-green" />
           <h4 className="text-lg font-medium text-white">
-            Información Financiera Básica
+            {t("company_profile.sections.financial.basic_financial.title")}
           </h4>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Activos Totales
+              {t(
+                "company_profile.sections.financial.basic_financial.total_assets"
+              )}
             </label>
             <input
               type="number"
               value={formData.totalAssets}
               onChange={(e) => handleInputChange("totalAssets", e.target.value)}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Pasivos Totales
+              {t(
+                "company_profile.sections.financial.basic_financial.total_liabilities"
+              )}
             </label>
             <input
               type="number"
@@ -692,36 +824,38 @@ export default function FinancialProfileSection({
                 handleInputChange("totalLiabilities", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Patrimonio Neto
+              {t("company_profile.sections.financial.basic_financial.equity")}
             </label>
             <input
               type="number"
               value={formData.equity}
               onChange={(e) => handleInputChange("equity", e.target.value)}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              EBITDA
+              {t("company_profile.sections.financial.basic_financial.ebitda")}
             </label>
             <input
               type="number"
               value={formData.ebitda}
               onChange={(e) => handleInputChange("ebitda", e.target.value)}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Flujo de Caja Operativo
+              {t(
+                "company_profile.sections.financial.basic_financial.operating_cash_flow"
+              )}
             </label>
             <input
               type="number"
@@ -730,12 +864,14 @@ export default function FinancialProfileSection({
                 handleInputChange("operatingCashFlow", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Flujo de Caja Libre
+              {t(
+                "company_profile.sections.financial.basic_financial.free_cash_flow"
+              )}
             </label>
             <input
               type="number"
@@ -744,7 +880,7 @@ export default function FinancialProfileSection({
                 handleInputChange("freeCashFlow", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
         </div>
@@ -755,13 +891,16 @@ export default function FinancialProfileSection({
         <div className="flex items-center space-x-2 mb-4">
           <Leaf className="w-5 h-5 text-primary-green" />
           <h4 className="text-lg font-medium text-white">
-            Métricas de Sostenibilidad Financiera
+            {t("company_profile.sections.financial.sustainable_metrics.title")}
           </h4>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Ratio de Ingresos Sostenibles (%)
+              {t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_revenue_ratio"
+              )}{" "}
+              ({t("company_profile.units.percentage")})
             </label>
             <input
               type="number"
@@ -772,12 +911,14 @@ export default function FinancialProfileSection({
                 handleInputChange("sustainableRevenueRatio", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.percentage")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Facturación Sostenible
+              {t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_turnover"
+              )}
             </label>
             <input
               type="number"
@@ -786,12 +927,14 @@ export default function FinancialProfileSection({
                 handleInputChange("sustainableTurnover", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Gastos de Capital Sostenibles
+              {t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_capex"
+              )}
             </label>
             <input
               type="number"
@@ -800,12 +943,14 @@ export default function FinancialProfileSection({
                 handleInputChange("sustainableCapex", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Gastos Operativos Sostenibles
+              {t(
+                "company_profile.sections.financial.sustainable_metrics.sustainable_opex"
+              )}
             </label>
             <input
               type="number"
@@ -814,7 +959,7 @@ export default function FinancialProfileSection({
                 handleInputChange("sustainableOpex", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
         </div>
@@ -825,13 +970,15 @@ export default function FinancialProfileSection({
         <div className="flex items-center space-x-2 mb-4">
           <Leaf className="w-5 h-5 text-primary-green" />
           <h4 className="text-lg font-medium text-white">
-            Financiamiento Verde
+            {t("company_profile.sections.financial.green_financing.title")}
           </h4>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Financiamiento Verde Total
+              {t(
+                "company_profile.sections.financial.green_financing.total_green_financing"
+              )}
             </label>
             <input
               type="number"
@@ -840,12 +987,15 @@ export default function FinancialProfileSection({
                 handleInputChange("totalGreenFinancing", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Ratio de Financiamiento Verde (%)
+              {t(
+                "company_profile.sections.financial.green_financing.green_financing_ratio"
+              )}{" "}
+              ({t("company_profile.units.percentage")})
             </label>
             <input
               type="number"
@@ -856,13 +1006,15 @@ export default function FinancialProfileSection({
                 handleInputChange("greenFinancingRatio", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.percentage")}
             />
           </div>
         </div>
         <div className="mt-4">
           <label className="block text-sm font-medium text-gray-300 mb-2">
-            Instrumentos de Financiamiento Verde
+            {t(
+              "company_profile.sections.financial.green_financing.green_financing_instruments"
+            )}
           </label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {greenFinancingInstrumentsOptions.map((option) => (
@@ -893,13 +1045,15 @@ export default function FinancialProfileSection({
         <div className="flex items-center space-x-2 mb-4">
           <Users className="w-5 h-5 text-primary-green" />
           <h4 className="text-lg font-medium text-white">
-            Información de Inversores
+            {t("company_profile.sections.financial.investor_info.title")}
           </h4>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Total de Financiamiento Recaudado
+              {t(
+                "company_profile.sections.financial.investor_info.total_funding_raised"
+              )}
             </label>
             <input
               type="number"
@@ -908,12 +1062,14 @@ export default function FinancialProfileSection({
                 handleInputChange("totalFundingRaised", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Última Ronda de Financiamiento
+              {t(
+                "company_profile.sections.financial.investor_info.last_funding_round"
+              )}
             </label>
             <select
               value={formData.lastFundingRound}
@@ -922,7 +1078,9 @@ export default function FinancialProfileSection({
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
             >
-              <option value="">Seleccionar etapa</option>
+              <option value="">
+                {t("company_profile.placeholders.select")}
+              </option>
               {fundingRoundOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -932,7 +1090,9 @@ export default function FinancialProfileSection({
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Monto de la Última Ronda
+              {t(
+                "company_profile.sections.financial.investor_info.last_funding_amount"
+              )}
             </label>
             <input
               type="number"
@@ -941,13 +1101,15 @@ export default function FinancialProfileSection({
                 handleInputChange("lastFundingAmount", e.target.value)
               }
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-              placeholder="0.00"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
         </div>
         <div className="mt-4">
           <label className="block text-sm font-medium text-gray-300 mb-2">
-            Tipos de Inversores
+            {t(
+              "company_profile.sections.financial.investor_info.investor_types"
+            )}
           </label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {investorTypesOptions.map((option) => (
@@ -975,12 +1137,15 @@ export default function FinancialProfileSection({
       <div className="p-6 rounded-lg border border-gray-700">
         <div className="flex items-center space-x-2 mb-4">
           <Shield className="w-5 h-5 text-yellow-400" />
-          <h4 className="text-lg font-medium text-white">Riesgos ESG</h4>
+          <h4 className="text-lg font-medium text-white">
+            {t("company_profile.sections.financial.esg_risks.title")}
+          </h4>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Puntuación de Riesgo ESG (0-100)
+              {t("company_profile.sections.financial.esg_risks.esg_risk_score")}{" "}
+              (0-100)
             </label>
             <input
               type="number"
@@ -991,12 +1156,15 @@ export default function FinancialProfileSection({
                 handleInputChange("esgRiskScore", e.target.value)
               }
               className="w-full px-3 py-2 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="0"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">
-              Puntuación de Riesgo Climático (0-100)
+              {t(
+                "company_profile.sections.financial.esg_risks.climate_risk_score"
+              )}{" "}
+              (0-100)
             </label>
             <input
               type="number"
@@ -1007,7 +1175,7 @@ export default function FinancialProfileSection({
                 handleInputChange("climateRiskScore", e.target.value)
               }
               className="w-full px-3 py-2 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
-              placeholder="0"
+              placeholder={t("company_profile.placeholders.number")}
             />
           </div>
         </div>
@@ -1018,7 +1186,7 @@ export default function FinancialProfileSection({
         <div className="flex items-center space-x-2 mb-4">
           <FileText className="w-5 h-5 text-blue-400" />
           <h4 className="text-lg font-medium text-white">
-            Reporting y Compliance
+            {t("company_profile.sections.financial.reporting_compliance.title")}
           </h4>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -1031,7 +1199,11 @@ export default function FinancialProfileSection({
               }
               className="rounded border-gray-700 text-blue-400 focus:ring-purple-500"
             />
-            <span className="text-sm text-gray-300">Reporte ESG</span>
+            <span className="text-sm text-gray-300">
+              {t(
+                "company_profile.sections.financial.reporting_compliance.has_esg_report"
+              )}
+            </span>
           </label>
           <label className="flex items-center space-x-2">
             <input
@@ -1043,7 +1215,9 @@ export default function FinancialProfileSection({
               className="rounded border-gray-700 text-blue-400 focus:ring-purple-500"
             />
             <span className="text-sm text-gray-300">
-              Divulgación de Carbono
+              {t(
+                "company_profile.sections.financial.reporting_compliance.has_carbon_disclosure"
+              )}
             </span>
           </label>
           <label className="flex items-center space-x-2">
@@ -1056,13 +1230,17 @@ export default function FinancialProfileSection({
               className="rounded border-gray-700 text-blue-400 focus:ring-purple-500"
             />
             <span className="text-sm text-gray-300">
-              Auditoría de Sostenibilidad
+              {t(
+                "company_profile.sections.financial.reporting_compliance.has_sustainability_audit"
+              )}
             </span>
           </label>
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">
-            Frameworks de Reporting
+            {t(
+              "company_profile.sections.financial.reporting_compliance.reporting_frameworks"
+            )}
           </label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {reportingFrameworksOptions.map((option) => (

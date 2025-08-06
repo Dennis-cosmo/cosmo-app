@@ -21,11 +21,15 @@ import {
   TrendingUp,
   Shield,
   Target,
+  Users,
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
-import FinancialProfileSection from "../../components/company-profile/FinancialProfileSection";
-import TaxonomyValidationSection from "../../components/company-profile/TaxonomyValidationSection";
-import ProfileValidationSection from "../../components/company-profile/ProfileValidationSection";
+import {
+  ESGProfileSection,
+  FinancialProfileSection,
+  ProfileValidationSection,
+  TaxonomyValidationSection,
+} from "../../components/company-profile";
 import { Tabs, TabPanel } from "../../components/ui/Tabs";
 
 // Opciones para los campos de selección
@@ -132,29 +136,44 @@ const investmentPurposeOptions = [
   { value: "research", label: "research" },
 ];
 
-// Configuración de tabs
-const tabs = [
-  {
-    id: "general",
-    label: "Información General",
-    icon: <FileText className="w-5 h-5" />,
-  },
-  {
-    id: "financial",
-    label: "Perfil Financiero",
-    icon: <TrendingUp className="w-5 h-5" />,
-  },
-  {
-    id: "validation",
-    label: "Validación del Perfil",
-    icon: <Target className="w-5 h-5" />,
-  },
-  {
-    id: "taxonomy",
-    label: "Validación Green Finance",
-    icon: <Shield className="w-5 h-5" />,
-  },
-];
+// Configuración de tabs dinámica basada en si existe un perfil
+const getTabs = (hasProfile: boolean, t: (key: string) => string) => {
+  const baseTabs = [
+    {
+      id: "general",
+      label: t("company_profile.tabs.general"),
+      icon: <FileText className="w-5 h-5" />,
+    },
+  ];
+
+  if (hasProfile) {
+    return [
+      ...baseTabs,
+      {
+        id: "financial",
+        label: t("company_profile.tabs.financial"),
+        icon: <TrendingUp className="w-5 h-5" />,
+      },
+      {
+        id: "esg",
+        label: t("company_profile.tabs.esg"),
+        icon: <Leaf className="w-5 h-5" />,
+      },
+      {
+        id: "validation",
+        label: t("company_profile.tabs.validation"),
+        icon: <Target className="w-5 h-5" />,
+      },
+      {
+        id: "taxonomy",
+        label: t("company_profile.tabs.taxonomy"),
+        icon: <Shield className="w-5 h-5" />,
+      },
+    ];
+  }
+
+  return baseTabs;
+};
 
 export default function CompanyProfilePage() {
   const { data: session, status } = useSession();
@@ -206,6 +225,13 @@ export default function CompanyProfilePage() {
     string[]
   >([]);
   const [activeTab, setActiveTab] = useState("general");
+
+  // Asegurar que cuando no hay perfil, solo se muestre la pestaña general
+  useEffect(() => {
+    if (!hasProfile && activeTab !== "general") {
+      setActiveTab("general");
+    }
+  }, [hasProfile, activeTab]);
 
   // Redirigir si no está autenticado
   useEffect(() => {
@@ -591,9 +617,14 @@ export default function CompanyProfilePage() {
         <form onSubmit={handleSave} className="space-y-8">
           {/* Tabs */}
           <Tabs
-            tabs={tabs}
+            tabs={getTabs(hasProfile, t)}
             activeTab={activeTab}
-            onTabChange={setActiveTab}
+            onTabChange={(tabId) => {
+              // Solo permitir cambiar a otras pestañas si hay perfil
+              if (hasProfile || tabId === "general") {
+                setActiveTab(tabId);
+              }
+            }}
             className="mb-6"
           />
 
@@ -1033,11 +1064,50 @@ export default function CompanyProfilePage() {
 
           <TabPanel isActive={activeTab === "financial"}>
             {/* Perfil Financiero */}
-            <FinancialProfileSection
-              profile={profile!}
-              onUpdate={handleUpdateProfile}
-              isEditing={!saving}
-            />
+            {profile ? (
+              <FinancialProfileSection
+                profile={profile}
+                onUpdate={handleUpdateProfile}
+                isEditing={!saving}
+              />
+            ) : (
+              <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-8 rounded-lg border border-border-subtle text-center">
+                <div className="text-gray-400 mb-4">
+                  <DollarSign className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    {t("company_profile.sections.financial.no_profile.title")}
+                  </h3>
+                  <p className="text-gray-400">
+                    {t(
+                      "company_profile.sections.financial.no_profile.description"
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
+          </TabPanel>
+
+          <TabPanel isActive={activeTab === "esg"}>
+            {/* Perfil ESG */}
+            {profile ? (
+              <ESGProfileSection
+                profile={profile}
+                onUpdate={handleUpdateProfile}
+                isEditing={!saving}
+              />
+            ) : (
+              <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-8 rounded-lg border border-border-subtle text-center">
+                <div className="text-gray-400 mb-4">
+                  <Leaf className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    {t("company_profile.sections.esg.no_profile.title")}
+                  </h3>
+                  <p className="text-gray-400">
+                    {t("company_profile.sections.esg.no_profile.description")}
+                  </p>
+                </div>
+              </div>
+            )}
           </TabPanel>
 
           <TabPanel isActive={activeTab === "validation"}>

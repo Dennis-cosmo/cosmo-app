@@ -48,11 +48,9 @@ interface TaxonomyValidationSectionProps {
   hasProfile?: boolean;
 }
 
-const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
-  profileId,
-  isEditing = false,
-  hasProfile = false,
-}) => {
+export const TaxonomyValidationSection: React.FC<
+  TaxonomyValidationSectionProps
+> = ({ profileId, isEditing = false, hasProfile = false }) => {
   const [validationData, setValidationData] = useState<{
     validationResults: TaxonomyValidationResult[];
     greenFinanceMetrics: GreenFinanceMetrics;
@@ -503,5 +501,3 @@ const TaxonomyValidationSection: React.FC<TaxonomyValidationSectionProps> = ({
     </div>
   );
 };
-
-export default TaxonomyValidationSection;

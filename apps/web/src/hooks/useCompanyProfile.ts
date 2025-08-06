@@ -98,6 +98,38 @@ export interface CompanyProfile {
   hasCarbonDisclosure?: boolean;
   hasSustainabilityAudit?: boolean;
 
+  // === CAMPOS ESG INDIVIDUALES ===
+
+  // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
+  biodiversitySensitiveAreas?: number; // km²
+  emissionsToWater?: number; // tons
+  hazardousWasteRatio?: number; // %
+  emissionsOfAirPollutants?: number; // tons
+  proportionRecycledMaterials?: number; // %
+
+  // === CAMPOS SOCIALES (SOCIAL) ===
+  workRelatedAccidents?: number; // count
+  daysLostToInjuries?: number; // days
+  diverseSupplierSpending?: number; // currency
+  incidentsOfDiscrimination?: number; // count
+  genderPayGap?: number; // %
+  womenInExecutiveLevel?: number; // %
+  employeesInReskilling?: number; // %
+  investmentsInRepurposing?: number; // currency
+
+  // === CAMPOS DE GOBIERNO CORPORATIVO (GOVERNANCE) ===
+  earningsInNonCooperativeTaxJurisdictions?: number; // %
+  collectiveBargainingAgreements?: boolean;
+  grievanceHandlingMechanism?: boolean;
+  whistleblowerProtection?: boolean;
+  supplierCodeOfConduct?: boolean;
+  investmentsViolatingOecdGuidelines?: number; // %
+  investmentsWithoutAccidentPrevention?: number; // %
+
+  // === CAMPOS ESG GENERALES ===
+  overallESGScore?: number; // 0-100
+  lastESGAssessment?: string;
+
   // Metadatos del perfil
   profileCompletionPercentage?: number;
   lastUpdatedByUser?: Date;
@@ -172,6 +204,38 @@ export interface UpdateCompanyProfileData {
   hasEsgReport?: boolean;
   hasCarbonDisclosure?: boolean;
   hasSustainabilityAudit?: boolean;
+
+  // === CAMPOS ESG INDIVIDUALES ===
+
+  // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
+  biodiversitySensitiveAreas?: number; // km²
+  emissionsToWater?: number; // tons
+  hazardousWasteRatio?: number; // %
+  emissionsOfAirPollutants?: number; // tons
+  proportionRecycledMaterials?: number; // %
+
+  // === CAMPOS SOCIALES (SOCIAL) ===
+  workRelatedAccidents?: number; // count
+  daysLostToInjuries?: number; // days
+  diverseSupplierSpending?: number; // currency
+  incidentsOfDiscrimination?: number; // count
+  genderPayGap?: number; // %
+  womenInExecutiveLevel?: number; // %
+  employeesInReskilling?: number; // %
+  investmentsInRepurposing?: number; // currency
+
+  // === CAMPOS DE GOBIERNO CORPORATIVO (GOVERNANCE) ===
+  earningsInNonCooperativeTaxJurisdictions?: number; // %
+  collectiveBargainingAgreements?: boolean;
+  grievanceHandlingMechanism?: boolean;
+  whistleblowerProtection?: boolean;
+  supplierCodeOfConduct?: boolean;
+  investmentsViolatingOecdGuidelines?: number; // %
+  investmentsWithoutAccidentPrevention?: number; // %
+
+  // === CAMPOS ESG GENERALES ===
+  overallESGScore?: number; // 0-100
+  lastESGAssessment?: string;
 }
 
 export function useCompanyProfile() {

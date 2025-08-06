@@ -4,6 +4,8 @@ import { RegistrationType, InvestmentType } from "../enums/registration-types";
 // Función auxiliar para validar URLs
 export const urlValidator = (value: string) => {
   if (!value) return true;
+  
+  // Si ya tiene protocolo, validar directamente
   if (value.match(/^https?:\/\//i)) {
     try {
       new URL(value);
@@ -12,6 +14,8 @@ export const urlValidator = (value: string) => {
       return false;
     }
   }
+  
+  // Si empieza con www o es un dominio simple, agregar https://
   try {
     new URL(`https://${value}`);
     return true;

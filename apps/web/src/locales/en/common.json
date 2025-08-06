@@ -65,7 +65,10 @@
         "print": "Print",
         "copied": "Copied",
         "open": "Open",
-        "preview": "Preview"
+        "preview": "Preview",
+        "save_changes": "Save Changes",
+        "saving_changes": "Saving...",
+        "changes_saved": "Changes saved successfully"
     },
     "status": {
         "loading": "Loading...",
@@ -506,23 +509,23 @@
                         "max_reached_alert": "You have already selected the maximum number of {count} activities. Please deselect an existing activity before selecting a new one.",
                         "max_limit": "Maximum {count} activities"
                     },
-                "country_selector": {
-                    "label": "Select country and taxonomy",
-                    "placeholder": "Choose a country to see available taxonomies",
-                    "available_taxonomies": "Available taxonomies",
-                    "other_countries": "Other countries",
-                    "help_text": "Select your country to access the appropriate taxonomy for your region.",
-                    "country_not_available": "Taxonomy for {country} is not yet available. Please select another country or contact support."
-                },
-                "countries": {
-                    "label": "Taxonomy countries",
-                    "help_text": "Select up to {count} countries to access their specific taxonomies.",
-                    "max_reached_alert": "You have already selected the maximum number of {count} countries. Please deselect an existing country before selecting a new one.",
-                    "selected_countries": "Selected countries",
-                    "selected_countries_count": "{count} countries selected",
-                    "no_countries_selected": "Select countries to start",
-                    "no_countries_selected_description": "Choose one or more countries to access their specific taxonomies and select sectors and activities."
-                },
+                    "country_selector": {
+                        "label": "Select country and taxonomy",
+                        "placeholder": "Choose a country to see available taxonomies",
+                        "available_taxonomies": "Available taxonomies",
+                        "other_countries": "Other countries",
+                        "help_text": "Select your country to access the appropriate taxonomy for your region.",
+                        "country_not_available": "Taxonomy for {country} is not yet available. Please select another country or contact support."
+                    },
+                    "countries": {
+                        "label": "Taxonomy countries",
+                        "help_text": "Select up to {count} countries to access their specific taxonomies.",
+                        "max_reached_alert": "You have already selected the maximum number of {count} countries. Please deselect an existing country before selecting a new one.",
+                        "selected_countries": "Selected countries",
+                        "selected_countries_count": "{count} countries selected",
+                        "no_countries_selected": "Select countries to start",
+                        "no_countries_selected_description": "Choose one or more countries to access their specific taxonomies and select sectors and activities."
+                    },
                     "empty_state": {
                         "title": "No sectors selected",
                         "description": "Select one or more economic sectors to view available activities."
@@ -702,16 +705,6 @@
                     "Showcase environmental performance data",
                     "Green bond & sustainability-linked loan support",
                     "Access to preferential lending terms"
-                ]
-            },
-            "portfolio_builder": {
-                "title": "Portfolio Builder for Investors",
-                "description": "Design, monitor, and optimize sustainable investment portfolios. Perfect for structuring green bonds and evaluating climate risk.",
-                "features": [
-                    "Curate impact-driven portfolios with ESG criteria",
-                    "Project-level due diligence for green assets",
-                    "Green bond mapping & compliance monitoring",
-                    "Real-time impact & risk dashboard"
                 ]
             },
             "risk_analysis": {
@@ -991,19 +984,19 @@
                     "description": "Direct emissions from sources controlled by the organization"
                 },
                 "scope_2": {
-                    "name": "Scope 2", 
+                    "name": "Scope 2",
                     "title": "Indirect Energy",
                     "description": "Indirect emissions from purchased energy"
                 },
                 "scope_3": {
                     "name": "Scope 3",
-                    "title": "Other Indirect", 
+                    "title": "Other Indirect",
                     "description": "Other indirect emissions in the value chain"
                 }
             },
             "charts": {
                 "distribution_title": "Distribution by Scope",
-                "emissions_title": "Emissions by Scope", 
+                "emissions_title": "Emissions by Scope",
                 "total_emissions": "Total emissions",
                 "updated": "Updated",
                 "no_data": "No data to display"
@@ -1195,7 +1188,7 @@
                 "private": "Private",
                 "hiding": "Hiding...",
                 "publishing": "Publishing...",
-                "toggle_visibility": "Toggle visibility"
+                "toggle_visibility": "Toggle Visibility"
             },
             "auth_required": {
                 "title": "Authentication Required",
@@ -1242,20 +1235,25 @@
                 "title": "Business Information",
                 "industry": "Industry",
                 "company_size": "Company Size",
-                "revenue_range": "Revenue Range"
+                "revenue_range": "Revenue Range",
+                "founding_year": "Founding Year"
             },
             "sustainability": {
                 "title": "Sustainability Profile",
                 "maturity_level": "Sustainability Maturity Level",
                 "budget": "Annual Sustainability Budget",
                 "notes": "Additional Notes",
-                "notes_placeholder": "Tell us more about your sustainability initiatives, challenges or future plans..."
+                "notes_placeholder": "Tell us more about your sustainability initiatives, challenges or future plans...",
+                "esg_focus": "ESG Focus Areas",
+                "certifications": "Certifications",
+                "sustainability_goals": "Sustainability Goals"
             },
             "investment": {
                 "title": "Investment Information",
                 "funding_stage": "Funding Stage",
                 "investment_amount": "Investment Amount Needed",
-                "investment_purpose": "Investment Purpose"
+                "investment_purpose": "Investment Purpose",
+                "use_of_funds": "Use of Funds"
             }
         },
         "options": {
@@ -1295,6 +1293,26 @@
                 "costa_rica": "Costa Rica",
                 "panama": "Panama",
                 "mexico": "Mexico",
+                "switzerland": "Switzerland",
+                "denmark": "Denmark",
+                "sweden": "Sweden",
+                "norway": "Norway",
+                "finland": "Finland",
+                "czech_republic": "Czech Republic",
+                "hungary": "Hungary",
+                "romania": "Romania",
+                "bulgaria": "Bulgaria",
+                "croatia": "Croatia",
+                "slovenia": "Slovenia",
+                "slovakia": "Slovakia",
+                "estonia": "Estonia",
+                "latvia": "Latvia",
+                "lithuania": "Lithuania",
+                "luxembourg": "Luxembourg",
+                "ireland": "Ireland",
+                "greece": "Greece",
+                "cyprus": "Cyprus",
+                "malta": "Malta",
                 "other": "Other"
             },
             "sustainability_maturity": {
@@ -1305,38 +1323,88 @@
                 "leader": "Leader - Role model"
             },
             "revenue_range": {
-                "under_100k": "Less than 100,000 €",
-                "100k_500k": "100,000 € - 500,000 €",
-                "500k_1m": "500,000 € - 1,000,000 €",
-                "1m_5m": "1,000,000 € - 5,000,000 €",
-                "5m_10m": "5,000,000 € - 10,000,000 €",
-                "10m_50m": "10,000,000 € - 50,000,000 €",
-                "over_50m": "More than 50,000,000 €"
+                "under_100k": "Less than €100,000",
+                "100k_500k": "€100,000 - €500,000",
+                "500k_1m": "€500,000 - €1,000,000",
+                "1m_5m": "€1,000,000 - €5,000,000",
+                "5m_10m": "€5,000,000 - €10,000,000",
+                "10m_50m": "€10,000,000 - €50,000,000",
+                "over_50m": "More than €50,000,000"
             },
             "funding_stage": {
-                "bootstrap": "Bootstrap",
+                "pre_seed": "Pre-seed",
                 "seed": "Seed",
-                "series-a": "Series A",
-                "series-b": "Series B",
-                "series-c": "Series C+",
-                "ipo": "Public",
+                "series_a": "Series A",
+                "series_b": "Series B",
+                "series_c": "Series C",
+                "series_d": "Series D",
+                "ipo": "IPO",
                 "acquired": "Acquired"
             },
             "investment_amount": {
-                "under_100k": "Less than 100,000 €",
-                "100k_500k": "100,000 € - 500,000 €",
-                "500k_1m": "500,000 € - 1,000,000 €",
-                "1m_5m": "1,000,000 € - 5,000,000 €",
-                "5m_10m": "5,000,000 € - 10,000,000 €",
-                "over_10m": "More than 10,000,000 €",
+                "under_100k": "Less than €100,000",
+                "100k_500k": "€100,000 - €500,000",
+                "500k_1m": "€500,000 - €1,000,000",
+                "1m_5m": "€1,000,000 - €5,000,000",
+                "5m_10m": "€5,000,000 - €10,000,000",
+                "over_10m": "More than €10,000,000",
                 "not_seeking": "Not seeking investment"
             },
             "budget_ranges": {
-                "under_5000": "Less than 5,000 € per year",
-                "5000_20000": "Between 5,000 € and 20,000 € per year",
-                "20000_50000": "Between 20,000 € and 50,000 € per year",
-                "50000_100000": "Between 50,000 € and 100,000 € per year",
-                "over_100000": "More than 100,000 € per year"
+                "under_1000": "Less than €1,000",
+                "1000_5000": "€1,000 - €5,000",
+                "5000_20000": "€5,000 - €20,000",
+                "20000_50000": "€20,000 - €50,000",
+                "50000_100000": "€50,000 - €100,000",
+                "over_100000": "More than €100,000"
+            },
+            "investment_purpose": {
+                "expansion": "Business Expansion",
+                "sustainability": "Sustainability Projects",
+                "technology": "Technology Development",
+                "infrastructure": "Infrastructure",
+                "talent": "Talent Acquisition",
+                "marketing": "Marketing & Sales",
+                "research": "Research & Development"
+            },
+            "green_financing_instruments": {
+                "green_bonds": "Green Bonds",
+                "sustainability_bonds": "Sustainability Bonds",
+                "green_loans": "Green Loans",
+                "sustainability_linked_loans": "Sustainability-Linked Loans",
+                "green_equity": "Green Equity",
+                "impact_investment": "Impact Investment",
+                "climate_finance": "Climate Finance"
+            },
+            "investor_types": {
+                "venture_capital": "Venture Capital",
+                "private_equity": "Private Equity",
+                "angel_investors": "Angel Investors",
+                "institutional": "Institutional",
+                "corporate": "Corporate",
+                "government": "Government",
+                "foundations": "Foundations",
+                "family_offices": "Family Offices"
+            },
+            "reporting_frameworks": {
+                "gri": "GRI (Global Reporting Initiative)",
+                "sasb": "SASB (Sustainability Accounting Standards Board)",
+                "tcfd": "TCFD (Task Force on Climate-related Financial Disclosures)",
+                "cdp": "CDP (Carbon Disclosure Project)",
+                "un_pri": "UN PRI (Principles for Responsible Investment)",
+                "eu_taxonomy": "EU Taxonomy",
+                "sfdr": "SFDR (Sustainable Finance Disclosure Regulation)",
+                "esrs": "ESRS (European Sustainability Reporting Standards)"
+            },
+            "esg_risk_factors": {
+                "climate_change": "Climate Change",
+                "water_scarcity": "Water Scarcity",
+                "biodiversity_loss": "Biodiversity Loss",
+                "labor_rights": "Labor Rights",
+                "data_privacy": "Data Privacy",
+                "corruption": "Corruption",
+                "regulatory_compliance": "Regulatory Compliance",
+                "supply_chain": "Supply Chain"
             }
         },
         "actions": {
@@ -1345,7 +1413,140 @@
             "saved": "Profile saved successfully!",
             "create": "Create Profile",
             "update": "Update Profile",
-            "error": "Error saving profile"
+            "cancel": "Cancel",
+            "error": "Error saving profile",
+            "save_changes": "Save Changes",
+            "saving_changes": "Saving...",
+            "changes_saved": "Changes saved successfully"
+        },
+        "sections": {
+            "financial": {
+                "title": "Financial Profile",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "Financial Profile Not Available",
+                    "description": "Complete your company's basic information to access the financial profile"
+                },
+                "basic_financial": {
+                    "title": "Basic Financial Information",
+                    "total_assets": "Total Assets",
+                    "total_liabilities": "Total Liabilities",
+                    "equity": "Equity",
+                    "ebitda": "EBITDA",
+                    "operating_cash_flow": "Operating Cash Flow",
+                    "free_cash_flow": "Free Cash Flow"
+                },
+                "sustainable_metrics": {
+                    "title": "Sustainable Financial Metrics",
+                    "sustainable_revenue_ratio": "Sustainable Revenue Ratio",
+                    "sustainable_turnover": "Sustainable Turnover",
+                    "sustainable_capex": "Sustainable CAPEX",
+                    "sustainable_opex": "Sustainable OPEX"
+                },
+                "green_financing": {
+                    "title": "Green Financing",
+                    "green_financing_instruments": "Green Financing Instruments",
+                    "total_green_financing": "Total Green Financing",
+                    "green_financing_ratio": "Green Financing Ratio"
+                },
+                "investor_info": {
+                    "title": "Investor Information",
+                    "investor_types": "Investor Types",
+                    "total_funding_raised": "Total Funding Raised",
+                    "last_funding_round": "Last Funding Round",
+                    "last_funding_amount": "Last Funding Amount"
+                },
+                "esg_risks": {
+                    "title": "ESG Risks",
+                    "esg_risk_score": "ESG Risk Score",
+                    "esg_risk_factors": "ESG Risk Factors",
+                    "climate_risk_score": "Climate Risk Score"
+                },
+                "reporting_compliance": {
+                    "title": "Reporting and Compliance",
+                    "reporting_frameworks": "Reporting Frameworks",
+                    "has_esg_report": "ESG Report",
+                    "has_carbon_disclosure": "Carbon Disclosure",
+                    "has_sustainability_audit": "Sustainability Audit"
+                }
+            },
+            "esg": {
+                "title": "ESG Profile",
+                "subtitle": "Environmental, Social & Governance",
+                "no_profile": {
+                    "title": "ESG Profile Not Available",
+                    "description": "Complete your company's basic information to access the ESG profile"
+                },
+                "environmental": {
+                    "title": "Environmental Indicators",
+                    "biodiversity_sensitive_areas": "Biodiversity Sensitive Areas",
+                    "emissions_to_water": "Emissions to Water",
+                    "hazardous_waste_ratio": "Hazardous Waste Ratio",
+                    "emissions_of_air_pollutants": "Emissions of Air Pollutants",
+                    "proportion_recycled_materials": "Proportion of Recycled Materials"
+                },
+                "social": {
+                    "title": "Social Indicators",
+                    "work_related_accidents": "Work-related Accidents",
+                    "days_lost_to_injuries": "Days Lost to Injuries",
+                    "diverse_supplier_spending": "Diverse Supplier Spending",
+                    "incidents_of_discrimination": "Incidents of Discrimination",
+                    "gender_pay_gap": "Gender Pay Gap",
+                    "women_in_executive_level": "Women in Executive Level",
+                    "employees_in_reskilling": "Employees in Reskilling",
+                    "investments_in_repurposing": "Investments in Repurposing"
+                },
+                "governance": {
+                    "title": "Corporate Governance",
+                    "earnings_in_non_cooperative_tax_jurisdictions": "Earnings in Non-cooperative Tax Jurisdictions",
+                    "collective_bargaining_agreements": "Collective Bargaining Agreements",
+                    "grievance_handling_mechanism": "Grievance Handling Mechanism",
+                    "whistleblower_protection": "Whistleblower Protection",
+                    "supplier_code_of_conduct": "Supplier Code of Conduct",
+                    "investments_violating_oecd_guidelines": "Investments Violating OECD Guidelines",
+                    "investments_without_accident_prevention": "Investments Without Accident Prevention"
+                },
+                "overall": {
+                    "title": "Overall ESG Score",
+                    "overall_esg_score": "Overall ESG Score",
+                    "last_esg_assessment": "Last ESG Assessment"
+                }
+            }
+        },
+        "tabs": {
+            "general": "General Information",
+            "financial": "Financial Profile",
+            "esg": "ESG Profile",
+            "validation": "Profile Validation",
+            "taxonomy": "Green Finance Validation"
+        },
+        "placeholders": {
+            "number": "0.00",
+            "percentage": "0.00",
+            "currency": "0.00",
+            "count": "0",
+            "date": "YYYY-MM-DD",
+            "select": "Select...",
+            "enter_value": "Enter a value"
+        },
+        "units": {
+            "km2": "km²",
+            "tons": "tons",
+            "percentage": "%",
+            "days": "days",
+            "currency": "USD",
+            "count": "",
+            "score": "/100"
+        },
+        "messages": {
+            "not_specified": "Not specified",
+            "yes": "Yes",
+            "no": "No",
+            "loading": "Loading...",
+            "error_loading": "Error loading data",
+            "save_success": "Data saved successfully",
+            "save_error": "Error saving data",
+            "validation_required": "Please complete required fields"
         }
     },
     "reports": {
@@ -1410,7 +1611,6 @@
             }
         }
     },
-
     "integrations": {
         "title": "Integrations",
         "page": {
@@ -1472,7 +1672,6 @@
                 "view_documentation": "View Documentation"
             }
         },
-
         "other_erps": {
             "title": "Other ERP Systems",
             "description": "Connect with other ERP systems for expense synchronization",
@@ -1832,190 +2031,6 @@
             }
         }
     },
-    "company_profile": {
-        "page": {
-            "title": "Company Profile",
-            "back_to_dashboard": "← Back to Dashboard",
-            "loading": "Loading company profile...",
-            "completion": {
-                "title": "Profile Completion",
-                "description": "Complete your profile to share with investors (minimum 70% required)",
-                "percentage": "%"
-            },
-            "visibility": {
-                "status": "Status:",
-                "visible": "Visible to investors",
-                "private": "Private",
-                "hiding": "Hiding...",
-                "publishing": "Publishing...",
-                "toggle_visibility": "Toggle Visibility"
-            }
-        },
-        "form": {
-            "basic_info": {
-                "title": "Basic Information",
-                "company_name": "Company Name *",
-                "legal_name": "Legal Name",
-                "tax_id": "Tax ID",
-                "website": "Website",
-                "description": "Company Description *",
-                "description_placeholder": "Describe your company, mission, and main activities..."
-            },
-            "contact": {
-                "title": "Contact Information",
-                "email": "Email *",
-                "email_placeholder": "Enter your email address",
-                "phone": "Phone",
-                "phone_placeholder": "Enter your phone number",
-                "address": "Address",
-                "address_placeholder": "Enter your company address",
-                "city": "City",
-                "country": "Country *",
-                "person": "Contact Person *",
-                "person_placeholder": "Enter contact person name",
-                "position": "Position",
-                "position_placeholder": "Enter contact person position"
-            },
-            "business": {
-                "title": "Business Information",
-                "industry": "Industry *",
-                "company_size": "Company Size *",
-                "revenue_range": "Revenue Range *",
-                "founding_year": "Founding Year"
-            },
-            "sustainability": {
-                "title": "Sustainability Profile",
-                "maturity_level": "Sustainability Maturity Level *",
-                "budget": "Sustainability Budget",
-                "notes": "Sustainability Notes",
-                "notes_placeholder": "Describe your sustainability initiatives and goals...",
-                "esg_focus": "ESG Focus Areas",
-                "certifications": "Certifications",
-                "sustainability_goals": "Sustainability Goals"
-            },
-            "investment": {
-                "title": "Investment Information",
-                "funding_stage": "Funding Stage *",
-                "investment_purpose": "Investment Purpose",
-                "investment_amount": "Investment Amount Needed",
-                "use_of_funds": "Use of Funds"
-            }
-        },
-        "options": {
-            "select": "Select...",
-            "company_size": {
-                "1-10": "1-10 employees",
-                "11-50": "11-50 employees",
-                "51-200": "51-200 employees",
-                "201-1000": "201-1000 employees",
-                "1000+": "More than 1000 employees"
-            },
-            "industry": {
-                "technology": "Technology",
-                "manufacturing": "Manufacturing",
-                "retail": "Retail",
-                "finance": "Financial Services",
-                "healthcare": "Healthcare",
-                "education": "Education",
-                "energy": "Energy",
-                "transportation": "Transportation",
-                "agriculture": "Agriculture",
-                "construction": "Construction",
-                "consulting": "Consulting",
-                "other": "Other"
-            },
-            "sustainability_maturity": {
-                "beginner": "Beginner - Starting with sustainability",
-                "developing": "Developing - Implementing basic practices",
-                "intermediate": "Intermediate - Established practices",
-                "advanced": "Advanced - Sector leaders",
-                "leader": "Leader - Role model"
-            },
-            "budget_ranges": {
-                "under_1000": "Less than €1,000",
-                "1000_5000": "€1,000 - €5,000",
-                "5000_20000": "€5,000 - €20,000",
-                "20000_50000": "€20,000 - €50,000",
-                "50000_100000": "€50,000 - €100,000",
-                "over_100000": "More than €100,000"
-            },
-            "revenue_range": {
-                "under_100k": "Less than €100,000",
-                "100k_500k": "€100,000 - €500,000",
-                "500k_1m": "€500,000 - €1,000,000",
-                "1m_5m": "€1,000,000 - €5,000,000",
-                "5m_10m": "€5,000,000 - €10,000,000",
-                "10m_50m": "€10,000,000 - €50,000,000",
-                "over_50m": "More than €50,000,000"
-            },
-            "funding_stage": {
-                "bootstrap": "Self-funded",
-                "seed": "Seed",
-                "series-a": "Series A",
-                "series-b": "Series B",
-                "series-c": "Series C+",
-                "ipo": "Publicly traded",
-                "acquired": "Acquired"
-            },
-            "investment_amount": {
-                "under_100k": "Less than €100,000",
-                "100k_500k": "€100,000 - €500,000",
-                "500k_1m": "€500,000 - €1,000,000",
-                "1m_5m": "€1,000,000 - €5,000,000",
-                "5m_10m": "€5,000,000 - €10,000,000",
-                "over_10m": "More than €10,000,000",
-                "not_seeking": "Not seeking investment"
-            },
-            "countries": {
-                "germany": "Germany",
-                "france": "France",
-                "spain": "Spain",
-                "italy": "Italy",
-                "netherlands": "Netherlands",
-                "belgium": "Belgium",
-                "austria": "Austria",
-                "switzerland": "Switzerland",
-                "denmark": "Denmark",
-                "sweden": "Sweden",
-                "norway": "Norway",
-                "finland": "Finland",
-                "poland": "Poland",
-                "czech_republic": "Czech Republic",
-                "hungary": "Hungary",
-                "romania": "Romania",
-                "bulgaria": "Bulgaria",
-                "croatia": "Croatia",
-                "slovenia": "Slovenia",
-                "slovakia": "Slovakia",
-                "estonia": "Estonia",
-                "latvia": "Latvia",
-                "lithuania": "Lithuania",
-                "luxembourg": "Luxembourg",
-                "ireland": "Ireland",
-                "portugal": "Portugal",
-                "greece": "Greece",
-                "cyprus": "Cyprus",
-                "malta": "Malta"
-            },
-            "investment_purpose": {
-                "expansion": "Business Expansion",
-                "sustainability": "Sustainability Initiatives",
-                "technology": "Technology Development",
-                "infrastructure": "Infrastructure",
-                "talent": "Talent Acquisition",
-                "marketing": "Marketing & Sales",
-                "research": "Research & Development"
-            }
-        },
-        "actions": {
-            "save": "Save Profile",
-            "saving": "Saving...",
-            "saved": "Profile saved successfully!",
-            "error": "Error saving profile",
-            "update": "Update Profile",
-            "cancel": "Cancel"
-        }
-    },
     "investors": {
         "page": {
             "title": "Investment Portfolio",
@@ -2124,7 +2139,7 @@
                 "value": "45+",
                 "description": "Investment options"
             }
-        },    
+        },
         "quick_actions": {
             "green_loans": "Green Loans",
             "risk_assessment": "Risk Assessment",
@@ -2136,71 +2151,69 @@
             "risk_monitor": "Risk Monitor"
         }
     },
-      "portfolio_builder": {
-    "title": "Portfolio Builder",
-    "description": "Create and manage sustainable investment portfolios",
-    "restricted_access": "Restricted Access",
-    "restricted_message": "This feature is only available for investors and banks. Please contact your administrator for access.",
-    "create_portfolio": "Create Portfolio",
-    "create_description": "Build a sustainable investment portfolio with carefully selected companies",
-    "my_portfolios": "My Portfolios",
-            "my_portfolios_description": "Manage and analyze your sustainable investment portfolios",
-    "compare": "Compare",
-    "compare_description": "Compare different portfolios and their performance",
-    "select_companies": "Select Companies",
-    "select_companies_description": "Choose companies for your sustainable investment portfolio",
-    "configure_portfolio": "Configure Portfolio",
-    "configure_portfolio_description": "Review and configure your portfolio settings",
-    "available_companies": "Available Companies",
-    "selected_companies": "Selected Companies",
-    "no_companies_selected": "No companies selected yet",
-    "no_companies_found": "No companies found",
-    "adjust_filters": "Try adjusting your filters to find more companies",
-    "click_to_select": "Click to select",
-    "select_at_least_one": "Please select at least one company",
-    "weight_must_be_100": "Total weight must equal 100%",
-    "portfolio_name_required": "Portfolio name is required",
-    "portfolio_saved_successfully": "Portfolio saved successfully!",
-    "error_saving_portfolio": "Error saving portfolio",
-    "portfolio_name": "Portfolio Name",
-    "portfolio_name_placeholder": "Enter portfolio name",
-    "portfolio_description": "Portfolio Description",
-    "portfolio_description_placeholder": "Describe your portfolio strategy and objectives",
-    "portfolio_summary": "Portfolio Summary",
-    "total_companies": "Total Companies",
-    "avg_esg_score": "Avg ESG Score",
-    "saving": "Saving...",
-    "save_portfolio": "Save Portfolio",
-    "filters": "Filters",
-    "all_countries": "All Countries",
-    "all_sectors": "All Sectors",
-    "all_levels": "All Levels",
-    "min_score": "Min Score",
-    "notes_placeholder": "Add notes...",
-    "continue_to_configure": "Continue to Configure",
-    "total_weight": "Total Weight",
-    "normalize": "Normalize Weights",
-    "overview": "Overview",
-    "analysis": "Analysis",
-    "settings": "Settings",
-    "portfolio_overview": "Portfolio Overview",
-    "companies": "Companies",
-    "avg_sustainability": "Avg Sustainability",
-    "avg_taxonomy": "Avg Taxonomy",
-    "total_green_investment": "Total Green Investment",
-    "sector_distribution": "Sector Distribution",
-    "country_distribution": "Country Distribution",
-    "sustainability_analysis": "Sustainability Analysis",
-    "esg_breakdown": "ESG Breakdown",
-    "environmental": "Environmental",
-    "social": "Social",
-    "governance": "Governance",
-    "risk_metrics": "Risk Metrics",
-    "climate_risk": "Climate Risk",
-    "transition_risk": "Transition Risk",
-    "physical_risk": "Physical Risk",
-    "medium": "Medium",
-            "calculated_kpis": "Calculated KPIs",
+    "portfolio_builder": {
+        "title": "Portfolio Builder",
+        "description": "Create and manage sustainable investment portfolios",
+        "restricted_access": "Restricted Access",
+        "restricted_message": "This feature is only available for investors and banks. Please contact your administrator for access.",
+        "create_portfolio": "Create Portfolio",
+        "create_description": "Build a sustainable investment portfolio with carefully selected companies",
+        "my_portfolios": "My Portfolios",
+        "my_portfolios_description": "Manage and analyze your sustainable investment portfolios",
+        "compare": "Compare",
+        "compare_description": "Compare different portfolios and their performance",
+        "select_companies": "Select Companies",
+        "select_companies_description": "Choose companies for your sustainable investment portfolio",
+        "configure_portfolio": "Configure Portfolio",
+        "configure_portfolio_description": "Review and configure your portfolio settings",
+        "available_companies": "Available Companies",
+        "selected_companies": "Selected Companies",
+        "no_companies_selected": "No companies selected yet",
+        "no_companies_found": "No companies found",
+        "adjust_filters": "Try adjusting your filters to find more companies",
+        "click_to_select": "Click to select",
+        "select_at_least_one": "Please select at least one company",
+        "weight_must_be_100": "Total weight must equal 100%",
+        "portfolio_name_required": "Portfolio name is required",
+        "portfolio_saved_successfully": "Portfolio saved successfully!",
+        "error_saving_portfolio": "Error saving portfolio",
+        "portfolio_name": "Portfolio Name",
+        "portfolio_name_placeholder": "Enter portfolio name",
+        "portfolio_description": "Portfolio Description",
+        "portfolio_description_placeholder": "Describe your portfolio strategy and objectives",
+        "total_companies": "Total Companies",
+        "avg_esg_score": "Avg ESG Score",
+        "saving": "Saving...",
+        "save_portfolio": "Save Portfolio",
+        "filters": "Filters",
+        "all_countries": "All Countries",
+        "all_sectors": "All Sectors",
+        "all_levels": "All Levels",
+        "min_score": "Min Score",
+        "notes_placeholder": "Add notes...",
+        "continue_to_configure": "Continue to Configure",
+        "total_weight": "Total Weight",
+        "normalize": "Normalize Weights",
+        "overview": "Overview",
+        "analysis": "Analysis",
+        "settings": "Settings",
+        "companies": "Companies",
+        "avg_sustainability": "Avg Sustainability",
+        "avg_taxonomy": "Avg Taxonomy",
+        "total_green_investment": "Total Green Investment",
+        "sector_distribution": "Sector Distribution",
+        "country_distribution": "Country Distribution",
+        "sustainability_analysis": "Sustainability Analysis",
+        "esg_breakdown": "ESG Breakdown",
+        "environmental": "Environmental",
+        "social": "Social",
+        "governance": "Governance",
+        "risk_metrics": "Risk Metrics",
+        "climate_risk": "Climate Risk",
+        "transition_risk": "Transition Risk",
+        "physical_risk": "Physical Risk",
+        "medium": "Medium",
+        "calculated_kpis": "Calculated KPIs",
         "taxonomy_alignment": "Taxonomy Alignment",
         "sustainable_turnover": "Sustainable Turnover",
         "sustainable_capex": "Sustainable CapEx",
@@ -2208,34 +2221,34 @@
         "labor_claims": "Labor Claims",
         "environmental_claims": "Environmental Claims",
         "herfindahl_index": "Herfindahl Index",
-    "portfolio_settings": "Portfolio Settings",
-    "visibility": "Visibility",
-    "private": "Private",
-    "public": "Public",
-    "hide_preview": "Hide Preview",
-    "show_preview": "Show Preview",
-    "stats": {
-      "available_companies": "Available Companies",
-      "sectors": "Sectors",
-      "average_score": "Average Score",
-      "calculated_kpis": "Calculated KPIs"
-    },
-            "features": {
-          "title": "Key Features",
-          "subtitle": "Advanced tools to build sustainable portfolios",
-          "taxonomy_filters": "Taxonomy Filters",
-          "automatic_kpis": "Automatic KPIs",
-          "weight_assignment": "Weight Assignment",
-          "portfolio_comparison": "Portfolio Comparison",
-          "automated_contact": "Automated Contact",
-          "sector_diversification": "Sector Diversification",
-          "advanced_filters": "Advanced Filters",
-          "advanced_filters_description": "Filter by countries, sectors, ESG scores and more",
-          "automatic_kpis_description": "Automatic calculation of sustainability indicators",
-          "weight_assignment_description": "Distribute the weight of each company in the portfolio",
-          "portfolio_comparison_description": "Compare performance and metrics between portfolios",
-          "automated_contact_description": "Connect directly with selected companies",
-          "sector_diversification_description": "Analysis of concentration and diversification"
+        "portfolio_settings": "Portfolio Settings",
+        "visibility": "Visibility",
+        "private": "Private",
+        "public": "Public",
+        "hide_preview": "Hide Preview",
+        "show_preview": "Show Preview",
+        "stats": {
+            "available_companies": "Available Companies",
+            "sectors": "Sectors",
+            "average_score": "Average Score",
+            "calculated_kpis": "Calculated KPIs"
+        },
+        "features": {
+            "title": "Key Features",
+            "subtitle": "Advanced tools to build sustainable portfolios",
+            "taxonomy_filters": "Taxonomy Filters",
+            "automatic_kpis": "Automatic KPIs",
+            "weight_assignment": "Weight Assignment",
+            "portfolio_comparison": "Portfolio Comparison",
+            "automated_contact": "Automated Contact",
+            "sector_diversification": "Sector Diversification",
+            "advanced_filters": "Advanced Filters",
+            "advanced_filters_description": "Filter by countries, sectors, ESG scores and more",
+            "automatic_kpis_description": "Automatic calculation of sustainability indicators",
+            "weight_assignment_description": "Distribute the weight of each company in the portfolio",
+            "portfolio_comparison_description": "Compare performance and metrics between portfolios",
+            "automated_contact_description": "Connect directly with selected companies",
+            "sector_diversification_description": "Analysis of concentration and diversification"
         },
         "cta": {
             "title": "Ready to create your first sustainable portfolio?",
@@ -2243,11 +2256,9 @@
             "button": "Get Started Now"
         },
         "percentage_of_total": "% of total",
-        "total_companies": "Total Companies",
-        "total_investment": "Total Investment",
         "average_score": "Average Score",
         "new_portfolio": "New Portfolio"
-  },
+    },
     "profile": {
         "title": "Profile Settings",
         "back_to_dashboard": "← Back to Dashboard",

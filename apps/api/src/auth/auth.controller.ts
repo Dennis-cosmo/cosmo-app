@@ -27,6 +27,7 @@ import {
   SetupTwoFactorDto,
   DisableTwoFactorDto,
 } from "./dto/two-factor.dto";
+import { RegistrationType } from "../common";
 
 @Controller("auth")
 export class AuthController {
@@ -196,5 +197,49 @@ export class AuthController {
       backupCodes: newCodes,
       message: "Códigos de respaldo regenerados exitosamente",
     };
+  }
+
+  @Post("test-company-profile")
+  async testCompanyProfileCreation() {
+    try {
+      // Simular datos de registro
+      const testRegisterDto = {
+        email: "test@company.com",
+        password: "testpassword123",
+        firstName: "Test",
+        lastName: "Company",
+        registrationType: RegistrationType.COMPANY,
+        organizationName: "Test Company Ltd",
+        operatingCountries: ["Spain"],
+        companyLegalName: "Test Company Legal Name",
+        taxId: "B12345678",
+        companySize: "11-50",
+        website: "https://testcompany.com",
+        address: "Calle Test 123, Madrid",
+        sustainabilityLevel: "beginner",
+        sustainabilityGoals: ["Reducir emisiones"],
+        certifications: ["ISO 14001"],
+        sustainabilityBudgetRange: "10k-50k",
+        sustainabilityNotes:
+          "Empresa en proceso de implementación de sostenibilidad",
+        euTaxonomySectorIds: [1, 2],
+        euTaxonomySectorNames: ["Manufacturing", "Technology"],
+        euTaxonomyActivities: [],
+        acceptTerms: true,
+      };
+
+      const result = await this.authService.register(testRegisterDto);
+      return {
+        success: true,
+        message: "CompanyProfile creado exitosamente",
+        data: result,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: "Error al crear CompanyProfile",
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
   }
 }

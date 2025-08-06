@@ -489,22 +489,27 @@ export class AuthService {
       // Crear y guardar el usuario y organización
       try {
         // 1. Crear organización con solo datos de registro
-        const organization = await this.organizationService.createOrganizationFromRegistration({
-          organizationName: registerDto.organizationName,
-          registrationType: registerDto.registrationType,
-          operatingCountries: registerDto.operatingCountries,
-          // Campos específicos por tipo
-          representativeName: registerDto.authorizedRepresentative,
-          // Campos específicos para bancos
-          representativePosition: registerDto.bankDetails?.representativePosition,
-          structuredProducts: registerDto.bankDetails?.structuredProducts,
-          regulatoryLicense: registerDto.bankDetails?.regulatoryLicense,
-          // Campos específicos para inversiones
-          investmentType: registerDto.investmentDetails?.investmentType,
-          legalEntityRegistration: registerDto.investmentDetails?.legalEntityRegistration,
-          ultimateBeneficiaryOwner: registerDto.investmentDetails?.ultimateBeneficiaryOwner,
-          esgCertificationPath: registerDto.investmentDetails?.esgCertificationPath,
-        });
+        const organization =
+          await this.organizationService.createOrganizationFromRegistration({
+            organizationName: registerDto.organizationName,
+            registrationType: registerDto.registrationType,
+            operatingCountries: registerDto.operatingCountries,
+            // Campos específicos por tipo
+            representativeName: registerDto.authorizedRepresentative,
+            // Campos específicos para bancos
+            representativePosition:
+              registerDto.bankDetails?.representativePosition,
+            structuredProducts: registerDto.bankDetails?.structuredProducts,
+            regulatoryLicense: registerDto.bankDetails?.regulatoryLicense,
+            // Campos específicos para inversiones
+            investmentType: registerDto.investmentDetails?.investmentType,
+            legalEntityRegistration:
+              registerDto.investmentDetails?.legalEntityRegistration,
+            ultimateBeneficiaryOwner:
+              registerDto.investmentDetails?.ultimateBeneficiaryOwner,
+            esgCertificationPath:
+              registerDto.investmentDetails?.esgCertificationPath,
+          });
 
         // 2. Crear usuario y vincularlo a la organización
         const user = new User();
@@ -538,18 +543,20 @@ export class AuthService {
                 selectedCountries: registerDto.selectedTaxonomyCountries,
                 sectorIds: registerDto.euTaxonomySectorIds || [],
                 sectorNames: registerDto.euTaxonomySectorNames || [],
-                activities: registerDto.euTaxonomyActivities.map(activity => ({
-                  id: activity.id,
-                  name: activity.name,
-                  sectorId: activity.sectorId,
-                  sectorName: activity.sectorName,
-                  naceCodes: activity.naceCodes || [],
-                  ciiuCodes: [],
-                  description: "",
-                })) as any,
+                activities: registerDto.euTaxonomyActivities.map(
+                  (activity) => ({
+                    id: activity.id,
+                    name: activity.name,
+                    sectorId: activity.sectorId,
+                    sectorName: activity.sectorName,
+                    naceCodes: activity.naceCodes || [],
+                    ciiuCodes: [],
+                    description: "",
+                  })
+                ) as any,
               }
             );
-            
+
             this.logger.log(
               `Taxonomías multi-país guardadas para organización ${organization.id}: ${registerDto.selectedTaxonomyCountries.join(", ")}`
             );
@@ -564,6 +571,10 @@ export class AuthService {
         // Crear CompanyProfile si es una empresa y hay datos de perfil
         if (registerDto.registrationType === RegistrationType.COMPANY) {
           try {
+            this.logger.log(
+              `Iniciando creación de CompanyProfile para usuario: ${savedUser.id}`
+            );
+
             // Crear DTO para CompanyProfile con los datos del registro
             const companyProfileDto = {
               companyName: organization.name,
@@ -571,7 +582,9 @@ export class AuthService {
               taxId: registerDto.taxId,
               companySize: registerDto.companySize,
               website: registerDto.website,
-              sustainabilityMaturityLevel: registerDto.sustainabilityLevel as any,
+              address: registerDto.address,
+              sustainabilityMaturityLevel:
+                registerDto.sustainabilityLevel as any,
               sustainabilityGoals: registerDto.sustainabilityGoals,
               certifications: registerDto.certifications,
               sustainabilityBudgetRange: registerDto.sustainabilityBudgetRange,
@@ -579,19 +592,33 @@ export class AuthService {
               euTaxonomySectorIds: registerDto.euTaxonomySectorIds,
               euTaxonomySectorNames: registerDto.euTaxonomySectorNames,
               euTaxonomyActivities: registerDto.euTaxonomyActivities,
+              // Información de contacto del usuario
+              contactEmail: savedUser.email,
+              contactPerson: `${savedUser.firstName} ${savedUser.lastName}`,
+              contactPosition: "Representante",
+              // País de operación principal
+              country: registerDto.operatingCountries?.[0] || "",
             };
+
+            this.logger.log(
+              `DTO de CompanyProfile preparado:`,
+              JSON.stringify(companyProfileDto, null, 2)
+            );
 
             await this.companyProfilesService.createProfile(
               savedUser.id,
               companyProfileDto
             );
-            
+
             this.logger.log(
-              `CompanyProfile creado para usuario: ${savedUser.id}`
+              `✅ CompanyProfile creado exitosamente para usuario: ${savedUser.id}`
             );
           } catch (error) {
             this.logger.error(
-              `Error al crear CompanyProfile: ${error instanceof Error ? error.message : String(error)}`
+              `❌ Error al crear CompanyProfile: ${error instanceof Error ? error.message : String(error)}`
+            );
+            this.logger.error(
+              `Stack trace: ${error instanceof Error ? error.stack : "No stack trace available"}`
             );
             // No fallar el registro por error en CompanyProfile
           }
@@ -639,8 +666,6 @@ export class AuthService {
       );
     }
   }
-
-
 
   // Método para verificar el email del usuario
   async verifyEmail(token: string) {

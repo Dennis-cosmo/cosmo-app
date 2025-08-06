@@ -9,17 +9,25 @@ def clean_value(value):
         return None
     if isinstance(value, (int, float)) and np.isnan(value):
         return None
-    return str(value).strip()
+    
+    # Convertir a string y limpiar
+    cleaned = str(value).strip()
+    
+    # Remover caracteres de nueva línea y tabulaciones que pueden romper JSON
+    cleaned = cleaned.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ')
+    
+    # Remover múltiples espacios consecutivos
+    import re
+    cleaned = re.sub(r'\s+', ' ', cleaned)
+    
+    return cleaned
 
 def safe_get_value(row, column, default=""):
     """Obtiene un valor de forma segura, manejando NaN"""
     try:
         value = row[column]
-        if pd.isna(value) or value is None:
-            return default
-        if isinstance(value, (int, float)) and np.isnan(value):
-            return default
-        return str(value).strip()
+        cleaned_value = clean_value(value)
+        return cleaned_value if cleaned_value is not None else default
     except (KeyError, IndexError):
         return default
 

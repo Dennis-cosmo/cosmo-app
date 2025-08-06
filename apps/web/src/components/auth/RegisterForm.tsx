@@ -506,7 +506,6 @@ export default function RegisterForm() {
             acceptPrivacy: formData.acceptPrivacy,
           };
         }
-        break;
 
       case 6:
         // Solo para empresas - verificación
@@ -642,12 +641,14 @@ export default function RegisterForm() {
                 )
               ),
             investmentDetails: z.object({
-              investmentType: z
-                .enum([InvestmentType.SUSTAINABLE, InvestmentType.TRANSITION], {
+              investmentType: z.enum(
+                [InvestmentType.SUSTAINABLE, InvestmentType.TRANSITION],
+                {
                   required_error: t(
                     "auth.register_form.validation_errors.investment_type_required"
                   ),
-                }),
+                }
+              ),
               legalEntityRegistration: z.string().optional(),
               ultimateBeneficiaryOwner: z.string().optional(),
               esgCertificationPath: z.string().optional(),
@@ -719,7 +720,6 @@ export default function RegisterForm() {
               ),
           });
         }
-        break;
 
       case 6:
         // Solo para empresas - verificación
@@ -1288,7 +1288,6 @@ export default function RegisterForm() {
           placeholder={t("auth.register_form.placeholders.website")}
         />
       </div>
-
     </div>
   );
 
@@ -2110,7 +2109,6 @@ export default function RegisterForm() {
         } else {
           return renderVerificationStep();
         }
-        break;
 
       case 6:
         // Solo para empresas - verificación

@@ -505,7 +505,9 @@ export const useSustainabilityAnalysisByActivities = () => {
 
     // Verificar si hay taxonomías configuradas
     if (!hasTaxonomies()) {
-      setError("No hay taxonomías configuradas para la organización. Configure las taxonomías en su perfil primero.");
+      setError(
+        "No hay taxonomías configuradas para la organización. Configure las taxonomías en su perfil primero."
+      );
       return;
     }
 
@@ -519,7 +521,7 @@ export const useSustainabilityAnalysisByActivities = () => {
 
     // Obtener actividades de las taxonomías de organización
     const organizationActivities = getAllActivities();
-    
+
     // Actualizar el contexto del usuario con las actividades de la organización
     const updatedUserContext = {
       ...userContext,
@@ -911,10 +913,26 @@ export const useSustainabilityAnalysisByActivities = () => {
       );
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          errorData.message || "Error al cargar análisis más reciente"
-        );
+        // Verificar si la respuesta es HTML en lugar de JSON
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.includes("text/html")) {
+          throw new Error(
+            "Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API."
+          );
+        }
+
+        try {
+          const errorData = await response.json();
+          throw new Error(
+            errorData.message || "Error al cargar análisis más reciente"
+          );
+        } catch (jsonError) {
+          // Si no se puede parsear como JSON, usar el texto de la respuesta
+          const errorText = await response.text();
+          throw new Error(
+            `Error al cargar análisis más reciente: ${response.status} ${response.statusText}`
+          );
+        }
       }
 
       const latestAnalysis = await response.json();

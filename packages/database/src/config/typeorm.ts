@@ -1,4 +1,3 @@
-import { config as dotenvConfig } from "dotenv";
 import { DataSource, DataSourceOptions } from "typeorm";
 import path from "path";
 
@@ -6,12 +5,18 @@ import path from "path";
 // En producción las variables vienen del contenedor
 if (process.env.NODE_ENV !== "production") {
   try {
+    // Importar dotenv dinámicamente solo en desarrollo
+    const { config: dotenvConfig } = require("dotenv");
     const rootEnvPath = path.resolve(__dirname, "../../../../.env");
     dotenvConfig({ path: rootEnvPath });
     console.log(`✅ Dev mode: Loaded config from root .env`);
   } catch (error) {
-    console.log(`⚠️ No .env file found at root, using environment variables`);
+    console.log(
+      `⚠️ No .env file found at root or dotenv not available, using environment variables`
+    );
   }
+} else {
+  console.log(`🏭 Production mode: Using environment variables from container`);
 }
 
 // Variables de base de datos homologadas - una sola fuente de verdad
@@ -83,8 +88,6 @@ const config = {
   migrations: [path.join(__dirname, "../migrations/**/*.{ts,js}")],
   synchronize: false, // Should be false for a migration-based workflow
   logging: NODE_ENV === "development" ? ["query", "error"] : ["error"],
-
-
 
   // SSL configuration for AWS RDS
   ssl:

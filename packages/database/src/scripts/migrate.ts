@@ -1,32 +1,47 @@
-import { dataSource } from "..";
+#!/usr/bin/env ts-node
+
+import { DataSource } from "typeorm";
+import { config as dotenvConfig } from "dotenv";
+import path from "path";
+
+// Cargar variables de entorno de forma segura
+try {
+  const rootEnvPath = path.resolve(__dirname, "../../../../.env");
+  dotenvConfig({ path: rootEnvPath });
+  console.log("✅ Variables de entorno cargadas desde .env");
+} catch (error) {
+  console.log(
+    "⚠️ No se pudo cargar .env, usando variables de entorno del sistema"
+  );
+}
+
+// Importar la configuración de TypeORM
+import AppDataSource from "../config/typeorm";
 
 async function runMigrations() {
   try {
-    // Inicializar la conexión a la base de datos
-    await dataSource.initialize();
-    console.log("Conexión a la base de datos inicializada correctamente.");
+    console.log("🗄️ Iniciando migraciones de base de datos...");
 
-    // Ejecutar las migraciones pendientes
-    const migrations = await dataSource.runMigrations();
+    // Inicializar la conexión
+    await AppDataSource.initialize();
+    console.log("✅ Conexión a la base de datos establecida");
 
-    if (migrations.length > 0) {
-      console.log(`Se ejecutaron ${migrations.length} migraciones:`);
-      migrations.forEach((migration) => {
-        console.log(`- ${migration.name}`);
-      });
-    } else {
-      console.log("No hay migraciones pendientes.");
-    }
+    // Ejecutar migraciones
+    const migrations = await AppDataSource.runMigrations();
+    console.log(
+      `✅ Migraciones ejecutadas: ${migrations.length} migraciones aplicadas`
+    );
 
-    // Cerrar la conexión
-    await dataSource.destroy();
-    console.log("Conexión a la base de datos cerrada correctamente.");
+    // Cerrar conexión
+    await AppDataSource.destroy();
+    console.log("✅ Conexión cerrada");
 
     process.exit(0);
   } catch (error) {
-    console.error("Error al ejecutar las migraciones:", error);
+    console.error("❌ Error durante las migraciones:", error);
     process.exit(1);
   }
 }
 
+// Ejecutar migraciones
 runMigrations();

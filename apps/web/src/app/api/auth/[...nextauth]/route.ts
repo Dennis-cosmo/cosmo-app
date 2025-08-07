@@ -14,105 +14,62 @@ console.log(
 );
 console.log(`NODE_ENV: ${process.env.NODE_ENV}`);
 console.log("NEXTAUTH_URL:", process.env.NEXTAUTH_URL);
-console.log("API_INTERNAL_URL:", process.env.API_INTERNAL_URL);
-console.log("NEXT_PUBLIC_API_URL:", process.env.NEXT_PUBLIC_API_URL);
-console.log(
-  "NEXTAUTH_SECRET:",
-  process.env.NEXTAUTH_SECRET ? "[CONFIGURADO]" : "[NO CONFIGURADO]"
-);
 
-// Validar que tenemos una API_URL válida
-if (!API_URL) {
-  console.error(
-    "❌ ERROR: API_URL no está configurada. NextAuth no funcionará correctamente."
-  );
-  console.error(
-    "Verifica que API_INTERNAL_URL o NEXT_PUBLIC_API_URL estén configuradas."
-  );
-}
-
-// Esquema de validación para las credenciales (futuro uso)
-const _credentialsSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
-});
-
-// Definimos las opciones de autenticación
 const authOptions: AuthOptions = {
   providers: [
     CredentialsProvider({
-      id: "credentials",
-      name: "Credentials",
+      name: "credentials",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Contraseña", type: "password" },
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials, _req) {
-        console.log("Inicio de authorize en [...nextauth]/route.ts");
-        console.log(`Intentando autenticar usuario: ${credentials?.email}`);
-
-        const fullUrl = `${API_URL}/auth/login`;
-        console.log(`URL completa para autenticación: ${fullUrl}`);
-
         try {
-          console.log(
-            `Enviando credenciales a ${fullUrl}: email=${credentials?.email}`
-          );
-          const res = await fetch(fullUrl, {
+          // Validar credenciales
+          const parsedCredentials = z
+            .object({ email: z.string().email(), password: z.string().min(1) })
+            .safeParse(credentials);
+
+          if (!parsedCredentials.success) {
+            console.log("❌ Credenciales inválidas");
+            return null;
+          }
+
+          const { email, password } = parsedCredentials.data;
+
+          // Llamar a la API de autenticación
+          const response = await fetch(`${API_URL}/auth/login`, {
             method: "POST",
-            body: JSON.stringify({
-              email: credentials?.email,
-              password: credentials?.password,
-            }),
             headers: {
               "Content-Type": "application/json",
-              Accept: "application/json",
             },
+            body: JSON.stringify({ email, password }),
           });
 
-          if (!res.ok) {
-            // Intentamos obtener el detalle del error
-            let errorMessage = `Error ${res.status}: ${res.statusText}`;
-            try {
-              const errorData = await res.json();
-              errorMessage = errorData.message || errorMessage;
-            } catch (e) {
-              console.error("No se pudo parsear la respuesta de error:", e);
-            }
-
-            console.error("Error en la respuesta:", {
-              status: res.status,
-              statusText: res.statusText,
-              message: errorMessage,
-            });
-            throw new Error(errorMessage);
+          if (!response.ok) {
+            console.log(`❌ Error de autenticación: ${response.status}`);
+            return null;
           }
 
-          const data = await res.json();
+          const user = await response.json();
 
-          if (!data || !data.accessToken || !data.user) {
-            console.error("Datos de respuesta incompletos:", data);
-            throw new Error("Respuesta del servidor incompleta");
+          if (user) {
+            console.log("✅ Usuario autenticado:", user.email);
+            return {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              isAdmin: user.isAdmin,
+              organizationName: user.organizationName,
+              onboardingCompleted: user.onboardingCompleted,
+              accessToken: user.accessToken,
+              registrationType: user.registrationType,
+            };
           }
 
-          console.log("Login exitoso:", {
-            userId: data.user.id,
-            email: data.user.email,
-            tokenReceived: !!data.accessToken,
-          });
-
-          return {
-            id: data.user.id,
-            email: data.user.email,
-            name: `${data.user.firstName} ${data.user.lastName}`,
-            firstName: data.user.firstName,
-            lastName: data.user.lastName,
-            isAdmin: data.user.isAdmin,
-            organizationName: data.user.organizationName,
-            onboardingCompleted: data.user.onboardingCompleted,
-            accessToken: data.accessToken,
-            registrationType: data.user.registrationType,
-          };
+          return null;
         } catch (error) {
           console.error("Error en la autenticación:", error);
           if (error instanceof Error) {
@@ -123,36 +80,6 @@ const authOptions: AuthOptions = {
       },
     }),
   ],
-  pages: {
-    signIn: "/auth/login",
-    signOut: "/auth/logout",
-    error: "/auth/error",
-  },
-  // Configuración adicional para producción
-  useSecureCookies: process.env.NODE_ENV === "production",
-  session: {
-    strategy: "jwt",
-    maxAge: 24 * 60 * 60, // 24 horas
-    updateAge: 24 * 60 * 60, // Actualizar solo cuando expire la sesión
-  },
-  cookies: {
-    sessionToken: {
-      name: `next-auth.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
-  },
-  // Habilitar debugging en desarrollo y producción para debugging
-  debug:
-    process.env.NODE_ENV === "development" ||
-    process.env.NODE_ENV === "production",
-  // Usar el secreto configurado o uno por defecto
-  secret: process.env.NEXTAUTH_SECRET,
-  // Configuración para evitar redirecciones automáticas en API routes
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
@@ -221,15 +148,44 @@ const authOptions: AuthOptions = {
     },
     async redirect({ url, baseUrl }) {
       // Para rutas API, no redirigir automáticamente
-      if (url.startsWith("/api/")) {
+      if (url.startsWith('/api/')) {
         return url;
       }
       // Para otras rutas, usar la lógica normal
       if (url.startsWith(baseUrl)) return url;
-      else if (url.startsWith("/")) return `${baseUrl}${url}`;
+      else if (url.startsWith('/')) return `${baseUrl}${url}`;
       else return baseUrl;
     },
   },
+  pages: {
+    signIn: "/auth/login",
+    signOut: "/auth/logout",
+    error: "/auth/error",
+  },
+  // Configuración adicional para producción
+  useSecureCookies: process.env.NODE_ENV === "production",
+  session: {
+    strategy: "jwt",
+    maxAge: 24 * 60 * 60, // 24 horas
+    updateAge: 24 * 60 * 60, // Actualizar solo cuando expire la sesión
+  },
+  cookies: {
+    sessionToken: {
+      name: `next-auth.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+  },
+  // Habilitar debugging en desarrollo y producción para debugging
+  debug:
+    process.env.NODE_ENV === "development" ||
+    process.env.NODE_ENV === "production",
+  // Usar el secreto configurado o uno por defecto
+  secret: process.env.NEXTAUTH_SECRET,
 };
 
 // Exportar los handlers de NextAuth

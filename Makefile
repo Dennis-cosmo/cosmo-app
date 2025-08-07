@@ -314,6 +314,46 @@ db-create-migration: ## Create new empty migration file
 # 🗄️ Database Operations (Remote - Hetzner)
 # ----------------------------------------
 
+# ----------------------------------------
+# 🗄️ Database Backups
+# ----------------------------------------
+
+backup-db: ## Create full DB backup (local)
+	./scripts/backup_db.sh local
+
+backup-schema: ## Create schema-only backup (local)
+	./scripts/backup_db.sh local --schema-only
+
+backup-db-prod: ## Create full DB backup (production)
+	./scripts/backup_db.sh prod
+
+backup-schema-prod: ## Create schema-only backup (production)
+	./scripts/backup_db.sh prod --schema-only
+
+backup-db-dev: ## Create full DB backup (development)
+	./scripts/backup_db.sh dev
+
+backup-schema-dev: ## Create schema-only backup (development)
+	./scripts/backup_db.sh dev --schema-only
+
+backup-db-all: ## Create backups for all environments
+	@echo "🔄 Creating backups for all environments..."
+	@make backup-db
+	@make backup-db-prod
+	@make backup-db-dev
+	@echo "✅ All backups completed!"
+
+backup-list: ## List all available backups
+	@echo "📋 Available backups:"
+	@ls -la backups/ 2>/dev/null || echo "No backups found"
+	@ls -la scripts/tmp/ 2>/dev/null || echo "No schema dumps found"
+
+backup-clean: ## Clean old backups (older than 30 days)
+	@echo "🧹 Cleaning old backups..."
+	@find backups/ -name "cosmo_backup_*.sql" -mtime +30 -delete 2>/dev/null || true
+	@find scripts/tmp/ -name "schema_dump_*.sql" -mtime +30 -delete 2>/dev/null || true
+	@echo "✅ Cleanup completed!"
+
 db-migrate-hetzner: ## Run database migrations on Hetzner server
 	@echo "🔄 Running database migrations on Hetzner server..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \

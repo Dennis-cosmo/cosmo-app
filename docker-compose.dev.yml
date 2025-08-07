@@ -61,7 +61,7 @@ services:
       # JWT & Auth
       - JWT_SECRET=${JWT_SECRET}
       - NODE_ENV=${NODE_ENV:-development}
-      - PORT=${PORT}
+      - PORT=4000
       - FRONTEND_URL=${FRONTEND_URL}
 
       # AI
@@ -109,6 +109,7 @@ services:
     environment:
       # Next.js
       - NODE_ENV=${NODE_ENV:-development}
+      - PORT=3000
       - NEXTAUTH_URL=${NEXTAUTH_URL}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
 

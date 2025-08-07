@@ -19,6 +19,9 @@ RUN yarn install --frozen-lockfile
 RUN yarn workspace @cosmo/shared run build
 RUN yarn workspace @cosmo/database run build
 
+# Copiamos el script de migración de producción al directorio dist
+RUN cp packages/database/src/scripts/migrate-prod.js packages/database/dist/scripts/migrate-prod.js
+
 # Ejecutamos el build de la API desde el root
 RUN yarn workspace @cosmo/api run build
 
@@ -44,8 +47,12 @@ COPY --from=builder /app/node_modules ./node_modules
 # Copiamos package.json raíz para workspace resolution
 COPY --from=builder /app/package.json ./package.json
 
+# Copiamos el script de inicio
+COPY docker/start-api.sh /app/start-api.sh
+RUN chmod +x /app/start-api.sh
+
 EXPOSE 4000
 
-# Comando de arranque - usar node directo en el dist de la API
-WORKDIR /app/apps/api
-CMD ["node", "dist/apps/api/src/main.js"]
+# Comando de arranque - usar el script que ejecuta migraciones primero
+WORKDIR /app
+CMD ["/app/start-api.sh"]

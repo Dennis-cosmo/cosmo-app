@@ -81,12 +81,10 @@ export default withAuth(
       authorized: ({ token, req }) => {
         const { pathname } = req.nextUrl;
 
-        // Permitir acceso a rutas públicas y callbacks OAuth
+        // Permitir acceso a rutas públicas
         if (
           pathname === "/" ||
           pathname.startsWith("/auth/") ||
-          pathname.startsWith("/api/auth/") ||
-          pathname.startsWith("/api/integrations/") || // Permitir callbacks OAuth
           pathname.startsWith("/_next/") ||
           pathname.startsWith("/static/") ||
           pathname.startsWith("/assets/") ||
@@ -98,36 +96,7 @@ export default withAuth(
           return true;
         }
 
-        // Manejo específico de rutas API
-        if (pathname.startsWith("/api/")) {
-          // Rutas API públicas (no requieren autenticación)
-          if (
-            pathname.startsWith("/api/auth/") ||
-            pathname.startsWith("/api/integrations/") ||
-            pathname.startsWith("/api/health") ||
-            pathname.startsWith("/api/taxonomy/")
-          ) {
-            return true;
-          }
-
-          // Rutas API que requieren autenticación
-          // Estas rutas deben tener un token válido
-          if (
-            pathname.startsWith("/api/company-profile/") ||
-            pathname.startsWith("/api/expenses/") ||
-            pathname.startsWith("/api/reports/") ||
-            pathname.startsWith("/api/dashboard/") ||
-            pathname.startsWith("/api/user/") ||
-            pathname.startsWith("/api/organization/")
-          ) {
-            return !!token; // Requerir autenticación
-          }
-
-          // Para otras rutas API no especificadas, requerir autenticación por defecto
-          return !!token;
-        }
-
-        // Requerir autenticación para rutas protegidas (páginas, no API)
+        // Requerir autenticación para rutas protegidas (páginas)
         return !!token;
       },
     },
@@ -138,15 +107,16 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
+     * - api (API routes - handled by rewrites)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
      * - assets
      *
-     * NOTA: Incluimos las rutas API para que NextAuth pueda manejar la autenticación
-     * pero permitimos que pasen sin autenticación en el callback authorized
+     * NOTA: Excluimos las rutas API para que los rewrites funcionen correctamente
+     * y la API real maneje la autenticación
      */
-    "/((?!_next/static|_next/image|favicon.ico|assets|public).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|assets|public).*)",
   ],
 };

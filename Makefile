@@ -204,6 +204,18 @@ taxonomy-sync-auto: ## Run automatic taxonomy sync script
 	@echo "🤖 Running automatic taxonomy sync..."
 	@./scripts/init-taxonomies.sh
 
+taxonomy-clean-eu: ## Clean HTML from EU taxonomy data in database
+	@echo "🧹 Cleaning HTML from EU taxonomy data..."
+	@python3 scripts/clean_eu_taxonomy.py
+
+taxonomy-clean-eu-prod: ## Clean HTML from EU taxonomy data in production database
+	@echo "🧹 Cleaning HTML from EU taxonomy data in production..."
+	@python3 scripts/clean_eu_taxonomy.py prod
+
+taxonomy-clean-eu-dev: ## Clean HTML from EU taxonomy data in development database
+	@echo "🧹 Cleaning HTML from EU taxonomy data in development..."
+	@python3 scripts/clean_eu_taxonomy.py dev
+
 taxonomy-sync-check: ## Check if taxonomies are synced in database
 	@echo "🔍 Checking taxonomy sync status..."
 	@if docker ps | grep -q "cosmo.*api.*Up"; then \
@@ -313,6 +325,46 @@ db-create-migration: ## Create new empty migration file
 # ----------------------------------------
 # 🗄️ Database Operations (Remote - Hetzner)
 # ----------------------------------------
+
+# ----------------------------------------
+# 🗄️ Database Backups
+# ----------------------------------------
+
+backup-db: ## Create full DB backup (local)
+	./scripts/backup_db.sh local
+
+backup-schema: ## Create schema-only backup (local)
+	./scripts/backup_db.sh local --schema-only
+
+backup-db-prod: ## Create full DB backup (production)
+	./scripts/backup_db.sh prod
+
+backup-schema-prod: ## Create schema-only backup (production)
+	./scripts/backup_db.sh prod --schema-only
+
+backup-db-dev: ## Create full DB backup (development)
+	./scripts/backup_db.sh dev
+
+backup-schema-dev: ## Create schema-only backup (development)
+	./scripts/backup_db.sh dev --schema-only
+
+backup-db-all: ## Create backups for all environments
+	@echo "🔄 Creating backups for all environments..."
+	@make backup-db
+	@make backup-db-prod
+	@make backup-db-dev
+	@echo "✅ All backups completed!"
+
+backup-list: ## List all available backups
+	@echo "📋 Available backups:"
+	@ls -la backups/ 2>/dev/null || echo "No backups found"
+	@ls -la scripts/tmp/ 2>/dev/null || echo "No schema dumps found"
+
+backup-clean: ## Clean old backups (older than 30 days)
+	@echo "🧹 Cleaning old backups..."
+	@find backups/ -name "cosmo_backup_*.sql" -mtime +30 -delete 2>/dev/null || true
+	@find scripts/tmp/ -name "schema_dump_*.sql" -mtime +30 -delete 2>/dev/null || true
+	@echo "✅ Cleanup completed!"
 
 db-migrate-hetzner: ## Run database migrations on Hetzner server
 	@echo "🔄 Running database migrations on Hetzner server..."

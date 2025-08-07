@@ -63,3 +63,7 @@ apps/*/.env*
 !.env.example
 !.env.sample
 !env.*.sample 
+
+
+# Scripts
+scripts/tmp/*   

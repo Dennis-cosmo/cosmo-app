@@ -6,6 +6,13 @@ export default withAuth(
     const token = req.nextauth.token;
     const { pathname } = req.nextUrl;
 
+    // Logging para debugging (solo en desarrollo)
+    if (process.env.NODE_ENV === "development") {
+      console.log(
+        `🔍 Middleware: ${req.method} ${pathname} - Token: ${!!token}`
+      );
+    }
+
     // Si el usuario está autenticado, verificar redirecciones según tipo
     if (token?.registrationType) {
       const userType = token.registrationType as string;
@@ -13,14 +20,16 @@ export default withAuth(
       // Redirigir usuarios de banco/inversión que intenten acceder al dashboard de empresas
       // EXCEPCIÓN: Permitir acceso temporal a company-profile para debugging
       // EXCEPCIÓN: Permitir acceso a integraciones si vienen de un callback OAuth
-      const isOAuthCallback = req.nextUrl.searchParams.has("status") || 
-                              req.nextUrl.searchParams.has("code") ||
-                              req.nextUrl.searchParams.has("connected") ||
-                              req.nextUrl.searchParams.has("company");
-      
+      const isOAuthCallback =
+        req.nextUrl.searchParams.has("status") ||
+        req.nextUrl.searchParams.has("code") ||
+        req.nextUrl.searchParams.has("connected") ||
+        req.nextUrl.searchParams.has("company");
+
       // EXCEPCIÓN: Permitir siempre acceso a páginas de integración con parámetros OAuth
-      const isIntegrationCallback = pathname.startsWith("/integrations/") && isOAuthCallback;
-      
+      const isIntegrationCallback =
+        pathname.startsWith("/integrations/") && isOAuthCallback;
+
       if (
         (userType === "bank" || userType === "investment") &&
         !isIntegrationCallback && // ✅ PERMITIR CALLBACKS OAUTH SIEMPRE
@@ -72,12 +81,10 @@ export default withAuth(
       authorized: ({ token, req }) => {
         const { pathname } = req.nextUrl;
 
-        // Permitir acceso a rutas públicas y callbacks OAuth
+        // Permitir acceso a rutas públicas
         if (
           pathname === "/" ||
           pathname.startsWith("/auth/") ||
-          pathname.startsWith("/api/auth/") ||
-          pathname.startsWith("/api/integrations/") || // Permitir callbacks OAuth
           pathname.startsWith("/_next/") ||
           pathname.startsWith("/static/") ||
           pathname.startsWith("/assets/") ||
@@ -89,7 +96,7 @@ export default withAuth(
           return true;
         }
 
-        // Requerir autenticación para rutas protegidas
+        // Requerir autenticación para rutas protegidas (páginas)
         return !!token;
       },
     },
@@ -100,11 +107,15 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api (API routes)
+     * - api (API routes - handled by rewrites)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
+     * - assets
+     *
+     * NOTA: Excluimos las rutas API para que los rewrites funcionen correctamente
+     * y la API real maneje la autenticación
      */
     "/((?!api|_next/static|_next/image|favicon.ico|assets|public).*)",
   ],

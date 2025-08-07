@@ -37,7 +37,9 @@ services:
 
   api:
     container_name: ${COMPOSE_PROJECT_NAME:-cosmo}-api
-    image: cosmo-dev-api:latest
+    build:
+      context: .
+      dockerfile: ./docker/api.dev.Dockerfile
     command: sh -c "echo '🔄 Esperando PostgreSQL...' && until pg_isready -h \$DATABASE_HOST -p \$DATABASE_PORT -U \$DATABASE_USER; do sleep 2; done && echo '✅ PostgreSQL listo' && echo '🔄 Ejecutando migraciones...' && cd /app && yarn db:build && yarn db:migrate && echo '✅ Migraciones completadas' && echo '🚀 Iniciando servidor en modo desarrollo...' && cd apps/api && yarn dev"
     ports:
       - "4000:4000"
@@ -59,7 +61,7 @@ services:
       # JWT & Auth
       - JWT_SECRET=${JWT_SECRET}
       - NODE_ENV=${NODE_ENV:-development}
-      - PORT=${PORT}
+      - PORT=4000
       - FRONTEND_URL=${FRONTEND_URL}
 
       # AI
@@ -107,6 +109,7 @@ services:
     environment:
       # Next.js
       - NODE_ENV=${NODE_ENV:-development}
+      - PORT=3000
       - NEXTAUTH_URL=${NEXTAUTH_URL}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
 

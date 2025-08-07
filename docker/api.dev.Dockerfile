@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:22-alpine
 
 # Instalar postgresql-client para pg_isready
 RUN apk add --no-cache postgresql-client

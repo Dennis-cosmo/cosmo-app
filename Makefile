@@ -204,6 +204,18 @@ taxonomy-sync-auto: ## Run automatic taxonomy sync script
 	@echo "🤖 Running automatic taxonomy sync..."
 	@./scripts/init-taxonomies.sh
 
+taxonomy-clean-eu: ## Clean HTML from EU taxonomy data in database
+	@echo "🧹 Cleaning HTML from EU taxonomy data..."
+	@python3 scripts/clean_eu_taxonomy.py
+
+taxonomy-clean-eu-prod: ## Clean HTML from EU taxonomy data in production database
+	@echo "🧹 Cleaning HTML from EU taxonomy data in production..."
+	@python3 scripts/clean_eu_taxonomy.py prod
+
+taxonomy-clean-eu-dev: ## Clean HTML from EU taxonomy data in development database
+	@echo "🧹 Cleaning HTML from EU taxonomy data in development..."
+	@python3 scripts/clean_eu_taxonomy.py dev
+
 taxonomy-sync-check: ## Check if taxonomies are synced in database
 	@echo "🔍 Checking taxonomy sync status..."
 	@if docker ps | grep -q "cosmo.*api.*Up"; then \

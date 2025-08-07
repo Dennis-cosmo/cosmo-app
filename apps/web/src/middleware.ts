@@ -6,6 +6,13 @@ export default withAuth(
     const token = req.nextauth.token;
     const { pathname } = req.nextUrl;
 
+    // Logging para debugging (solo en desarrollo)
+    if (process.env.NODE_ENV === "development") {
+      console.log(
+        `🔍 Middleware: ${req.method} ${pathname} - Token: ${!!token}`
+      );
+    }
+
     // Si el usuario está autenticado, verificar redirecciones según tipo
     if (token?.registrationType) {
       const userType = token.registrationType as string;
@@ -13,14 +20,16 @@ export default withAuth(
       // Redirigir usuarios de banco/inversión que intenten acceder al dashboard de empresas
       // EXCEPCIÓN: Permitir acceso temporal a company-profile para debugging
       // EXCEPCIÓN: Permitir acceso a integraciones si vienen de un callback OAuth
-      const isOAuthCallback = req.nextUrl.searchParams.has("status") || 
-                              req.nextUrl.searchParams.has("code") ||
-                              req.nextUrl.searchParams.has("connected") ||
-                              req.nextUrl.searchParams.has("company");
-      
+      const isOAuthCallback =
+        req.nextUrl.searchParams.has("status") ||
+        req.nextUrl.searchParams.has("code") ||
+        req.nextUrl.searchParams.has("connected") ||
+        req.nextUrl.searchParams.has("company");
+
       // EXCEPCIÓN: Permitir siempre acceso a páginas de integración con parámetros OAuth
-      const isIntegrationCallback = pathname.startsWith("/integrations/") && isOAuthCallback;
-      
+      const isIntegrationCallback =
+        pathname.startsWith("/integrations/") && isOAuthCallback;
+
       if (
         (userType === "bank" || userType === "investment") &&
         !isIntegrationCallback && // ✅ PERMITIR CALLBACKS OAUTH SIEMPRE
@@ -89,7 +98,36 @@ export default withAuth(
           return true;
         }
 
-        // Requerir autenticación para rutas protegidas
+        // Manejo específico de rutas API
+        if (pathname.startsWith("/api/")) {
+          // Rutas API públicas (no requieren autenticación)
+          if (
+            pathname.startsWith("/api/auth/") ||
+            pathname.startsWith("/api/integrations/") ||
+            pathname.startsWith("/api/health") ||
+            pathname.startsWith("/api/taxonomy/")
+          ) {
+            return true;
+          }
+
+          // Rutas API que requieren autenticación
+          // Estas rutas deben tener un token válido
+          if (
+            pathname.startsWith("/api/company-profile/") ||
+            pathname.startsWith("/api/expenses/") ||
+            pathname.startsWith("/api/reports/") ||
+            pathname.startsWith("/api/dashboard/") ||
+            pathname.startsWith("/api/user/") ||
+            pathname.startsWith("/api/organization/")
+          ) {
+            return !!token; // Requerir autenticación
+          }
+
+          // Para otras rutas API no especificadas, requerir autenticación por defecto
+          return !!token;
+        }
+
+        // Requerir autenticación para rutas protegidas (páginas, no API)
         return !!token;
       },
     },
@@ -100,12 +138,15 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api (API routes)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
+     * - assets
+     *
+     * NOTA: Incluimos las rutas API para que NextAuth pueda manejar la autenticación
+     * pero permitimos que pasen sin autenticación en el callback authorized
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|assets|public).*)",
+    "/((?!_next/static|_next/image|favicon.ico|assets|public).*)",
   ],
 };

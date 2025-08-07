@@ -9,6 +9,34 @@ import {
   TaxonomySyncLog,
 } from "@cosmo/database";
 
+/**
+ * Función para limpiar HTML de texto
+ */
+function cleanHtmlText(text: string): string {
+  if (!text) return "";
+  
+  return text
+    // Remover tags HTML
+    .replace(/<[^>]*>/g, "")
+    // Remover entidades HTML comunes
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    // Limpiar caracteres de escape
+    .replace(/\\n/g, " ")
+    .replace(/\\\(/g, "(")
+    .replace(/\\\)/g, ")")
+    .replace(/\\'/g, "'")
+    .replace(/\\"/g, '"')
+    // Limpiar espacios múltiples y saltos de línea
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 @Injectable()
 export class TaxonomyLoaderService {
   private readonly logger = new Logger(TaxonomyLoaderService.name);
@@ -102,12 +130,22 @@ export class TaxonomyLoaderService {
         throw new Error("La respuesta de sectores no es un array");
       }
 
-      const sectors = response.data.map((sector) => ({
-        id: sector.id,
-        name: sector.name,
-        originalName: sector.name,
-        country: "EU",
-      }));
+      const sectors = response.data.map((sector) => {
+        const originalName = sector.name;
+        const cleanedName = cleanHtmlText(sector.name);
+        
+        // Log si se detectó HTML
+        if (originalName !== cleanedName) {
+          this.logger.log(`🧹 HTML limpiado en sector ${sector.id}: "${originalName}" -> "${cleanedName}"`);
+        }
+        
+        return {
+          id: sector.id,
+          name: cleanedName,
+          originalName: cleanedName,
+          country: "EU",
+        };
+      });
 
       await this.sectorRepository.save(sectors);
 
@@ -155,20 +193,22 @@ export class TaxonomyLoaderService {
             naceCodes = item.naceCodes;
           }
 
-          let description = item.description || "";
-          if (description) {
-            description = description
-              .replace(/\\n/g, " ")
-              .replace(/\\\(/g, "(")
-              .replace(/\\\)/g, ")")
-              .replace(/\\'/g, "'")
-              .replace(/\s+/g, " ")
-              .trim();
+          const originalDescription = item.description || "";
+          const originalName = item.name || "";
+          let description = cleanHtmlText(originalDescription);
+          let name = cleanHtmlText(originalName);
+
+          // Log si se detectó HTML
+          if (originalDescription !== description) {
+            this.logger.log(`🧹 HTML limpiado en actividad ${item.id} description: "${originalDescription}" -> "${description}"`);
+          }
+          if (originalName !== name) {
+            this.logger.log(`🧹 HTML limpiado en actividad ${item.id} name: "${originalName}" -> "${name}"`);
           }
 
           return {
             id: item.id,
-            name: item.name || "",
+            name: name,
             description: description,
             sectorId: sectorId,
             country: "EU",

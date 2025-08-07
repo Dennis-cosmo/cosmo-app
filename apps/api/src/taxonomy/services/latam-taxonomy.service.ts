@@ -9,6 +9,7 @@ import {
 import taxonomyCO from "@cosmo/shared/src/data/taxonomy-co.json";
 import taxonomyCR from "@cosmo/shared/src/data/taxonomy-cr.json";
 import taxonomyPA from "@cosmo/shared/src/data/taxonomy-pa.json";
+// import taxonomyEU from "@cosmo/shared/src/data/taxonomy-eu.json"; // Comentado hasta que se genere
 
 interface TaxonomyData {
   country: string;

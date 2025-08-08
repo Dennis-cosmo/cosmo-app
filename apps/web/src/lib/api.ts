@@ -1,4 +1,4 @@
-import { getSession, useSession } from "next-auth/react";
+import { getSession } from "next-auth/react";
 
 // Configurar URLs de API correctamente para ambos entornos
 const getApiUrl = () => {
@@ -57,11 +57,13 @@ function isNextAuthUrl(url: string): boolean {
  * Utilidad para hacer peticiones autenticadas a la API
  * @param endpoint - La URL del endpoint a la que hacer la petición (sin la base URL)
  * @param options - Opciones de fetch adicionales
+ * @param accessToken - Token de acceso opcional (si no se proporciona, se intenta obtener de la sesión)
  * @returns - La respuesta de la petición
  */
 export async function fetchApi(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  accessToken?: string
 ): Promise<Response> {
   // Si es una ruta de NextAuth, usamos la URL relativa directamente
   if (isNextAuthUrl(endpoint)) {
@@ -74,17 +76,22 @@ export async function fetchApi(
 
   console.log(`Realizando petición a API: ${url}`);
 
-  // Obtener la sesión del usuario para extraer el token
-  const session = await getSession();
+  // Usar el token proporcionado o intentar obtenerlo de la sesión
+  let token = accessToken;
+  if (!token) {
+    try {
+      const session = await getSession();
+      token = session?.accessToken;
+    } catch (error) {
+      console.warn("No se pudo obtener la sesión:", error);
+    }
+  }
 
   // Log para debugging
-  if (session?.accessToken) {
-    console.log("Token de acceso encontrado en la sesión");
+  if (token) {
+    console.log("Token de acceso encontrado");
   } else {
-    console.warn(
-      "No se encontró token de acceso en la sesión para la petición a:",
-      url
-    );
+    console.warn("No se encontró token de acceso para la petición a:", url);
   }
 
   // Configurar las opciones de la petición
@@ -92,9 +99,7 @@ export async function fetchApi(
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(session?.accessToken
-        ? { Authorization: `Bearer ${session.accessToken}` }
-        : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   };
@@ -105,7 +110,7 @@ export async function fetchApi(
     JSON.stringify(
       {
         ...fetchOptions.headers,
-        Authorization: session?.accessToken ? "Bearer [TOKEN]" : undefined,
+        Authorization: token ? "Bearer [TOKEN]" : undefined,
       },
       null,
       2
@@ -204,39 +209,101 @@ export async function fetchApi(
 /**
  * Wrapper de fetchApi para peticiones GET
  */
-export async function get<T>(endpoint: string): Promise<T> {
-  const response = await fetchApi(endpoint);
+export async function get<T>(
+  endpoint: string,
+  accessToken?: string
+): Promise<T> {
+  const response = await fetchApi(endpoint, {}, accessToken);
   return response.json();
 }
 
 /**
  * Wrapper de fetchApi para peticiones POST
  */
-export async function post<T>(endpoint: string, data: any): Promise<T> {
-  const response = await fetchApi(endpoint, {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
+export async function post<T>(
+  endpoint: string,
+  data: any,
+  accessToken?: string
+): Promise<T> {
+  const response = await fetchApi(
+    endpoint,
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    },
+    accessToken
+  );
   return response.json();
 }
 
 /**
  * Wrapper de fetchApi para peticiones PUT
  */
-export async function put<T>(endpoint: string, data: any): Promise<T> {
-  const response = await fetchApi(endpoint, {
-    method: "PUT",
-    body: JSON.stringify(data),
-  });
+export async function put<T>(
+  endpoint: string,
+  data: any,
+  accessToken?: string
+): Promise<T> {
+  const response = await fetchApi(
+    endpoint,
+    {
+      method: "PUT",
+      body: JSON.stringify(data),
+    },
+    accessToken
+  );
   return response.json();
 }
 
 /**
  * Wrapper de fetchApi para peticiones DELETE
  */
-export async function del<T>(endpoint: string): Promise<T> {
-  const response = await fetchApi(endpoint, {
-    method: "DELETE",
-  });
+export async function del<T>(
+  endpoint: string,
+  accessToken?: string
+): Promise<T> {
+  const response = await fetchApi(
+    endpoint,
+    {
+      method: "DELETE",
+    },
+    accessToken
+  );
   return response.json();
 }
+
+/**
+ * Cliente API con métodos similares a axios para compatibilidad
+ */
+const apiClient = {
+  get: async <T>(endpoint: string, accessToken?: string) => {
+    const data = await get<T>(endpoint, accessToken);
+    return { data };
+  },
+  post: async <T>(endpoint: string, body: any, accessToken?: string) => {
+    const data = await post<T>(endpoint, body, accessToken);
+    return { data };
+  },
+  put: async <T>(endpoint: string, body: any, accessToken?: string) => {
+    const data = await put<T>(endpoint, body, accessToken);
+    return { data };
+  },
+  delete: async <T>(endpoint: string, accessToken?: string) => {
+    const data = await del<T>(endpoint, accessToken);
+    return { data };
+  },
+  patch: async <T>(endpoint: string, body: any, accessToken?: string) => {
+    const response = await fetchApi(
+      endpoint,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+      accessToken
+    );
+    const data = await response.json();
+    return { data };
+  },
+};
+
+export default apiClient;

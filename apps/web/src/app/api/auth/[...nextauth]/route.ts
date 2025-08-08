@@ -101,59 +101,41 @@ const authOptions: AuthOptions = {
       if (token) {
         // Solo loggear una vez para evitar spam
         if (process.env.NODE_ENV === "development") {
-          console.log("session callback - token presente");
+          console.log("session callback - token presente", {
+            hasTokenId: !!token.id,
+            hasTokenEmail: !!token.email,
+          });
         }
 
-        // Asegurarnos de que el objeto session.user existe y tiene las propiedades necesarias
-        if (!session.user) {
-          session.user = {
-            id: "",
-            email: "",
-            name: "",
-            firstName: "",
-            lastName: "",
-            isAdmin: false,
-            organizationName: "",
-            onboardingCompleted: false,
-            registrationType: "company" as "company" | "bank" | "investment",
-          };
-        }
-
-        // Solo actualizar si los valores son diferentes para evitar loops
-        if (session.user.id !== token.id) session.user.id = token.id as string;
-        if (session.user.email !== token.email)
-          session.user.email = token.email as string;
-        if (session.user.name !== token.name)
-          session.user.name = token.name as string;
-        if (session.user.firstName !== token.firstName)
-          session.user.firstName = token.firstName as string;
-        if (session.user.lastName !== token.lastName)
-          session.user.lastName = token.lastName as string;
-        if (session.user.isAdmin !== token.isAdmin)
-          session.user.isAdmin = token.isAdmin as boolean;
-        if (session.user.organizationName !== token.organizationName)
-          session.user.organizationName = token.organizationName as string;
-        if (session.user.onboardingCompleted !== token.onboardingCompleted)
-          session.user.onboardingCompleted =
-            token.onboardingCompleted as boolean;
-        if (session.user.registrationType !== token.registrationType)
-          session.user.registrationType = token.registrationType as
+        // Asegurar que session.user existe y asignar valores directamente
+        session.user = {
+          id: token.id as string,
+          email: token.email as string,
+          name: token.name as string,
+          firstName: token.firstName as string,
+          lastName: token.lastName as string,
+          isAdmin: token.isAdmin as boolean,
+          organizationName: token.organizationName as string,
+          onboardingCompleted: token.onboardingCompleted as boolean,
+          registrationType: token.registrationType as
             | "company"
             | "bank"
-            | "investment";
-        if (session.accessToken !== token.accessToken)
-          session.accessToken = token.accessToken as string;
+            | "investment",
+        };
+
+        // Asignar accessToken
+        session.accessToken = token.accessToken as string;
       }
       return session;
     },
     async redirect({ url, baseUrl }) {
       // Para rutas API, no redirigir automáticamente
-      if (url.startsWith('/api/')) {
+      if (url.startsWith("/api/")) {
         return url;
       }
       // Para otras rutas, usar la lógica normal
       if (url.startsWith(baseUrl)) return url;
-      else if (url.startsWith('/')) return `${baseUrl}${url}`;
+      else if (url.startsWith("/")) return `${baseUrl}${url}`;
       else return baseUrl;
     },
   },

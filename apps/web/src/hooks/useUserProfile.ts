@@ -86,7 +86,7 @@ export function useUserProfile() {
 
           console.log("📡 Realizando llamada a users/dashboard-profile...");
 
-          // Intentar obtener el perfil
+          // Intentar obtener el perfil de usuario
           const userData = await get<UserProfile>("users/dashboard-profile");
 
           console.log(

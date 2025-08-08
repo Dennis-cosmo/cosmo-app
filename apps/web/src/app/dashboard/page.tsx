@@ -36,7 +36,6 @@ import { GhgDashboardCharts } from "../../components/ghg/GhgDashboardCharts";
 import { GhgEmptyState } from "../../components/ghg/GhgEmptyState";
 import { useGhgCalculations } from "../../hooks/useGhgCalculations";
 
-
 export default function DashboardUpdated() {
   const { profile } = useUserProfile();
   const { data: session } = useSession();
@@ -77,7 +76,8 @@ export default function DashboardUpdated() {
   useEffect(() => {
     if (profile) {
       setCompanyInfo({
-        organizationName: profile.organizationName || t("dashboard.company_info.your_company"),
+        organizationName:
+          profile.organizationName || t("dashboard.company_info.your_company"),
         period: t("dashboard.company_info.period"),
         sustainabilityScore: t("dashboard.company_info.sustainability_score"),
       });
@@ -195,7 +195,9 @@ export default function DashboardUpdated() {
             <div className="p-2 bg-blue-500/20 rounded-lg">
               <Euro className="w-5 h-5 text-blue-400" />
             </div>
-            <span className="text-xs text-gray-400">{t("dashboard.metrics.total")}</span>
+            <span className="text-xs text-gray-400">
+              {t("dashboard.metrics.total")}
+            </span>
           </div>
           <div className="text-2xl font-bold text-white mb-1">
             {hasRealData
@@ -204,7 +206,9 @@ export default function DashboardUpdated() {
                 )
               : "€0"}
           </div>
-          <div className="text-sm text-gray-400">{t("dashboard.metrics.analyzed_amount")}</div>
+          <div className="text-sm text-gray-400">
+            {t("dashboard.metrics.analyzed_amount")}
+          </div>
         </div>
 
         <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
@@ -212,7 +216,9 @@ export default function DashboardUpdated() {
             <div className="p-2 bg-primary-green/20 rounded-lg">
               <Leaf className="w-5 h-5 text-primary-green" />
             </div>
-            <span className="text-xs text-gray-400">{t("dashboard.metrics.sustainability")}</span>
+            <span className="text-xs text-gray-400">
+              {t("dashboard.metrics.sustainability")}
+            </span>
           </div>
           <div className="text-2xl font-bold text-primary-green mb-1">
             {analysisStats && analysisStats.totalAnalyses > 0
@@ -220,7 +226,9 @@ export default function DashboardUpdated() {
               : "0%"}
           </div>
           <div className="text-sm text-gray-400">
-            {t("dashboard.metrics.sustainability")} - {analysisStats?.totalAnalyses || 0} {t("dashboard.activities.analyses")}
+            {t("dashboard.metrics.sustainability")} -{" "}
+            {analysisStats?.totalAnalyses || 0}{" "}
+            {t("dashboard.activities.analyses")}
           </div>
         </div>
 
@@ -229,14 +237,18 @@ export default function DashboardUpdated() {
             <div className="p-2 bg-yellow-500/20 rounded-lg">
               <Target className="w-5 h-5 text-yellow-400" />
             </div>
-            <span className="text-xs text-gray-400">{t("dashboard.metrics.activities")}</span>
+            <span className="text-xs text-gray-400">
+              {t("dashboard.metrics.activities")}
+            </span>
           </div>
           <div className="text-2xl font-bold text-white mb-1">
             {hasRealData
               ? realSustainabilityData.summary?.totalActivities || 0
               : 0}
           </div>
-          <div className="text-sm text-gray-400">{t("dashboard.metrics.activities")}</div>
+          <div className="text-sm text-gray-400">
+            {t("dashboard.metrics.activities")}
+          </div>
         </div>
 
         <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-blue-500/30 transition-all duration-300">
@@ -259,12 +271,16 @@ export default function DashboardUpdated() {
             <div className="p-2 bg-purple-500/20 rounded-lg">
               <TrendingUp className="w-5 h-5 text-purple-400" />
             </div>
-            <span className="text-xs text-gray-400">{t("dashboard.activities.total_analyses")}</span>
+            <span className="text-xs text-gray-400">
+              {t("dashboard.activities.total_analyses")}
+            </span>
           </div>
           <div className="text-2xl font-bold text-white mb-1">
             {analysisStats?.totalAnalyses || 0}
           </div>
-          <div className="text-sm text-gray-400">{t("dashboard.activities.analyses")}</div>
+          <div className="text-sm text-gray-400">
+            {t("dashboard.activities.analyses")}
+          </div>
         </div>
       </div>
 
@@ -276,14 +292,14 @@ export default function DashboardUpdated() {
           <div className="text-center py-12">
             <div className="inline-flex items-center gap-2 text-gray-400">
               <div className="w-5 h-5 border-2 border-gray-400 border-t-primary-green rounded-full animate-spin"></div>
-{t("dashboard.ghg.loading")}
+              {t("dashboard.ghg.loading")}
             </div>
           </div>
         ) : ghgError ? (
           <div className="text-center py-12">
             <div className="inline-flex items-center gap-2 text-red-400">
               <AlertCircle className="w-5 h-5" />
-{t("dashboard.ghg.error_loading")}: {ghgError}
+              {t("dashboard.ghg.error_loading")}: {ghgError}
             </div>
           </div>
         ) : (
@@ -304,7 +320,9 @@ export default function DashboardUpdated() {
             <div className="flex justify-center mb-3 group-hover:scale-110 transition-transform">
               <Upload className="w-6 h-6 text-gray-400 group-hover:text-primary-green" />
             </div>
-            <div className="text-sm font-medium text-white">{t("dashboard.quick_actions.upload_expenses")}</div>
+            <div className="text-sm font-medium text-white">
+              {t("dashboard.quick_actions.upload_expenses")}
+            </div>
           </button>
           <button
             onClick={generateSustainabilityReport}
@@ -321,7 +339,9 @@ export default function DashboardUpdated() {
               />
             </div>
             <div className="text-sm font-medium text-white">
-              {isGeneratingReport ? t("dashboard.quick_actions.generating") : t("dashboard.quick_actions.generate_report")}
+              {isGeneratingReport
+                ? t("dashboard.quick_actions.generating")
+                : t("dashboard.quick_actions.generate_report")}
             </div>
           </button>
           <button
@@ -331,7 +351,9 @@ export default function DashboardUpdated() {
             <div className="flex justify-center mb-3 group-hover:scale-110 transition-transform">
               <Link className="w-6 h-6 text-gray-400 group-hover:text-primary-green" />
             </div>
-            <div className="text-sm font-medium text-white">{t("dashboard.quick_actions.integrations")}</div>
+            <div className="text-sm font-medium text-white">
+              {t("dashboard.quick_actions.integrations")}
+            </div>
           </button>
           <button
             onClick={() => router.push("/company-profile")}
@@ -340,7 +362,9 @@ export default function DashboardUpdated() {
             <div className="flex justify-center mb-3 group-hover:scale-110 transition-transform">
               <Building className="w-6 h-6 text-gray-400 group-hover:text-primary-green" />
             </div>
-            <div className="text-sm font-medium text-white">{t("dashboard.quick_actions.company_profile")}</div>
+            <div className="text-sm font-medium text-white">
+              {t("dashboard.quick_actions.company_profile")}
+            </div>
           </button>
         </div>
       </div>
@@ -359,7 +383,8 @@ export default function DashboardUpdated() {
                   <Target className="w-5 h-5 text-primary-green" />
                   {t("dashboard.activities.economic_activities")}
                   <span className="text-sm text-gray-400 ml-auto">
-                    ({(realSustainabilityData.activitiesResults || []).length} {t("dashboard.activities.activities_count")})
+                    ({(realSustainabilityData.activitiesResults || []).length}{" "}
+                    {t("dashboard.activities.activities_count")})
                   </span>
                 </h3>
               </div>
@@ -377,7 +402,8 @@ export default function DashboardUpdated() {
                     >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-medium text-white text-sm truncate">
-                          {activity.activityName || t("dashboard.activities.activity_without_name")}
+                          {activity.activityName ||
+                            t("dashboard.activities.activity_without_name")}
                         </h4>
                         <span
                           className={`text-sm font-bold ${
@@ -410,11 +436,13 @@ export default function DashboardUpdated() {
                 <div className="flex items-start justify-between mb-6">
                   <div>
                     <h3 className="text-xl font-semibold text-white mb-2">
-                      {selectedActivity.activityName || t("dashboard.activities.activity_without_name")}
+                      {selectedActivity.activityName ||
+                        t("dashboard.activities.activity_without_name")}
                     </h3>
                     {selectedActivity.activityCode && (
                       <p className="text-sm text-gray-400">
-                        {t("dashboard.activities.code")}: {selectedActivity.activityCode}
+                        {t("dashboard.activities.code")}:{" "}
+                        {selectedActivity.activityCode}
                       </p>
                     )}
                   </div>
@@ -434,19 +462,25 @@ export default function DashboardUpdated() {
                 {/* Métricas de la actividad */}
                 <div className="grid grid-cols-3 gap-4 mb-6">
                   <div className="bg-gray-800/50 rounded-lg p-4">
-                    <div className="text-sm text-gray-400 mb-1">{t("sustainability.activities.opex")}</div>
+                    <div className="text-sm text-gray-400 mb-1">
+                      {t("sustainability.activities.opex")}
+                    </div>
                     <div className="text-lg font-bold text-blue-400">
                       {formatCurrency(selectedActivity.opex || 0)}
                     </div>
                   </div>
                   <div className="bg-gray-800/50 rounded-lg p-4">
-                    <div className="text-sm text-gray-400 mb-1">{t("sustainability.activities.capex")}</div>
+                    <div className="text-sm text-gray-400 mb-1">
+                      {t("sustainability.activities.capex")}
+                    </div>
                     <div className="text-lg font-bold text-primary-green">
                       {formatCurrency(selectedActivity.capex || 0)}
                     </div>
                   </div>
                   <div className="bg-gray-800/50 rounded-lg p-4">
-                    <div className="text-sm text-gray-400 mb-1">{t("sustainability.activities.turnover")}</div>
+                    <div className="text-sm text-gray-400 mb-1">
+                      {t("sustainability.activities.turnover")}
+                    </div>
                     <div className="text-lg font-bold text-purple-400">
                       {formatCurrency(selectedActivity.turnover || 0)}
                     </div>
@@ -463,39 +497,54 @@ export default function DashboardUpdated() {
                       {[
                         {
                           key: "climateChangeMitigation",
-                          label: t("sustainability.dnsh_indicators.climate_mitigation"),
+                          label: t(
+                            "sustainability.dnsh_indicators.climate_mitigation"
+                          ),
                           icon: "🌡️",
                         },
                         {
                           key: "climateChangeAdaptation",
-                          label: t("sustainability.dnsh_indicators.climate_adaptation"),
+                          label: t(
+                            "sustainability.dnsh_indicators.climate_adaptation"
+                          ),
                           icon: "🌪️",
                         },
                         {
                           key: "water",
-                          label: t("sustainability.dnsh_indicators.water_resources"),
+                          label: t(
+                            "sustainability.dnsh_indicators.water_resources"
+                          ),
                           icon: "💧",
                         },
                         {
                           key: "circularEconomy",
-                          label: t("sustainability.dnsh_indicators.circular_economy"),
+                          label: t(
+                            "sustainability.dnsh_indicators.circular_economy"
+                          ),
                           icon: "♻️",
                         },
                         {
                           key: "pollution",
-                          label: t("sustainability.dnsh_indicators.pollution_control"),
+                          label: t(
+                            "sustainability.dnsh_indicators.pollution_control"
+                          ),
                           icon: "🏭",
                         },
                         {
                           key: "biodiversity",
-                          label: t("sustainability.dnsh_indicators.biodiversity"),
+                          label: t(
+                            "sustainability.dnsh_indicators.biodiversity"
+                          ),
                           icon: "🌿",
                         },
                       ].map(({ key, label, icon }) => {
                         // Ensure dnshIndicators exists and has the key, with fallback to 0
-                        const dnshIndicators = selectedActivity.dnshIndicators || {};
-                        const value = dnshIndicators[key as keyof typeof dnshIndicators] || 0;
-                        
+                        const dnshIndicators =
+                          selectedActivity.dnshIndicators || {};
+                        const value =
+                          dnshIndicators[key as keyof typeof dnshIndicators] ||
+                          0;
+
                         return (
                           <div key={key} className="space-y-2">
                             <div className="flex justify-between items-center">
@@ -584,7 +633,9 @@ export default function DashboardUpdated() {
               {t("dashboard.sustainability_tab.investor_visibility.title")}
             </h3>
             <p className="text-gray-400 text-sm mb-4">
-              {t("dashboard.sustainability_tab.investor_visibility.description")}
+              {t(
+                "dashboard.sustainability_tab.investor_visibility.description"
+              )}
             </p>
             <CompanyProfileVisibilityButton
               hasAnalysisData={hasData}
@@ -650,9 +701,7 @@ export default function DashboardUpdated() {
             <h2 className="text-xl font-bold text-white">
               {t("dashboard.ghg.title")}
             </h2>
-            <p className="text-gray-400">
-              {t("dashboard.ghg.description")}
-            </p>
+            <p className="text-gray-400">{t("dashboard.ghg.description")}</p>
           </div>
         </div>
         <GhgCalculator />
@@ -672,13 +721,25 @@ export default function DashboardUpdated() {
           <div className="space-y-4">
             <div>
               <h4 className="font-medium text-white mb-2">
-                {t("dashboard.analytics_tab.social_data.diversity_equity_inclusion")}
+                {t(
+                  "dashboard.analytics_tab.social_data.diversity_equity_inclusion"
+                )}
               </h4>
               <ul className="list-disc list-inside text-gray-400 text-sm space-y-1">
-                <li>{t("dashboard.analytics_tab.social_data.diversity_metrics")}</li>
-                <li>{t("dashboard.analytics_tab.social_data.equity_inclusion_programs")}</li>
-                <li>{t("dashboard.analytics_tab.social_data.employee_turnover")}</li>
-                <li>{t("dashboard.analytics_tab.social_data.health_safety")}</li>
+                <li>
+                  {t("dashboard.analytics_tab.social_data.diversity_metrics")}
+                </li>
+                <li>
+                  {t(
+                    "dashboard.analytics_tab.social_data.equity_inclusion_programs"
+                  )}
+                </li>
+                <li>
+                  {t("dashboard.analytics_tab.social_data.employee_turnover")}
+                </li>
+                <li>
+                  {t("dashboard.analytics_tab.social_data.health_safety")}
+                </li>
               </ul>
             </div>
           </div>
@@ -695,10 +756,26 @@ export default function DashboardUpdated() {
                 {t("dashboard.analytics_tab.governance_data.board_executives")}
               </h4>
               <ul className="list-disc list-inside text-gray-400 text-sm space-y-1">
-                <li>{t("dashboard.analytics_tab.governance_data.board_composition")}</li>
-                <li>{t("dashboard.analytics_tab.governance_data.executive_compensation")}</li>
-                <li>{t("dashboard.analytics_tab.governance_data.ethical_practices")}</li>
-                <li>{t("dashboard.analytics_tab.governance_data.shareholder_rights")}</li>
+                <li>
+                  {t(
+                    "dashboard.analytics_tab.governance_data.board_composition"
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "dashboard.analytics_tab.governance_data.executive_compensation"
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "dashboard.analytics_tab.governance_data.ethical_practices"
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "dashboard.analytics_tab.governance_data.shareholder_rights"
+                  )}
+                </li>
               </ul>
             </div>
           </div>
@@ -711,10 +788,10 @@ export default function DashboardUpdated() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-4">{t("errors.access_restricted")}</h2>
-          <p className="text-gray-400">
-            {t("errors.login_required")}
-          </p>
+          <h2 className="text-2xl font-bold mb-4">
+            {t("errors.access_restricted")}
+          </h2>
+          <p className="text-gray-400">{t("errors.login_required")}</p>
         </div>
       </div>
     );
@@ -799,9 +876,9 @@ export default function DashboardUpdated() {
         <header className="bg-gray-900/50 border-b border-gray-700/50 p-6">
           <div className="flex items-center justify-between">
             <div>
-                          <h1 className="text-2xl font-bold text-white mb-1">
-              {t("dashboard.title")}
-            </h1>
+              <h1 className="text-2xl font-bold text-white mb-1">
+                {t("dashboard.title")}
+              </h1>
               <p className="text-gray-400">
                 {sidebarItems.find((item) => item.id === activeTab)?.label}
               </p>
@@ -817,7 +894,9 @@ export default function DashboardUpdated() {
                 }`}
               >
                 <FileBarChart className="w-4 h-4" />
-                {isGeneratingReport ? t("dashboard.quick_actions.generating") : t("dashboard.quick_actions.generate_report")}
+                {isGeneratingReport
+                  ? t("dashboard.quick_actions.generating")
+                  : t("dashboard.quick_actions.generate_report")}
               </button>
             </div>
           </div>

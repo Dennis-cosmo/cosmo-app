@@ -20,6 +20,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
+import { useUserProfile } from "../../hooks/useUserProfile";
 
 // Modal de confirmación para eliminar cuenta
 const DeleteAccountModal = ({
@@ -45,7 +46,9 @@ const DeleteAccountModal = ({
       <div className="bg-gray-900 p-6 rounded-lg border border-red-500/30 max-w-md w-full mx-4">
         <div className="flex items-center gap-3 mb-4">
           <AlertTriangle className="w-6 h-6 text-red-500" />
-          <h3 className="text-xl font-semibold text-white">{t("profile.danger_zone.delete_account.confirm_title")}</h3>
+          <h3 className="text-xl font-semibold text-white">
+            {t("profile.danger_zone.delete_account.confirm_title")}
+          </h3>
         </div>
 
         <div className="mb-6">
@@ -63,7 +66,9 @@ const DeleteAccountModal = ({
             type="text"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            placeholder={t("profile.danger_zone.delete_account.confirm_placeholder")}
+            placeholder={t(
+              "profile.danger_zone.delete_account.confirm_placeholder"
+            )}
             className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:border-red-500 focus:outline-none"
           />
         </div>
@@ -81,7 +86,9 @@ const DeleteAccountModal = ({
             disabled={!isConfirmValid || loading}
             className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? t("profile.danger_zone.delete_account.deleting") : t("profile.danger_zone.delete_account.delete_button")}
+            {loading
+              ? t("profile.danger_zone.delete_account.deleting")
+              : t("profile.danger_zone.delete_account.delete_button")}
           </button>
         </div>
       </div>
@@ -91,6 +98,11 @@ const DeleteAccountModal = ({
 
 export default function ProfilePage() {
   const { data: session, status } = useSession();
+  const {
+    profile,
+    loading: profileLoading,
+    error: profileError,
+  } = useUserProfile();
   const router = useRouter();
   const { t } = useTranslation();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -143,9 +155,7 @@ export default function ProfilePage() {
   }, [loadTwoFactorStatus]);
 
   const handleDisableTwoFactor = async () => {
-    const token = prompt(
-      t("profile.security.two_factor.disable_prompt")
-    );
+    const token = prompt(t("profile.security.two_factor.disable_prompt"));
 
     if (!token) return;
 
@@ -163,7 +173,9 @@ export default function ProfilePage() {
         alert("2FA desactivado exitosamente");
       } else {
         const errorData = await response.json();
-        alert(errorData.error || t("profile.security.two_factor.disable_error"));
+        alert(
+          errorData.error || t("profile.security.two_factor.disable_error")
+        );
       }
     } catch (error) {
       console.error("Error al desactivar 2FA:", error);
@@ -171,7 +183,9 @@ export default function ProfilePage() {
     }
   };
 
-  const handleRegenerateBackupCodes = useCallback(async (): Promise<string[]> => {
+  const handleRegenerateBackupCodes = useCallback(async (): Promise<
+    string[]
+  > => {
     try {
       const response = await fetch("/api/auth/2fa/backup-codes/regenerate", {
         method: "POST",
@@ -221,7 +235,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (status === "loading") {
+  if (status === "loading" || profileLoading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <div className="text-center">
@@ -236,7 +250,8 @@ export default function ProfilePage() {
     return null;
   }
 
-  const user = session?.user;
+  // Usar datos completos del perfil si están disponibles, sino usar session.user como fallback
+  const userData = profile || session?.user;
   const getRegistrationTypeLabel = (type: string) => {
     switch (type) {
       case "company":
@@ -296,7 +311,7 @@ export default function ProfilePage() {
                 </label>
                 <div className="flex items-center gap-2 text-white">
                   <User className="w-4 h-4 text-gray-400" />
-                  {user?.firstName} {user?.lastName}
+                  {userData?.firstName} {userData?.lastName}
                 </div>
               </div>
 
@@ -306,7 +321,7 @@ export default function ProfilePage() {
                 </label>
                 <div className="flex items-center gap-2 text-white">
                   <Mail className="w-4 h-4 text-gray-400" />
-                  {user?.email}
+                  {userData?.email}
                 </div>
               </div>
 
@@ -316,20 +331,20 @@ export default function ProfilePage() {
                 </label>
                 <div className="flex items-center gap-2 text-white">
                   <Building2 className="w-4 h-4 text-gray-400" />
-                  {getRegistrationTypeLabel(user?.registrationType || "")}
+                  {getRegistrationTypeLabel(userData?.registrationType || "")}
                 </div>
               </div>
             </div>
 
             <div className="space-y-4">
-              {user?.organizationName && (
+              {userData?.organizationName && (
                 <div>
                   <label className="block text-gray-400 text-sm mb-1">
                     {t("profile.personal_info.organization")}
                   </label>
                   <div className="flex items-center gap-2 text-white">
                     <Building2 className="w-4 h-4 text-gray-400" />
-                    {user.organizationName}
+                    {userData.organizationName}
                   </div>
                 </div>
               )}
@@ -340,7 +355,9 @@ export default function ProfilePage() {
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-green-400">{t("profile.personal_info.active")}</span>
+                  <span className="text-green-400">
+                    {t("profile.personal_info.active")}
+                  </span>
                 </div>
               </div>
             </div>
@@ -377,9 +394,13 @@ export default function ProfilePage() {
               >
                 <Globe className="w-5 h-5 text-primary-green" />
                 <div>
-                  <div className="font-medium text-white">{t("profile.account_settings.connected_services.title")}</div>
+                  <div className="font-medium text-white">
+                    {t("profile.account_settings.connected_services.title")}
+                  </div>
                   <div className="text-sm text-gray-400">
-                    {t("profile.account_settings.connected_services.description")}
+                    {t(
+                      "profile.account_settings.connected_services.description"
+                    )}
                   </div>
                 </div>
               </button>
@@ -414,7 +435,10 @@ export default function ProfilePage() {
                               </span>
                               {twoFactorStatus.hasBackupCodes && (
                                 <span className="text-gray-400 text-sm">
-                                  • {twoFactorStatus.backupCodesCount} {t("profile.security.two_factor.backup_codes")}
+                                  • {twoFactorStatus.backupCodesCount}{" "}
+                                  {t(
+                                    "profile.security.two_factor.backup_codes"
+                                  )}
                                 </span>
                               )}
                             </>

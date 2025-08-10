@@ -26,6 +26,22 @@ export default function Header() {
     session?.user?.registrationType === "bank" ||
     session?.user?.registrationType === "investment";
 
+  // Debug temporal - solo una vez
+  useEffect(() => {
+    if (session && mounted) {
+      console.log("🔍 DEBUG HEADER SESSION:", {
+        status,
+        isAuthenticated,
+        sessionUser: session.user,
+        registrationType: session?.user?.registrationType,
+        isCompany,
+        isBankOrInvestment,
+        firstName: session?.user?.firstName,
+        organizationName: session?.user?.organizationName
+      });
+    }
+  }, [session, mounted]); // Solo cuando cambie la sesión
+
   // Evitar hidratación mismatch
   useEffect(() => {
     setMounted(true);

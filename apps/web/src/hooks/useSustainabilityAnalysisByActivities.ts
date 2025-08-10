@@ -8,9 +8,40 @@ export interface ActivityAnalysisResult {
   activityName: string;
   activityCode?: string;
   sectorName?: string;
+  
+  // Métricas financieras básicas
   opex: number;
   capex: number;
   turnover: number;
+
+  // EU TAXONOMY: Taxonomy-aligned (cumple con technical screening criteria)
+  taxonomyAligned: {
+    opex: number;
+    capex: number;
+    turnover: number;
+    enablingActivities: number; // Suma de gastos en actividades enabling
+    transitionalActivities: number; // Suma de gastos en actividades transitional
+    substantialContribution: number; // Suma por substantial contribution
+  };
+
+  // EU TAXONOMY: Taxonomy-eligible (incluida en taxonomía pero no alineada)
+  taxonomyEligible: {
+    opex: number;
+    capex: number;
+    turnover: number;
+    substantialContribution: number;
+  };
+
+  // EU TAXONOMY: Non-eligible (no incluida en taxonomía)
+  nonEligible: {
+    opex: number;
+    capex: number;
+    turnover: number;
+  };
+
+  // Clasificación de tipo de actividad EU Taxonomy
+  activityType?: 'enabling' | 'transitional' | 'standard';
+
   dnshIndicators: {
     climateChangeMitigation: number;
     climateChangeAdaptation: number;
@@ -19,6 +50,17 @@ export interface ActivityAnalysisResult {
     pollution: number;
     biodiversity: number;
   };
+
+  // EU TAXONOMY: DNSH Compliance (% de gastos que cumplen cada criterio DNSH)
+  dnshCompliance: {
+    climateChangeMitigation: number;
+    climateChangeAdaptation: number;
+    circularEconomy: number;
+    water: number;
+    pollution: number;
+    biodiversity: number;
+  };
+
   sustainableExpenses: any[];
   nonSustainableExpenses: any[];
   sustainableTotal: number;
@@ -517,7 +559,7 @@ export const useSustainabilityAnalysisByActivities = () => {
     setJobInfo(null);
 
     const startTime = Date.now(); // Registrar tiempo de inicio
-    const FRONTEND_BATCH_THRESHOLD = 30; // Umbral para usar procesamiento por lotes desde frontend
+    const FRONTEND_BATCH_THRESHOLD = 15; // Umbral para usar procesamiento por lotes desde frontend (reducido para mejor rendimiento)
 
     // Obtener actividades de las taxonomías de organización
     const organizationActivities = getAllActivities();

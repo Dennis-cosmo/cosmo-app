@@ -6,6 +6,11 @@ export default withAuth(
     const token = req.nextauth.token;
     const { pathname } = req.nextUrl;
 
+    // Excluir completamente las rutas de autenticación del middleware
+    if (pathname.startsWith("/auth/") || pathname.startsWith("/api/auth/")) {
+      return NextResponse.next();
+    }
+
     // Logging para debugging (solo en desarrollo)
     if (process.env.NODE_ENV === "development") {
       console.log(
@@ -85,6 +90,7 @@ export default withAuth(
         if (
           pathname === "/" ||
           pathname.startsWith("/auth/") ||
+          pathname.startsWith("/api/auth/") || // ✅ CRÍTICO: NextAuth necesita esto
           pathname.startsWith("/_next/") ||
           pathname.startsWith("/static/") ||
           pathname.startsWith("/assets/") ||
@@ -107,16 +113,16 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api (API routes - handled by rewrites)
+     * - api (API routes - handled by rewrites, except /api/auth handled by NextAuth)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
      * - assets
      *
-     * NOTA: Excluimos las rutas API para que los rewrites funcionen correctamente
-     * y la API real maneje la autenticación
+     * NOTA: Incluimos /api/auth en el matcher para que NextAuth pueda manejar la autorización,
+     * pero excluimos el resto de /api para que los rewrites funcionen correctamente
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|assets|public).*)",
+    "/((?!_next/static|_next/image|favicon.ico|assets|public).*)",
   ],
 };

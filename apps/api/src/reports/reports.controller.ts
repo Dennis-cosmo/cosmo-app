@@ -127,6 +127,227 @@ export class ReportsController {
     }
   }
 
+  @Post("sustainability/generate-enhanced")
+  @ApiOperation({
+    summary: "Genera un reporte MEJORADO de sostenibilidad PDF para entidades financieras",
+    description:
+      "Genera un PDF profesional con KPIs detallados, tablas EU Taxonomy y recomendaciones organizadas",
+  })
+  @ApiResponse({
+    status: 201,
+    description: "Reporte mejorado generado exitosamente",
+    schema: {
+      type: "object",
+      properties: {
+        reportId: { type: "string" },
+        message: { type: "string" },
+        downloadUrl: { type: "string" },
+        reportVersion: { type: "string", example: "enhanced" },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description:
+      "No se encontró análisis de sostenibilidad para generar el reporte",
+  })
+  async generateEnhancedSustainabilityReport(@Request() req: any) {
+    try {
+      const userId = req.user.id;
+      const user = req.user;
+
+      this.logger.log(
+        `Generando reporte MEJORADO de sostenibilidad para usuario ${userId}`
+      );
+
+      const { report, pdfBuffer } =
+        await this.reportsService.generateEnhancedSustainabilityReport(userId, user);
+
+      return {
+        reportId: report.id,
+        message: "Reporte mejorado generado exitosamente",
+        reportVersion: "enhanced",
+        downloadUrl: `/reports/${report.id}/download`,
+        reportData: {
+          name: report.name,
+          sustainabilityScore: report.sustainabilityScore,
+          totalGreenExpenses: report.totalGreenExpenses,
+          totalNonGreenExpenses: report.totalNonGreenExpenses,
+          carbonFootprint: report.carbonFootprint,
+          createdAt: report.createdAt,
+          reportType: report.reportType,
+          euTaxonomyCompliant: report.metadata?.euTaxonomyCompliant,
+        },
+      };
+    } catch (error: any) {
+      this.logger.error(`Error generando reporte mejorado: ${error.message}`);
+      throw error;
+    }
+  }
+
+  @Post("sustainability/generate-enhanced-and-download")
+  @ApiOperation({
+    summary:
+      "Genera y descarga inmediatamente un reporte MEJORADO de sostenibilidad PDF",
+    description:
+      "Genera un PDF profesional para entidades financieras y lo devuelve como descarga directa",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "PDF del reporte mejorado de sostenibilidad",
+    headers: {
+      "Content-Type": {
+        description: "application/pdf",
+        schema: { type: "string" },
+      },
+      "Content-Disposition": {
+        description: 'attachment; filename="enhanced_sustainability_report.pdf"',
+        schema: { type: "string" },
+      },
+    },
+  })
+  async generateAndDownloadEnhancedSustainabilityReport(
+    @Request() req: any,
+    @Res() res: Response
+  ) {
+    try {
+      const userId = req.user.id;
+      const user = req.user;
+
+      this.logger.log(`Generando y descargando reporte MEJORADO para usuario ${userId}`);
+
+      const { report, pdfBuffer } =
+        await this.reportsService.generateEnhancedSustainabilityReport(userId, user);
+
+      // Configurar headers para descarga de PDF mejorado
+      res.set({
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="cosmo_enhanced_sustainability_report_${report.createdAt.toISOString().split("T")[0]}.pdf"`,
+        "Content-Length": pdfBuffer.length.toString(),
+      });
+
+      // Enviar PDF como respuesta
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      this.logger.error(
+        `Error generando y descargando reporte mejorado: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  @Post("sustainability/generate-professional")
+  @ApiOperation({
+    summary: "Genera un reporte PROFESIONAL de sostenibilidad con jsPDF y tablas elegantes",
+    description:
+      "Genera un PDF con tipografía profesional, tablas detalladas por actividad, análisis DNSH completo y formato para entidades financieras",
+  })
+  @ApiResponse({
+    status: 201,
+    description: "Reporte profesional generado exitosamente",
+    schema: {
+      type: "object",
+      properties: {
+        reportId: { type: "string" },
+        message: { type: "string" },
+        downloadUrl: { type: "string" },
+        reportVersion: { type: "string", example: "professional" },
+        generatedWith: { type: "string", example: "jsPDF-autoTable" },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description:
+      "No se encontró análisis de sostenibilidad para generar el reporte",
+  })
+  async generateProfessionalSustainabilityReport(@Request() req: any) {
+    try {
+      const userId = req.user.id;
+      const user = req.user;
+
+      this.logger.log(
+        `Generando reporte PROFESIONAL de sostenibilidad para usuario ${userId}`
+      );
+
+      const { report, pdfBuffer } =
+        await this.reportsService.generateProfessionalSustainabilityReport(userId, user);
+
+      return {
+        reportId: report.id,
+        message: "Reporte profesional generado exitosamente",
+        reportVersion: "professional",
+        generatedWith: "jsPDF-autoTable",
+        downloadUrl: `/reports/${report.id}/download`,
+        reportData: {
+          name: report.name,
+          sustainabilityScore: report.sustainabilityScore,
+          totalGreenExpenses: report.totalGreenExpenses,
+          totalNonGreenExpenses: report.totalNonGreenExpenses,
+          carbonFootprint: report.carbonFootprint,
+          createdAt: report.createdAt,
+          reportType: report.reportType,
+          detailedActivitiesIncluded: report.metadata?.detailedActivitiesIncluded,
+          professionalFormatting: report.metadata?.professionalFormatting,
+        },
+      };
+    } catch (error: any) {
+      this.logger.error(`Error generando reporte profesional: ${error.message}`);
+      throw error;
+    }
+  }
+
+  @Post("sustainability/generate-professional-and-download")
+  @ApiOperation({
+    summary:
+      "Genera y descarga inmediatamente un reporte PROFESIONAL de sostenibilidad",
+    description:
+      "Genera un PDF profesional con jsPDF, tablas elegantes y análisis detallado por actividad económica",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "PDF del reporte profesional de sostenibilidad",
+    headers: {
+      "Content-Type": {
+        description: "application/pdf",
+        schema: { type: "string" },
+      },
+      "Content-Disposition": {
+        description: 'attachment; filename="professional_sustainability_report.pdf"',
+        schema: { type: "string" },
+      },
+    },
+  })
+  async generateAndDownloadProfessionalSustainabilityReport(
+    @Request() req: any,
+    @Res() res: Response
+  ) {
+    try {
+      const userId = req.user.id;
+      const user = req.user;
+
+      this.logger.log(`Generando y descargando reporte PROFESIONAL para usuario ${userId}`);
+
+      const { report, pdfBuffer } =
+        await this.reportsService.generateProfessionalSustainabilityReport(userId, user);
+
+      // Configurar headers para descarga de PDF profesional
+      res.set({
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="cosmo_professional_sustainability_report_${report.createdAt.toISOString().split("T")[0]}.pdf"`,
+        "Content-Length": pdfBuffer.length.toString(),
+      });
+
+      // Enviar PDF como respuesta
+      res.send(pdfBuffer);
+    } catch (error: any) {
+      this.logger.error(
+        `Error generando y descargando reporte profesional: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
   @Get()
   @ApiOperation({
     summary: "Obtiene la lista de reportes del usuario",

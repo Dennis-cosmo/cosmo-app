@@ -51,21 +51,23 @@ const authOptions: AuthOptions = {
             return null;
           }
 
-          const user = await response.json();
+          const data = await response.json();
 
-          if (user) {
-            console.log("✅ Usuario autenticado:", user.email);
+          console.log("🔍 NextAuth - Raw response from backend:", data);
+
+          if (data && data.user && data.accessToken) {
+            console.log("✅ Usuario autenticado:", data.user.email);
             return {
-              id: user.id,
-              email: user.email,
-              name: user.name,
-              firstName: user.firstName,
-              lastName: user.lastName,
-              isAdmin: user.isAdmin,
-              organizationName: user.organizationName,
-              onboardingCompleted: user.onboardingCompleted,
-              accessToken: user.accessToken,
-              registrationType: user.registrationType,
+              id: data.user.id,
+              email: data.user.email,
+              name: `${data.user.firstName} ${data.user.lastName}`,
+              firstName: data.user.firstName,
+              lastName: data.user.lastName,
+              isAdmin: data.user.isAdmin,
+              organizationName: data.user.organizationName,
+              onboardingCompleted: data.user.onboardingCompleted,
+              accessToken: data.accessToken,
+              registrationType: data.user.registrationType,
             };
           }
 

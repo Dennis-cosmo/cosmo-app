@@ -73,12 +73,13 @@ export class AuthService {
 
       this.logger.debug(`Buscando usuario con email: ${normalizedEmail}`);
 
-      // Buscar usuario con condiciones más flexibles
+      // Buscar usuario con condiciones más flexibles y cargar relación con organización
       const user = await this.usersRepository.findOne({
         where: [
           { email: normalizedEmail },
           { email: email }, // También buscar sin normalizar por si hay diferencias
         ],
+        relations: ["organization"], // Cargar la relación con organización para obtener organizationName
       });
 
       this.logger.debug(
@@ -306,18 +307,33 @@ export class AuthService {
 
       // Devolver información mínima necesaria incluyendo registrationType
       const extendedUser = user as ExtendedUser;
-      return {
-        accessToken,
-        user: {
+      const userResponse = {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        isAdmin: user.isAdmin,
+        onboardingCompleted: extendedUser.onboardingCompleted || false,
+        organizationName: user.organization?.name || "",
+        registrationType: user.registrationType,
+      };
+
+      // Debug temporal - eliminar después
+      this.logger.log("🔍 DEBUG LOGIN RESPONSE:", JSON.stringify({
+        userResponse,
+        userObject: {
           id: user.id,
           email: user.email,
           firstName: user.firstName,
-          lastName: user.lastName,
-          isAdmin: user.isAdmin,
-          onboardingCompleted: extendedUser.onboardingCompleted || false,
-          organizationName: user.organizationName,
           registrationType: user.registrationType,
-        },
+          organizationName: user.organizationName,
+          organization: user.organization?.name
+        }
+      }, null, 2));
+
+      return {
+        accessToken,
+        user: userResponse,
       };
     } catch (error) {
       if (error instanceof UnauthorizedException) {

@@ -15,6 +15,43 @@ export interface SustainabilityAnalysisResult {
     completionTokens: number;
     totalTokens: number;
   };
+  
+  // NEW EU TAXONOMY FIELDS - added to support the enhanced AI analysis
+  taxonomyAligned?: {
+    opex: number;
+    capex: number;
+    turnover: number;
+    enablingActivities?: number;
+    transitionalActivities?: number;
+    substantialContribution?: number;
+  };
+  taxonomyEligible?: {
+    opex: number;
+    capex: number;
+    turnover: number;
+    substantialContribution?: number;
+  };
+  nonEligible?: {
+    opex: number;
+    capex: number;
+    turnover: number;
+  };
+  dnshCompliance?: {
+    climateChangeMitigation: number;
+    climateChangeAdaptation: number;
+    circularEconomy: number;
+    water: number;
+    pollution: number;
+    biodiversity: number;
+  };
+  dnshIndicators?: {
+    climateChangeMitigation: number;
+    climateChangeAdaptation: number;
+    circularEconomy: number;
+    water: number;
+    pollution: number;
+    biodiversity: number;
+  };
 }
 
 const POLLING_INTERVAL_MS = 3000; // 3 segundos

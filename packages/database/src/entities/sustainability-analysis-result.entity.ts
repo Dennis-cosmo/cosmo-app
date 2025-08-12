@@ -82,6 +82,7 @@ export class SustainabilityAnalysisResult {
 
 /**
  * Interfaz para los resultados de análisis por actividad económica
+ * Extendida para soportar EU Taxonomy completa
  */
 export interface ActivityAnalysisResult {
   activityId: string;
@@ -89,10 +90,38 @@ export interface ActivityAnalysisResult {
   activityCode?: string;
   sectorName?: string;
 
-  // Métricas financieras
+  // Métricas financieras básicas
   opex: number;
   capex: number;
   turnover: number;
+
+  // EU TAXONOMY: Taxonomy-aligned (cumple con technical screening criteria)
+  taxonomyAligned: {
+    opex: number;
+    capex: number;
+    turnover: number;
+    enablingActivities: number; // Suma de gastos en actividades enabling
+    transitionalActivities: number; // Suma de gastos en actividades transitional
+    substantialContribution: number; // Suma por substantial contribution
+  };
+
+  // EU TAXONOMY: Taxonomy-eligible (incluida en taxonomía pero no alineada)
+  taxonomyEligible: {
+    opex: number;
+    capex: number;
+    turnover: number;
+    substantialContribution: number;
+  };
+
+  // EU TAXONOMY: Non-eligible (no incluida en taxonomía)
+  nonEligible: {
+    opex: number;
+    capex: number;
+    turnover: number;
+  };
+
+  // Clasificación de tipo de actividad EU Taxonomy
+  activityType?: 'enabling' | 'transitional' | 'standard';
 
   // Indicadores DNSH (Do Not Significant Harm) como porcentajes 0-100
   dnshIndicators: {
@@ -104,7 +133,17 @@ export interface ActivityAnalysisResult {
     biodiversity: number;
   };
 
-  // Datos de soporte
+  // EU TAXONOMY: DNSH Compliance (% de gastos que cumplen cada criterio DNSH)
+  dnshCompliance: {
+    climateChangeMitigation: number; // % de gastos que cumplen DNSH para mitigación climática
+    climateChangeAdaptation: number; // % de gastos que cumplen DNSH para adaptación climática
+    circularEconomy: number; // % de gastos que cumplen DNSH para economía circular
+    water: number; // % de gastos que cumplen DNSH para recursos hídricos
+    pollution: number; // % de gastos que cumplen DNSH para control de contaminación
+    biodiversity: number; // % de gastos que cumplen DNSH para biodiversidad
+  };
+
+  // Datos de soporte (mantenemos compatibilidad hacia atrás)
   sustainableExpenses: any[];
   nonSustainableExpenses: any[];
   sustainableTotal: number;

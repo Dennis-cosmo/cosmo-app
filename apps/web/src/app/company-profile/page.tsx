@@ -218,6 +218,7 @@ export default function CompanyProfilePage() {
     fundingStage: "",
     investmentNeed: "",
   });
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -268,6 +269,23 @@ export default function CompanyProfilePage() {
         investmentNeed: profile.investmentNeed || "",
       });
       setSelectedInvestmentPurpose(profile.investmentPurpose || []);
+
+      // Manejar países múltiples
+      if (profile.country) {
+        // Si es un string, dividir por comas
+        const countries =
+          typeof profile.country === "string"
+            ? profile.country
+                .split(",")
+                .map((c) => c.trim())
+                .filter((c) => c)
+            : Array.isArray(profile.country)
+              ? profile.country
+              : [];
+        setSelectedCountries(countries);
+      } else {
+        setSelectedCountries([]);
+      }
     }
   }, [profile]);
 
@@ -293,6 +311,16 @@ export default function CompanyProfilePage() {
     });
   };
 
+  const handleCountryChange = (country: string) => {
+    setSelectedCountries((prev) => {
+      if (prev.includes(country)) {
+        return prev.filter((c) => c !== country);
+      } else {
+        return [...prev, country];
+      }
+    });
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -302,6 +330,7 @@ export default function CompanyProfilePage() {
     try {
       const dataToSave = {
         ...formData,
+        country: selectedCountries.join(", "), // Convertir array a string separado por comas
         investmentPurpose: selectedInvestmentPurpose,
       };
 
@@ -753,23 +782,53 @@ export default function CompanyProfilePage() {
                   <label className="block text-gray-300 text-sm font-medium mb-2">
                     {t("company_profile.form.contact.country")} *
                   </label>
-                  <select
-                    name="country"
-                    value={formData.country}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  >
-                    {countryOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.value === ""
-                          ? t("company_profile.options.select")
-                          : t(
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                      {selectedCountries.map((country) => (
+                        <span
+                          key={country}
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-primary-green/20 text-primary-green border border-primary-green/30 rounded-full text-sm"
+                        >
+                          {t(`company_profile.options.countries.${country}`)}
+                          <button
+                            type="button"
+                            onClick={() => handleCountryChange(country)}
+                            className="ml-1 text-primary-green hover:text-white"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <select
+                      name="country"
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          handleCountryChange(e.target.value);
+                          e.target.value = "";
+                        }
+                      }}
+                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    >
+                      <option value="">
+                        {t("company_profile.options.select_country")}
+                      </option>
+                      {countryOptions
+                        .filter(
+                          (option) =>
+                            option.value &&
+                            !selectedCountries.includes(option.value)
+                        )
+                        .map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {t(
                               `company_profile.options.countries.${option.label}`
                             )}
-                      </option>
-                    ))}
-                  </select>
+                          </option>
+                        ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>

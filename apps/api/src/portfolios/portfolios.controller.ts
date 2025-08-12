@@ -10,9 +10,13 @@ import {
   UseGuards,
   Request,
 } from "@nestjs/common";
-import { Request as ExpressRequest } from 'express';
+import { Request as ExpressRequest } from "express";
 import { PortfolioService } from "./portfolios.service";
-import { CreatePortfolioDto, UpdatePortfolioDto, PortfolioFilters } from "../../../../packages/shared/src/types/portfolio.types";
+import {
+  CreatePortfolioDto,
+  UpdatePortfolioDto,
+  PortfolioFilters,
+} from "../../../../packages/shared/src/types/portfolio.types";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { Public } from "../auth/decorators/public.decorator";
 
@@ -26,20 +30,58 @@ export class PortfolioController {
     @Request() req: ExpressRequest & { user: { id: string } },
     @Body() createPortfolioDto: CreatePortfolioDto
   ) {
-    return this.portfolioService.createPortfolio(req.user.id, createPortfolioDto);
+    return this.portfolioService.createPortfolio(
+      req.user.id,
+      createPortfolioDto
+    );
   }
 
   @Get()
-  async getPortfolios(@Request() req: ExpressRequest & { user: { id: string } }) {
+  async getPortfolios(
+    @Request() req: ExpressRequest & { user: { id: string } }
+  ) {
     return this.portfolioService.getPortfoliosByUserId(req.user.id);
   }
 
   @Get("available-companies")
   @Public()
-  async getAvailableCompanies(@Query() filters: PortfolioFilters) {
-    console.log('Available companies endpoint called with filters:', filters);
-    
-    // Usar el servicio que tiene las 15 empresas
+  async getAvailableCompanies(
+    @Query("searchTerm") searchTerm?: string,
+    @Query("countries") countries?: string,
+    @Query("minScore") minScore?: number,
+    @Query("maxScore") maxScore?: number,
+    @Query("minTaxonomyAlignment") minTaxonomyAlignment?: number,
+    @Query("sustainabilityLevel") sustainabilityLevel?: string,
+    @Query("minAnnualRevenue") minAnnualRevenue?: number,
+    @Query("maxAnnualRevenue") maxAnnualRevenue?: number,
+    @Query("minSustainableRevenueRatio") minSustainableRevenueRatio?: number,
+    @Query("maxSustainableRevenueRatio") maxSustainableRevenueRatio?: number,
+    @Query("hasGreenFinancing") hasGreenFinancing?: boolean,
+    @Query("minGreenFinancingRatio") minGreenFinancingRatio?: number,
+    @Query("maxEsgRiskScore") maxEsgRiskScore?: number,
+    @Query("hasEsgReport") hasEsgReport?: boolean,
+    @Query("minOverallESGScore") minOverallESGScore?: number
+  ) {
+    const filters: PortfolioFilters = {
+      searchTerm,
+      countries: countries ? countries.split(",") : undefined,
+      minScore,
+      maxScore,
+      minTaxonomyAlignment,
+      sustainabilityLevel: sustainabilityLevel
+        ? sustainabilityLevel.split(",")
+        : undefined,
+      minAnnualRevenue,
+      maxAnnualRevenue,
+      minSustainableRevenueRatio,
+      maxSustainableRevenueRatio,
+      hasGreenFinancing,
+      minGreenFinancingRatio,
+      maxEsgRiskScore,
+      hasEsgReport,
+      minOverallESGScore,
+    };
+
     return this.portfolioService.getAvailableCompanies(filters);
   }
 
@@ -71,5 +113,4 @@ export class PortfolioController {
   async calculatePortfolioKPIs(@Param("id") id: string) {
     return this.portfolioService.calculatePortfolioKPIs(id);
   }
-
-} 
+}

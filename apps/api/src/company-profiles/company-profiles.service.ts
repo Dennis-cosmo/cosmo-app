@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  Logger,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, SelectQueryBuilder } from "typeorm";
@@ -49,6 +50,8 @@ export interface CompanyProfileListResponse {
 
 @Injectable()
 export class CompanyProfilesService {
+  private readonly logger = new Logger(CompanyProfilesService.name);
+
   constructor(
     @InjectRepository(CompanyProfile)
     private companyProfileRepository: Repository<CompanyProfile>,
@@ -1205,6 +1208,171 @@ export class CompanyProfilesService {
         `⚠️ Usando URL de fallback para reporte ${report.id}: ${fallbackUrl}`
       );
       return fallbackUrl;
+    }
+  }
+
+  /**
+   * Actualiza automáticamente los campos financieros del CompanyProfile
+   * basado en los resultados del análisis de sostenibilidad
+   */
+  async updateFinancialFieldsFromAnalysis(
+    userId: string,
+    analysisResult: any
+  ): Promise<CompanyProfile> {
+    try {
+      const profile = await this.companyProfileRepository.findOne({
+        where: { userId },
+      });
+
+      if (!profile) {
+        throw new NotFoundException(
+          `Company profile not found for user ${userId}`
+        );
+      }
+
+      // Extraer métricas financieras del análisis
+      const financialMetrics =
+        this.extractFinancialMetricsFromAnalysis(analysisResult);
+
+      // Actualizar campos financieros
+      profile.sustainableTurnover = financialMetrics.sustainableTurnover;
+      profile.sustainableCapex = financialMetrics.sustainableCapex;
+      profile.sustainableOpex = financialMetrics.sustainableOpex;
+      profile.sustainableRevenueRatio =
+        financialMetrics.sustainableRevenueRatio;
+      profile.taxonomyAlignmentPercentage =
+        financialMetrics.taxonomyAlignmentPercentage;
+      profile.overallESGScore = financialMetrics.overallESGScore;
+
+      // Actualizar fecha del último análisis
+      profile.latestAnalysisDate = new Date();
+      profile.totalAnalysesCompleted =
+        (profile.totalAnalysesCompleted || 0) + 1;
+
+      // Recalcular completitud del perfil usando el servicio de validación
+      const validationResult =
+        await this.validationService.validateAndSyncProfile(userId, profile);
+      profile.profileCompletionPercentage =
+        validationResult.profileCompleteness;
+
+      // Guardar cambios
+      const updatedProfile = await this.companyProfileRepository.save(profile);
+
+      this.logger.log(`✅ Updated financial fields for user ${userId}:`, {
+        sustainableTurnover: financialMetrics.sustainableTurnover,
+        sustainableCapex: financialMetrics.sustainableCapex,
+        sustainableOpex: financialMetrics.sustainableOpex,
+        profileCompleteness: profile.profileCompletionPercentage,
+      });
+
+      return updatedProfile;
+    } catch (error) {
+      this.logger.error(
+        `Error updating financial fields for user ${userId}:`,
+        error
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Extrae métricas financieras del resultado del análisis de sostenibilidad
+   */
+  private extractFinancialMetricsFromAnalysis(analysisResult: any): {
+    sustainableTurnover: number;
+    sustainableCapex: number;
+    sustainableOpex: number;
+    sustainableRevenueRatio: number;
+    taxonomyAlignmentPercentage: number;
+    overallESGScore: number;
+  } {
+    let totalSustainableTurnover = 0;
+    let totalSustainableCapex = 0;
+    let totalSustainableOpex = 0;
+    let totalAmount = 0;
+    let totalSustainableAmount = 0;
+
+    // Procesar resultados por actividades
+    if (
+      analysisResult.activitiesResults &&
+      Array.isArray(analysisResult.activitiesResults)
+    ) {
+      analysisResult.activitiesResults.forEach((activity: any) => {
+        // Sumar métricas de taxonomía alineada
+        if (activity.taxonomyAligned) {
+          totalSustainableTurnover += activity.taxonomyAligned.turnover || 0;
+          totalSustainableCapex += activity.taxonomyAligned.capex || 0;
+          totalSustainableOpex += activity.taxonomyAligned.opex || 0;
+        }
+
+        // Calcular totales para ratios
+        totalAmount += activity.turnover || 0;
+        totalSustainableAmount += activity.sustainableTotal || 0;
+      });
+    }
+
+    // Calcular ratios
+    const sustainableRevenueRatio =
+      totalAmount > 0 ? (totalSustainableAmount / totalAmount) * 100 : 0;
+
+    // Calcular alineación con taxonomía basada en gastos alineados vs totales
+    const taxonomyAlignmentPercentage =
+      totalAmount > 0 ? (totalSustainableAmount / totalAmount) * 100 : 0;
+
+    // Calcular score ESG basado en porcentaje de sostenibilidad
+    const overallESGScore =
+      totalAmount > 0 ? (totalSustainableAmount / totalAmount) * 100 : 0;
+
+    return {
+      sustainableTurnover: Math.round(totalSustainableTurnover * 100) / 100,
+      sustainableCapex: Math.round(totalSustainableCapex * 100) / 100,
+      sustainableOpex: Math.round(totalSustainableOpex * 100) / 100,
+      sustainableRevenueRatio: Math.round(sustainableRevenueRatio * 100) / 100,
+      taxonomyAlignmentPercentage:
+        Math.round(taxonomyAlignmentPercentage * 100) / 100,
+      overallESGScore: Math.round(overallESGScore * 100) / 100,
+    };
+  }
+
+  /**
+   * Obtiene empresas con datos suficientes para el Portfolio Builder
+   */
+  async getPortfolioBuilderReadyCompanies(): Promise<CompanyProfile[]> {
+    try {
+      const companies = await this.companyProfileRepository
+        .createQueryBuilder("profile")
+        .where("profile.visibilityStatus = :status", {
+          status: ProfileVisibilityStatus.VISIBLE,
+        })
+        .andWhere(
+          `
+            (profile.sustainableTurnover IS NOT NULL AND profile.sustainableTurnover > 0) AND
+            (profile.sustainableCapex IS NOT NULL AND profile.sustainableCapex > 0) AND
+            (profile.sustainableOpex IS NOT NULL AND profile.sustainableOpex > 0) AND
+            (profile.overallESGScore IS NOT NULL AND profile.overallESGScore > 0) AND
+            (profile.taxonomyAlignmentPercentage IS NOT NULL AND profile.taxonomyAlignmentPercentage > 0)
+          `
+        )
+        .orderBy("profile.overallESGScore", "DESC")
+        .getMany();
+
+      // Filtrar usando el servicio de validación para mayor precisión
+      const readyCompanies = companies.filter((company) => {
+        const validationResult =
+          this.validationService.hasPortfolioBuilderData(company);
+        return validationResult;
+      });
+
+      this.logger.log(
+        `Found ${readyCompanies.length} companies with Portfolio Builder data`
+      );
+      return readyCompanies;
+    } catch (error) {
+      this.logger.error(
+        "Error getting Portfolio Builder ready companies:",
+        error
+      );
+      return [];
     }
   }
 }

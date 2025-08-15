@@ -8,6 +8,7 @@ import {
   Query,
   Request,
 } from "@nestjs/common";
+import { ModuleRef } from "@nestjs/core";
 import { ApiOperation, ApiResponse, ApiTags, ApiQuery } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { ExpenseClassifierService } from "./services/expense-classifier.service";
@@ -43,7 +44,8 @@ export class AiController {
     private readonly batchAnalyzer: BatchAnalyzerService,
     private readonly companyProfilesService: CompanyProfilesService,
     private readonly profileSyncService: ProfileSyncService,
-    private readonly profileSyncValidator: ProfileSyncValidatorService // Nueva dependencia
+    private readonly profileSyncValidator: ProfileSyncValidatorService, // Nueva dependencia
+    private readonly moduleRef: ModuleRef
   ) {}
 
   @Post("classify-expense")
@@ -441,11 +443,19 @@ export class AiController {
       // 2. Sincronizar automáticamente el perfil de empresa usando el nuevo servicio
       let syncResult;
       try {
+        // Actualizar campos financieros del CompanyProfile basado en el análisis
+        const companyProfilesService = this.moduleRef.get(
+          "CompanyProfilesService"
+        );
         syncResult =
-          await this.profileSyncService.syncProfileWithLatestAnalysis(
+          await companyProfilesService.updateFinancialFieldsFromAnalysis(
             userId,
-            saved.id
+            data.analysisResult
           );
+        await this.profileSyncService.syncProfileWithLatestAnalysis(
+          userId,
+          saved.id
+        );
 
         if (syncResult.success) {
           this.logger.log(

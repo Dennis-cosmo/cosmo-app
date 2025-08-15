@@ -60,7 +60,16 @@ export class PortfolioController {
     @Query("minGreenFinancingRatio") minGreenFinancingRatio?: number,
     @Query("maxEsgRiskScore") maxEsgRiskScore?: number,
     @Query("hasEsgReport") hasEsgReport?: boolean,
-    @Query("minOverallESGScore") minOverallESGScore?: number
+    @Query("minOverallESGScore") minOverallESGScore?: number,
+    // === NUEVOS FILTROS FINANCIEROS ===
+    @Query("minSustainableTurnover") minSustainableTurnover?: number,
+    @Query("maxSustainableTurnover") maxSustainableTurnover?: number,
+    @Query("minSustainableCapex") minSustainableCapex?: number,
+    @Query("maxSustainableCapex") maxSustainableCapex?: number,
+    @Query("minSustainableOpex") minSustainableOpex?: number,
+    @Query("maxSustainableOpex") maxSustainableOpex?: number,
+    @Query("minEbitda") minEbitda?: number,
+    @Query("maxEbitda") maxEbitda?: number
   ) {
     const filters: PortfolioFilters = {
       searchTerm,
@@ -80,6 +89,15 @@ export class PortfolioController {
       maxEsgRiskScore,
       hasEsgReport,
       minOverallESGScore,
+      // === NUEVOS FILTROS FINANCIEROS ===
+      minSustainableTurnover,
+      maxSustainableTurnover,
+      minSustainableCapex,
+      maxSustainableCapex,
+      minSustainableOpex,
+      maxSustainableOpex,
+      minEbitda,
+      maxEbitda,
     };
 
     return this.portfolioService.getAvailableCompanies(filters);

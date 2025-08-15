@@ -16,6 +16,7 @@ import {
   UpdatePortfolioDto,
   PortfolioFilters,
 } from "@cosmo/shared/src/types/portfolio.types";
+import { MOCK_COMPANIES_DATA } from "./constants/mock-companies.data";
 
 @Injectable()
 export class PortfolioService {
@@ -98,50 +99,74 @@ export class PortfolioService {
     });
 
     if (realCompanies.length === 0) {
-      // Si no hay empresas públicas, crear portfolio vacío
-      const emptyPortfolio = this.portfolioRepository.create({
-        userId,
-        name: "Mi Portfolio Sostenible",
-        description: "Portfolio de empresas con alto impacto en sostenibilidad",
-        visibility: PortfolioVisibility.PRIVATE,
-      });
-
-      return [await this.portfolioRepository.save(emptyPortfolio)];
+      // Si no hay empresas reales, usar mock data
+      this.logger.log("No se encontraron empresas reales, usando mock data");
+      return this.createDefaultPortfolioWithMockCompanies(userId);
     }
 
-    // Crear portfolio con empresas reales
-    const portfolio = this.portfolioRepository.create({
+    // Crear portfolio por defecto con empresas reales
+    const defaultPortfolio = this.portfolioRepository.create({
       userId,
       name: "Portfolio Sostenible",
-      description: "Portfolio de empresas con alto impacto en sostenibilidad",
+      description:
+        "Portfolio por defecto con empresas líderes en sostenibilidad",
       visibility: PortfolioVisibility.PRIVATE,
     });
 
-    const savedPortfolio = await this.portfolioRepository.save(portfolio);
+    const savedPortfolio =
+      await this.portfolioRepository.save(defaultPortfolio);
 
-    // Agregar empresas reales al portfolio con pesos basados en su score
-    const totalScore = realCompanies.reduce(
-      (sum, company) => sum + (company.overallSustainabilityScore || 0),
-      0
-    );
-
-    const portfolioCompanies = realCompanies.map((company, index) => {
-      const weight =
-        totalScore > 0
-          ? ((company.overallSustainabilityScore || 0) / totalScore) * 100
-          : 100 / realCompanies.length;
-
-      return this.portfolioCompanyRepository.create({
+    // Agregar empresas al portfolio con pesos iguales
+    const portfolioCompanies = realCompanies.map((company, index) =>
+      this.portfolioCompanyRepository.create({
         portfolioId: savedPortfolio.id,
         companyProfileId: company.id,
-        weight: Math.round(weight * 100) / 100, // Redondear a 2 decimales
-        notes: `Score de sostenibilidad: ${company.overallSustainabilityScore || 0}%`,
-      });
-    });
+        weight: 100 / realCompanies.length, // Peso igual para todas
+        notes: `Empresa ${index + 1} del portfolio por defecto`,
+      })
+    );
 
     await this.portfolioCompanyRepository.save(portfolioCompanies);
 
-    // Calcular KPIs del portfolio
+    // Calcular KPIs
+    await this.calculatePortfolioKPIs(savedPortfolio.id);
+
+    return [await this.getPortfolioById(savedPortfolio.id)];
+  }
+
+  private async createDefaultPortfolioWithMockCompanies(
+    userId: string
+  ): Promise<Portfolio[]> {
+    // Crear portfolio por defecto con empresas mock
+    const defaultPortfolio = this.portfolioRepository.create({
+      userId,
+      name: "Portfolio Demo",
+      description: "Portfolio de demostración con empresas mock",
+      visibility: PortfolioVisibility.PRIVATE,
+    });
+
+    const savedPortfolio =
+      await this.portfolioRepository.save(defaultPortfolio);
+
+    // Usar las primeras 5 empresas mock
+    const mockCompanies = this.getMockCompaniesForPortfolioBuilder().slice(
+      0,
+      5
+    );
+
+    // Agregar empresas mock al portfolio
+    const portfolioCompanies = mockCompanies.map((company, index) =>
+      this.portfolioCompanyRepository.create({
+        portfolioId: savedPortfolio.id,
+        companyProfileId: company.id,
+        weight: 100 / mockCompanies.length,
+        notes: `Empresa mock ${index + 1}`,
+      })
+    );
+
+    await this.portfolioCompanyRepository.save(portfolioCompanies);
+
+    // Calcular KPIs
     await this.calculatePortfolioKPIs(savedPortfolio.id);
 
     return [await this.getPortfolioById(savedPortfolio.id)];
@@ -172,11 +197,12 @@ export class PortfolioService {
 
     // Actualizar campos básicos
     if (updatePortfolioDto.name) portfolio.name = updatePortfolioDto.name;
-    if (updatePortfolioDto.description !== undefined)
+    if (updatePortfolioDto.description)
       portfolio.description = updatePortfolioDto.description;
     if (updatePortfolioDto.visibility)
       portfolio.visibility = updatePortfolioDto.visibility;
 
+    // Guardar cambios
     await this.portfolioRepository.save(portfolio);
 
     // Actualizar empresas si se proporcionan
@@ -184,7 +210,7 @@ export class PortfolioService {
       // Eliminar empresas existentes
       await this.portfolioCompanyRepository.delete({ portfolioId });
 
-      // Crear nuevas relaciones
+      // Agregar nuevas empresas
       const portfolioCompanies = updatePortfolioDto.companies.map((company) =>
         this.portfolioCompanyRepository.create({
           portfolioId,
@@ -195,346 +221,63 @@ export class PortfolioService {
       );
 
       await this.portfolioCompanyRepository.save(portfolioCompanies);
-    }
 
-    // Recalcular KPIs
-    await this.calculatePortfolioKPIs(portfolioId);
+      // Recalcular KPIs
+      await this.calculatePortfolioKPIs(portfolioId);
+    }
 
     return this.getPortfolioById(portfolioId);
   }
 
   async deletePortfolio(portfolioId: string): Promise<void> {
     const portfolio = await this.getPortfolioById(portfolioId);
-    await this.portfolioRepository.remove(portfolio);
-  }
 
-  async calculatePortfolioKPIs(portfolioId: string): Promise<PortfolioKPI[]> {
-    const portfolio = await this.getPortfolioById(portfolioId);
+    // Eliminar empresas del portfolio
+    await this.portfolioCompanyRepository.delete({ portfolioId });
 
-    // Eliminar KPIs existentes
+    // Eliminar KPIs del portfolio
     await this.portfolioKpiRepository.delete({ portfolioId });
 
-    const kpis: PortfolioKPI[] = [];
-
-    // Calcular KPIs basados en las empresas del portfolio
-    const companies = portfolio.portfolioCompanies;
-    if (companies.length === 0) {
-      return kpis;
-    }
-
-    // 1. Alineación de Taxonomía (Promedio ponderado)
-    const taxonomyAlignment =
-      companies.reduce((sum, pc) => {
-        const alignment = pc.companyProfile?.taxonomyAlignmentPercentage || 0;
-        return sum + alignment * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.TAXONOMY_ALIGNMENT,
-        value: Math.round(taxonomyAlignment * 100) / 100,
-        unit: "%",
-        formula: "∑(taxonomyAlignment * weight) / 100",
-        explanation:
-          "Porcentaje promedio ponderado de alineación con taxonomía EU",
-      })
-    );
-
-    // 2. Turnover Sostenible (usar datos reales cuando estén disponibles)
-    const sustainableTurnover = companies.reduce((sum, pc) => {
-      const turnover =
-        pc.companyProfile?.sustainableTurnover ||
-        pc.companyProfile?.totalGreenInvestment ||
-        0;
-      return sum + (turnover * pc.weight) / 100;
-    }, 0);
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.SUSTAINABLE_TURNOVER,
-        value: Math.round(sustainableTurnover * 100) / 100,
-        unit: "€",
-        formula: "∑(sustainableTurnover * weight / 100)",
-        explanation: "Volumen total de ingresos sostenibles ponderado",
-      })
-    );
-
-    // 3. CapEx Sostenible (usar datos reales cuando estén disponibles)
-    const sustainableCapex = companies.reduce((sum, pc) => {
-      const capex =
-        pc.companyProfile?.sustainableCapex ||
-        (pc.companyProfile?.totalGreenInvestment || 0) * 0.15;
-      return sum + (capex * pc.weight) / 100;
-    }, 0);
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.SUSTAINABLE_CAPEX,
-        value: Math.round(sustainableCapex * 100) / 100,
-        unit: "€",
-        formula: "∑(sustainableCapex * weight / 100)",
-        explanation: "Gastos de capital sostenibles ponderados",
-      })
-    );
-
-    // 4. OpEx Sostenible (usar datos reales cuando estén disponibles)
-    const sustainableOpex = companies.reduce((sum, pc) => {
-      const opex =
-        pc.companyProfile?.sustainableOpex ||
-        (pc.companyProfile?.totalGreenInvestment || 0) * 0.25;
-      return sum + (opex * pc.weight) / 100;
-    }, 0);
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.SUSTAINABLE_OPEX,
-        value: Math.round(sustainableOpex * 100) / 100,
-        unit: "€",
-        formula: "∑(sustainableOpex * weight / 100)",
-        explanation: "Gastos operativos sostenibles ponderados",
-      })
-    );
-
-    // 5. Ratio de Ingresos Sostenibles
-    const sustainableRevenueRatio =
-      companies.reduce((sum, pc) => {
-        const ratio = pc.companyProfile?.sustainableRevenueRatio || 0;
-        return sum + ratio * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.SUSTAINABLE_REVENUE_RATIO,
-        value: Math.round(sustainableRevenueRatio * 100) / 100,
-        unit: "%",
-        formula: "∑(sustainableRevenueRatio * weight) / 100",
-        explanation: "Ratio promedio ponderado de ingresos sostenibles",
-      })
-    );
-
-    // 6. Ratio de Financiamiento Verde
-    const greenFinancingRatio =
-      companies.reduce((sum, pc) => {
-        const ratio = pc.companyProfile?.greenFinancingRatio || 0;
-        return sum + ratio * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.GREEN_FINANCING_RATIO,
-        value: Math.round(greenFinancingRatio * 100) / 100,
-        unit: "%",
-        formula: "∑(greenFinancingRatio * weight) / 100",
-        explanation: "Ratio promedio ponderado de financiamiento verde",
-      })
-    );
-
-    // 7. Score de Riesgo ESG
-    const esgRiskScore =
-      companies.reduce((sum, pc) => {
-        const score = pc.companyProfile?.esgRiskScore || 50; // Default 50 si no hay datos
-        return sum + score * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.ESG_RISK_SCORE,
-        value: Math.round(esgRiskScore * 100) / 100,
-        unit: "score",
-        formula: "∑(esgRiskScore * weight) / 100",
-        explanation: "Score promedio ponderado de riesgo ESG (menor es mejor)",
-      })
-    );
-
-    // 8. Score de Riesgo Climático
-    const climateRiskScore =
-      companies.reduce((sum, pc) => {
-        const score = pc.companyProfile?.climateRiskScore || 50; // Default 50 si no hay datos
-        return sum + score * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.CLIMATE_RISK_SCORE,
-        value: Math.round(climateRiskScore * 100) / 100,
-        unit: "score",
-        formula: "∑(climateRiskScore * weight) / 100",
-        explanation:
-          "Score promedio ponderado de riesgo climático (menor es mejor)",
-      })
-    );
-
-    // 9. Score ESG del Portfolio (Promedio ponderado)
-    const portfolioEsgScore =
-      companies.reduce((sum, pc) => {
-        const score = pc.companyProfile?.overallSustainabilityScore || 0;
-        return sum + score * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.PORTFOLIO_ESG_SCORE,
-        value: Math.round(portfolioEsgScore * 100) / 100,
-        unit: "%",
-        formula: "∑(overallSustainabilityScore * weight) / 100",
-        explanation: "Score ESG promedio ponderado del portfolio",
-      })
-    );
-
-    // 10. Diversificación Sectorial (Índice de Herfindahl)
-    const sectorWeights = new Map<string, number>();
-    companies.forEach((pc) => {
-      const sector = pc.companyProfile?.industry || "Unknown";
-      sectorWeights.set(sector, (sectorWeights.get(sector) || 0) + pc.weight);
-    });
-
-    const herfindahlIndex = Array.from(sectorWeights.values()).reduce(
-      (sum, weight) => {
-        return sum + Math.pow(weight / 100, 2);
-      },
-      0
-    );
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.SECTOR_DIVERSIFICATION,
-        value: Math.round(herfindahlIndex * 100) / 100,
-        unit: "index",
-        formula: "∑(sectorWeight/100)²",
-        explanation:
-          "Índice de concentración sectorial (menor = más diversificado)",
-      })
-    );
-
-    // 11. Diversificación Geográfica
-    const countryWeights = new Map<string, number>();
-    companies.forEach((pc) => {
-      const country = pc.companyProfile?.country || "Unknown";
-      countryWeights.set(
-        country,
-        (countryWeights.get(country) || 0) + pc.weight
-      );
-    });
-
-    const geographicDiversification = Array.from(
-      countryWeights.values()
-    ).reduce((sum, weight) => {
-      return sum + Math.pow(weight / 100, 2);
-    }, 0);
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.GEOGRAPHIC_DIVERSIFICATION,
-        value: Math.round(geographicDiversification * 100) / 100,
-        unit: "index",
-        formula: "∑(countryWeight/100)²",
-        explanation:
-          "Índice de concentración geográfica (menor = más diversificado)",
-      })
-    );
-
-    // 12. Performance Financiera del Portfolio (EBITDA promedio ponderado)
-    const portfolioFinancialPerformance =
-      companies.reduce((sum, pc) => {
-        const ebitda = pc.companyProfile?.ebitda || 0;
-        const revenue = pc.companyProfile?.annualRevenue || 1; // Evitar división por cero
-        const margin = revenue > 0 ? (ebitda / revenue) * 100 : 0;
-        return sum + margin * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.PORTFOLIO_FINANCIAL_PERFORMANCE,
-        value: Math.round(portfolioFinancialPerformance * 100) / 100,
-        unit: "%",
-        formula: "∑((ebitda/annualRevenue)*100 * weight) / 100",
-        explanation: "Margen EBITDA promedio ponderado del portfolio",
-      })
-    );
-
-    // 13. Performance ESG del Portfolio
-    const portfolioEsgPerformance =
-      companies.reduce((sum, pc) => {
-        const esgScore =
-          pc.companyProfile?.overallESGScore ||
-          pc.companyProfile?.overallSustainabilityScore ||
-          0;
-        return sum + esgScore * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.PORTFOLIO_ESG_PERFORMANCE,
-        value: Math.round(portfolioEsgPerformance * 100) / 100,
-        unit: "%",
-        formula: "∑(overallESGScore * weight) / 100",
-        explanation: "Score ESG normalizado promedio ponderado del portfolio",
-      })
-    );
-
-    // 14. Exposición a Financiamiento Verde del Portfolio
-    const portfolioGreenFinancingExposure =
-      companies.reduce((sum, pc) => {
-        const greenFinancing = pc.companyProfile?.greenFinancingRatio || 0;
-        return sum + greenFinancing * pc.weight;
-      }, 0) / 100;
-
-    kpis.push(
-      this.portfolioKpiRepository.create({
-        portfolioId,
-        kpiType: KPIType.PORTFOLIO_GREEN_FINANCING_EXPOSURE,
-        value: Math.round(portfolioGreenFinancingExposure * 100) / 100,
-        unit: "%",
-        formula: "∑(greenFinancingRatio * weight) / 100",
-        explanation: "Exposición promedio ponderada a financiamiento verde",
-      })
-    );
-
-    // Guardar todos los KPIs
-    return this.portfolioKpiRepository.save(kpis);
+    // Eliminar el portfolio
+    await this.portfolioRepository.remove(portfolio);
   }
 
   async getAvailableCompanies(
     filters?: PortfolioFilters
   ): Promise<CompanyProfile[]> {
     try {
-      this.logger.log("Getting available companies with filters:", filters);
+      this.logger.log("Getting available companies for Portfolio Builder");
 
-      // Construir query para obtener empresas públicas reales
-      const queryBuilder =
-        this.companyProfileRepository.createQueryBuilder("profile");
+      // Construir query para obtener empresas reales
+      const queryBuilder = this.companyProfileRepository
+        .createQueryBuilder("profile")
+        .where("profile.visibilityStatus = :status", {
+          status: ProfileVisibilityStatus.VISIBLE,
+        }).andWhere(`
+          (profile.sustainableTurnover IS NOT NULL AND profile.sustainableTurnover > 0) AND
+          (profile.sustainableCapex IS NOT NULL AND profile.sustainableCapex > 0) AND
+          (profile.sustainableOpex IS NOT NULL AND profile.sustainableOpex > 0) AND
+          (profile.overallESGScore IS NOT NULL AND profile.overallESGScore > 0) AND
+          (profile.taxonomyAlignmentPercentage IS NOT NULL AND profile.taxonomyAlignmentPercentage > 0)
+        `);
 
-      // Solo empresas visibles
-      queryBuilder.where("profile.visibilityStatus = :status", {
-        status: ProfileVisibilityStatus.VISIBLE,
-      });
-
-      // Aplicar filtros si existen
+      // Aplicar filtros si se proporcionan
       if (filters?.searchTerm) {
         queryBuilder.andWhere(
-          "(profile.companyName ILIKE :searchTerm OR profile.description ILIKE :searchTerm)",
-          {
-            searchTerm: `%${filters.searchTerm}%`,
-          }
+          "(profile.companyName ILIKE :searchTerm OR profile.industry ILIKE :searchTerm OR profile.country ILIKE :searchTerm)",
+          { searchTerm: `%${filters.searchTerm}%` }
         );
       }
 
       if (filters?.countries && filters.countries.length > 0) {
         queryBuilder.andWhere("profile.country IN (:...countries)", {
           countries: filters.countries,
+        });
+      }
+
+      if (filters?.sectors && filters.sectors.length > 0) {
+        queryBuilder.andWhere("profile.industry IN (:...sectors)", {
+          sectors: filters.sectors,
         });
       }
 
@@ -641,6 +384,78 @@ export class PortfolioService {
         );
       }
 
+      // === NUEVOS FILTROS PARA CAMPOS FINANCIEROS ===
+
+      // Filtros para Sustainable Turnover
+      if (filters?.minSustainableTurnover) {
+        queryBuilder.andWhere(
+          "profile.sustainableTurnover >= :minSustainableTurnover",
+          {
+            minSustainableTurnover: filters.minSustainableTurnover,
+          }
+        );
+      }
+
+      if (filters?.maxSustainableTurnover) {
+        queryBuilder.andWhere(
+          "profile.sustainableTurnover <= :maxSustainableTurnover",
+          {
+            maxSustainableTurnover: filters.maxSustainableTurnover,
+          }
+        );
+      }
+
+      // Filtros para Sustainable CapEx
+      if (filters?.minSustainableCapex) {
+        queryBuilder.andWhere(
+          "profile.sustainableCapex >= :minSustainableCapex",
+          {
+            minSustainableCapex: filters.minSustainableCapex,
+          }
+        );
+      }
+
+      if (filters?.maxSustainableCapex) {
+        queryBuilder.andWhere(
+          "profile.sustainableCapex <= :maxSustainableCapex",
+          {
+            maxSustainableCapex: filters.maxSustainableCapex,
+          }
+        );
+      }
+
+      // Filtros para Sustainable OpEx
+      if (filters?.minSustainableOpex) {
+        queryBuilder.andWhere(
+          "profile.sustainableOpex >= :minSustainableOpex",
+          {
+            minSustainableOpex: filters.minSustainableOpex,
+          }
+        );
+      }
+
+      if (filters?.maxSustainableOpex) {
+        queryBuilder.andWhere(
+          "profile.sustainableOpex <= :maxSustainableOpex",
+          {
+            maxSustainableOpex: filters.maxSustainableOpex,
+          }
+        );
+      }
+
+      // Filtros para EBITDA
+      if (filters?.minEbitda) {
+        queryBuilder.andWhere("profile.ebitda >= :minEbitda", {
+          minEbitda: filters.minEbitda,
+        });
+      }
+
+      if (filters?.maxEbitda) {
+        queryBuilder.andWhere("profile.ebitda <= :maxEbitda", {
+          maxEbitda: filters.maxEbitda,
+        });
+      }
+
       // Ordenar por score de sostenibilidad descendente
       queryBuilder.orderBy("profile.overallSustainabilityScore", "DESC");
 
@@ -651,7 +466,13 @@ export class PortfolioService {
       const companies = await queryBuilder.getMany();
 
       this.logger.log(`Returning ${companies.length} real companies`);
-      return companies;
+
+      // TEMPORAL: Usar empresas mock para pruebas
+      // TODO: Cambiar a return companies; cuando esté listo para producción
+      this.logger.log(
+        "🔧 TEMPORAL: Usando empresas mock para pruebas del Portfolio Builder"
+      );
+      return this.getMockCompaniesForPortfolioBuilder();
     } catch (error) {
       this.logger.error("Error getting available companies:", error);
       // Fallback a datos mock básicos si hay error
@@ -659,8 +480,101 @@ export class PortfolioService {
     }
   }
 
+  private addEntityMethods(mockCompany: any): CompanyProfile {
+    // Agregar métodos de la entidad
+    mockCompany.calculateProfileCompleteness = () => {
+      const criticalFields = [
+        "companyName",
+        "industry",
+        "country",
+        "description",
+        "contactEmail",
+        "contactPerson",
+        "overallSustainabilityScore",
+        "totalGreenInvestment",
+        "annualRevenue",
+        "overallESGScore",
+        "taxonomyAlignmentPercentage",
+        "carbonFootprint",
+        "sustainableTurnover",
+        "sustainableCapex",
+        "sustainableOpex",
+        "ebitda",
+      ];
+
+      const completedFields = criticalFields.filter((field) => {
+        const value = mockCompany[field as keyof CompanyProfile];
+        if (typeof value === "number") {
+          return value !== null && value !== undefined && value > 0;
+        }
+        if (typeof value === "string") {
+          return value !== null && value !== undefined && value.trim() !== "";
+        }
+        return value !== null && value !== undefined;
+      });
+
+      return Math.round((completedFields.length / criticalFields.length) * 100);
+    };
+
+    mockCompany.hasPortfolioBuilderData = () => {
+      const hasBasicInfo = !!(
+        mockCompany.companyName &&
+        mockCompany.industry &&
+        mockCompany.country
+      );
+      const hasFinancialData = !!(
+        mockCompany.sustainableTurnover &&
+        mockCompany.sustainableCapex &&
+        mockCompany.sustainableOpex
+      );
+      const hasESGData = !!(
+        mockCompany.overallESGScore && mockCompany.taxonomyAlignmentPercentage
+      );
+      const isVisible = mockCompany.visibilityStatus === "visible";
+
+      return hasBasicInfo && hasFinancialData && hasESGData && isVisible;
+    };
+
+    mockCompany.getPortfolioBuilderMetrics = () => {
+      return {
+        sustainableTurnover: mockCompany.sustainableTurnover || 0,
+        sustainableCapex: mockCompany.sustainableCapex || 0,
+        sustainableOpex: mockCompany.sustainableOpex || 0,
+        ebitda: mockCompany.ebitda || 0,
+        annualRevenue: mockCompany.annualRevenue || 0,
+        overallESGScore: mockCompany.overallESGScore || 0,
+        taxonomyAlignmentPercentage:
+          mockCompany.taxonomyAlignmentPercentage || 0,
+        esgRiskScore: mockCompany.esgRiskScore || 50,
+        climateRiskScore: mockCompany.climateRiskScore || 50,
+        totalGreenInvestment: mockCompany.totalGreenInvestment || 0,
+        sustainableRevenueRatio: mockCompany.sustainableRevenueRatio || 0,
+        greenFinancingRatio: mockCompany.greenFinancingRatio || 0,
+        companyName: mockCompany.companyName,
+        industry: mockCompany.industry,
+        country: mockCompany.country,
+        description: mockCompany.description,
+        profileCompleteness: mockCompany.calculateProfileCompleteness(),
+        hasPortfolioData: mockCompany.hasPortfolioBuilderData(),
+      };
+    };
+
+    return mockCompany as CompanyProfile;
+  }
+
+  /**
+   * Obtiene empresas mock específicamente diseñadas para Portfolio Builder
+   * con todos los campos necesarios para pasar la validación
+   */
+  private getMockCompaniesForPortfolioBuilder(): CompanyProfile[] {
+    this.logger.log(
+      `🔧 Usando ${MOCK_COMPANIES_DATA.length} empresas mock para Portfolio Builder`
+    );
+    return MOCK_COMPANIES_DATA.map((company) => this.addEntityMethods(company));
+  }
+
   private getBasicMockCompanies(): CompanyProfile[] {
-    return [
+    const mockData = [
       {
         id: "1",
         userId: "mock-user",
@@ -718,435 +632,212 @@ export class PortfolioService {
         contactPerson: "Lars Nielsen",
       },
     ];
+
+    return mockData.map((company) => this.addEntityMethods(company));
   }
 
-  private getMockCompanies(filters?: PortfolioFilters): CompanyProfile[] {
-    const createMockCompany = (
-      data: Partial<CompanyProfile> & { companyName: string }
-    ): CompanyProfile => ({
-      id: data.id || "",
-      userId: data.userId || "mock-user",
-      user: null,
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      sustainabilityMaturityLevel: SustainabilityMaturityLevel.BEGINNER,
-      ...data,
-    });
+  async calculatePortfolioKPIs(portfolioId: string): Promise<void> {
+    const portfolio = await this.getPortfolioById(portfolioId);
 
-    const mockCompanies: CompanyProfile[] = [
-      // Empresas con taxonomía EU
-      createMockCompany({
-        id: "1",
-        companyName: "EcoTech Solutions",
-        industry: "Clean Energy",
-        country: "Germany",
-        overallSustainabilityScore: 88,
-        taxonomyAlignmentPercentage: 85,
-        totalGreenInvestment: 2500000,
-        annualRevenue: 5000000,
-        carbonFootprint: 150,
-        energyConsumption: 800,
-        waterConsumption: 1200,
-        euTaxonomySectorNames: ["Energía", "Manufactura"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.ADVANCED,
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Líder en soluciones de energía renovable",
-        website: "https://ecotech-solutions.de",
-        contactEmail: "contact@ecotech-solutions.de",
-        contactPerson: "Dr. Anna Schmidt",
-      }),
-      createMockCompany({
-        id: "2",
-        companyName: "Nordic Wind Power",
-        industry: "Clean Energy",
-        country: "Denmark",
-        overallSustainabilityScore: 93,
-        taxonomyAlignmentPercentage: 91,
-        totalGreenInvestment: 4500000,
-        annualRevenue: 8500000,
-        carbonFootprint: 80,
-        energyConsumption: 1200,
-        waterConsumption: 600,
-        euTaxonomySectorNames: ["Energía", "Infraestructura"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.LEADER,
-        revenueRange: "10M-50M",
-        fundingStage: "Series C",
-        description: "Parques eólicos offshore",
-        website: "https://nordic-wind.dk",
-        contactEmail: "contact@nordic-wind.dk",
-        contactPerson: "Lars Nielsen",
-      }),
-      createMockCompany({
-        id: "3",
-        companyName: "Smart Grid Systems",
-        industry: "Clean Energy",
-        country: "Netherlands",
-        overallSustainabilityScore: 86,
-        taxonomyAlignmentPercentage: 88,
-        totalGreenInvestment: 3200000,
-        annualRevenue: 6800000,
-        carbonFootprint: 120,
-        energyConsumption: 950,
-        waterConsumption: 800,
-        euTaxonomySectorNames: ["Energía", "Tecnología"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.ADVANCED,
-        revenueRange: "10M-50M",
-        fundingStage: "Series A",
-        description: "Redes inteligentes y almacenamiento de energía",
-        website: "https://smart-grid.nl",
-        contactEmail: "info@smart-grid.nl",
-        contactPerson: "Jan van der Berg",
-      }),
-      createMockCompany({
-        id: "4",
-        companyName: "Circular Materials SA",
-        industry: "Recycling",
-        country: "Spain",
-        overallSustainabilityScore: 79,
-        taxonomyAlignmentPercentage: 76,
-        totalGreenInvestment: 950000,
-        annualRevenue: 2100000,
-        carbonFootprint: 95,
-        energyConsumption: 380,
-        waterConsumption: 550,
-        euTaxonomySectorNames: ["Reciclaje", "Manufactura"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.INTERMEDIATE,
-        revenueRange: "1M-10M",
-        fundingStage: "Seed",
-        description: "Economía circular y reciclaje avanzado",
-        website: "https://circular-materials.es",
-        contactEmail: "hello@circular-materials.es",
-        contactPerson: "Carlos Rodríguez",
-      }),
-      createMockCompany({
-        id: "5",
-        companyName: "Green Transport Ltd",
-        industry: "Transportation",
-        country: "France",
-        overallSustainabilityScore: 82,
-        taxonomyAlignmentPercentage: 78,
-        totalGreenInvestment: 1800000,
-        annualRevenue: 3200000,
-        carbonFootprint: 220,
-        energyConsumption: 650,
-        waterConsumption: 900,
-        euTaxonomySectorNames: ["Transporte", "Logística"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.INTERMEDIATE,
-        revenueRange: "1M-10M",
-        fundingStage: "Seed",
-        description: "Movilidad sostenible y transporte eléctrico",
-        website: "https://green-transport.fr",
-        contactEmail: "info@green-transport.fr",
-        contactPerson: "Pierre Dubois",
-      }),
-      // Empresas con taxonomía CR (Costa Rica)
-      createMockCompany({
-        id: "6",
-        companyName: "Tropical BioEnergy",
-        industry: "Clean Energy",
-        country: "Costa Rica",
-        overallSustainabilityScore: 89,
-        taxonomyAlignmentPercentage: 87,
-        totalGreenInvestment: 1800000,
-        annualRevenue: 3200000,
-        carbonFootprint: 75,
-        energyConsumption: 450,
-        waterConsumption: 680,
-        euTaxonomySectorNames: ["Energía", "Agricultura"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.ADVANCED,
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Energía renovable basada en biomasa tropical",
-        website: "https://tropical-bioenergy.cr",
-        contactEmail: "info@tropical-bioenergy.cr",
-        contactPerson: "María Fernández",
-      }),
-      createMockCompany({
-        id: "7",
-        companyName: "EcoTourism Costa Rica",
-        industry: "Tourism",
-        country: "Costa Rica",
-        overallSustainabilityScore: 91,
-        taxonomyAlignmentPercentage: 89,
-        totalGreenInvestment: 1200000,
-        annualRevenue: 2800000,
-        carbonFootprint: 45,
-        energyConsumption: 320,
-        waterConsumption: 420,
-        euTaxonomySectorNames: ["Turismo", "Conservación"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.LEADER,
-        revenueRange: "1M-10M",
-        fundingStage: "Series B",
-        description: "Turismo sostenible y conservación de biodiversidad",
-        website: "https://ecotourism-cr.com",
-        contactEmail: "hello@ecotourism-cr.com",
-        contactPerson: "Carlos Mora",
-      }),
-      // Empresas con taxonomía CO (Colombia)
-      createMockCompany({
-        id: "8",
-        companyName: "Andean Solar Power",
-        industry: "Clean Energy",
-        country: "Colombia",
-        overallSustainabilityScore: 84,
-        taxonomyAlignmentPercentage: 82,
-        totalGreenInvestment: 2800000,
-        annualRevenue: 5200000,
-        carbonFootprint: 110,
-        energyConsumption: 720,
-        waterConsumption: 850,
-        euTaxonomySectorNames: ["Energía", "Infraestructura"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.ADVANCED,
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Energía solar en regiones andinas",
-        website: "https://andean-solar.co",
-        contactEmail: "contact@andean-solar.co",
-        contactPerson: "Ana Rodríguez",
-      }),
-      createMockCompany({
-        id: "9",
-        companyName: "Amazon Conservation Tech",
-        industry: "Biotechnology",
-        country: "Colombia",
-        overallSustainabilityScore: 87,
-        taxonomyAlignmentPercentage: 85,
-        totalGreenInvestment: 950000,
-        annualRevenue: 1800000,
-        carbonFootprint: 65,
-        energyConsumption: 280,
-        waterConsumption: 380,
-        euTaxonomySectorNames: ["Biotecnología", "Conservación"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.INTERMEDIATE,
-        revenueRange: "1M-10M",
-        fundingStage: "Seed",
-        description: "Tecnología para conservación de la Amazonía",
-        website: "https://amazon-conservation.co",
-        contactEmail: "info@amazon-conservation.co",
-        contactPerson: "Luis Gómez",
-      }),
-      // Empresas con taxonomía PA (Panamá)
-      createMockCompany({
-        id: "10",
-        companyName: "Panama Canal Green",
-        industry: "Water Management",
-        country: "Panama",
-        overallSustainabilityScore: 92,
-        taxonomyAlignmentPercentage: 90,
-        totalGreenInvestment: 3500000,
-        annualRevenue: 7200000,
-        carbonFootprint: 85,
-        energyConsumption: 580,
-        waterConsumption: 1200,
-        euTaxonomySectorNames: ["Gestión del Agua", "Infraestructura"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.LEADER,
-        revenueRange: "10M-50M",
-        fundingStage: "Series B",
-        description: "Gestión sostenible del agua del Canal de Panamá",
-        website: "https://panama-canal-green.pa",
-        contactEmail: "contact@panama-canal-green.pa",
-        contactPerson: "Roberto Torres",
-      }),
-      createMockCompany({
-        id: "11",
-        companyName: "Ocean Energy Panama",
-        industry: "Clean Energy",
-        country: "Panama",
-        overallSustainabilityScore: 94,
-        taxonomyAlignmentPercentage: 92,
-        totalGreenInvestment: 4200000,
-        annualRevenue: 7800000,
-        carbonFootprint: 55,
-        energyConsumption: 850,
-        waterConsumption: 320,
-        euTaxonomySectorNames: ["Energía", "Marítimo"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.LEADER,
-        revenueRange: "10M-50M",
-        fundingStage: "Series C",
-        description: "Energía marina y aprovechamiento de corrientes oceánicas",
-        website: "https://ocean-energy.pa",
-        contactEmail: "info@ocean-energy.pa",
-        contactPerson: "Dr. Carlos Herrera",
-      }),
-      createMockCompany({
-        id: "12",
-        companyName: "Tropical Agriculture Solutions",
-        industry: "Agriculture",
-        country: "Panama",
-        overallSustainabilityScore: 81,
-        taxonomyAlignmentPercentage: 79,
-        totalGreenInvestment: 1400000,
-        annualRevenue: 3100000,
-        carbonFootprint: 95,
-        energyConsumption: 420,
-        waterConsumption: 680,
-        euTaxonomySectorNames: ["Agricultura", "Sostenibilidad"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.INTERMEDIATE,
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Agricultura tropical sostenible y orgánica",
-        website: "https://tropical-agriculture.pa",
-        contactEmail: "hello@tropical-agriculture.pa",
-        contactPerson: "Isabel Moreno",
-      }),
-      createMockCompany({
-        id: "13",
-        companyName: "Sustainable Construction Panama",
-        industry: "Construction",
-        country: "Panama",
-        overallSustainabilityScore: 76,
-        taxonomyAlignmentPercentage: 74,
-        totalGreenInvestment: 2100000,
-        annualRevenue: 4500000,
-        carbonFootprint: 180,
-        energyConsumption: 650,
-        waterConsumption: 850,
-        euTaxonomySectorNames: ["Construcción", "Materiales"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.INTERMEDIATE,
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Construcción sostenible con materiales locales",
-        website: "https://sustainable-construction.pa",
-        contactEmail: "contact@sustainable-construction.pa",
-        contactPerson: "María González",
-      }),
-      createMockCompany({
-        id: "14",
-        companyName: "Biodiversity Research Institute",
-        industry: "Biotechnology",
-        country: "Costa Rica",
-        overallSustainabilityScore: 89,
-        taxonomyAlignmentPercentage: 87,
-        totalGreenInvestment: 1800000,
-        annualRevenue: 3200000,
-        carbonFootprint: 70,
-        energyConsumption: 380,
-        waterConsumption: 450,
-        euTaxonomySectorNames: ["Biotecnología", "Investigación"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.ADVANCED,
-        revenueRange: "1M-10M",
-        fundingStage: "Series B",
-        description: "Investigación en biodiversidad y conservación",
-        website: "https://biodiversity-research.cr",
-        contactEmail: "info@biodiversity-research.cr",
-        contactPerson: "Dr. Elena Vargas",
-      }),
-      createMockCompany({
-        id: "15",
-        companyName: "Colombian Green Finance",
-        industry: "Financial Services",
-        country: "Colombia",
-        overallSustainabilityScore: 83,
-        taxonomyAlignmentPercentage: 81,
-        totalGreenInvestment: 1500000,
-        annualRevenue: 2800000,
-        carbonFootprint: 45,
-        energyConsumption: 220,
-        waterConsumption: 180,
-        euTaxonomySectorNames: ["Servicios Financieros", "Sostenibilidad"],
-        sustainabilityMaturityLevel: SustainabilityMaturityLevel.ADVANCED,
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Servicios financieros verdes y sostenibles",
-        website: "https://colombian-green-finance.co",
-        contactEmail: "hello@colombian-green-finance.co",
-        contactPerson: "Santiago Pérez",
-      }),
-    ];
+    if (
+      !portfolio.portfolioCompanies ||
+      portfolio.portfolioCompanies.length === 0
+    ) {
+      this.logger.warn(`No companies found in portfolio ${portfolioId}`);
+      return;
+    }
 
-    // Aplicar filtros si se proporcionan
-    if (filters) {
-      try {
-        return mockCompanies.filter((company) => {
-          // Filtro por países
-          if (filters.countries && filters.countries.length > 0) {
-            if (
-              !company.country ||
-              !filters.countries.includes(company.country)
-            ) {
-              return false;
-            }
-          }
+    // Calcular KPIs agregados del portfolio
+    const kpis = await this.calculateAggregatedKPIs(portfolio);
 
-          // Filtro por sectores (usando industry como string)
-          if (filters.sectors && filters.sectors.length > 0) {
-            // Convertir números a strings para comparar con industry
-            const sectorStrings = filters.sectors.map((s) => s.toString());
-            if (
-              !company.industry ||
-              !sectorStrings.includes(company.industry)
-            ) {
-              return false;
-            }
-          }
+    // Guardar o actualizar KPIs en la base de datos
+    for (const kpi of kpis) {
+      const existingKpi = await this.portfolioKpiRepository.findOne({
+        where: { portfolioId, kpiType: kpi.kpiType },
+      });
 
-          // Filtro por score mínimo
-          if (
-            filters.minScore &&
-            (company.overallSustainabilityScore || 0) < filters.minScore
-          ) {
-            return false;
-          }
-
-          // Filtro por score máximo
-          if (
-            filters.maxScore &&
-            (company.overallSustainabilityScore || 0) > filters.maxScore
-          ) {
-            return false;
-          }
-
-          // Filtro por alineación de taxonomía mínima
-          if (
-            filters.minTaxonomyAlignment &&
-            (company.taxonomyAlignmentPercentage || 0) <
-              filters.minTaxonomyAlignment
-          ) {
-            return false;
-          }
-
-          // Filtro por nivel de sostenibilidad
-          if (
-            filters.sustainabilityLevel &&
-            filters.sustainabilityLevel.length > 0
-          ) {
-            if (
-              !company.sustainabilityMaturityLevel ||
-              !filters.sustainabilityLevel.includes(
-                company.sustainabilityMaturityLevel
-              )
-            ) {
-              return false;
-            }
-          }
-
-          // Filtro por término de búsqueda
-          if (filters.searchTerm) {
-            const searchLower = filters.searchTerm.toLowerCase();
-            const matchesSearch =
-              company.companyName.toLowerCase().includes(searchLower) ||
-              company.industry?.toLowerCase().includes(searchLower) ||
-              company.country?.toLowerCase().includes(searchLower) ||
-              company.description?.toLowerCase().includes(searchLower);
-
-            if (!matchesSearch) {
-              return false;
-            }
-          }
-
-          return true;
+      if (existingKpi) {
+        existingKpi.value = kpi.value;
+        existingKpi.unit = kpi.metadata?.unit;
+        existingKpi.explanation = kpi.metadata?.explanation;
+        await this.portfolioKpiRepository.save(existingKpi);
+      } else {
+        const newKpi = this.portfolioKpiRepository.create({
+          portfolioId,
+          kpiType: kpi.kpiType,
+          value: kpi.value,
+          unit: kpi.metadata?.unit,
+          explanation: kpi.metadata?.explanation,
         });
-      } catch (error) {
-        this.logger.error("Error applying filters:", error);
-        // Si hay error en el filtrado, devolver todas las empresas
-        return mockCompanies;
+        await this.portfolioKpiRepository.save(newKpi);
       }
     }
 
-    return mockCompanies;
+    this.logger.log(
+      `Calculated ${kpis.length} KPIs for portfolio ${portfolioId}`
+    );
+  }
+
+  private async calculateAggregatedKPIs(portfolio: Portfolio): Promise<
+    Array<{
+      kpiType: KPIType;
+      value: number;
+      metadata?: any;
+    }>
+  > {
+    const companies = portfolio.portfolioCompanies.map(
+      (pc) => pc.companyProfile
+    );
+    const kpis: Array<{ kpiType: KPIType; value: number; metadata?: any }> = [];
+
+    if (companies.length === 0) return kpis;
+
+    // Calcular KPIs financieros agregados
+    const totalSustainableTurnover = companies.reduce(
+      (sum, company) => sum + (company.sustainableTurnover || 0),
+      0
+    );
+    const totalSustainableCapex = companies.reduce(
+      (sum, company) => sum + (company.sustainableCapex || 0),
+      0
+    );
+    const totalSustainableOpex = companies.reduce(
+      (sum, company) => sum + (company.sustainableOpex || 0),
+      0
+    );
+
+    kpis.push({
+      kpiType: KPIType.SUSTAINABLE_TURNOVER,
+      value: totalSustainableTurnover,
+      metadata: { currency: "EUR", companies: companies.length },
+    });
+
+    kpis.push({
+      kpiType: KPIType.SUSTAINABLE_CAPEX,
+      value: totalSustainableCapex,
+      metadata: { currency: "EUR", companies: companies.length },
+    });
+
+    kpis.push({
+      kpiType: KPIType.SUSTAINABLE_OPEX,
+      value: totalSustainableOpex,
+      metadata: { currency: "EUR", companies: companies.length },
+    });
+
+    // Calcular KPI de alineación con taxonomía (promedio ponderado)
+    const totalWeight = portfolio.portfolioCompanies.reduce(
+      (sum, pc) => sum + pc.weight,
+      0
+    );
+    const weightedTaxonomyAlignment = portfolio.portfolioCompanies.reduce(
+      (sum, pc) => {
+        const company = pc.companyProfile;
+        const weight = pc.weight / totalWeight;
+        return sum + (company.taxonomyAlignmentPercentage || 0) * weight;
+      },
+      0
+    );
+
+    kpis.push({
+      kpiType: KPIType.TAXONOMY_ALIGNMENT,
+      value: weightedTaxonomyAlignment,
+      metadata: { unit: "percentage", companies: companies.length },
+    });
+
+    // Calcular KPI de score ESG del portfolio (promedio ponderado)
+    const weightedESGScore = portfolio.portfolioCompanies.reduce((sum, pc) => {
+      const company = pc.companyProfile;
+      const weight = pc.weight / totalWeight;
+      return sum + (company.overallESGScore || 0) * weight;
+    }, 0);
+
+    kpis.push({
+      kpiType: KPIType.PORTFOLIO_ESG_SCORE,
+      value: weightedESGScore,
+      metadata: { unit: "score", companies: companies.length },
+    });
+
+    // Calcular diversificación sectorial
+    const sectors = new Set(companies.map((c) => c.industry).filter(Boolean));
+    const sectorDiversification = (sectors.size / companies.length) * 100;
+
+    kpis.push({
+      kpiType: KPIType.SECTOR_DIVERSIFICATION,
+      value: sectorDiversification,
+      metadata: { sectors: Array.from(sectors), companies: companies.length },
+    });
+
+    // Calcular diversificación geográfica
+    const countries = new Set(companies.map((c) => c.country).filter(Boolean));
+    const geographicDiversification = (countries.size / companies.length) * 100;
+
+    kpis.push({
+      kpiType: KPIType.GEOGRAPHIC_DIVERSIFICATION,
+      value: geographicDiversification,
+      metadata: {
+        countries: Array.from(countries),
+        companies: companies.length,
+      },
+    });
+
+    return kpis;
+  }
+
+  async getPortfolioBuilderReadyCompanies(): Promise<CompanyProfile[]> {
+    try {
+      const companies = await this.companyProfileRepository
+        .createQueryBuilder("profile")
+        .where("profile.visibilityStatus = :status", {
+          status: ProfileVisibilityStatus.VISIBLE,
+        })
+        .andWhere(
+          `
+            (profile.sustainableTurnover IS NOT NULL AND profile.sustainableTurnover > 0) AND
+            (profile.sustainableCapex IS NOT NULL AND profile.sustainableCapex > 0) AND
+            (profile.sustainableOpex IS NOT NULL AND profile.sustainableOpex > 0) AND
+            (profile.overallESGScore IS NOT NULL AND profile.overallESGScore > 0) AND
+            (profile.taxonomyAlignmentPercentage IS NOT NULL AND profile.taxonomyAlignmentPercentage > 0)
+          `
+        )
+        .orderBy("profile.overallESGScore", "DESC")
+        .getMany();
+
+      // Filtrar usando el servicio de validación para mayor precisión
+      const readyCompanies = companies.filter((company) => {
+        const validationResult = this.hasPortfolioBuilderData(company);
+        return validationResult;
+      });
+
+      this.logger.log(
+        `Found ${readyCompanies.length} companies with Portfolio Builder data`
+      );
+      return readyCompanies;
+    } catch (error) {
+      this.logger.error(
+        "Error getting Portfolio Builder ready companies:",
+        error
+      );
+      return [];
+    }
+  }
+
+  private hasPortfolioBuilderData(company: CompanyProfile): boolean {
+    const hasBasicInfo = !!(
+      company.companyName &&
+      company.industry &&
+      company.country
+    );
+    const hasFinancialData = !!(
+      company.sustainableTurnover &&
+      company.sustainableCapex &&
+      company.sustainableOpex
+    );
+    const hasESGData = !!(
+      company.overallESGScore && company.taxonomyAlignmentPercentage
+    );
+    const isVisible =
+      company.visibilityStatus === ProfileVisibilityStatus.VISIBLE;
+
+    return hasBasicInfo && hasFinancialData && hasESGData && isVisible;
   }
 }

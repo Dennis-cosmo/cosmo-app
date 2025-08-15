@@ -479,4 +479,101 @@ export class CompanyProfile {
 
   @UpdateDateColumn({ name: "updated_at" })
   updatedAt!: Date;
+
+  // Método para calcular la completitud general del perfil de empresa
+  calculateProfileCompleteness(): number {
+    const criticalFields = [
+      // Información básica (obligatoria)
+      "companyName",
+      "industry",
+      "country",
+      "description",
+
+      // Información de contacto
+      "contactEmail",
+      "contactPerson",
+
+      // Métricas de sostenibilidad básicas
+      "overallSustainabilityScore",
+      "totalGreenInvestment",
+      "annualRevenue",
+
+      // Métricas ESG
+      "overallESGScore",
+      "taxonomyAlignmentPercentage",
+      "carbonFootprint",
+
+      // Información financiera (si está disponible)
+      "sustainableTurnover",
+      "sustainableCapex",
+      "sustainableOpex",
+      "ebitda",
+    ];
+
+    const completedFields = criticalFields.filter((field) => {
+      const value = this[field as keyof CompanyProfile];
+      if (typeof value === "number") {
+        return value !== null && value !== undefined && value > 0;
+      }
+      if (typeof value === "string") {
+        return value !== null && value !== undefined && value.trim() !== "";
+      }
+      if (typeof value === "boolean") {
+        return value !== null && value !== undefined;
+      }
+      return value !== null && value !== undefined;
+    });
+
+    return Math.round((completedFields.length / criticalFields.length) * 100);
+  }
+
+  // Método para verificar si el perfil tiene los datos mínimos para Portfolio Builder
+  hasPortfolioBuilderData(): boolean {
+    // Verificar que tenga los campos críticos para Portfolio Builder
+    const hasBasicInfo = !!(this.companyName && this.industry && this.country);
+    const hasFinancialData = !!(
+      this.sustainableTurnover &&
+      this.sustainableCapex &&
+      this.sustainableOpex
+    );
+    const hasESGData = !!(
+      this.overallESGScore && this.taxonomyAlignmentPercentage
+    );
+    const isVisible = this.visibilityStatus === ProfileVisibilityStatus.VISIBLE;
+
+    return hasBasicInfo && hasFinancialData && hasESGData && isVisible;
+  }
+
+  // Método para obtener métricas consolidadas para Portfolio Builder
+  getPortfolioBuilderMetrics() {
+    return {
+      // Métricas financieras
+      sustainableTurnover: this.sustainableTurnover || 0,
+      sustainableCapex: this.sustainableCapex || 0,
+      sustainableOpex: this.sustainableOpex || 0,
+      ebitda: this.ebitda || 0,
+      annualRevenue: this.annualRevenue || 0,
+
+      // Métricas ESG
+      overallESGScore: this.overallESGScore || 0,
+      taxonomyAlignmentPercentage: this.taxonomyAlignmentPercentage || 0,
+      esgRiskScore: this.esgRiskScore || 50, // Default 50 si no hay datos
+      climateRiskScore: this.climateRiskScore || 50,
+
+      // Métricas de sostenibilidad
+      totalGreenInvestment: this.totalGreenInvestment || 0,
+      sustainableRevenueRatio: this.sustainableRevenueRatio || 0,
+      greenFinancingRatio: this.greenFinancingRatio || 0,
+
+      // Información básica
+      companyName: this.companyName,
+      industry: this.industry,
+      country: this.country,
+      description: this.description,
+
+      // Completitud
+      profileCompleteness: this.calculateProfileCompleteness(),
+      hasPortfolioData: this.hasPortfolioBuilderData(),
+    };
+  }
 }

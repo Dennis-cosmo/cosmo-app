@@ -231,6 +231,10 @@ export interface PortfolioFilters {
   maxSustainableRevenueRatio?: number;
   minSustainableTurnover?: number;
   maxSustainableTurnover?: number;
+  minSustainableCapex?: number;
+  maxSustainableCapex?: number;
+  minSustainableOpex?: number;
+  maxSustainableOpex?: number;
 
   // Filtros de financiamiento verde
   hasGreenFinancing?: boolean;

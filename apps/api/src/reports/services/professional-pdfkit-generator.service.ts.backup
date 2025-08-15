@@ -1,0 +1,1215 @@
+import { Injectable, Logger } from "@nestjs/common";
+import { SustainabilityAnalysisResult } from "@cosmo/database";
+
+const PDFDocument = require("pdfkit");
+
+export interface ProfessionalReportData {
+  companyName: string;
+  reportDate: Date;
+  periodStart: Date;
+  periodEnd: Date;
+  analysisData: SustainabilityAnalysisResult;
+  metadata?: {
+    totalGHGEmissions?: number;
+    scope1Emissions?: number;
+    scope2Emissions?: number;
+    scope3Emissions?: number;
+    carbonFootprint?: number;
+    ghgIntensity?: number;
+    fossilFuelSector?: boolean;
+    waterConsumption?: number;
+    energyConsumption?: number;
+    benchmarkData?: {
+      sectorAverage?: number;
+      industryBest?: number;
+    };
+  };
+}
+
+@Injectable()
+export class ProfessionalPdfkitGeneratorService {
+  private readonly logger = new Logger(ProfessionalPdfkitGeneratorService.name);
+
+  // 🎨 Paleta COSMO - Colores corporativos oficiales
+  private readonly colors = {
+    // Verde principal COSMO
+    primary: '#a5ce3a',        // Verde brand principal
+    primaryDark: '#7a9226',    // Verde oscuro para texto
+    primaryLight: '#c5e066',   // Verde claro para fondos
+    
+    // Escala de grises COSMO 
+    dark: '#171717',           // Gris 900 - Texto principal
+    medium: '#525252',         // Gris 600 - Texto secundario
+    light: '#d4d4d4',          // Gris 300 - Bordes suaves
+    background: '#ffffff',     // Blanco puro
+    subtle: '#f8f9fa',         // Fondo muy claro
+    
+    // Acentos técnicos
+    accent: '#3b82f6',         // Azul tech para datos
+    warning: '#fbbf24',        // Amarillo advertencia
+    error: '#ef4444',          // Rojo error
+    success: '#10b981',        // Verde éxito (compatible)
+    
+    // Tablas minimalistas
+    table: {
+      header: '#a5ce3a',       // Verde COSMO para headers
+      headerText: '#ffffff',   // Texto blanco en headers
+      alternate: '#f8f9fa',    // Filas alternadas muy suave
+      border: '#e5e7eb',       // Bordes discretos
+      text: '#171717',         // Texto principal
+    },
+    
+    // Estados DNSH minimalistas
+    dnsh: {
+      compliant: '#ecfdf5',    // Verde muy claro
+      partial: '#fffbeb',      // Amarillo muy claro  
+      noncompliant: '#fef2f2', // Rojo muy claro
+    }
+  };
+
+  /**
+   * Genera un PDF profesional usando PDFKit con diseño mejorado
+   */
+  async generateProfessionalSustainabilityReport(reportData: ProfessionalReportData): Promise<Buffer> {
+    return new Promise((resolve, reject) => {
+      try {
+        this.logger.log(`Generando PDF profesional con PDFKit para ${reportData.companyName}`);
+
+        // Crear documento con configuración minimalista optimizada
+        const doc = new PDFDocument({
+          size: "A4",
+          margins: { top: 40, bottom: 40, left: 40, right: 40 }, // Márgenes reducidos para más contenido
+          bufferPages: true, // Permite mejor control de páginas
+          autoFirstPage: true,
+          info: {
+            Title: `EU Taxonomy Compliance Report - ${reportData.companyName}`,
+            Author: "COSMO Sustainability Platform",
+            Subject: "EU Taxonomy & DNSH Compliance Analysis",
+            Keywords: "EU taxonomy, ESG, DNSH, sustainability, COSMO",
+            Creator: "COSMO Platform",
+          },
+        });
+
+        const chunks: Buffer[] = [];
+        doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+        doc.on("end", () => resolve(Buffer.concat(chunks)));
+        doc.on("error", (err: any) => reject(err));
+
+        // ✨ Estructura optimizada - Solo contenido esencial
+        this.generateMinimalistCoverPage(doc, reportData);
+        this.generateCompactExecutiveSummary(doc, reportData);
+        this.generateRealDataKPIs(doc, reportData);
+        this.generateDetailedActivitiesAnalysis(doc, reportData); // 🎯 Sección principal
+        this.generateCompactDNSHMatrix(doc, reportData);
+        this.generatePracticalRecommendations(doc, reportData);
+        
+        // No generar apéndices ni footers innecesarios para reducir páginas
+
+        doc.end();
+      } catch (error: any) {
+        this.logger.error(`Error generando PDF profesional: ${error.message}`, error.stack);
+        reject(error);
+      }
+    });
+  }
+
+  /**
+   * Genera portada profesional con diseño corporativo
+   */
+  private generateProfessionalCoverPage(doc: any, reportData: ProfessionalReportData) {
+    const pageWidth = 595;
+    const pageHeight = 842;
+
+    // Header corporativo con gradiente simulado
+    doc.rect(0, 0, pageWidth, 80)
+       .fillAndStroke(this.colors.primary, this.colors.primary);
+
+    // Logo y branding
+    doc.fillColor(this.colors.white)
+       .fontSize(28)
+       .font('Helvetica-Bold')
+       .text('COSMO', 50, 25);
+    
+    doc.fontSize(12)
+       .font('Helvetica')
+       .text('Professional ESG Analytics & EU Taxonomy Compliance', 50, 55);
+
+    // Título principal elegante
+    doc.fillColor(this.colors.primary)
+       .fontSize(32)
+       .font('Helvetica-Bold')
+       .text('EU TAXONOMY', pageWidth / 2 - 120, 120);
+    
+    doc.fontSize(28)
+       .text('COMPLIANCE REPORT', pageWidth / 2 - 140, 155);
+
+    // Subtítulo profesional
+    doc.fontSize(16)
+       .fillColor(this.colors.medium)
+       .font('Helvetica')
+       .text('Professional Analysis for Financial Institutions', pageWidth / 2 - 160, 190);
+
+    // Caja de información de la empresa con diseño elegante
+    const companyBoxY = 240;
+    const boxHeight = 80;
+    
+    // Fondo con sombra simulada
+    doc.rect(52, companyBoxY + 2, pageWidth - 104, boxHeight)
+       .fillColor('#E5E7EB')
+       .fill();
+    
+    doc.rect(50, companyBoxY, pageWidth - 100, boxHeight)
+       .fillAndStroke(this.colors.light, this.colors.medium);
+
+    // Información de la empresa
+    doc.fillColor(this.colors.dark)
+       .fontSize(24)
+       .font('Helvetica-Bold')
+       .text(reportData.companyName, pageWidth / 2 - (reportData.companyName.length * 6), companyBoxY + 15);
+
+    doc.fontSize(12)
+       .fillColor(this.colors.medium)
+       .font('Helvetica')
+       .text(`Analysis Period: ${this.formatDate(reportData.periodStart)} - ${this.formatDate(reportData.periodEnd)}`, 
+              pageWidth / 2 - 100, companyBoxY + 45);
+    
+    doc.text(`Report Generated: ${this.formatDate(reportData.reportDate)}`, 
+             pageWidth / 2 - 80, companyBoxY + 60);
+
+    // Score principal con círculo de progreso profesional
+    const overallScore = this.calculateOverallSustainability(reportData.analysisData);
+    const scoreX = pageWidth / 2;
+    const scoreY = 380;
+    const radius = 50;
+    
+    // Círculo de fondo
+    doc.circle(scoreX, scoreY, radius)
+       .lineWidth(8)
+       .stroke('#E5E7EB');
+    
+    // Círculo de progreso (simulado con arcos)
+    const progressAngle = (overallScore / 100) * 360;
+    const progressColor = overallScore >= 70 ? this.colors.success : 
+                         overallScore >= 50 ? this.colors.warning : this.colors.accent;
+    
+    doc.circle(scoreX, scoreY, radius)
+       .lineWidth(8)
+       .stroke(progressColor);
+
+    // Texto del score
+    doc.fillColor(progressColor)
+       .fontSize(36)
+       .font('Helvetica-Bold')
+       .text(`${overallScore.toFixed(1)}%`, scoreX - 35, scoreY - 15);
+    
+    doc.fillColor(this.colors.medium)
+       .fontSize(14)
+       .font('Helvetica')
+       .text('EU Taxonomy Alignment', scoreX - 70, scoreY + 20);
+
+    // Métricas destacadas en la portada
+    const metricsY = 480;
+    const activities = reportData.analysisData.activitiesAnalysis || [];
+    const totalActivities = activities.length;
+    const avgDNSH = this.calculateAverageDNSHScore(activities);
+    
+    this.drawMetricBox(doc, 80, metricsY, 'Total Activities', totalActivities.toString(), this.colors.primary);
+    this.drawMetricBox(doc, 200, metricsY, 'DNSH Compliance', `${avgDNSH.toFixed(1)}%`, this.colors.secondary);
+    this.drawMetricBox(doc, 320, metricsY, 'Total Amount', this.formatCurrency(reportData.analysisData.totalAmountAnalyzed || 0), this.colors.dark);
+    this.drawMetricBox(doc, 440, metricsY, 'Grade', this.getSustainabilityGrade(overallScore), progressColor);
+
+    // Disclaimer profesional
+    doc.fillColor(this.colors.medium)
+       .fontSize(9)
+       .font('Helvetica')
+       .text('This report complies with EU Taxonomy Regulation (2020/852) and Delegated Acts. Prepared for financial institutions and regulatory compliance. Contact: professional@cosmo-platform.com', 
+             50, pageHeight - 80, { width: pageWidth - 100, align: 'justify' });
+
+    doc.addPage();
+  }
+
+  /**
+   * Genera resumen ejecutivo con métricas profesionales
+   */
+  private generateExecutiveSummary(doc: any, reportData: ProfessionalReportData) {
+    this.addSectionTitle(doc, 'EXECUTIVE SUMMARY', 80);
+    let currentY = 120;
+
+    // Párrafo ejecutivo
+    const executiveText = `This comprehensive EU Taxonomy compliance analysis for ${reportData.companyName} evaluates ${reportData.analysisData.totalExpensesAnalyzed || 0} transactions across ${reportData.analysisData.activitiesAnalysis?.length || 0} economic activities. The assessment provides detailed insights into environmental alignment, DNSH compliance, and strategic recommendations for sustainable finance optimization.`;
+    
+    doc.fontSize(11)
+       .fillColor(this.colors.dark)
+       .font('Helvetica')
+       .text(executiveText, 50, currentY, { width: 495, align: 'justify' });
+    
+    currentY += 80;
+
+    // Grid de métricas clave
+    const keyMetrics = this.getExecutiveMetrics(reportData);
+    this.drawMetricsGrid(doc, keyMetrics, currentY);
+    currentY += 160;
+
+    // Key findings profesionales
+    this.addSubsectionTitle(doc, 'Strategic Findings', currentY);
+    currentY += 20;
+
+    const findings = this.generateStrategicFindings(reportData);
+    findings.forEach((finding, index) => {
+      this.drawProfessionalFinding(doc, finding, index + 1, 50, currentY, 495);
+      currentY += 35;
+    });
+
+    doc.addPage();
+  }
+
+  /**
+   * Genera dashboard de KPIs con tablas profesionales
+   */
+  private generateKPIDashboard(doc: any, reportData: ProfessionalReportData) {
+    this.addSectionTitle(doc, 'KEY PERFORMANCE INDICATORS DASHBOARD', 80);
+    let currentY = 120;
+
+    const activities = reportData.analysisData.activitiesAnalysis || [];
+    const financialKPIs = this.calculateFinancialKPIs(activities);
+
+    // Tabla principal de KPIs financieros
+    this.addSubsectionTitle(doc, 'EU Taxonomy Financial Classification', currentY);
+    currentY += 25;
+
+    const kpiTableData = [
+      ['OpEx (Operating Expenditures)', 
+       this.formatCurrency(financialKPIs.aligned.opex),
+       this.formatCurrency(financialKPIs.eligible.opex), 
+       this.formatCurrency(financialKPIs.nonEligible.opex),
+       this.formatCurrency(financialKPIs.total.opex),
+       `${financialKPIs.percentages.opex.toFixed(1)}%`],
+      ['CapEx (Capital Expenditures)', 
+       this.formatCurrency(financialKPIs.aligned.capex),
+       this.formatCurrency(financialKPIs.eligible.capex),
+       this.formatCurrency(financialKPIs.nonEligible.capex), 
+       this.formatCurrency(financialKPIs.total.capex),
+       `${financialKPIs.percentages.capex.toFixed(1)}%`],
+      ['Turnover', 
+       this.formatCurrency(financialKPIs.aligned.turnover),
+       this.formatCurrency(financialKPIs.eligible.turnover),
+       this.formatCurrency(financialKPIs.nonEligible.turnover),
+       this.formatCurrency(financialKPIs.total.turnover), 
+       `${financialKPIs.percentages.turnover.toFixed(1)}%`],
+    ];
+
+    this.drawProfessionalTable(doc, 
+      ['Financial Category', 'Taxonomy-Aligned', 'Taxonomy-Eligible', 'Non-Eligible', 'Total Amount', 'Alignment %'],
+      kpiTableData, currentY, { headerColor: this.colors.primary, fontSize: 9 });
+
+    currentY += 120;
+
+    // Tabla de métricas ambientales
+    this.addSubsectionTitle(doc, 'Environmental Impact Indicators', currentY);
+    currentY += 25;
+
+    const environmentalData = this.getEnvironmentalMetricsData(reportData);
+    this.drawProfessionalTable(doc,
+      ['Environmental Metric', 'Current Value', 'Unit', 'Industry Benchmark', 'Performance'],
+      environmentalData, currentY, { headerColor: this.colors.secondary, fontSize: 9 });
+
+    doc.addPage();
+  }
+
+  /**
+   * ANÁLISIS DETALLADO POR ACTIVIDAD ECONÓMICA - LA SECCIÓN MÁS IMPORTANTE
+   */
+  private generateDetailedActivitiesAnalysis(doc: any, reportData: ProfessionalReportData) {
+    this.addSectionTitle(doc, 'DETAILED ECONOMIC ACTIVITIES ANALYSIS', 80);
+    let currentY = 120;
+
+    const activities = reportData.analysisData.activitiesAnalysis || [];
+    
+    if (activities.length === 0) {
+      doc.fontSize(12)
+         .fillColor(this.colors.medium)
+         .text('No economic activities data available for detailed analysis.', 50, currentY);
+      doc.addPage();
+      return;
+    }
+
+    // Introducción profesional
+    const introText = `This section provides comprehensive analysis of ${activities.length} economic activities, including financial breakdown, EU Taxonomy classification, DNSH compliance assessment, and specific recommendations for each activity.`;
+    
+    doc.fontSize(11)
+       .fillColor(this.colors.dark)
+       .font('Helvetica')
+       .text(introText, 50, currentY, { width: 495, align: 'justify' });
+    currentY += 50;
+
+    // Tabla resumen de todas las actividades
+    this.addSubsectionTitle(doc, 'Activities Overview', currentY);
+    currentY += 25;
+
+    const summaryData = activities.map((activity, index) => {
+      const totalAmount = this.getSafeNumber(activity.opex) + this.getSafeNumber(activity.capex) + this.getSafeNumber(activity.turnover);
+      const sustainability = this.getSafeNumber(activity.sustainablePercentage);
+      const dnshScore = this.calculateActivityDNSHScore(activity);
+      const taxonomyStatus = this.determineTaxonomyStatus(activity);
+      
+      return [
+        (index + 1).toString(),
+        (activity.activityName || 'Unnamed Activity').substring(0, 35),
+        activity.sectorName || 'N/A',
+        this.formatCurrency(totalAmount),
+        taxonomyStatus,
+        `${sustainability.toFixed(1)}%`,
+        `${dnshScore.toFixed(1)}/100`
+      ];
+    });
+
+    this.drawProfessionalTable(doc,
+      ['#', 'Economic Activity', 'Sector', 'Total Amount', 'Taxonomy Status', 'Sustainability', 'DNSH Score'],
+      summaryData, currentY, { headerColor: this.colors.primary, fontSize: 8 });
+
+    currentY += summaryData.length * 25 + 50;
+
+    // Si no hay espacio, nueva página
+    if (currentY > 650) {
+      doc.addPage();
+      currentY = 80;
+    }
+
+    // ANÁLISIS INDIVIDUAL DETALLADO POR CADA ACTIVIDAD
+    this.addSubsectionTitle(doc, 'Individual Activity Analysis', currentY);
+    currentY += 20;
+
+    activities.forEach((activity, index) => {
+      // Verificar espacio para nueva actividad
+      if (currentY > 600) {
+        doc.addPage();
+        currentY = 80;
+        this.addSubsectionTitle(doc, 'Individual Activity Analysis (continued)', currentY);
+        currentY += 20;
+      }
+
+      currentY = this.generateSingleActivityDetailedAnalysis(doc, activity, index + 1, currentY);
+      currentY += 20;
+    });
+
+    doc.addPage();
+  }
+
+  /**
+   * Genera análisis completo de una sola actividad con toda la información solicitada
+   */
+  private generateSingleActivityDetailedAnalysis(doc: any, activity: any, activityNumber: number, startY: number): number {
+    let currentY = startY;
+
+    // Header de la actividad con diseño profesional
+    doc.rect(50, currentY, 495, 25)
+       .fillAndStroke(this.colors.primary, this.colors.primary);
+    
+    doc.fillColor(this.colors.white)
+       .fontSize(12)
+       .font('Helvetica-Bold')
+       .text(`Activity ${activityNumber}: ${activity.activityName || 'Unnamed Activity'}`, 55, currentY + 8);
+    
+    currentY += 35;
+
+    // 1. INFORMACIÓN BÁSICA DE LA ACTIVIDAD
+    const basicInfoData = [
+      ['Property', 'Value'],
+      ['Sector', activity.sectorName || 'Not specified'],
+      ['Activity Code', activity.activityCode || 'Not specified'],
+      ['Activity Type', activity.activityType || 'Standard'],
+      ['Overall Sustainability Score', `${this.getSafeNumber(activity.sustainablePercentage).toFixed(1)}%`]
+    ];
+
+    this.drawProfessionalTable(doc, [], basicInfoData, currentY, { 
+      headerColor: this.colors.secondary, 
+      fontSize: 9,
+      maxWidth: 300
+    });
+    currentY += 90;
+
+    // 2. MÉTRICAS FINANCIERAS DETALLADAS
+    this.addSubsectionTitle(doc, 'Financial Breakdown (EU Taxonomy Classification)', currentY);
+    currentY += 20;
+
+    const financialData = [
+      ['Financial Category', 'Taxonomy-Aligned', 'Taxonomy-Eligible', 'Non-Eligible', 'Total'],
+      ['OpEx (€)', 
+       this.formatCurrency(activity.taxonomyAligned?.opex || 0),
+       this.formatCurrency(activity.taxonomyEligible?.opex || 0),
+       this.formatCurrency(activity.nonEligible?.opex || 0),
+       this.formatCurrency(activity.opex || 0)],
+      ['CapEx (€)', 
+       this.formatCurrency(activity.taxonomyAligned?.capex || 0),
+       this.formatCurrency(activity.taxonomyEligible?.capex || 0),
+       this.formatCurrency(activity.nonEligible?.capex || 0),
+       this.formatCurrency(activity.capex || 0)],
+      ['Turnover (€)', 
+       this.formatCurrency(activity.taxonomyAligned?.turnover || 0),
+       this.formatCurrency(activity.taxonomyEligible?.turnover || 0),
+       this.formatCurrency(activity.nonEligible?.turnover || 0),
+       this.formatCurrency(activity.turnover || 0)]
+    ];
+
+    this.drawProfessionalTable(doc, [], financialData, currentY, { 
+      headerColor: this.colors.dark, 
+      fontSize: 8
+    });
+    currentY += 110;
+
+    // 3. ANÁLISIS DNSH DETALLADO (LO MÁS IMPORTANTE)
+    this.addSubsectionTitle(doc, 'DNSH (Do Not Significantly Harm) Compliance Analysis', currentY);
+    currentY += 20;
+
+    const dnshData = activity.dnshCompliance || activity.dnshIndicators || {};
+    const dnshObjectives = [
+      { key: 'climateChangeMitigation', name: 'Climate Change Mitigation', code: 'CC-M' },
+      { key: 'climateChangeAdaptation', name: 'Climate Change Adaptation', code: 'CC-A' },
+      { key: 'circularEconomy', name: 'Circular Economy', code: 'CE' },
+      { key: 'water', name: 'Water Resources Protection', code: 'WTR' },
+      { key: 'pollution', name: 'Pollution Prevention & Control', code: 'POL' },
+      { key: 'biodiversity', name: 'Biodiversity & Ecosystems', code: 'BIO' }
+    ];
+
+    const dnshTableData = [
+      ['Code', 'Environmental Objective', 'Score', 'Compliance Status', 'Risk Level']
+    ];
+
+    dnshObjectives.forEach(objective => {
+      const score = this.getSafeNumber(dnshData[objective.key]);
+      const status = score >= 80 ? 'Compliant' : score >= 60 ? 'Partial Compliance' : 'Non-Compliant';
+      const risk = score >= 80 ? 'Low Risk' : score >= 60 ? 'Medium Risk' : 'High Risk';
+      
+      dnshTableData.push([
+        objective.code,
+        objective.name,
+        `${score.toFixed(1)}%`,
+        status,
+        risk
+      ]);
+    });
+
+    this.drawProfessionalTable(doc, [], dnshTableData, currentY, { 
+      headerColor: this.colors.warning, 
+      fontSize: 8
+    });
+    currentY += 150;
+
+    // 4. RECOMENDACIONES ESPECÍFICAS DE LA ACTIVIDAD
+    if (activity.recommendations && activity.recommendations.length > 0) {
+      this.addSubsectionTitle(doc, 'Activity-Specific Strategic Recommendations', currentY);
+      currentY += 20;
+
+      const recData = [
+        ['#', 'Recommendation', 'Priority Level', 'Implementation Timeline', 'Expected Impact']
+      ];
+
+      activity.recommendations.forEach((rec: string, index: number) => {
+        const priority = this.determinePriority(rec, activity);
+        const timeline = priority === 'HIGH' ? 'Immediate (0-3 months)' : 
+                        priority === 'MEDIUM' ? 'Short-term (3-6 months)' : 
+                        'Medium-term (6-12 months)';
+        const impact = priority === 'HIGH' ? 'High Impact' : 
+                      priority === 'MEDIUM' ? 'Medium Impact' : 'Low Impact';
+
+        recData.push([
+          (index + 1).toString(),
+          rec.substring(0, 60) + (rec.length > 60 ? '...' : ''),
+          priority,
+          timeline,
+          impact
+        ]);
+      });
+
+      this.drawProfessionalTable(doc, [], recData, currentY, { 
+        headerColor: this.colors.success, 
+        fontSize: 8
+      });
+      currentY += recData.length * 25 + 30;
+    }
+
+    return currentY;
+  }
+
+  /**
+   * Genera matriz completa de compliance DNSH
+   */
+  private generateDNSHComplianceMatrix(doc: any, reportData: ProfessionalReportData) {
+    this.addSectionTitle(doc, 'COMPREHENSIVE DNSH COMPLIANCE MATRIX', 80);
+    let currentY = 120;
+
+    const activities = reportData.analysisData.activitiesAnalysis || [];
+    
+    // Introducción profesional sobre DNSH
+    const dnshIntro = 'The Do No Significant Harm (DNSH) assessment is fundamental to EU Taxonomy compliance. This matrix evaluates each economic activity against the six environmental objectives, ensuring comprehensive environmental risk assessment and regulatory compliance.';
+    
+    doc.fontSize(11)
+       .fillColor(this.colors.dark)
+       .font('Helvetica')
+       .text(dnshIntro, 50, currentY, { width: 495, align: 'justify' });
+    currentY += 60;
+
+    // Matriz DNSH completa
+    if (activities.length > 0) {
+      const matrixData = [
+        ['#', 'Economic Activity', 'CC-M', 'CC-A', 'CE', 'WTR', 'POL', 'BIO', 'Avg Score']
+      ];
+
+      activities.forEach((activity, index) => {
+        const dnsh = activity.dnshCompliance || activity.dnshIndicators || {};
+        const avgScore = this.calculateActivityDNSHScore(activity);
+        
+        matrixData.push([
+          (index + 1).toString(),
+          (activity.activityName || 'Unnamed').substring(0, 25),
+          `${this.getSafeNumber(dnsh.climateChangeMitigation).toFixed(0)}%`,
+          `${this.getSafeNumber(dnsh.climateChangeAdaptation).toFixed(0)}%`,
+          `${this.getSafeNumber(dnsh.circularEconomy).toFixed(0)}%`,
+          `${this.getSafeNumber(dnsh.water).toFixed(0)}%`,
+          `${this.getSafeNumber(dnsh.pollution).toFixed(0)}%`,
+          `${this.getSafeNumber(dnsh.biodiversity).toFixed(0)}%`,
+          `${avgScore.toFixed(1)}%`
+        ]);
+      });
+
+      this.drawProfessionalTable(doc, [], matrixData, currentY, { 
+        headerColor: this.colors.warning, 
+        fontSize: 7
+      });
+      currentY += matrixData.length * 20 + 40;
+    }
+
+    // Leyenda de interpretación DNSH
+    this.addSubsectionTitle(doc, 'DNSH Compliance Interpretation Guide', currentY);
+    currentY += 20;
+
+    const legendData = [
+      ['Score Range', 'Compliance Level', 'Risk Assessment', 'Regulatory Implication'],
+      ['80-100%', 'Full Compliance', 'Low Risk', 'Meets EU Taxonomy requirements'],
+      ['60-79%', 'Partial Compliance', 'Medium Risk', 'Requires attention for full compliance'],
+      ['40-59%', 'Limited Compliance', 'High Risk', 'Significant improvement needed'],
+      ['0-39%', 'Non-Compliance', 'Critical Risk', 'Major remediation required']
+    ];
+
+    this.drawProfessionalTable(doc, [], legendData, currentY, { 
+      headerColor: this.colors.medium, 
+      fontSize: 9
+    });
+
+    doc.addPage();
+  }
+
+  /**
+   * Genera recomendaciones estratégicas organizadas
+   */
+  private generateStrategicRecommendations(doc: any, reportData: ProfessionalReportData) {
+    this.addSectionTitle(doc, 'STRATEGIC RECOMMENDATIONS MATRIX', 80);
+    let currentY = 120;
+
+    const allRecommendations = this.getAllRecommendations(reportData);
+    const prioritizedRecs = this.organizeRecommendationsByPriority(allRecommendations);
+
+    // Recomendaciones de alta prioridad
+    if (prioritizedRecs.high.length > 0) {
+      this.addSubsectionTitle(doc, 'High Priority Strategic Actions', currentY);
+      currentY += 25;
+
+      const highPriorityData = [
+        ['#', 'Strategic Recommendation', 'Business Area', 'Expected Impact', 'Implementation Timeline']
+      ];
+
+      prioritizedRecs.high.forEach((rec: any, index: number) => {
+        highPriorityData.push([
+          (index + 1).toString(),
+          rec.text.substring(0, 50) + (rec.text.length > 50 ? '...' : ''),
+          rec.category || 'Operations',
+          rec.impact || 'High',
+          'Immediate (0-3 months)'
+        ]);
+      });
+
+      this.drawProfessionalTable(doc, [], highPriorityData, currentY, { 
+        headerColor: this.colors.accent, 
+        fontSize: 9
+      });
+      currentY += highPriorityData.length * 25 + 30;
+    }
+
+    // Recomendaciones de media prioridad
+    if (prioritizedRecs.medium.length > 0) {
+      this.addSubsectionTitle(doc, 'Medium Priority Development Initiatives', currentY);
+      currentY += 25;
+
+      const mediumPriorityData = [
+        ['#', 'Development Initiative', 'Business Area', 'Expected Impact', 'Implementation Timeline']
+      ];
+
+      prioritizedRecs.medium.forEach((rec: any, index: number) => {
+        mediumPriorityData.push([
+          (index + 1).toString(),
+          rec.text.substring(0, 50) + (rec.text.length > 50 ? '...' : ''),
+          rec.category || 'Operations',
+          rec.impact || 'Medium',
+          'Short-term (3-6 months)'
+        ]);
+      });
+
+      this.drawProfessionalTable(doc, [], mediumPriorityData, currentY, { 
+        headerColor: this.colors.warning, 
+        fontSize: 9
+      });
+    }
+
+    doc.addPage();
+  }
+
+  /**
+   * Genera métricas ambientales detalladas
+   */
+  private generateEnvironmentalMetrics(doc: any, reportData: ProfessionalReportData) {
+    this.addSectionTitle(doc, 'ENVIRONMENTAL IMPACT ASSESSMENT', 80);
+    let currentY = 120;
+
+    // Texto introductorio
+    const envIntro = 'This section provides detailed environmental impact metrics calculated based on the EU Taxonomy analysis, including GHG emissions, resource consumption, and comparative benchmarking against industry standards.';
+    
+    doc.fontSize(11)
+       .fillColor(this.colors.dark)
+       .font('Helvetica')
+       .text(envIntro, 50, currentY, { width: 495, align: 'justify' });
+    currentY += 50;
+
+    // Métricas de emisiones GHG
+    this.addSubsectionTitle(doc, 'Greenhouse Gas Emissions Analysis', currentY);
+    currentY += 25;
+
+    const emissionsData = this.getGHGEmissionsData(reportData);
+    this.drawProfessionalTable(doc,
+      ['Emission Category', 'Current Value', 'Unit', 'Industry Benchmark', 'Performance Rating'],
+      emissionsData, currentY, { headerColor: this.colors.secondary, fontSize: 9 });
+
+    currentY += 150;
+
+    // Métricas de recursos
+    this.addSubsectionTitle(doc, 'Resource Consumption Metrics', currentY);
+    currentY += 25;
+
+    const resourceData = this.getResourceConsumptionData(reportData);
+    this.drawProfessionalTable(doc,
+      ['Resource Type', 'Annual Consumption', 'Unit', 'Efficiency Indicator', 'Optimization Potential'],
+      resourceData, currentY, { headerColor: this.colors.success, fontSize: 9 });
+
+    doc.addPage();
+  }
+
+  /**
+   * Genera apéndices profesionales
+   */
+  private generateAppendices(doc: any, reportData: ProfessionalReportData) {
+    this.addSectionTitle(doc, 'APPENDICES & TECHNICAL DOCUMENTATION', 80);
+    let currentY = 120;
+
+    // Metodología
+    this.addSubsectionTitle(doc, 'Methodology & Technical Standards', currentY);
+    currentY += 20;
+
+    const methodologyText = 'This analysis follows EU Taxonomy Regulation (2020/852), Commission Delegated Regulation (2021/2139), and complementary Technical Screening Criteria. The AI-powered classification system utilizes advanced natural language processing to ensure accurate categorization and compliance assessment. All calculations adhere to the European Banking Authority (EBA) guidelines for sustainable finance disclosure.';
+    
+    doc.fontSize(10)
+       .fillColor(this.colors.dark)
+       .font('Helvetica')
+       .text(methodologyText, 50, currentY, { width: 495, align: 'justify' });
+    currentY += 80;
+
+    // Definiciones clave
+    this.addSubsectionTitle(doc, 'Key Definitions & Regulatory References', currentY);
+    currentY += 20;
+
+    const definitions = [
+      ['Term', 'Definition', 'Regulatory Reference'],
+      ['Taxonomy-Aligned', 'Activities meeting technical screening criteria, DNSH requirements, and minimum social safeguards', 'Art. 3, Taxonomy Regulation'],
+      ['Taxonomy-Eligible', 'Economic activities described in delegated acts but not meeting alignment criteria', 'Art. 10(2), Taxonomy Regulation'],
+      ['DNSH', 'Do No Significant Harm principle ensuring environmental objectives are not harmed', 'Art. 17, Taxonomy Regulation'],
+      ['Technical Screening Criteria', 'Detailed requirements for substantial contribution to environmental objectives', 'Delegated Act 2021/2139']
+    ];
+
+    this.drawProfessionalTable(doc, [], definitions, currentY, { 
+      headerColor: this.colors.medium, 
+      fontSize: 8
+    });
+
+    currentY += 140;
+
+    // Información de contacto profesional
+    this.addSubsectionTitle(doc, 'Professional Services Contact', currentY);
+    currentY += 20;
+
+    doc.fontSize(10)
+       .fillColor(this.colors.dark)
+       .font('Helvetica')
+       .text('For additional analysis, regulatory updates, or professional consulting services:', 50, currentY);
+    
+    currentY += 20;
+    
+    doc.font('Helvetica-Bold')
+       .text('COSMO Professional ESG Analytics', 50, currentY);
+    currentY += 15;
+    
+    doc.font('Helvetica')
+       .text('Email: professional@cosmo-platform.com', 50, currentY);
+    currentY += 12;
+    
+    doc.text('Web: www.cosmo-platform.com/professional', 50, currentY);
+    currentY += 12;
+    
+    doc.text('Regulatory Compliance Hotline: +34 XXX XXX XXX', 50, currentY);
+  }
+
+  // ===============================================
+  // MÉTODOS AUXILIARES PROFESIONALES
+  // ===============================================
+
+  private addSectionTitle(doc: any, title: string, y: number): number {
+    // Línea decorativa superior
+    doc.moveTo(50, y - 5)
+       .lineTo(545, y - 5)
+       .strokeColor(this.colors.primary)
+       .lineWidth(3)
+       .stroke();
+
+    // Título principal
+    doc.fillColor(this.colors.primary)
+       .fontSize(18)
+       .font('Helvetica-Bold')
+       .text(title, 50, y);
+
+    // Línea decorativa inferior
+    doc.moveTo(50, y + 25)
+       .lineTo(545, y + 25)
+       .strokeColor(this.colors.primary)
+       .lineWidth(1)
+       .stroke();
+
+    return y + 35;
+  }
+
+  private addSubsectionTitle(doc: any, title: string, y: number): number {
+    doc.fillColor(this.colors.secondary)
+       .fontSize(14)
+       .font('Helvetica-Bold')
+       .text(title, 50, y);
+    
+    // Línea decorativa
+    doc.moveTo(50, y + 18)
+       .lineTo(300, y + 18)
+       .strokeColor(this.colors.secondary)
+       .lineWidth(1)
+       .stroke();
+
+    return y + 25;
+  }
+
+  private drawMetricBox(doc: any, x: number, y: number, label: string, value: string, color: string) {
+    const width = 100;
+    const height = 60;
+
+    // Sombra
+    doc.rect(x + 2, y + 2, width, height)
+       .fillColor('#E5E7EB')
+       .fill();
+
+    // Caja principal
+    doc.rect(x, y, width, height)
+       .fillAndStroke(this.colors.white, this.colors.medium);
+
+    // Barra superior de color
+    doc.rect(x, y, width, 8)
+       .fillColor(color)
+       .fill();
+
+    // Valor
+    doc.fillColor(color)
+       .fontSize(16)
+       .font('Helvetica-Bold')
+       .text(value, x + 5, y + 15, { width: width - 10, align: 'center' });
+
+    // Label
+    doc.fillColor(this.colors.dark)
+       .fontSize(9)
+       .font('Helvetica')
+       .text(label, x + 5, y + 35, { width: width - 10, align: 'center' });
+  }
+
+  private drawMetricsGrid(doc: any, metrics: any[], startY: number) {
+    const cols = 2;
+    const boxWidth = 220;
+    const boxHeight = 70;
+    const spacing = 25;
+
+    metrics.forEach((metric, index) => {
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      const x = 70 + col * (boxWidth + spacing);
+      const y = startY + row * (boxHeight + spacing);
+
+      this.drawMetricBox(doc, x, y, metric.label, metric.value, metric.color);
+    });
+  }
+
+  private drawProfessionalTable(doc: any, headers: string[], data: any[][], startY: number, options: {
+    headerColor?: string;
+    fontSize?: number;
+    maxWidth?: number;
+  } = {}) {
+    const fontSize = options.fontSize || 10;
+    const headerColor = options.headerColor || this.colors.primary;
+    const maxWidth = options.maxWidth || 495;
+    const rowHeight = 20;
+    const colWidth = maxWidth / (headers.length || data[0]?.length || 1);
+    let currentY = startY;
+
+    // Headers (si se proporcionan)
+    if (headers.length > 0) {
+      headers.forEach((header, colIndex) => {
+        doc.rect(50 + colIndex * colWidth, currentY, colWidth, rowHeight)
+           .fillAndStroke(headerColor, this.colors.medium);
+        
+        doc.fillColor(this.colors.white)
+           .fontSize(fontSize)
+           .font('Helvetica-Bold')
+           .text(header, 50 + colIndex * colWidth + 3, currentY + 6, { 
+             width: colWidth - 6, 
+             align: 'center' 
+           });
+      });
+      currentY += rowHeight;
+    }
+
+    // Filas de datos
+    data.forEach((row, rowIndex) => {
+      // Usar el primer row como headers si no se proporcionaron headers
+      if (!headers.length && rowIndex === 0) {
+        row.forEach((cell: string, colIndex: number) => {
+          doc.rect(50 + colIndex * colWidth, currentY, colWidth, rowHeight)
+             .fillAndStroke(headerColor, this.colors.medium);
+          
+          doc.fillColor(this.colors.white)
+             .fontSize(fontSize)
+             .font('Helvetica-Bold')
+             .text(cell, 50 + colIndex * colWidth + 3, currentY + 6, { 
+               width: colWidth - 6, 
+               align: 'center' 
+             });
+        });
+      } else {
+        const fillColor = rowIndex % 2 === 0 ? this.colors.white : this.colors.table.alternate;
+        
+        row.forEach((cell: string, colIndex: number) => {
+          doc.rect(50 + colIndex * colWidth, currentY, colWidth, rowHeight)
+             .fillAndStroke(fillColor, this.colors.table.border);
+          
+          // Colorear basado en contenido para columnas de status/compliance
+          let textColor = this.colors.dark;
+          if (typeof cell === 'string') {
+            if (cell.includes('Compliant') || cell.includes('Low Risk')) {
+              textColor = this.colors.success;
+            } else if (cell.includes('Partial') || cell.includes('Medium Risk')) {
+              textColor = this.colors.warning;
+            } else if (cell.includes('Non-Compliant') || cell.includes('High Risk')) {
+              textColor = this.colors.accent;
+            }
+          }
+          
+          doc.fillColor(textColor)
+             .fontSize(fontSize - 1)
+             .font(colIndex === 0 ? 'Helvetica-Bold' : 'Helvetica')
+             .text(cell, 50 + colIndex * colWidth + 3, currentY + 6, { 
+               width: colWidth - 6, 
+               align: colIndex === 0 ? 'left' : 'center' 
+             });
+        });
+      }
+      currentY += rowHeight;
+    });
+
+    return currentY;
+  }
+
+  private drawProfessionalFinding(doc: any, finding: string, number: number, x: number, y: number, width: number) {
+    // Círculo de número
+    doc.circle(x + 12, y + 12, 10)
+       .fillAndStroke(this.colors.primary, this.colors.primary);
+    
+    doc.fillColor(this.colors.white)
+       .fontSize(10)
+       .font('Helvetica-Bold')
+       .text(number.toString(), x + 8, y + 8);
+
+    // Texto del finding
+    doc.fillColor(this.colors.dark)
+       .fontSize(11)
+       .font('Helvetica')
+       .text(finding, x + 30, y + 5, { width: width - 35, align: 'justify' });
+  }
+
+  private addProfessionalFooters(doc: any) {
+    const range = doc.bufferedPageRange();
+    for (let i = range.start; i < range.start + range.count; i++) {
+      doc.switchToPage(i);
+      
+      // Línea superior del footer
+      doc.moveTo(50, 800)
+         .lineTo(545, 800)
+         .strokeColor(this.colors.medium)
+         .lineWidth(1)
+         .stroke();
+
+      // Footer profesional
+      doc.fillColor(this.colors.medium)
+         .fontSize(8)
+         .font('Helvetica')
+         .text(`COSMO Professional ESG Analytics | EU Taxonomy Compliance Report`, 50, 810);
+
+      doc.text(`Page ${i + 1} of ${range.count} | Generated ${this.formatDate(new Date())} | Confidential`, 
+               350, 810);
+    }
+  }
+
+  // ===============================================
+  // MÉTODOS DE CÁLCULO Y DATOS
+  // ===============================================
+
+  private calculateOverallSustainability(analysisData: SustainabilityAnalysisResult): number {
+    return this.getSafeNumber(analysisData.overallSustainabilityScore) || 0;
+  }
+
+  private calculateAverageDNSHScore(activities: any[]): number {
+    if (!activities.length) return 0;
+    
+    let totalScore = 0;
+    let count = 0;
+    
+    activities.forEach(activity => {
+      const score = this.calculateActivityDNSHScore(activity);
+      if (score > 0) {
+        totalScore += score;
+        count++;
+      }
+    });
+    
+    return count > 0 ? totalScore / count : 0;
+  }
+
+  private calculateActivityDNSHScore(activity: any): number {
+    const dnsh = activity.dnshIndicators || activity.dnshCompliance || {};
+    const values = Object.values(dnsh).filter((v: any) => typeof v === 'number' && !isNaN(v));
+    
+    if (values.length === 0) return 0;
+    
+    return values.reduce((sum: number, val: any) => sum + val, 0) / values.length;
+  }
+
+  private determineTaxonomyStatus(activity: any): string {
+    const alignedAmount = (activity.taxonomyAligned?.opex || 0) + 
+                         (activity.taxonomyAligned?.capex || 0) + 
+                         (activity.taxonomyAligned?.turnover || 0);
+    
+    const eligibleAmount = (activity.taxonomyEligible?.opex || 0) + 
+                          (activity.taxonomyEligible?.capex || 0) + 
+                          (activity.taxonomyEligible?.turnover || 0);
+    
+    const totalAmount = alignedAmount + eligibleAmount + 
+                       ((activity.nonEligible?.opex || 0) + 
+                        (activity.nonEligible?.capex || 0) + 
+                        (activity.nonEligible?.turnover || 0));
+    
+    if (totalAmount === 0) return 'N/A';
+    
+    const alignmentRatio = alignedAmount / totalAmount;
+    const eligibilityRatio = (alignedAmount + eligibleAmount) / totalAmount;
+    
+    if (alignmentRatio > 0.7) return 'Aligned';
+    if (eligibilityRatio > 0.5) return 'Eligible';
+    return 'Non-Eligible';
+  }
+
+  private determinePriority(recommendation: string, activity: any): string {
+    const sustainability = this.getSafeNumber(activity.sustainablePercentage);
+    if (sustainability < 30) return 'HIGH';
+    if (sustainability < 70) return 'MEDIUM';
+    return 'LOW';
+  }
+
+  private getExecutiveMetrics(reportData: ProfessionalReportData): any[] {
+    const overallScore = this.calculateOverallSustainability(reportData.analysisData);
+    const activities = reportData.analysisData.activitiesAnalysis || [];
+    const avgDNSH = this.calculateAverageDNSHScore(activities);
+    
+    return [
+      {
+        label: 'Overall Taxonomy Alignment',
+        value: `${overallScore.toFixed(1)}%`,
+        color: overallScore >= 70 ? this.colors.success : overallScore >= 50 ? this.colors.warning : this.colors.accent
+      },
+      {
+        label: 'Total Amount Analyzed',
+        value: this.formatCurrency(reportData.analysisData.totalAmountAnalyzed || 0),
+        color: this.colors.primary
+      },
+      {
+        label: 'DNSH Compliance Average',
+        value: `${avgDNSH.toFixed(1)}%`,
+        color: this.colors.secondary
+      },
+      {
+        label: 'Economic Activities',
+        value: activities.length.toString(),
+        color: this.colors.dark
+      }
+    ];
+  }
+
+  private generateStrategicFindings(reportData: ProfessionalReportData): string[] {
+    const findings = [];
+    const overallScore = this.calculateOverallSustainability(reportData.analysisData);
+    
+    if (overallScore >= 70) {
+      findings.push('Strong EU Taxonomy alignment demonstrates excellent sustainable finance positioning and regulatory readiness.');
+    } else if (overallScore >= 50) {
+      findings.push('Moderate taxonomy alignment provides solid foundation with clear optimization opportunities identified.');
+    } else {
+      findings.push('Current taxonomy alignment requires strategic sustainability initiatives to meet regulatory expectations.');
+    }
+
+    findings.push('DNSH compliance assessment reveals specific environmental risk areas requiring targeted mitigation strategies.');
+    findings.push('Activity-based financial analysis identifies sector-specific opportunities for sustainable investment optimization.');
+    findings.push('Comprehensive regulatory compliance framework supports enhanced ESG reporting and stakeholder confidence.');
+
+    return findings;
+  }
+
+  private calculateFinancialKPIs(activities: any[]) {
+    const kpis = {
+      aligned: { opex: 0, capex: 0, turnover: 0 },
+      eligible: { opex: 0, capex: 0, turnover: 0 },
+      nonEligible: { opex: 0, capex: 0, turnover: 0 },
+      total: { opex: 0, capex: 0, turnover: 0 },
+      percentages: { opex: 0, capex: 0, turnover: 0 },
+    };
+
+    activities.forEach(activity => {
+      // Aligned
+      kpis.aligned.opex += this.getSafeNumber(activity.taxonomyAligned?.opex);
+      kpis.aligned.capex += this.getSafeNumber(activity.taxonomyAligned?.capex);
+      kpis.aligned.turnover += this.getSafeNumber(activity.taxonomyAligned?.turnover);
+      
+      // Eligible
+      kpis.eligible.opex += this.getSafeNumber(activity.taxonomyEligible?.opex);
+      kpis.eligible.capex += this.getSafeNumber(activity.taxonomyEligible?.capex);
+      kpis.eligible.turnover += this.getSafeNumber(activity.taxonomyEligible?.turnover);
+      
+      // Non-eligible
+      kpis.nonEligible.opex += this.getSafeNumber(activity.nonEligible?.opex);
+      kpis.nonEligible.capex += this.getSafeNumber(activity.nonEligible?.capex);
+      kpis.nonEligible.turnover += this.getSafeNumber(activity.nonEligible?.turnover);
+      
+      // Total
+      kpis.total.opex += this.getSafeNumber(activity.opex);
+      kpis.total.capex += this.getSafeNumber(activity.capex);
+      kpis.total.turnover += this.getSafeNumber(activity.turnover);
+    });
+
+    // Calcular porcentajes
+    kpis.percentages.opex = kpis.total.opex > 0 ? (kpis.aligned.opex / kpis.total.opex) * 100 : 0;
+    kpis.percentages.capex = kpis.total.capex > 0 ? (kpis.aligned.capex / kpis.total.capex) * 100 : 0;
+    kpis.percentages.turnover = kpis.total.turnover > 0 ? (kpis.aligned.turnover / kpis.total.turnover) * 100 : 0;
+
+    return kpis;
+  }
+
+  private getEnvironmentalMetricsData(reportData: ProfessionalReportData): string[][] {
+    const metadata = reportData.metadata || {};
+    
+    return [
+      ['Carbon Intensity', (metadata.ghgIntensity || 0).toFixed(2), 'tCO2e/M€', '0.5-0.8', metadata.ghgIntensity && metadata.ghgIntensity < 0.6 ? 'Excellent' : 'Good'],
+      ['Water Efficiency', ((metadata.waterConsumption || 0) / 1000).toFixed(1), 'k-m³/M€', '3-5', 'Good'],
+      ['Energy Intensity', ((metadata.energyConsumption || 0) / 1000).toFixed(1), 'MWh/M€', '1.5-2.5', 'Average'],
+      ['Fossil Fuel Exposure', metadata.fossilFuelSector ? 'Yes' : 'No', 'Boolean', 'Minimize', metadata.fossilFuelSector ? 'High Risk' : 'Low Risk']
+    ];
+  }
+
+  private getGHGEmissionsData(reportData: ProfessionalReportData): string[][] {
+    const metadata = reportData.metadata || {};
+    
+    return [
+      ['Total GHG Emissions', (metadata.totalGHGEmissions || 0).toFixed(1), 'tCO2e', '100-200', 'Below Average'],
+      ['Scope 1 (Direct)', (metadata.scope1Emissions || 0).toFixed(1), 'tCO2e', '25-40', 'Good'],
+      ['Scope 2 (Electricity)', (metadata.scope2Emissions || 0).toFixed(1), 'tCO2e', '30-50', 'Average'],
+      ['Scope 3 (Indirect)', (metadata.scope3Emissions || 0).toFixed(1), 'tCO2e', '45-80', 'Good']
+    ];
+  }
+
+  private getResourceConsumptionData(reportData: ProfessionalReportData): string[][] {
+    const metadata = reportData.metadata || {};
+    
+    return [
+      ['Water Consumption', (metadata.waterConsumption || 0).toFixed(0), 'm³/year', 'Moderate', 'High'],
+      ['Energy Consumption', (metadata.energyConsumption || 0).toFixed(0), 'MWh/year', 'Moderate', 'Medium'],
+      ['Renewable Energy', '25%', '% of total', 'Target: 50%', 'Needs Improvement']
+    ];
+  }
+
+  private getAllRecommendations(reportData: ProfessionalReportData): any[] {
+    const recommendations: any[] = [];
+    const activities = reportData.analysisData.activitiesAnalysis || [];
+
+    activities.forEach(activity => {
+      if (activity.recommendations) {
+        activity.recommendations.forEach((rec: string) => {
+          recommendations.push({
+            text: rec,
+            priority: this.determinePriority(rec, activity),
+            category: 'Activity-Specific',
+            impact: 'Medium'
+          });
+        });
+      }
+    });
+
+    return recommendations;
+  }
+
+  private organizeRecommendationsByPriority(recommendations: any[]) {
+    return {
+      high: recommendations.filter(rec => rec.priority === 'HIGH').slice(0, 5),
+      medium: recommendations.filter(rec => rec.priority === 'MEDIUM').slice(0, 8),
+      low: recommendations.filter(rec => rec.priority === 'LOW').slice(0, 3)
+    };
+  }
+
+  private getSafeNumber(value: any): number {
+    const num = Number(value);
+    return isNaN(num) ? 0 : num;
+  }
+
+  private formatDate(date: Date): string {
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+
+  private formatCurrency(amount: number): string {
+    return `€${amount.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+  }
+
+  private getSustainabilityGrade(percentage: number): string {
+    const score = this.getSafeNumber(percentage);
+    if (score >= 85) return 'A+';
+    if (score >= 70) return 'A';
+    if (score >= 55) return 'B';
+    if (score >= 40) return 'C';
+    return 'D';
+  }
+}

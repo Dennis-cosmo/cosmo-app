@@ -63,9 +63,11 @@ export interface CalculationResult {
 export const GhgCalculator: React.FC = () => {
   const { data: session } = useSession();
   const { t } = useTranslation();
+
   const [activeStep, setActiveStep] = useState<
     "input" | "calculate" | "results"
   >("input");
+
   const [activityDataList, setActivityDataList] = useState<ActivityData[]>([]);
   const [currentCalculation, setCurrentCalculation] =
     useState<CalculationResult | null>(null);

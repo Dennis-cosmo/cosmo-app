@@ -83,11 +83,48 @@ export const AI_PROMPTS = {
        - Turnover (Estimated Revenue): (OpEx + CapEx) * 2.5 as sectoral estimation
        - If an activity has no aligned expenses, all its values will be 0
 
-    4. **DNSH INDICATORS** (Do Not Significant Harm) as percentages 0-100:
+    4. **EU TAXONOMY CLASSIFICATIONS** (only for aligned expenses):
+       For each activity, classify expenses into these three categories based on EU Taxonomy regulation:
+       
+       **TAXONOMY-ALIGNED** (meets technical screening criteria + DNSH + minimum safeguards):
+       - OpEx: Amount of operational expenses that fully comply with EU taxonomy requirements
+       - CapEx: Amount of capital expenses that fully comply with EU taxonomy requirements  
+       - Turnover: Estimated revenue from taxonomy-aligned activities
+       - Enabling Activities: Sum of expenses for activities that enable other activities to be performed in an environmentally sustainable way
+       - Transitional Activities: Sum of expenses for activities for which there are no technologically viable low-carbon alternatives
+       - Substantial Contribution: Sum of expenses that make substantial contribution to environmental objectives
+
+       **TAXONOMY-ELIGIBLE** (included in taxonomy but not meeting all criteria):
+       - OpEx: Amount of operational expenses that are eligible but not aligned
+       - CapEx: Amount of capital expenses that are eligible but not aligned
+       - Turnover: Estimated revenue from taxonomy-eligible activities  
+       - Substantial Contribution: Sum of expenses that could contribute to environmental objectives
+
+       **NON-ELIGIBLE** (not covered by EU taxonomy):
+       - OpEx: Amount of operational expenses not covered by taxonomy
+       - CapEx: Amount of capital expenses not covered by taxonomy
+       - Turnover: Estimated revenue from non-eligible activities
+
+    5. **ACTIVITY TYPE CLASSIFICATION**:
+       Classify each activity as one of:
+       - "enabling": Activities that directly enable other activities to be performed in an environmentally sustainable way
+       - "transitional": Activities for which there are no technologically viable low-carbon alternatives
+       - "standard": Regular taxonomy-aligned activities
+
+    6. **DNSH INDICATORS** (Do Not Significant Harm) as percentages 0-100:
        - Calculate only based on expenses actually assigned to each activity
        - If no expenses are assigned, all indicators will be 0
 
-    5. **INTELLIGENT RECOMMENDATIONS**:
+    7. **DNSH COMPLIANCE** (% of expenses that comply with each DNSH criteria):
+       Calculate what percentage of assigned expenses comply with each DNSH principle:
+       - Climate Change Mitigation: % of expenses that comply with DNSH for climate mitigation
+       - Climate Change Adaptation: % of expenses that comply with DNSH for climate adaptation  
+       - Circular Economy: % of expenses that comply with DNSH for circular economy
+       - Water: % of expenses that comply with DNSH for water resources
+       - Pollution: % of expenses that comply with DNSH for pollution control
+       - Biodiversity: % of expenses that comply with DNSH for biodiversity
+
+    8. **INTELLIGENT RECOMMENDATIONS**:
        - For activities with expenses: recommend sustainability improvements
        - For activities without expenses: suggest what types of expenses they should have
        - For unaligned expenses: suggest missing economic activities
@@ -103,6 +140,26 @@ export const AI_PROMPTS = {
           "opex": number_or_0,
           "capex": number_or_0,
           "turnover": estimated_number_or_0,
+          "taxonomyAligned": {
+            "opex": number_taxonomy_aligned_opex,
+            "capex": number_taxonomy_aligned_capex,
+            "turnover": number_taxonomy_aligned_turnover,
+            "enablingActivities": number_enabling_activities_amount,
+            "transitionalActivities": number_transitional_activities_amount,
+            "substantialContribution": number_substantial_contribution_amount
+          },
+          "taxonomyEligible": {
+            "opex": number_taxonomy_eligible_opex,
+            "capex": number_taxonomy_eligible_capex,
+            "turnover": number_taxonomy_eligible_turnover,
+            "substantialContribution": number_eligible_substantial_contribution
+          },
+          "nonEligible": {
+            "opex": number_non_eligible_opex,
+            "capex": number_non_eligible_capex,
+            "turnover": number_non_eligible_turnover
+          },
+          "activityType": "enabling|transitional|standard",
           "dnshIndicators": {
             "climateChangeMitigation": percentage_0_100,
             "climateChangeAdaptation": percentage_0_100,
@@ -110,6 +167,14 @@ export const AI_PROMPTS = {
             "water": percentage_0_100,
             "pollution": percentage_0_100,
             "biodiversity": percentage_0_100
+          },
+          "dnshCompliance": {
+            "climateChangeMitigation": percentage_0_100_compliance,
+            "climateChangeAdaptation": percentage_0_100_compliance,
+            "circularEconomy": percentage_0_100_compliance,
+            "water": percentage_0_100_compliance,
+            "pollution": percentage_0_100_compliance,
+            "biodiversity": percentage_0_100_compliance
           },
           "sustainableExpenses": [assigned_sustainable_expenses],
           "nonSustainableExpenses": [assigned_non_sustainable_expenses],
@@ -697,7 +762,7 @@ export const FINANCIAL_METRICS = {
  */
 export const AI_CONFIG = {
   DEFAULT_TIMEOUT: 90000, // 90 seconds for standard analysis
-  ACTIVITIES_TIMEOUT: 120000, // 2 minutes for complex activities analysis
+  ACTIVITIES_TIMEOUT: 180000, // 3 minutes for complex activities analysis (increased for DeepSeek)
   DEFAULT_MAX_TOKENS: 4000,
   ACTIVITIES_MAX_TOKENS: 7000,
   DEFAULT_TEMPERATURE: 0.2,

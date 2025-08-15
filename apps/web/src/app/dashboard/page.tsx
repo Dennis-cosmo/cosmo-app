@@ -297,7 +297,7 @@ export default function DashboardUpdated() {
           </div>
         ) : ghgError ? (
           <div className="text-center py-12">
-            <div className="inline-flex items-center gap-2 text-red-400">
+            <div className="inline-flex items-center gap-2 text-primary-800">
               <AlertCircle className="w-5 h-5" />
               {t("dashboard.ghg.error_loading")}: {ghgError}
             </div>
@@ -410,8 +410,8 @@ export default function DashboardUpdated() {
                             (activity.sustainablePercentage || 0) >= 70
                               ? "text-primary-green"
                               : (activity.sustainablePercentage || 0) >= 50
-                                ? "text-yellow-400"
-                                : "text-red-400"
+                                ? "text-primary-600"
+                                : "text-primary-800"
                           }`}
                         >
                           {(activity.sustainablePercentage || 0).toFixed(1)}%
@@ -556,8 +556,8 @@ export default function DashboardUpdated() {
                                   value >= 80
                                     ? "text-primary-green"
                                     : value >= 60
-                                      ? "text-yellow-400"
-                                      : "text-red-400"
+                                      ? "text-primary-600"
+                                      : "text-primary-800"
                                 }`}
                               >
                                 {value.toFixed(0)}%
@@ -569,8 +569,8 @@ export default function DashboardUpdated() {
                                   value >= 80
                                     ? "bg-gradient-to-r from-primary-green to-primary-green-light"
                                     : value >= 60
-                                      ? "bg-gradient-to-r from-yellow-400 to-yellow-300"
-                                      : "bg-gradient-to-r from-red-500 to-red-400"
+                                      ? "bg-gradient-to-r from-primary-600 to-primary-green"
+                                      : "bg-gradient-to-r from-primary-800 to-primary-600"
                                 }`}
                                 style={{ width: `${Math.min(value, 100)}%` }}
                               />

@@ -586,7 +586,14 @@ export default function RegisterForm() {
             companyLegalName: z.string().optional(),
             taxId: z.string().optional(),
             companySize: z.string().optional(),
-            website: z.string().url().optional().or(z.literal("")),
+            website: z
+              .string()
+              .refine(
+                urlValidator,
+                t("auth.register_form.validation_errors.invalid_url")
+              )
+              .optional()
+              .or(z.literal("")),
           });
         } else if (formData.registrationType === RegistrationType.BANK) {
           return z.object({

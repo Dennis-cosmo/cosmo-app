@@ -14,7 +14,6 @@ import {
   Zap,
   Scale,
   Eye,
-  EyeOff,
   Lock,
   PieChart,
   Filter,
@@ -23,30 +22,52 @@ import {
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 
-// Mock data mejorado basado en las entidades
-const mockPortfolios = [
+// Tipo para portfolios reales
+interface Portfolio {
+  id: string;
+  name: string;
+  description?: string;
+  visibility: "private" | "public";
+  createdAt: string;
+  updatedAt: string;
+  portfolioCompanies: Array<{
+    id: string;
+    weight: number;
+    notes?: string;
+    companyProfile: {
+      id: string;
+      companyName: string;
+      industry: string;
+      country: string;
+      overallSustainabilityScore: number;
+      taxonomyAlignmentPercentage: number;
+      sustainableTurnover: number;
+      sustainableCapex: number;
+      sustainableOpex: number;
+      annualRevenue: number;
+    };
+  }>;
+  portfolioKPIs: Array<{
+    id: string;
+    type: string;
+    value: number;
+    unit?: string;
+    explanation?: string;
+  }>;
+}
+
+// Datos mock de respaldo (solo si no hay datos reales)
+const fallbackPortfolios: Portfolio[] = [
   {
     id: "1",
     name: "Clean Energy Portfolio",
     description:
       "Portfolio enfocado en empresas de energía renovable y eficiencia energética",
     visibility: "private",
-    createdAt: "2024-01-15",
-    updatedAt: "2024-01-20",
-    companiesCount: 8,
-    totalInvestment: 24750000,
-    avgSustainabilityScore: 87,
-    avgTaxonomyAlignment: 82,
-    sectors: ["Clean Energy", "Technology", "Infrastructure"],
-    countries: ["Germany", "Denmark", "Netherlands"],
-    kpis: {
-      taxonomyAlignment: 85.2,
-      sustainableTurnover: 18750000,
-      sustainableCapex: 3750000,
-      sustainableOpex: 6250000,
-      portfolioEsgScore: 87.3,
-      sectorDiversification: 0.28,
-    },
+    createdAt: "2024-01-15T00:00:00Z",
+    updatedAt: "2024-01-20T00:00:00Z",
+    portfolioCompanies: [],
+    portfolioKPIs: [],
   },
   {
     id: "2",
@@ -54,45 +75,10 @@ const mockPortfolios = [
     description:
       "Inversiones en infraestructura sostenible y proyectos de impacto ambiental",
     visibility: "public",
-    createdAt: "2024-01-10",
-    updatedAt: "2024-01-18",
-    companiesCount: 12,
-    totalInvestment: 43875000,
-    avgSustainabilityScore: 84,
-    avgTaxonomyAlignment: 79,
-    sectors: ["Construction", "Transportation", "Waste Management"],
-    countries: ["France", "Spain", "Italy"],
-    kpis: {
-      taxonomyAlignment: 79.1,
-      sustainableTurnover: 33750000,
-      sustainableCapex: 6750000,
-      sustainableOpex: 11250000,
-      portfolioEsgScore: 84.2,
-      sectorDiversification: 0.31,
-    },
-  },
-  {
-    id: "3",
-    name: "Green Tech Innovation",
-    description:
-      "Portfolio de startups tecnológicas con enfoque en sostenibilidad",
-    visibility: "private",
-    createdAt: "2024-01-05",
-    updatedAt: "2024-01-15",
-    companiesCount: 6,
-    totalInvestment: 17625000,
-    avgSustainabilityScore: 91,
-    avgTaxonomyAlignment: 88,
-    sectors: ["Technology", "Biotechnology", "Clean Energy"],
-    countries: ["Germany", "Switzerland", "Netherlands"],
-    kpis: {
-      taxonomyAlignment: 88.5,
-      sustainableTurnover: 13500000,
-      sustainableCapex: 2700000,
-      sustainableOpex: 4500000,
-      portfolioEsgScore: 91.1,
-      sectorDiversification: 0.22,
-    },
+    createdAt: "2024-01-10T00:00:00Z",
+    updatedAt: "2024-01-18T00:00:00Z",
+    portfolioCompanies: [],
+    portfolioKPIs: [],
   },
 ];
 
@@ -156,9 +142,9 @@ export default function PortfolioBuilderPage() {
   const { data: session } = useSession();
   const { t } = useTranslation();
 
-  const [portfolios, setPortfolios] = useState(mockPortfolios);
-
-  const [loading, setLoading] = useState(false);
+  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [hoveredPortfolio, setHoveredPortfolio] = useState<string | null>(null);
 
   // Cargar datos reales cuando esté disponible
@@ -166,21 +152,35 @@ export default function PortfolioBuilderPage() {
     const loadPortfolios = async () => {
       try {
         setLoading(true);
-        const response = await fetch("/api/portfolios");
+        const response = await fetch("/api/portfolios", {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+        });
         if (response.ok) {
-          const data = await response.json();
+          const data: Portfolio[] = await response.json();
           setPortfolios(data);
+        } else {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-      } catch (error) {
-        console.error("Error loading portfolios:", error);
+      } catch (err) {
+        console.error("Error loading portfolios:", err);
+        setError("Failed to load portfolios. Please try again later.");
         // Mantener datos mock si hay error
+        setPortfolios(fallbackPortfolios);
       } finally {
         setLoading(false);
       }
     };
 
-    loadPortfolios();
-  }, []);
+    if (session?.accessToken) {
+      loadPortfolios();
+    } else {
+      setPortfolios(fallbackPortfolios);
+      setLoading(false);
+    }
+  }, [session?.accessToken]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("es-ES", {
@@ -230,6 +230,31 @@ export default function PortfolioBuilderPage() {
             className="text-gray-400 text-lg"
           >
             Cargando portfolios...
+          </motion.p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center"
+        >
+          <div className="relative">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-red-400 mx-auto mb-6"></div>
+            <div className="absolute inset-0 rounded-full border-2 border-red-400/20"></div>
+          </div>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-gray-400 text-lg"
+          >
+            {error}
           </motion.p>
         </motion.div>
       </div>
@@ -390,14 +415,18 @@ export default function PortfolioBuilderPage() {
                   <div className="grid grid-cols-2 gap-4 mb-6">
                     <div className="text-center p-3 bg-gray-800/50 rounded-lg">
                       <div className="text-lg font-bold text-primary-green">
-                        {portfolio.companiesCount}
+                        {portfolio.portfolioCompanies.length}
                       </div>
                       <div className="text-xs text-gray-400">Empresas</div>
                     </div>
 
                     <div className="text-center p-3 bg-gray-800/50 rounded-lg">
                       <div className="text-lg font-bold text-blue-400">
-                        {formatCurrency(portfolio.totalInvestment)}
+                        {formatCurrency(
+                          portfolio.portfolioKPIs.find(
+                            (kpi) => kpi.type === "totalInvestment"
+                          )?.value || 0
+                        )}
                       </div>
                       <div className="text-xs text-gray-400">Inversión</div>
                     </div>
@@ -408,17 +437,20 @@ export default function PortfolioBuilderPage() {
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-400">Score ESG</span>
                       <span
-                        className={`font-semibold ${getSustainabilityColor(portfolio.avgSustainabilityScore)}`}
+                        className={`font-semibold ${getSustainabilityColor(portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0)}`}
                       >
-                        {portfolio.avgSustainabilityScore}%
+                        {portfolio.portfolioKPIs.find(
+                          (kpi) => kpi.type === "avgSustainabilityScore"
+                        )?.value || 0}
+                        %
                       </span>
                     </div>
 
                     <div className="w-full bg-gray-700 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full ${getSustainabilityColor(portfolio.avgSustainabilityScore).replace("text-", "bg-")}`}
+                        className={`h-2 rounded-full ${getSustainabilityColor(portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0).replace("text-", "bg-")}`}
                         style={{
-                          width: `${portfolio.avgSustainabilityScore}%`,
+                          width: `${portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0}%`,
                         }}
                       ></div>
                     </div>
@@ -426,7 +458,10 @@ export default function PortfolioBuilderPage() {
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-400">Taxonomía</span>
                       <span className="font-semibold text-emerald-400">
-                        {portfolio.avgTaxonomyAlignment}%
+                        {portfolio.portfolioKPIs.find(
+                          (kpi) => kpi.type === "avgTaxonomyAlignment"
+                        )?.value || 0}
+                        %
                       </span>
                     </div>
                   </div>
@@ -436,38 +471,28 @@ export default function PortfolioBuilderPage() {
                     <div>
                       <p className="text-xs text-gray-400 mb-1">Sectores</p>
                       <div className="flex flex-wrap gap-1">
-                        {portfolio.sectors.slice(0, 3).map((sector, idx) => (
+                        {portfolio.portfolioCompanies.map((company) => (
                           <span
-                            key={idx}
+                            key={company.id}
                             className="px-2 py-1 bg-gray-800/50 text-xs text-gray-300 rounded"
                           >
-                            {sector}
+                            {company.companyProfile.industry}
                           </span>
                         ))}
-                        {portfolio.sectors.length > 3 && (
-                          <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded">
-                            +{portfolio.sectors.length - 3}
-                          </span>
-                        )}
                       </div>
                     </div>
 
                     <div>
                       <p className="text-xs text-gray-400 mb-1">Países</p>
                       <div className="flex flex-wrap gap-1">
-                        {portfolio.countries.slice(0, 2).map((country, idx) => (
+                        {portfolio.portfolioCompanies.map((company) => (
                           <span
-                            key={idx}
+                            key={company.id}
                             className="px-2 py-1 bg-gray-800/50 text-xs text-gray-300 rounded"
                           >
-                            {country}
+                            {company.companyProfile.country}
                           </span>
                         ))}
-                        {portfolio.countries.length > 2 && (
-                          <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded">
-                            +{portfolio.countries.length - 2}
-                          </span>
-                        )}
                       </div>
                     </div>
                   </div>

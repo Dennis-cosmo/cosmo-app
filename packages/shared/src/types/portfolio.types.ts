@@ -12,6 +12,13 @@ export enum KPIType {
   GEOGRAPHIC_DIVERSIFICATION = "geographic_diversification",
   RISK_LEVEL = "risk_level",
 
+  // === KPIs BÁSICOS DEL PORTFOLIO ===
+  COMPANIES_COUNT = "companies_count",
+  TOTAL_WEIGHT = "total_weight",
+  TOTAL_INVESTMENT = "total_investment",
+  AVG_SUSTAINABILITY_SCORE = "avg_sustainability_score",
+  AVG_TAXONOMY_ALIGNMENT = "avg_taxonomy_alignment",
+
   // === NUEVOS KPIs FINANCIEROS ===
 
   // KPIs financieros básicos
@@ -84,15 +91,59 @@ export enum PortfolioVisibility {
   PUBLIC = "public",
 }
 
+export enum RiskProfile {
+  CONSERVATIVE = "conservative",
+  MODERATE = "moderate",
+  AGGRESSIVE = "aggressive",
+}
+
+export enum InvestmentStrategy {
+  ESG_FOCUSED = "esg_focused",
+  SUSTAINABLE_GROWTH = "sustainable_growth",
+  IMPACT_INVESTING = "impact_investing",
+  GREEN_TECH = "green_tech",
+  DIVERSIFIED = "diversified",
+}
+
+export enum KPIPeriod {
+  DAILY = "daily",
+  WEEKLY = "weekly",
+  MONTHLY = "monthly",
+  QUARTERLY = "quarterly",
+  YEARLY = "yearly",
+}
+
+export enum KPITrend {
+  UP = "up",
+  DOWN = "down",
+  STABLE = "stable",
+}
+
 export interface Portfolio {
   id: string;
   userId: string;
   name: string;
   description?: string;
   visibility: PortfolioVisibility;
+
+  // === CAMPOS CRÍTICOS DE NEGOCIO ===
+  totalInvestment?: number;
+  targetReturn?: number;
+  investmentStrategy?: InvestmentStrategy;
+  riskProfile?: RiskProfile;
+  targetDate?: Date;
+  isActive?: boolean;
+  benchmark?: string;
+
+  // === CAMPOS DE AUDITORÍA ===
+  createdBy?: string;
+  updatedBy?: string;
+  version?: number;
   metadata?: any;
   createdAt: Date;
   updatedAt: Date;
+  deletedAt?: Date;
+
   portfolioCompanies: PortfolioCompany[];
   portfolioKPIs: PortfolioKPI[];
 }
@@ -101,9 +152,20 @@ export interface PortfolioCompany {
   id: string;
   portfolioId: string;
   companyProfileId: string;
-  weight: number; // Porcentaje del portfolio (0-100)
+  weight: number;
+
+  // === CAMPOS CRÍTICOS DE NEGOCIO ===
+  investmentAmount?: number;
+  entryDate?: Date;
+  exitDate?: Date;
+  entryReason?: string;
+  exitReason?: string;
+  isActive?: boolean;
+  performance?: number;
+
   notes?: string;
   createdAt: Date;
+  updatedAt: Date;
   companyProfile?: CompanyProfile;
 }
 
@@ -112,10 +174,21 @@ export interface PortfolioKPI {
   portfolioId: string;
   kpiType: KPIType;
   value: number;
+
+  // === CAMPOS CRÍTICOS DE NEGOCIO ===
+  targetValue?: number;
+  previousValue?: number;
+  period?: KPIPeriod;
+  periodStart?: Date;
+  periodEnd?: Date;
+  trend?: KPITrend;
+  isCustom?: boolean;
+
   unit?: string;
   formula?: string;
   explanation?: string;
   calculatedAt: Date;
+  updatedAt: Date;
 }
 
 export interface CompanyProfile {
@@ -184,6 +257,13 @@ export interface CompanyProfile {
   lastESGAssessment?: Date; // Fecha de la última evaluación ESG
 }
 
+// Estrategia de cálculo de pesos
+export enum WeightCalculationStrategy {
+  FIXED = "fixed", // Pesos fijos (no se recalculan)
+  DYNAMIC = "dynamic", // Se recalculan automáticamente
+  HYBRID = "hybrid", // Fijos pero con opción de recalcular
+}
+
 // DTOs para creación y actualización
 export interface CreatePortfolioDto {
   name: string;
@@ -192,8 +272,25 @@ export interface CreatePortfolioDto {
   companies: {
     companyProfileId: string;
     weight: number;
+    investmentAmount?: number;
+    entryDate?: Date;
+    exitDate?: Date;
+    entryReason?: string;
+    exitReason?: string;
+    isActive?: boolean;
+    performance?: number;
     notes?: string;
   }[];
+  weightMethod?: "all" | "equal" | "market_cap" | "risk_adjusted" | "esg_score";
+  weightStrategy?: WeightCalculationStrategy;
+  
+  // === NUEVOS CAMPOS DE NEGOCIO ===
+  totalInvestment?: number;
+  targetReturn?: number;
+  investmentStrategy?: InvestmentStrategy;
+  riskProfile?: RiskProfile;
+  targetDate?: Date;
+  benchmark?: string;
 }
 
 export interface UpdatePortfolioDto {

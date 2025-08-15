@@ -34,7 +34,15 @@ import { SyncModule } from "./sync/sync.module";
 import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
 import { GhgModule } from "./ghg/ghg.module";
 import { PortfolioModule } from "./portfolios/portfolios.module";
-import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, GhgCalculation, GhgReport } from "@cosmo/database";
+import {
+  CompanyProfile,
+  TaxonomySector,
+  TaxonomyActivity,
+  GhgEmissionFactor,
+  GhgActivityData,
+  GhgCalculation,
+  GhgReport,
+} from "@cosmo/database";
 
 @Module({
   imports: [
@@ -131,6 +139,9 @@ import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, Gh
               InvestorInteraction,
               Organization,
               OrganizationTaxonomy,
+              Portfolio,
+              PortfolioCompany,
+              PortfolioKPI,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,

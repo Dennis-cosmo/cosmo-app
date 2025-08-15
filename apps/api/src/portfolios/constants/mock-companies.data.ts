@@ -7,7 +7,7 @@ import {
 export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
   // === EMPRESAS DE ENERGÍA LIMPIA ===
   {
-    id: "1",
+    id: "550e8400-e29b-41d4-a716-446655440001",
     userId: "mock-user-1",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -67,7 +67,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-20"),
   },
   {
-    id: "2",
+    id: "550e8400-e29b-41d4-a716-446655440002",
     userId: "mock-user-2",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -131,7 +131,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-25"),
   },
   {
-    id: "3",
+    id: "550e8400-e29b-41d4-a716-446655440003",
     userId: "mock-user-3",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -191,7 +191,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-10"),
   },
   {
-    id: "4",
+    id: "550e8400-e29b-41d4-a716-446655440004",
     userId: "mock-user-4",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -251,7 +251,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-10-15"),
   },
   {
-    id: "5",
+    id: "550e8400-e29b-41d4-a716-446655440005",
     userId: "mock-user-5",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -312,7 +312,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
   },
   // === EMPRESAS ADICIONALES PARA MÁS DIVERSIDAD ===
   {
-    id: "6",
+    id: "550e8400-e29b-41d4-a716-446655440006",
     userId: "mock-user-6",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -372,7 +372,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-15"),
   },
   {
-    id: "7",
+    id: "550e8400-e29b-41d4-a716-446655440007",
     userId: "mock-user-7",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -432,7 +432,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-10-25"),
   },
   {
-    id: "8",
+    id: "550e8400-e29b-41d4-a716-446655440008",
     userId: "mock-user-8",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -492,7 +492,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-09-20"),
   },
   {
-    id: "9",
+    id: "550e8400-e29b-41d4-a716-446655440009",
     userId: "mock-user-9",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -552,7 +552,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-10"),
   },
   {
-    id: "10",
+    id: "550e8400-e29b-41d4-a716-446655440010",
     userId: "mock-user-10",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -613,7 +613,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
   },
   // === EMPRESAS LATINOAMERICANAS ===
   {
-    id: "11",
+    id: "550e8400-e29b-41d4-a716-446655440011",
     userId: "mock-user-11",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -673,7 +673,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-20"),
   },
   {
-    id: "12",
+    id: "550e8400-e29b-41d4-a716-446655440012",
     userId: "mock-user-12",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -733,7 +733,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-15"),
   },
   {
-    id: "13",
+    id: "550e8400-e29b-41d4-a716-446655440013",
     userId: "mock-user-13",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -793,7 +793,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-10"),
   },
   {
-    id: "14",
+    id: "550e8400-e29b-41d4-a716-446655440014",
     userId: "mock-user-14",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -853,7 +853,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-01"),
   },
   {
-    id: "15",
+    id: "550e8400-e29b-41d4-a716-446655440015",
     userId: "mock-user-15",
     user: null as any,
     visibilityStatus: ProfileVisibilityStatus.VISIBLE,
@@ -913,7 +913,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-25"),
   },
   {
-    id: "16",
+    id: "550e8400-e29b-41d4-a716-446655440016",
     userId: "user-16",
     user: null as any,
     organization: null as any,
@@ -968,7 +968,7 @@ export const MOCK_COMPANIES_DATA: Partial<CompanyProfile>[] = [
     approvedAt: new Date("2024-11-15"),
   },
   {
-    id: "17",
+    id: "550e8400-e29b-41d4-a716-446655440017",
     userId: "user-17",
     user: null as any,
     organization: null as any,

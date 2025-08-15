@@ -104,7 +104,10 @@ export class PortfolioController {
   }
 
   @Get(":id")
-  async getPortfolio(@Param("id") id: string) {
+  async getPortfolioById(
+    @Request() req: ExpressRequest & { user: { id: string } },
+    @Param("id") id: string
+  ) {
     return this.portfolioService.getPortfolioById(id);
   }
 
@@ -127,8 +130,23 @@ export class PortfolioController {
     return portfolio.portfolioKPIs;
   }
 
-  @Post(":id/calculate-kpis")
-  async calculatePortfolioKPIs(@Param("id") id: string) {
-    return this.portfolioService.calculatePortfolioKPIs(id);
+  @Post(":id/recalculate-weights")
+  async recalculatePortfolioWeights(
+    @Request() req: ExpressRequest & { user: { id: string } },
+    @Param("id") portfolioId: string,
+    @Body()
+    body: {
+      weightMethod:
+        | "all"
+        | "equal"
+        | "market_cap"
+        | "risk_adjusted"
+        | "esg_score";
+    }
+  ) {
+    return this.portfolioService.recalculatePortfolioWeights(
+      portfolioId,
+      body.weightMethod
+    );
   }
 }

@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import {
@@ -8,13 +13,13 @@ import {
   PortfolioKPI,
   KPIType,
   CompanyProfile,
-  SustainabilityMaturityLevel,
   ProfileVisibilityStatus,
 } from "@cosmo/database";
 import {
   CreatePortfolioDto,
   UpdatePortfolioDto,
   PortfolioFilters,
+  WeightCalculationStrategy,
 } from "@cosmo/shared/src/types/portfolio.types";
 import { MOCK_COMPANIES_DATA } from "./constants/mock-companies.data";
 
@@ -37,36 +42,275 @@ export class PortfolioService {
     userId: string,
     createPortfolioDto: CreatePortfolioDto
   ): Promise<Portfolio> {
-    const { name, description, visibility, companies } = createPortfolioDto;
+    const { name, description, companies, weightMethod, weightStrategy } =
+      createPortfolioDto;
 
-    // Crear el portfolio
+    // Validar que el total de pesos sea 100%
+    const totalWeight = companies.reduce(
+      (sum, company) => sum + (company.weight || 0),
+      0
+    );
+    if (Math.abs(totalWeight - 100) > 0.01) {
+      throw new BadRequestException("El total de pesos debe ser 100%");
+    }
+
+    // Crear el portfolio con los nuevos campos de negocio
     const portfolio = this.portfolioRepository.create({
       userId,
       name,
       description,
-      visibility: visibility || PortfolioVisibility.PRIVATE,
+      visibility: PortfolioVisibility.PRIVATE,
+      totalInvestment: createPortfolioDto.totalInvestment,
+      targetReturn: createPortfolioDto.targetReturn,
+      investmentStrategy: createPortfolioDto.investmentStrategy,
+      riskProfile: createPortfolioDto.riskProfile,
+      targetDate: createPortfolioDto.targetDate,
+      isActive: true,
+      benchmark: createPortfolioDto.benchmark,
+      createdBy: userId,
+      updatedBy: userId,
+      version: 1,
+      metadata: {
+        weightMethod,
+        weightStrategy,
+        lastRecalculation: new Date().toISOString(),
+      },
     });
 
     const savedPortfolio = await this.portfolioRepository.save(portfolio);
 
-    // Crear las relaciones con empresas
-    if (companies && companies.length > 0) {
-      const portfolioCompanies = companies.map((company) =>
-        this.portfolioCompanyRepository.create({
-          portfolioId: savedPortfolio.id,
-          companyProfileId: company.companyProfileId,
-          weight: company.weight,
-          notes: company.notes,
-        })
-      );
+    // Crear las relaciones con las empresas
+    const portfolioCompanies = companies.map((company) =>
+      this.portfolioCompanyRepository.create({
+        portfolioId: savedPortfolio.id,
+        companyProfileId: company.companyProfileId,
+        weight: company.weight,
+        investmentAmount: company.investmentAmount,
+        entryDate: new Date(),
+        entryReason: "Portfolio inicial",
+        isActive: true,
+        notes: company.notes,
+      })
+    );
 
-      await this.portfolioCompanyRepository.save(portfolioCompanies);
-    }
+    await this.portfolioCompanyRepository.save(portfolioCompanies);
 
     // Calcular KPIs del portfolio
     await this.calculatePortfolioKPIs(savedPortfolio.id);
 
     return this.getPortfolioById(savedPortfolio.id);
+  }
+
+  async recalculatePortfolioWeights(
+    portfolioId: string,
+    weightMethod: "all" | "equal" | "market_cap" | "risk_adjusted" | "esg_score"
+  ): Promise<Portfolio> {
+    const portfolio = await this.getPortfolioById(portfolioId);
+    if (!portfolio) {
+      throw new NotFoundException("Portfolio no encontrado");
+    }
+
+    const companies = portfolio.portfolioCompanies.map(
+      (pc) => pc.companyProfile
+    );
+    let newWeights: { companyId: string; weight: number }[] = [];
+
+    switch (weightMethod) {
+      case "equal":
+        newWeights = this.calculateEqualWeights(companies);
+        break;
+      case "market_cap":
+        newWeights = this.calculateMarketCapWeights(companies);
+        break;
+      case "esg_score":
+        newWeights = this.calculateESGScoreWeights(companies);
+        break;
+      case "risk_adjusted":
+        newWeights = this.calculateRiskAdjustedWeights(companies);
+        break;
+      case "all":
+        newWeights = this.calculateAllMethodsWeights(companies);
+        break;
+      default:
+        throw new BadRequestException("Método de peso no válido");
+    }
+
+    // Normalizar pesos a 100%
+    const totalWeight = newWeights.reduce((sum, item) => sum + item.weight, 0);
+    newWeights = newWeights.map((item) => ({
+      ...item,
+      weight: (item.weight / totalWeight) * 100,
+    }));
+
+    // Actualizar pesos en la base de datos
+    for (const weightData of newWeights) {
+      await this.portfolioCompanyRepository.update(
+        { portfolioId, companyProfileId: weightData.companyId },
+        { weight: weightData.weight }
+      );
+    }
+
+    // Actualizar metadata del portfolio
+    await this.portfolioRepository.update(portfolioId, {
+      metadata: {
+        ...portfolio.metadata,
+        weightMethod,
+        lastRecalculation: new Date().toISOString(),
+      },
+      updatedBy: portfolio.userId,
+      version: (portfolio.version || 1) + 1,
+    });
+
+    // Recalcular KPIs
+    await this.calculatePortfolioKPIs(portfolioId);
+
+    return this.getPortfolioById(portfolioId);
+  }
+
+  private calculateEqualWeights(
+    companies: CompanyProfile[]
+  ): { companyId: string; weight: number }[] {
+    const equalWeight = 100 / companies.length;
+    return companies.map((company) => ({
+      companyId: company.id,
+      weight: equalWeight,
+    }));
+  }
+
+  private calculateMarketCapWeights(
+    companies: CompanyProfile[]
+  ): { companyId: string; weight: number }[] {
+    const totalRevenue = companies.reduce(
+      (sum, company) => sum + (company.annualRevenue || 0),
+      0
+    );
+
+    return companies.map((company) => ({
+      companyId: company.id,
+      weight:
+        totalRevenue > 0
+          ? ((company.annualRevenue || 0) / totalRevenue) * 100
+          : 0,
+    }));
+  }
+
+  private calculateESGScoreWeights(
+    companies: CompanyProfile[]
+  ): { companyId: string; weight: number }[] {
+    const totalESGScore = companies.reduce(
+      (sum, company) => sum + (company.overallESGScore || 0),
+      0
+    );
+
+    return companies.map((company) => ({
+      companyId: company.id,
+      weight:
+        totalESGScore > 0
+          ? ((company.overallESGScore || 0) / totalESGScore) * 100
+          : 0,
+    }));
+  }
+
+  private calculateRiskAdjustedWeights(
+    companies: CompanyProfile[]
+  ): { companyId: string; weight: number }[] {
+    return companies.map((company) => {
+      const countryRisk = this.getCountryRisk(company.country);
+      const sectorRisk = this.getSectorRisk(company.industry);
+      const esgRisk = 1 - (company.overallESGScore || 50) / 100;
+
+      const totalRisk = (countryRisk + sectorRisk + esgRisk) / 3;
+      const riskAdjustedWeight = 1 / totalRisk;
+
+      return {
+        companyId: company.id,
+        weight: riskAdjustedWeight,
+      };
+    });
+  }
+
+  private calculateAllMethodsWeights(
+    companies: CompanyProfile[]
+  ): { companyId: string; weight: number }[] {
+    const equalWeights = this.calculateEqualWeights(companies);
+    const esgWeights = this.calculateESGScoreWeights(companies);
+    const sustainableWeights =
+      this.calculateSustainableTurnoverWeights(companies);
+
+    return companies.map((company) => {
+      const equalWeight =
+        equalWeights.find((w) => w.companyId === company.id)?.weight || 0;
+      const esgWeight =
+        esgWeights.find((w) => w.companyId === company.id)?.weight || 0;
+      const sustainableWeight =
+        sustainableWeights.find((w) => w.companyId === company.id)?.weight || 0;
+
+      // 50% peso igual + 30% ajuste ESG + 20% turnover sostenible
+      const finalWeight =
+        equalWeight * 0.5 + esgWeight * 0.3 + sustainableWeight * 0.2;
+
+      return {
+        companyId: company.id,
+        weight: finalWeight,
+      };
+    });
+  }
+
+  private calculateSustainableTurnoverWeights(
+    companies: CompanyProfile[]
+  ): { companyId: string; weight: number }[] {
+    const totalSustainableTurnover = companies.reduce(
+      (sum, company) => sum + (company.sustainableTurnover || 0),
+      0
+    );
+
+    return companies.map((company) => ({
+      companyId: company.id,
+      weight:
+        totalSustainableTurnover > 0
+          ? ((company.sustainableTurnover || 0) / totalSustainableTurnover) *
+            100
+          : 0,
+    }));
+  }
+
+  private getCountryRisk(country: string | undefined): number {
+    if (!country) return 0.5; // Default risk for unknown countries
+
+    const riskMap: { [key: string]: number } = {
+      Germany: 0.2,
+      France: 0.25,
+      Spain: 0.3,
+      Italy: 0.35,
+      Netherlands: 0.2,
+      Belgium: 0.25,
+      Austria: 0.2,
+      Switzerland: 0.15,
+      "United Kingdom": 0.25,
+      "United States": 0.3,
+      Colombia: 0.4,
+      "Costa Rica": 0.35,
+      Panama: 0.4,
+    };
+    return riskMap[country] || 0.5;
+  }
+
+  private getSectorRisk(industry: string | undefined): number {
+    if (!industry) return 0.5; // Default risk for unknown industries
+
+    const riskMap: { [key: string]: number } = {
+      "Renewable Energy": 0.3,
+      Technology: 0.4,
+      Manufacturing: 0.5,
+      Finance: 0.2,
+      Healthcare: 0.3,
+      Transportation: 0.4,
+      Agriculture: 0.6,
+      Construction: 0.5,
+      Retail: 0.4,
+      Services: 0.3,
+    };
+    return riskMap[industry] || 0.5;
   }
 
   async getPortfoliosByUserId(userId: string): Promise<Portfolio[]> {
@@ -465,14 +709,28 @@ export class PortfolioService {
 
       const companies = await queryBuilder.getMany();
 
-      this.logger.log(`Returning ${companies.length} real companies`);
-
-      // TEMPORAL: Usar empresas mock para pruebas
-      // TODO: Cambiar a return companies; cuando esté listo para producción
       this.logger.log(
-        "🔧 TEMPORAL: Usando empresas mock para pruebas del Portfolio Builder"
+        `Found ${companies.length} real companies with Portfolio Builder data`
       );
-      return this.getMockCompaniesForPortfolioBuilder();
+
+      // Si no hay empresas reales con datos completos, usar mock data
+      if (companies.length === 0) {
+        this.logger.log(
+          "⚠️ No se encontraron empresas reales con datos completos, usando mock data"
+        );
+        return this.getMockCompaniesForPortfolioBuilder();
+      }
+
+      // Filtrar empresas que realmente tienen datos para Portfolio Builder
+      const readyCompanies = companies.filter((company) =>
+        this.hasPortfolioBuilderData(company)
+      );
+
+      this.logger.log(
+        `Returning ${readyCompanies.length} companies ready for Portfolio Builder`
+      );
+
+      return readyCompanies;
     } catch (error) {
       this.logger.error("Error getting available companies:", error);
       // Fallback a datos mock básicos si hay error
@@ -636,151 +894,174 @@ export class PortfolioService {
     return mockData.map((company) => this.addEntityMethods(company));
   }
 
-  async calculatePortfolioKPIs(portfolioId: string): Promise<void> {
-    const portfolio = await this.getPortfolioById(portfolioId);
+  private async calculatePortfolioKPIs(portfolioId: string): Promise<void> {
+    // Obtener el portfolio con todas las relaciones
+    const portfolio = await this.portfolioRepository.findOne({
+      where: { id: portfolioId },
+      relations: [
+        "portfolioCompanies",
+        "portfolioCompanies.companyProfile",
+        "portfolioKPIs",
+      ],
+    });
 
-    if (
-      !portfolio.portfolioCompanies ||
-      portfolio.portfolioCompanies.length === 0
-    ) {
-      this.logger.warn(`No companies found in portfolio ${portfolioId}`);
-      return;
+    if (!portfolio) {
+      throw new Error("Portfolio not found");
     }
 
-    // Calcular KPIs agregados del portfolio
-    const kpis = await this.calculateAggregatedKPIs(portfolio);
-
-    // Guardar o actualizar KPIs en la base de datos
-    for (const kpi of kpis) {
-      const existingKpi = await this.portfolioKpiRepository.findOne({
-        where: { portfolioId, kpiType: kpi.kpiType },
-      });
-
-      if (existingKpi) {
-        existingKpi.value = kpi.value;
-        existingKpi.unit = kpi.metadata?.unit;
-        existingKpi.explanation = kpi.metadata?.explanation;
-        await this.portfolioKpiRepository.save(existingKpi);
-      } else {
-        const newKpi = this.portfolioKpiRepository.create({
-          portfolioId,
-          kpiType: kpi.kpiType,
-          value: kpi.value,
-          unit: kpi.metadata?.unit,
-          explanation: kpi.metadata?.explanation,
-        });
-        await this.portfolioKpiRepository.save(newKpi);
-      }
-    }
-
-    this.logger.log(
-      `Calculated ${kpis.length} KPIs for portfolio ${portfolioId}`
-    );
-  }
-
-  private async calculateAggregatedKPIs(portfolio: Portfolio): Promise<
-    Array<{
-      kpiType: KPIType;
-      value: number;
-      metadata?: any;
-    }>
-  > {
     const companies = portfolio.portfolioCompanies.map(
       (pc) => pc.companyProfile
     );
-    const kpis: Array<{ kpiType: KPIType; value: number; metadata?: any }> = [];
+    const weights = portfolio.portfolioCompanies.map((pc) => pc.weight);
 
-    if (companies.length === 0) return kpis;
+    if (companies.length === 0) {
+      return;
+    }
 
-    // Calcular KPIs financieros agregados
-    const totalSustainableTurnover = companies.reduce(
-      (sum, company) => sum + (company.sustainableTurnover || 0),
-      0
-    );
-    const totalSustainableCapex = companies.reduce(
-      (sum, company) => sum + (company.sustainableCapex || 0),
-      0
-    );
-    const totalSustainableOpex = companies.reduce(
-      (sum, company) => sum + (company.sustainableOpex || 0),
-      0
-    );
-
-    kpis.push({
-      kpiType: KPIType.SUSTAINABLE_TURNOVER,
-      value: totalSustainableTurnover,
-      metadata: { currency: "EUR", companies: companies.length },
-    });
-
-    kpis.push({
-      kpiType: KPIType.SUSTAINABLE_CAPEX,
-      value: totalSustainableCapex,
-      metadata: { currency: "EUR", companies: companies.length },
-    });
-
-    kpis.push({
-      kpiType: KPIType.SUSTAINABLE_OPEX,
-      value: totalSustainableOpex,
-      metadata: { currency: "EUR", companies: companies.length },
-    });
-
-    // Calcular KPI de alineación con taxonomía (promedio ponderado)
-    const totalWeight = portfolio.portfolioCompanies.reduce(
-      (sum, pc) => sum + pc.weight,
-      0
-    );
-    const weightedTaxonomyAlignment = portfolio.portfolioCompanies.reduce(
-      (sum, pc) => {
-        const company = pc.companyProfile;
-        const weight = pc.weight / totalWeight;
-        return sum + (company.taxonomyAlignmentPercentage || 0) * weight;
+    // Calcular KPIs básicos
+    const kpis = [
+      // Número total de empresas
+      {
+        type: "companies_count" as KPIType,
+        value: companies.length,
+        unit: "companies",
+        explanation: "Total number of companies in the portfolio",
       },
-      0
+
+      // Peso total (siempre debe ser 100%)
+      {
+        type: "total_weight" as KPIType,
+        value: weights.reduce((sum, weight) => sum + weight, 0),
+        unit: "%",
+        explanation: "Total weight distribution across all companies",
+      },
+
+      // Score ESG promedio ponderado
+      {
+        type: KPIType.PORTFOLIO_ESG_SCORE,
+        value: companies.reduce(
+          (sum, company, index) =>
+            sum +
+            ((company.overallSustainabilityScore || 0) * weights[index]) / 100,
+          0
+        ),
+        unit: "%",
+        explanation: "Weighted average ESG score across all companies",
+      },
+
+      // Alineación de taxonomía promedio ponderada
+      {
+        type: KPIType.TAXONOMY_ALIGNMENT,
+        value: companies.reduce(
+          (sum, company, index) =>
+            sum +
+            ((company.taxonomyAlignmentPercentage || 0) * weights[index]) / 100,
+          0
+        ),
+        unit: "%",
+        explanation: "Weighted average taxonomy alignment percentage",
+      },
+
+      // Turnover sostenible total ponderado
+      {
+        type: KPIType.SUSTAINABLE_TURNOVER,
+        value: companies.reduce(
+          (sum, company, index) =>
+            sum + ((company.sustainableTurnover || 0) * weights[index]) / 100,
+          0
+        ),
+        unit: "EUR",
+        explanation: "Total weighted sustainable turnover across all companies",
+      },
+
+      // CapEx sostenible total ponderado
+      {
+        type: KPIType.SUSTAINABLE_CAPEX,
+        value: companies.reduce(
+          (sum, company, index) =>
+            sum + ((company.sustainableCapex || 0) * weights[index]) / 100,
+          0
+        ),
+        unit: "EUR",
+        explanation: "Total weighted sustainable CapEx across all companies",
+      },
+
+      // OpEx sostenible total ponderado
+      {
+        type: KPIType.SUSTAINABLE_OPEX,
+        value: companies.reduce(
+          (sum, company, index) =>
+            sum + ((company.sustainableOpex || 0) * weights[index]) / 100,
+          0
+        ),
+        unit: "EUR",
+        explanation: "Total weighted sustainable OpEx across all companies",
+      },
+
+      // Inversión total (basada en revenue anual)
+      {
+        type: "total_investment" as KPIType,
+        value: companies.reduce(
+          (sum, company, index) =>
+            sum + ((company.annualRevenue || 0) * weights[index]) / 100,
+          0
+        ),
+        unit: "EUR",
+        explanation: "Total weighted investment based on annual revenue",
+      },
+
+      // Diversificación por sectores (Índice de Herfindahl)
+      {
+        type: KPIType.SECTOR_DIVERSIFICATION,
+        value: this.calculateHerfindahlIndex(
+          companies.map((c) => c.industry || "").filter(Boolean)
+        ),
+        unit: "index",
+        explanation:
+          "Sector diversification measured by Herfindahl index (lower = more diversified)",
+      },
+
+      // Diversificación geográfica (Índice de Herfindahl)
+      {
+        type: KPIType.GEOGRAPHIC_DIVERSIFICATION,
+        value: this.calculateHerfindahlIndex(
+          companies.map((c) => c.country || "").filter(Boolean)
+        ),
+        unit: "index",
+        explanation:
+          "Geographic diversification measured by Herfindahl index (lower = more diversified)",
+      },
+    ];
+
+    // Eliminar KPIs existentes
+    await this.portfolioKpiRepository.delete({ portfolioId });
+
+    // Crear nuevos KPIs
+    const portfolioKPIs = kpis.map((kpi) =>
+      this.portfolioKpiRepository.create({
+        portfolioId,
+        kpiType: kpi.type,
+        value: kpi.value,
+        unit: kpi.unit,
+        explanation: kpi.explanation,
+      })
     );
 
-    kpis.push({
-      kpiType: KPIType.TAXONOMY_ALIGNMENT,
-      value: weightedTaxonomyAlignment,
-      metadata: { unit: "percentage", companies: companies.length },
+    await this.portfolioKpiRepository.save(portfolioKPIs);
+  }
+
+  // Función auxiliar para calcular el Índice de Herfindahl
+  private calculateHerfindahlIndex(items: string[]): number {
+    const total = items.length;
+    if (total === 0) return 0;
+
+    const counts: { [key: string]: number } = {};
+    items.forEach((item) => {
+      counts[item] = (counts[item] || 0) + 1;
     });
 
-    // Calcular KPI de score ESG del portfolio (promedio ponderado)
-    const weightedESGScore = portfolio.portfolioCompanies.reduce((sum, pc) => {
-      const company = pc.companyProfile;
-      const weight = pc.weight / totalWeight;
-      return sum + (company.overallESGScore || 0) * weight;
-    }, 0);
-
-    kpis.push({
-      kpiType: KPIType.PORTFOLIO_ESG_SCORE,
-      value: weightedESGScore,
-      metadata: { unit: "score", companies: companies.length },
-    });
-
-    // Calcular diversificación sectorial
-    const sectors = new Set(companies.map((c) => c.industry).filter(Boolean));
-    const sectorDiversification = (sectors.size / companies.length) * 100;
-
-    kpis.push({
-      kpiType: KPIType.SECTOR_DIVERSIFICATION,
-      value: sectorDiversification,
-      metadata: { sectors: Array.from(sectors), companies: companies.length },
-    });
-
-    // Calcular diversificación geográfica
-    const countries = new Set(companies.map((c) => c.country).filter(Boolean));
-    const geographicDiversification = (countries.size / companies.length) * 100;
-
-    kpis.push({
-      kpiType: KPIType.GEOGRAPHIC_DIVERSIFICATION,
-      value: geographicDiversification,
-      metadata: {
-        countries: Array.from(countries),
-        companies: companies.length,
-      },
-    });
-
-    return kpis;
+    const shares = Object.values(counts).map((count) => count / total);
+    return shares.reduce((sum, share) => sum + share * share, 0);
   }
 
   async getPortfolioBuilderReadyCompanies(): Promise<CompanyProfile[]> {

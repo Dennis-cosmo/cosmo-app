@@ -3,6 +3,7 @@ import {
   Column,
   PrimaryGeneratedColumn,
   CreateDateColumn,
+  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
   Index,
@@ -10,6 +11,13 @@ import {
 import { Portfolio } from "./portfolio.entity";
 
 export enum KPIType {
+  // === KPIs BÁSICOS DEL PORTFOLIO ===
+  COMPANIES_COUNT = "companies_count",
+  TOTAL_WEIGHT = "total_weight",
+  TOTAL_INVESTMENT = "total_investment",
+  AVG_SUSTAINABILITY_SCORE = "avg_sustainability_score",
+  AVG_TAXONOMY_ALIGNMENT = "avg_taxonomy_alignment",
+
   // COSMO KPIs (calculados automáticamente)
   TAXONOMY_ALIGNMENT = "taxonomy_alignment",
   SUSTAINABLE_TURNOVER = "sustainable_turnover",
@@ -60,6 +68,20 @@ export enum KPIType {
   PORTFOLIO_GREEN_FINANCING_EXPOSURE = "portfolio_green_financing_exposure",
 }
 
+export enum KPIPeriod {
+  DAILY = "daily",
+  WEEKLY = "weekly",
+  MONTHLY = "monthly",
+  QUARTERLY = "quarterly",
+  YEARLY = "yearly",
+}
+
+export enum KPITrend {
+  UP = "up",
+  DOWN = "down",
+  STABLE = "stable",
+}
+
 @Entity("portfolio_kpis")
 export class PortfolioKPI {
   @PrimaryGeneratedColumn("uuid")
@@ -83,6 +105,36 @@ export class PortfolioKPI {
   @Column({ type: "decimal", precision: 10, scale: 4 })
   value!: number;
 
+  // === CAMPOS CRÍTICOS DE NEGOCIO ===
+  @Column({ type: "decimal", precision: 10, scale: 4, nullable: true })
+  targetValue?: number; // Valor objetivo
+
+  @Column({ type: "decimal", precision: 10, scale: 4, nullable: true })
+  previousValue?: number; // Valor anterior para comparación
+
+  @Column({
+    type: "enum",
+    enum: KPIPeriod,
+    default: KPIPeriod.MONTHLY,
+  })
+  period?: KPIPeriod; // Período del KPI
+
+  @Column({ type: "date", nullable: true })
+  periodStart?: Date; // Inicio del período
+
+  @Column({ type: "date", nullable: true })
+  periodEnd?: Date; // Fin del período
+
+  @Column({
+    type: "enum",
+    enum: KPITrend,
+    nullable: true,
+  })
+  trend?: KPITrend; // Tendencia
+
+  @Column({ type: "boolean", default: false })
+  isCustom?: boolean; // Si es un KPI personalizado
+
   @Column({ type: "varchar", nullable: true })
   unit?: string;
 
@@ -94,4 +146,7 @@ export class PortfolioKPI {
 
   @CreateDateColumn({ name: "calculated_at" })
   calculatedAt!: Date;
+
+  @UpdateDateColumn({ name: "updated_at" })
+  updatedAt!: Date;
 }

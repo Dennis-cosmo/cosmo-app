@@ -53,7 +53,8 @@
     "db:revert": "cd packages/database && yarn db:revert",
     "db:show": "cd packages/database && yarn db:show",
     "db:create": "cd packages/database && yarn migration:create",
-    "db:setup": "yarn db:build && yarn db:migrate"
+    "db:setup": "yarn db:build && yarn db:migrate",
+    "db:populate-mock": "cd apps/api && npx ts-node src/portfolios/scripts/populate-all-mock-data.ts"
   },
   "devDependencies": {
     "@babel/plugin-proposal-class-properties": "^7.18.6",

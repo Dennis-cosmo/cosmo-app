@@ -190,9 +190,9 @@ function PortfolioConfigureContent() {
   const { data: session } = useSession();
   const { t } = useTranslation();
 
-  const [selectedCompanies, setSelectedCompanies] = useState<CompanyProfile[]>(
-    []
-  );
+  const [selectedCompanies, setSelectedCompanies] = useState<
+    CompanyWithWeight[]
+  >([]);
   const [portfolioKPIs, setPortfolioKPIs] = useState({
     taxonomyAlignment: 0,
     sustainableTurnover: 0,
@@ -227,6 +227,15 @@ function PortfolioConfigureContent() {
     "all" | "equal" | "market_cap" | "risk_adjusted" | "esg_score"
   >("all");
 
+  // === CAMPOS DE NEGOCIO DEL PORTFOLIO ===
+  const [totalInvestment, setTotalInvestment] = useState<number>(0);
+  const [targetReturn, setTargetReturn] = useState<number>(0);
+  const [investmentStrategy, setInvestmentStrategy] =
+    useState<string>("esg_focused");
+  const [riskProfile, setRiskProfile] = useState<string>("moderate");
+  const [targetDate, setTargetDate] = useState<string>("");
+  const [benchmark, setBenchmark] = useState<string>("");
+
   // Cargar datos del localStorage o API
   useEffect(() => {
     const loadPortfolioData = () => {
@@ -258,7 +267,7 @@ function PortfolioConfigureContent() {
     loadPortfolioData();
   }, [router]);
 
-  const calculatePortfolioKPIs = (companies: CompanyProfile[]) => {
+  const calculatePortfolioKPIs = (companies: CompanyWithWeight[]) => {
     if (companies.length === 0) return;
 
     const totalWeight = companies.reduce((sum, c) => sum + (c.weight || 0), 0);
@@ -796,14 +805,44 @@ function PortfolioConfigureContent() {
 
     setLoading(true);
     try {
-      // Aquí iría la lógica para guardar el portfolio
-      console.log("Saving portfolio:", {
+      // Preparar datos del portfolio para enviar al backend
+      const portfolioData = {
         name: portfolioName,
         description: portfolioDescription,
         visibility: portfolioVisibility,
-        companies: selectedCompanies,
-        kpis: portfolioKPIs,
+        companies: selectedCompanies.map((company) => ({
+          companyProfileId: company.id,
+          weight: company.weight || 0,
+          notes: company.notes || "",
+        })),
+        weightMethod,
+        weightStrategy: "fixed" as const,
+        totalInvestment,
+        targetReturn,
+        investmentStrategy,
+        riskProfile,
+        targetDate: targetDate ? new Date(targetDate) : undefined,
+        benchmark,
+      };
+
+      console.log("Saving portfolio:", portfolioData);
+
+      // Enviar al backend
+      const response = await fetch("/api/portfolios", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+        body: JSON.stringify(portfolioData),
       });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const savedPortfolio = await response.json();
+      console.log("Portfolio saved successfully:", savedPortfolio);
 
       // Simular delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -1525,6 +1564,108 @@ function PortfolioConfigureContent() {
                           <span className="text-gray-300">Público</span>
                         </div>
                       </label>
+                    </div>
+                  </div>
+
+                  {/* === CAMPOS DE NEGOCIO DEL PORTFOLIO === */}
+                  <div className="border-t border-border-subtle pt-6">
+                    <h4 className="text-lg font-semibold text-white mb-4">
+                      Parámetros de Inversión
+                    </h4>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">
+                          Inversión Total (€)
+                        </label>
+                        <input
+                          type="number"
+                          value={totalInvestment}
+                          onChange={(e) =>
+                            setTotalInvestment(Number(e.target.value))
+                          }
+                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
+                          placeholder="0"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">
+                          Retorno Objetivo (%)
+                        </label>
+                        <input
+                          type="number"
+                          value={targetReturn}
+                          onChange={(e) =>
+                            setTargetReturn(Number(e.target.value))
+                          }
+                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
+                          placeholder="0"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">
+                          Estrategia de Inversión
+                        </label>
+                        <select
+                          value={investmentStrategy}
+                          onChange={(e) =>
+                            setInvestmentStrategy(e.target.value)
+                          }
+                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                        >
+                          <option value="esg_focused">Enfoque ESG</option>
+                          <option value="sustainable_growth">
+                            Crecimiento Sostenible
+                          </option>
+                          <option value="impact_investing">
+                            Inversión de Impacto
+                          </option>
+                          <option value="green_tech">Tecnología Verde</option>
+                          <option value="diversified">Diversificado</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">
+                          Perfil de Riesgo
+                        </label>
+                        <select
+                          value={riskProfile}
+                          onChange={(e) => setRiskProfile(e.target.value)}
+                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                        >
+                          <option value="conservative">Conservador</option>
+                          <option value="moderate">Moderado</option>
+                          <option value="aggressive">Agresivo</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">
+                          Fecha Objetivo
+                        </label>
+                        <input
+                          type="date"
+                          value={targetDate}
+                          onChange={(e) => setTargetDate(e.target.value)}
+                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-2">
+                          Benchmark
+                        </label>
+                        <input
+                          type="text"
+                          value={benchmark}
+                          onChange={(e) => setBenchmark(e.target.value)}
+                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
+                          placeholder="Ej: MSCI World ESG"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>

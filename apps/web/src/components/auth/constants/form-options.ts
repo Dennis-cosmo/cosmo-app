@@ -30,6 +30,9 @@ export const OPERATING_COUNTRIES = [
   { value: "slovenia", key: "slovenia" },
   { value: "spain", key: "spain" },
   { value: "sweden", key: "sweden" },
+  { value: "united_kingdom", key: "united_kingdom" },
+  { value: "switzerland", key: "switzerland" },
+  { value: "united_states", key: "united_states" },
 
   // Países latinoamericanos
   { value: "colombia", key: "colombia" },

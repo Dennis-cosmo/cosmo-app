@@ -21,7 +21,6 @@ import {
   PortfolioFilters,
   WeightCalculationStrategy,
 } from "@cosmo/shared/src/types/portfolio.types";
-import { MOCK_COMPANIES_DATA } from "./constants/mock-companies.data";
 
 @Injectable()
 export class PortfolioService {
@@ -324,96 +323,7 @@ export class PortfolioService {
       ],
     });
 
-    // Si no hay portfolios, crear uno por defecto con empresas reales
-    if (portfolios.length === 0) {
-      return this.createDefaultPortfolioWithRealCompanies(userId);
-    }
-
     return portfolios;
-  }
-
-  private async createDefaultPortfolioWithRealCompanies(
-    userId: string
-  ): Promise<Portfolio[]> {
-    // Obtener empresas reales públicas con mejor score de sostenibilidad
-    const realCompanies = await this.companyProfileRepository.find({
-      where: { visibilityStatus: ProfileVisibilityStatus.VISIBLE },
-      order: { overallSustainabilityScore: "DESC" },
-      take: 10,
-    });
-
-    if (realCompanies.length === 0) {
-      // Si no hay empresas reales, usar mock data
-      this.logger.log("No se encontraron empresas reales, usando mock data");
-      return this.createDefaultPortfolioWithMockCompanies(userId);
-    }
-
-    // Crear portfolio por defecto con empresas reales
-    const defaultPortfolio = this.portfolioRepository.create({
-      userId,
-      name: "Portfolio Sostenible",
-      description:
-        "Portfolio por defecto con empresas líderes en sostenibilidad",
-      visibility: PortfolioVisibility.PRIVATE,
-    });
-
-    const savedPortfolio =
-      await this.portfolioRepository.save(defaultPortfolio);
-
-    // Agregar empresas al portfolio con pesos iguales
-    const portfolioCompanies = realCompanies.map((company, index) =>
-      this.portfolioCompanyRepository.create({
-        portfolioId: savedPortfolio.id,
-        companyProfileId: company.id,
-        weight: 100 / realCompanies.length, // Peso igual para todas
-        notes: `Empresa ${index + 1} del portfolio por defecto`,
-      })
-    );
-
-    await this.portfolioCompanyRepository.save(portfolioCompanies);
-
-    // Calcular KPIs
-    await this.calculatePortfolioKPIs(savedPortfolio.id);
-
-    return [await this.getPortfolioById(savedPortfolio.id)];
-  }
-
-  private async createDefaultPortfolioWithMockCompanies(
-    userId: string
-  ): Promise<Portfolio[]> {
-    // Crear portfolio por defecto con empresas mock
-    const defaultPortfolio = this.portfolioRepository.create({
-      userId,
-      name: "Portfolio Demo",
-      description: "Portfolio de demostración con empresas mock",
-      visibility: PortfolioVisibility.PRIVATE,
-    });
-
-    const savedPortfolio =
-      await this.portfolioRepository.save(defaultPortfolio);
-
-    // Usar las primeras 5 empresas mock
-    const mockCompanies = this.getMockCompaniesForPortfolioBuilder().slice(
-      0,
-      5
-    );
-
-    // Agregar empresas mock al portfolio
-    const portfolioCompanies = mockCompanies.map((company, index) =>
-      this.portfolioCompanyRepository.create({
-        portfolioId: savedPortfolio.id,
-        companyProfileId: company.id,
-        weight: 100 / mockCompanies.length,
-        notes: `Empresa mock ${index + 1}`,
-      })
-    );
-
-    await this.portfolioCompanyRepository.save(portfolioCompanies);
-
-    // Calcular KPIs
-    await this.calculatePortfolioKPIs(savedPortfolio.id);
-
-    return [await this.getPortfolioById(savedPortfolio.id)];
   }
 
   async getPortfolioById(portfolioId: string): Promise<Portfolio> {
@@ -713,18 +623,18 @@ export class PortfolioService {
         `Found ${companies.length} real companies with Portfolio Builder data`
       );
 
-      // Si no hay empresas reales con datos completos, usar mock data
+      // Si no hay empresas reales con datos completos, devolver array vacío
       if (companies.length === 0) {
         this.logger.log(
-          "⚠️ No se encontraron empresas reales con datos completos, usando mock data"
+          "⚠️ No se encontraron empresas reales con datos completos"
         );
-        return this.getMockCompaniesForPortfolioBuilder();
+        return [];
       }
 
-      // Filtrar empresas que realmente tienen datos para Portfolio Builder
-      const readyCompanies = companies.filter((company) =>
-        this.hasPortfolioBuilderData(company)
-      );
+      // Agregar métodos de entidad a las empresas reales y filtrar las que tienen datos completos
+      const readyCompanies = companies
+        .map((company) => this.addPortfolioBuilderMethods(company))
+        .filter((company) => company.hasPortfolioBuilderData());
 
       this.logger.log(
         `Returning ${readyCompanies.length} companies ready for Portfolio Builder`
@@ -733,14 +643,14 @@ export class PortfolioService {
       return readyCompanies;
     } catch (error) {
       this.logger.error("Error getting available companies:", error);
-      // Fallback a datos mock básicos si hay error
-      return this.getBasicMockCompanies();
+      // En caso de error, devolver array vacío
+      return [];
     }
   }
 
-  private addEntityMethods(mockCompany: any): CompanyProfile {
+  private addPortfolioBuilderMethods(company: any): CompanyProfile {
     // Agregar métodos de la entidad
-    mockCompany.calculateProfileCompleteness = () => {
+    company.calculateProfileCompleteness = () => {
       const criticalFields = [
         "companyName",
         "industry",
@@ -761,7 +671,7 @@ export class PortfolioService {
       ];
 
       const completedFields = criticalFields.filter((field) => {
-        const value = mockCompany[field as keyof CompanyProfile];
+        const value = company[field as keyof CompanyProfile];
         if (typeof value === "number") {
           return value !== null && value !== undefined && value > 0;
         }
@@ -774,124 +684,51 @@ export class PortfolioService {
       return Math.round((completedFields.length / criticalFields.length) * 100);
     };
 
-    mockCompany.hasPortfolioBuilderData = () => {
+    company.hasPortfolioBuilderData = () => {
       const hasBasicInfo = !!(
-        mockCompany.companyName &&
-        mockCompany.industry &&
-        mockCompany.country
+        company.companyName &&
+        company.industry &&
+        company.country
       );
       const hasFinancialData = !!(
-        mockCompany.sustainableTurnover &&
-        mockCompany.sustainableCapex &&
-        mockCompany.sustainableOpex
+        company.sustainableTurnover &&
+        company.sustainableCapex &&
+        company.sustainableOpex
       );
       const hasESGData = !!(
-        mockCompany.overallESGScore && mockCompany.taxonomyAlignmentPercentage
+        (company.overallESGScore || company.overall_esg_score) &&
+        company.taxonomyAlignmentPercentage
       );
-      const isVisible = mockCompany.visibilityStatus === "visible";
+      const isVisible = company.visibilityStatus === "visible";
 
       return hasBasicInfo && hasFinancialData && hasESGData && isVisible;
     };
 
-    mockCompany.getPortfolioBuilderMetrics = () => {
+    company.getPortfolioBuilderMetrics = () => {
       return {
-        sustainableTurnover: mockCompany.sustainableTurnover || 0,
-        sustainableCapex: mockCompany.sustainableCapex || 0,
-        sustainableOpex: mockCompany.sustainableOpex || 0,
-        ebitda: mockCompany.ebitda || 0,
-        annualRevenue: mockCompany.annualRevenue || 0,
-        overallESGScore: mockCompany.overallESGScore || 0,
-        taxonomyAlignmentPercentage:
-          mockCompany.taxonomyAlignmentPercentage || 0,
-        esgRiskScore: mockCompany.esgRiskScore || 50,
-        climateRiskScore: mockCompany.climateRiskScore || 50,
-        totalGreenInvestment: mockCompany.totalGreenInvestment || 0,
-        sustainableRevenueRatio: mockCompany.sustainableRevenueRatio || 0,
-        greenFinancingRatio: mockCompany.greenFinancingRatio || 0,
-        companyName: mockCompany.companyName,
-        industry: mockCompany.industry,
-        country: mockCompany.country,
-        description: mockCompany.description,
-        profileCompleteness: mockCompany.calculateProfileCompleteness(),
-        hasPortfolioData: mockCompany.hasPortfolioBuilderData(),
+        sustainableTurnover: company.sustainableTurnover || 0,
+        sustainableCapex: company.sustainableCapex || 0,
+        sustainableOpex: company.sustainableOpex || 0,
+        ebitda: company.ebitda || 0,
+        annualRevenue: company.annualRevenue || 0,
+        overallESGScore:
+          company.overallESGScore || company.overall_esg_score || 0,
+        taxonomyAlignmentPercentage: company.taxonomyAlignmentPercentage || 0,
+        esgRiskScore: company.esgRiskScore || 50,
+        climateRiskScore: company.climateRiskScore || 50,
+        totalGreenInvestment: company.totalGreenInvestment || 0,
+        sustainableRevenueRatio: company.sustainableRevenueRatio || 0,
+        greenFinancingRatio: company.greenFinancingRatio || 0,
+        companyName: company.companyName,
+        industry: company.industry,
+        country: company.country,
+        description: company.description,
+        profileCompleteness: company.calculateProfileCompleteness(),
+        hasPortfolioData: company.hasPortfolioBuilderData(),
       };
     };
 
-    return mockCompany as CompanyProfile;
-  }
-
-  /**
-   * Obtiene empresas mock específicamente diseñadas para Portfolio Builder
-   * con todos los campos necesarios para pasar la validación
-   */
-  private getMockCompaniesForPortfolioBuilder(): CompanyProfile[] {
-    this.logger.log(
-      `🔧 Usando ${MOCK_COMPANIES_DATA.length} empresas mock para Portfolio Builder`
-    );
-    return MOCK_COMPANIES_DATA.map((company) => this.addEntityMethods(company));
-  }
-
-  private getBasicMockCompanies(): CompanyProfile[] {
-    const mockData = [
-      {
-        id: "1",
-        userId: "mock-user",
-        user: null as any,
-        visibilityStatus: "visible" as any,
-        viewsCount: 0,
-        inquiriesCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        companyName: "EcoTech Solutions",
-        industry: "Clean Energy",
-        country: "Germany",
-        overallSustainabilityScore: 88,
-        taxonomyAlignmentPercentage: 85,
-        totalGreenInvestment: 2500000,
-        annualRevenue: 5000000,
-        carbonFootprint: 150,
-        energyConsumption: 800,
-        waterConsumption: 1200,
-        euTaxonomySectorNames: ["Energía", "Manufactura"],
-        sustainabilityMaturityLevel: "advanced" as any,
-        revenueRange: "1M-10M",
-        fundingStage: "Series A",
-        description: "Líder en soluciones de energía renovable",
-        website: "https://ecotech-solutions.de",
-        contactEmail: "contact@ecotech-solutions.de",
-        contactPerson: "Dr. Anna Schmidt",
-      },
-      {
-        id: "2",
-        userId: "mock-user",
-        user: null as any,
-        visibilityStatus: "visible" as any,
-        viewsCount: 0,
-        inquiriesCount: 0,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        companyName: "Nordic Wind Power",
-        industry: "Clean Energy",
-        country: "Denmark",
-        overallSustainabilityScore: 93,
-        taxonomyAlignmentPercentage: 91,
-        totalGreenInvestment: 4500000,
-        annualRevenue: 8500000,
-        carbonFootprint: 80,
-        energyConsumption: 1200,
-        waterConsumption: 600,
-        euTaxonomySectorNames: ["Energía", "Infraestructura"],
-        sustainabilityMaturityLevel: "leader" as any,
-        revenueRange: "10M-50M",
-        fundingStage: "Series C",
-        description: "Parques eólicos offshore",
-        website: "https://nordic-wind.dk",
-        contactEmail: "contact@nordic-wind.dk",
-        contactPerson: "Lars Nielsen",
-      },
-    ];
-
-    return mockData.map((company) => this.addEntityMethods(company));
+    return company as CompanyProfile;
   }
 
   private async calculatePortfolioKPIs(portfolioId: string): Promise<void> {
@@ -912,13 +749,16 @@ export class PortfolioService {
     const companies = portfolio.portfolioCompanies.map(
       (pc) => pc.companyProfile
     );
-    const weights = portfolio.portfolioCompanies.map((pc) => pc.weight);
+    const weights = portfolio.portfolioCompanies.map((pc) =>
+      parseFloat(pc.weight?.toString() || "0")
+    );
 
     if (companies.length === 0) {
       return;
     }
 
     // Calcular KPIs básicos
+    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
     const kpis = [
       // Número total de empresas
       {
@@ -931,7 +771,7 @@ export class PortfolioService {
       // Peso total (siempre debe ser 100%)
       {
         type: "total_weight" as KPIType,
-        value: weights.reduce((sum, weight) => sum + weight, 0),
+        value: totalWeight,
         unit: "%",
         explanation: "Total weight distribution across all companies",
       },

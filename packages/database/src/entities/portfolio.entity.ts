@@ -63,7 +63,7 @@ export class Portfolio {
   @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
   totalInvestment?: number; // Inversión total del portfolio
 
-  @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 10, scale: 2, nullable: true })
   targetReturn?: number; // Retorno objetivo (%)
 
   @Column({

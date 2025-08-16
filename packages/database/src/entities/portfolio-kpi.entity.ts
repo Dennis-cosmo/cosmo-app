@@ -102,14 +102,14 @@ export class PortfolioKPI {
   @Index()
   kpiType!: KPIType;
 
-  @Column({ type: "decimal", precision: 10, scale: 4 })
+  @Column({ type: "decimal", precision: 18, scale: 4 })
   value!: number;
 
   // === CAMPOS CRÍTICOS DE NEGOCIO ===
-  @Column({ type: "decimal", precision: 10, scale: 4, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 4, nullable: true })
   targetValue?: number; // Valor objetivo
 
-  @Column({ type: "decimal", precision: 10, scale: 4, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 4, nullable: true })
   previousValue?: number; // Valor anterior para comparación
 
   @Column({

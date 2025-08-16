@@ -245,11 +245,29 @@ function PortfolioConfigureContent() {
           const companies = JSON.parse(savedCompanies);
           // Asignar pesos iniciales si no existen
           const companiesWithWeights = companies.map(
-            (company: CompanyProfile, index: number) => ({
-              ...company,
-              weight: company.weight || Math.round(100 / companies.length),
-              notes: company.notes || "",
-            })
+            (company: CompanyProfile, index: number) => {
+              let weight: number;
+              if (company.weight) {
+                weight = company.weight;
+              } else if (index === companies.length - 1) {
+                // Para la última empresa, calcular el peso restante para que sume exactamente 100%
+                const previousWeights = companies
+                  .slice(0, index)
+                  .reduce(
+                    (sum, c) =>
+                      sum + (c.weight || Math.round(100 / companies.length)),
+                    0
+                  );
+                weight = 100 - previousWeights;
+              } else {
+                weight = Math.round(100 / companies.length);
+              }
+              return {
+                ...company,
+                weight,
+                notes: company.notes || "",
+              };
+            }
           );
           setSelectedCompanies(companiesWithWeights);
           // Recalcular KPIs basado en las empresas
@@ -276,11 +294,38 @@ function PortfolioConfigureContent() {
         (sum, c) => sum + (c.overallSustainabilityScore || 0),
         0
       ) / companies.length;
+    // Filtrar empresas que tienen datos de taxonomía válidos
+    const companiesWithTaxonomy = companies.filter((c) => {
+      const taxonomyValue = parseFloat(
+        c.taxonomyAlignmentPercentage?.toString() || "0"
+      );
+      return !isNaN(taxonomyValue) && taxonomyValue > 0;
+    });
+
+    console.log(
+      "Debug - Companies with taxonomy data:",
+      companiesWithTaxonomy.length
+    );
+    console.log(
+      "Debug - All companies taxonomy values:",
+      companies.map((c) => ({
+        company: c.companyName,
+        taxonomy: c.taxonomyAlignmentPercentage,
+        parsed: parseFloat(c.taxonomyAlignmentPercentage?.toString() || "0"),
+      }))
+    );
+
     const avgTaxonomyAlignment =
-      companies.reduce(
-        (sum, c) => sum + (c.taxonomyAlignmentPercentage || 0),
-        0
-      ) / companies.length;
+      companiesWithTaxonomy.length > 0
+        ? companiesWithTaxonomy.reduce(
+            (sum, c) =>
+              sum +
+              parseFloat(c.taxonomyAlignmentPercentage?.toString() || "0"),
+            0
+          ) / companiesWithTaxonomy.length
+        : 0;
+
+    console.log("Debug - Average Taxonomy Alignment:", avgTaxonomyAlignment);
 
     // Usar sustainableTurnover real de las empresas
     const sustainableTurnover = companies.reduce((sum, c) => {
@@ -396,92 +441,28 @@ function PortfolioConfigureContent() {
     }
   };
 
-  // Nueva función para calcular pesos inteligentes
-  // Función para calcular pesos usando todos los métodos combinados
-  const calculateAllMethodsWeights = () => {
+  // Función para calcular solo pesos base iguales
+  const calculateEqualWeights = () => {
     if (selectedCompanies.length === 0) return;
 
-    // 1. Calcular promedios
-    const avgESGScore =
-      selectedCompanies.reduce(
-        (sum, c) => sum + (c.overallSustainabilityScore || 0),
-        0
-      ) / selectedCompanies.length;
+    const equalWeight = 100 / selectedCompanies.length;
 
-    const totalSustainableTurnover = selectedCompanies.reduce(
-      (sum, c) => sum + (c.sustainableTurnover || 0),
-      0
-    );
-
-    // 2. Calcular pesos inteligentes
-    const allMethodsWeights = selectedCompanies.map((company) => {
-      // Peso base igual (50%)
-      const equalWeight = 100 / selectedCompanies.length;
-
-      // Ajuste por ESG Score (30%)
-      const esgScore = company.overallSustainabilityScore || 0;
-      const esgAdjustment = ((esgScore - avgESGScore) / 100) * 30;
-
-      // Ajuste por Sustainable Turnover (20%)
-      const sustainableRatio =
-        totalSustainableTurnover > 0
-          ? (company.sustainableTurnover || 0) / totalSustainableTurnover
-          : 1 / selectedCompanies.length;
-      const sustainableAdjustment =
-        (sustainableRatio - 1 / selectedCompanies.length) * 20;
-
-      // Peso final
-      let finalWeight = equalWeight + esgAdjustment + sustainableAdjustment;
-
-      // Asegurar que el peso no sea negativo
-      finalWeight = Math.max(finalWeight, 5); // Mínimo 5%
-
-      return {
-        ...company,
-        weight: finalWeight,
-      };
-    });
-
-    // 3. Normalizar para que sumen 100%
-    const totalCalculatedWeight = allMethodsWeights.reduce(
-      (sum, c) => sum + c.weight,
-      0
-    );
-
-    const normalizedCompanies = allMethodsWeights.map((company, index) => {
+    const updatedCompanies = selectedCompanies.map((company, index) => {
       let weight: number;
-      if (index === allMethodsWeights.length - 1) {
-        // Para la última empresa, calcular el peso restante
-        const previousWeights = allMethodsWeights
+      if (index === selectedCompanies.length - 1) {
+        // Para la última empresa, calcular el peso restante para que sume exactamente 100%
+        const previousWeights = selectedCompanies
           .slice(0, index)
-          .reduce(
-            (sum, c) =>
-              sum + Math.round((c.weight / totalCalculatedWeight) * 100),
-            0
-          );
-        weight = 100 - previousWeights;
+          .reduce((sum, c) => sum + Math.round(equalWeight), 0);
+        weight = Math.max(0, 100 - previousWeights); // Asegurar que no sea negativo
       } else {
-        weight = Math.round((company.weight / totalCalculatedWeight) * 100);
+        weight = Math.round(equalWeight);
       }
       return {
         ...company,
         weight,
       };
     });
-
-    setSelectedCompanies(normalizedCompanies);
-    calculatePortfolioKPIs(normalizedCompanies);
-  };
-
-  // Función para calcular solo pesos base iguales
-  const calculateEqualWeights = () => {
-    if (selectedCompanies.length === 0) return;
-
-    const equalWeight = 100 / selectedCompanies.length;
-    const updatedCompanies = selectedCompanies.map((company) => ({
-      ...company,
-      weight: equalWeight,
-    }));
 
     setSelectedCompanies(updatedCompanies);
     calculatePortfolioKPIs(updatedCompanies);
@@ -491,45 +472,59 @@ function PortfolioConfigureContent() {
   const calculateMarketCapWeights = () => {
     if (selectedCompanies.length === 0) return;
 
-    // Usar annualRevenue como proxy de market cap (en un escenario real vendría de API externa)
-    const totalMarketCap = selectedCompanies.reduce(
-      (sum, c) => sum + (c.annualRevenue || 0),
-      0
-    );
-
-    const marketCapWeights = selectedCompanies.map((company) => {
-      const marketCapRatio =
-        totalMarketCap > 0
-          ? (company.annualRevenue || 0) / totalMarketCap
-          : 1 / selectedCompanies.length;
-
-      const weight = marketCapRatio * 100;
+    // Usar annualRevenue como proxy de market cap
+    // Si no hay datos de revenue, usar sustainableTurnover como alternativa
+    const companiesWithRevenue = selectedCompanies.map((company) => {
+      // Convertir a números y manejar valores null/undefined
+      const annualRevenue = parseFloat(
+        company.annualRevenue?.toString() || "0"
+      );
+      const sustainableTurnover = parseFloat(
+        company.sustainableTurnover?.toString() || "0"
+      );
+      const revenue =
+        annualRevenue > 0
+          ? annualRevenue
+          : sustainableTurnover > 0
+            ? sustainableTurnover
+            : 1000000;
 
       return {
         ...company,
-        weight: Math.max(weight, 5), // Mínimo 5%
+        calculatedRevenue: revenue,
       };
     });
 
-    // Normalizar para que sumen 100%
-    const totalCalculatedWeight = marketCapWeights.reduce(
-      (sum, c) => sum + c.weight,
+    const totalRevenue = companiesWithRevenue.reduce(
+      (sum, c) => sum + c.calculatedRevenue,
       0
     );
 
+    // Calcular pesos basados en revenue real
+    const marketCapWeights = companiesWithRevenue.map((company) => {
+      const revenueRatio =
+        totalRevenue > 0
+          ? company.calculatedRevenue / totalRevenue
+          : 1 / selectedCompanies.length;
+      const weight = revenueRatio * 100;
+
+      return {
+        ...company,
+        weight: weight,
+      };
+    });
+
+    // Normalizar para que sumen exactamente 100%
     const normalizedCompanies = marketCapWeights.map((company, index) => {
       let weight: number;
       if (index === marketCapWeights.length - 1) {
+        // Para la última empresa, calcular el peso restante para que sume exactamente 100%
         const previousWeights = marketCapWeights
           .slice(0, index)
-          .reduce(
-            (sum, c) =>
-              sum + Math.round((c.weight / totalCalculatedWeight) * 100),
-            0
-          );
-        weight = 100 - previousWeights;
+          .reduce((sum, c) => sum + Math.round(c.weight), 0);
+        weight = Math.max(0, 100 - previousWeights); // Asegurar que no sea negativo
       } else {
-        weight = Math.round((company.weight / totalCalculatedWeight) * 100);
+        weight = Math.round(company.weight);
       }
       return {
         ...company,
@@ -549,17 +544,19 @@ function PortfolioConfigureContent() {
       // Calcular score de riesgo (menor = mejor)
       let riskScore = 0;
 
-      // Riesgo ESG (inverso del ESG score)
-      const esgRisk = 100 - (company.overallSustainabilityScore || 50);
-      riskScore += esgRisk * 0.4; // 40% del peso
+      // Riesgo ESG (inverso del ESG score) - 50% del peso
+      const esgRisk =
+        100 -
+        parseFloat(company.overallSustainabilityScore?.toString() || "50");
+      riskScore += esgRisk * 0.5;
 
-      // Riesgo geográfico (simplificado por país)
-      const countryRisk = getCountryRisk(company.country);
-      riskScore += countryRisk * 0.3; // 30% del peso
+      // Riesgo geográfico (simplificado por país) - 30% del peso
+      const countryRisk = getCountryRisk(company.country || "");
+      riskScore += countryRisk * 0.3;
 
-      // Riesgo de sector (simplificado)
-      const sectorRisk = getSectorRisk(company.industry);
-      riskScore += sectorRisk * 0.3; // 30% del peso
+      // Riesgo de sector (simplificado) - 20% del peso
+      const sectorRisk = getSectorRisk(company.industry || "");
+      riskScore += sectorRisk * 0.2;
 
       // Convertir a peso (menor riesgo = mayor peso)
       const maxRiskScore = 100;
@@ -568,12 +565,12 @@ function PortfolioConfigureContent() {
 
       return {
         ...company,
-        weight: Math.max(riskAdjustedWeight, 5), // Mínimo 5%
+        weight: riskAdjustedWeight,
       };
     });
 
-    // Normalizar para que sumen 100%
-    const totalCalculatedWeight = riskAdjustedWeights.reduce(
+    // Normalizar para que sumen exactamente 100%
+    const totalRiskAdjustedWeight = riskAdjustedWeights.reduce(
       (sum, c) => sum + c.weight,
       0
     );
@@ -581,16 +578,17 @@ function PortfolioConfigureContent() {
     const normalizedCompanies = riskAdjustedWeights.map((company, index) => {
       let weight: number;
       if (index === riskAdjustedWeights.length - 1) {
+        // Para la última empresa, calcular el peso restante para que sume exactamente 100%
         const previousWeights = riskAdjustedWeights
           .slice(0, index)
           .reduce(
             (sum, c) =>
-              sum + Math.round((c.weight / totalCalculatedWeight) * 100),
+              sum + Math.round((c.weight / totalRiskAdjustedWeight) * 100),
             0
           );
-        weight = 100 - previousWeights;
+        weight = Math.max(0, 100 - previousWeights); // Asegurar que no sea negativo
       } else {
-        weight = Math.round((company.weight / totalCalculatedWeight) * 100);
+        weight = Math.round((company.weight / totalRiskAdjustedWeight) * 100);
       }
       return {
         ...company,
@@ -607,12 +605,15 @@ function PortfolioConfigureContent() {
     if (selectedCompanies.length === 0) return;
 
     const totalESGScore = selectedCompanies.reduce(
-      (sum, c) => sum + (c.overallSustainabilityScore || 0),
+      (sum, c) =>
+        sum + parseFloat(c.overallSustainabilityScore?.toString() || "0"),
       0
     );
 
     const esgScoreWeights = selectedCompanies.map((company) => {
-      const esgScore = company.overallSustainabilityScore || 0;
+      const esgScore = parseFloat(
+        company.overallSustainabilityScore?.toString() || "0"
+      );
       const esgRatio =
         totalESGScore > 0
           ? esgScore / totalESGScore
@@ -621,29 +622,21 @@ function PortfolioConfigureContent() {
 
       return {
         ...company,
-        weight: Math.max(weight, 5), // Mínimo 5%
+        weight: weight,
       };
     });
 
-    // Normalizar para que sumen 100%
-    const totalCalculatedWeight = esgScoreWeights.reduce(
-      (sum, c) => sum + c.weight,
-      0
-    );
-
+    // Normalizar para que sumen exactamente 100%
     const normalizedCompanies = esgScoreWeights.map((company, index) => {
       let weight: number;
       if (index === esgScoreWeights.length - 1) {
+        // Para la última empresa, calcular el peso restante para que sume exactamente 100%
         const previousWeights = esgScoreWeights
           .slice(0, index)
-          .reduce(
-            (sum, c) =>
-              sum + Math.round((c.weight / totalCalculatedWeight) * 100),
-            0
-          );
-        weight = 100 - previousWeights;
+          .reduce((sum, c) => sum + Math.round(c.weight), 0);
+        weight = Math.max(0, 100 - previousWeights); // Asegurar que no sea negativo
       } else {
-        weight = Math.round((company.weight / totalCalculatedWeight) * 100);
+        weight = Math.round(company.weight);
       }
       return {
         ...company,
@@ -659,33 +652,39 @@ function PortfolioConfigureContent() {
   const getCountryRisk = (country: string): number => {
     // Mapeo simplificado de riesgo por país
     const countryRiskMap: { [key: string]: number } = {
-      Germany: 10,
-      Switzerland: 5,
-      "United Kingdom": 15,
-      "United States": 20,
-      Colombia: 40,
-      "Costa Rica": 35,
-      Panama: 30,
-      Spain: 25,
-      France: 20,
-      Netherlands: 15,
+      germany: 10,
+      switzerland: 5,
+      denmark: 8,
+      "united kingdom": 15,
+      "united states": 20,
+      colombia: 40,
+      costa_rica: 35,
+      panama: 30,
+      spain: 25,
+      france: 20,
+      netherlands: 15,
     };
-    return countryRiskMap[country] || 30; // Default 30
+    return countryRiskMap[country.toLowerCase()] || 30; // Default 30
   };
 
   const getSectorRisk = (industry: string): number => {
     // Mapeo simplificado de riesgo por sector
     const sectorRiskMap: { [key: string]: number } = {
-      Technology: 25,
-      Healthcare: 30,
-      Finance: 35,
-      Energy: 40,
-      Manufacturing: 30,
-      "Consumer Goods": 25,
-      "Real Estate": 35,
-      Transportation: 30,
+      technology: 25,
+      healthcare: 30,
+      finance: 35,
+      "clean energy": 35,
+      energy: 40,
+      manufacturing: 30,
+      "consumer goods": 25,
+      "real estate": 35,
+      transportation: 30,
+      agriculture: 25,
+      "water management": 20,
+      tourism: 30,
+      biotechnology: 35,
     };
-    return sectorRiskMap[industry] || 30; // Default 30
+    return sectorRiskMap[industry.toLowerCase()] || 30; // Default 30
   };
 
   const handleContactCompanies = () => {
@@ -771,13 +770,11 @@ function PortfolioConfigureContent() {
       let shouldNormalize = false;
 
       shouldNormalize = window.confirm(
-        `Los pesos actuales suman ${portfolioKPIs.totalWeight}%. ¿Te gustaría recalcular los pesos usando el método "${weightMethod === "all" ? "Todos los Métodos" : weightMethod === "equal" ? "Peso Igual" : weightMethod === "market_cap" ? "Capitalización de Mercado" : weightMethod === "risk_adjusted" ? "Ajustado por Riesgo" : "Score ESG"}"?`
+        `Los pesos actuales suman ${portfolioKPIs.totalWeight}%. ¿Te gustaría recalcular los pesos usando el método "${weightMethod === "equal" ? "Peso Igual" : weightMethod === "market_cap" ? "Capitalización de Mercado" : weightMethod === "risk_adjusted" ? "Ajustado por Riesgo" : "Score ESG"}"?`
       );
 
       if (shouldNormalize) {
-        if (weightMethod === "all") {
-          calculateAllMethodsWeights();
-        } else if (weightMethod === "equal") {
+        if (weightMethod === "equal") {
           calculateEqualWeights();
         } else if (weightMethod === "market_cap") {
           calculateMarketCapWeights();
@@ -1143,29 +1140,7 @@ function PortfolioConfigureContent() {
                   <h4 className="text-sm font-medium text-gray-400 mb-3">
                     {t("portfolio_builder.weight_methods.title")}
                   </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
-                    <button
-                      onClick={() => {
-                        setWeightMethod("all");
-                        calculateAllMethodsWeights();
-                      }}
-                      className={`px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
-                        weightMethod === "all"
-                          ? "bg-gradient-to-r from-primary-green/20 to-blue-600/20 text-primary-green border border-primary-green/30"
-                          : "bg-gray-700/50 text-gray-300 hover:bg-gray-700/70 border border-gray-600/30"
-                      }`}
-                    >
-                      <div className="text-center">
-                        <div className="font-semibold">
-                          {t("portfolio_builder.weight_methods.all")}
-                        </div>
-                        <div className="text-xs opacity-75">
-                          {t(
-                            "portfolio_builder.weight_methods.all_description"
-                          )}
-                        </div>
-                      </div>
-                    </button>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                     <button
                       onClick={() => {
                         setWeightMethod("equal");
@@ -1421,30 +1396,24 @@ function PortfolioConfigureContent() {
                       <span className="text-xs text-gray-500">Método:</span>
                       <span
                         className={`text-xs px-2 py-1 rounded-full ${
-                          weightMethod === "all"
-                            ? "bg-gradient-to-r from-primary-green/20 to-blue-600/20 text-primary-green"
-                            : weightMethod === "equal"
-                              ? "bg-primary-green/20 text-primary-green"
-                              : weightMethod === "market_cap"
-                                ? "bg-blue-600/20 text-blue-400"
-                                : weightMethod === "risk_adjusted"
-                                  ? "bg-orange-600/20 text-orange-400"
-                                  : "bg-emerald-600/20 text-emerald-400"
+                          weightMethod === "equal"
+                            ? "bg-primary-green/20 text-primary-green"
+                            : weightMethod === "market_cap"
+                              ? "bg-blue-600/20 text-blue-400"
+                              : weightMethod === "risk_adjusted"
+                                ? "bg-orange-600/20 text-orange-400"
+                                : "bg-emerald-600/20 text-emerald-400"
                         }`}
                       >
-                        {weightMethod === "all"
-                          ? t("portfolio_builder.weight_methods.all")
-                          : weightMethod === "equal"
-                            ? t("portfolio_builder.weight_methods.equal")
-                            : weightMethod === "market_cap"
-                              ? t("portfolio_builder.weight_methods.market_cap")
-                              : weightMethod === "risk_adjusted"
-                                ? t(
-                                    "portfolio_builder.weight_methods.risk_adjusted"
-                                  )
-                                : t(
-                                    "portfolio_builder.weight_methods.esg_score"
-                                  )}
+                        {weightMethod === "equal"
+                          ? t("portfolio_builder.weight_methods.equal")
+                          : weightMethod === "market_cap"
+                            ? t("portfolio_builder.weight_methods.market_cap")
+                            : weightMethod === "risk_adjusted"
+                              ? t(
+                                  "portfolio_builder.weight_methods.risk_adjusted"
+                                )
+                              : t("portfolio_builder.weight_methods.esg_score")}
                       </span>
                     </div>
                   </div>

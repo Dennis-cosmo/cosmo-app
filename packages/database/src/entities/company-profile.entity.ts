@@ -480,51 +480,127 @@ export class CompanyProfile {
   @UpdateDateColumn({ name: "updated_at" })
   updatedAt!: Date;
 
-  // Método para calcular la completitud general del perfil de empresa
-  calculateProfileCompleteness(): number {
-    const criticalFields = [
-      // Información básica (obligatoria)
+  // Método estático para calcular la completitud del perfil (usado desde cualquier lugar)
+  static calculateProfileCompleteness(profileData: any): number {
+    const requiredFields = [
       "companyName",
       "industry",
+      "companySize",
       "country",
       "description",
-
-      // Información de contacto
       "contactEmail",
       "contactPerson",
-
-      // Métricas de sostenibilidad básicas
-      "overallSustainabilityScore",
-      "totalGreenInvestment",
+      "sustainabilityMaturityLevel",
+      "revenueRange",
+      "fundingStage",
+      // Nuevos campos financieros requeridos
       "annualRevenue",
+      "totalAssets",
+      "sustainableRevenueRatio",
+      "greenFinancingInstruments",
+    ];
 
-      // Métricas ESG
-      "overallESGScore",
-      "taxonomyAlignmentPercentage",
-      "carbonFootprint",
-
-      // Información financiera (si está disponible)
+    const optionalFields = [
+      "companyLegalName",
+      "website",
+      "address",
+      "contactPhone",
+      "contactPosition",
+      "sustainabilityBudgetRange",
+      "sustainabilityNotes",
+      "investmentNeed",
+      "investmentPurpose",
+      // Nuevos campos financieros opcionales
+      "totalGreenInvestment",
+      "ebitda",
+      "operatingCashFlow",
+      "freeCashFlow",
       "sustainableTurnover",
       "sustainableCapex",
       "sustainableOpex",
-      "ebitda",
+      "totalGreenFinancing",
+      "greenFinancingRatio",
+      "investorTypes",
+      "totalFundingRaised",
+      "lastFundingRound",
+      "lastFundingAmount",
+      "esgRiskScore",
+      "esgRiskFactors",
+      "climateRiskScore",
+      "reportingFrameworks",
+      "hasEsgReport",
+      "hasCarbonDisclosure",
+      "hasSustainabilityAudit",
+      // Campos ESG
+      "biodiversitySensitiveAreas",
+      "emissionsToWater",
+      "hazardousWasteRatio",
+      "emissionsOfAirPollutants",
+      "proportionRecycledMaterials",
+      "workRelatedAccidents",
+      "daysLostToInjuries",
+      "diverseSupplierSpending",
+      "incidentsOfDiscrimination",
+      "genderPayGap",
+      "womenInExecutiveLevel",
+      "employeesInReskilling",
+      "investmentsInRepurposing",
+      "earningsInNonCooperativeTaxJurisdictions",
+      "collectiveBargainingAgreements",
+      "grievanceHandlingMechanism",
+      "whistleblowerProtection",
+      "supplierCodeOfConduct",
+      "investmentsViolatingOecdGuidelines",
+      "investmentsWithoutAccidentPrevention",
+      "overallESGScore",
+      "lastESGAssessment",
+      "overallSustainabilityScore",
+      "carbonFootprint",
+      "taxonomyAlignmentPercentage",
     ];
 
-    const completedFields = criticalFields.filter((field) => {
-      const value = this[field as keyof CompanyProfile];
-      if (typeof value === "number") {
-        return value !== null && value !== undefined && value > 0;
+    let completedRequiredFields = 0;
+    let completedOptionalFields = 0;
+
+    // Contar campos requeridos completados
+    requiredFields.forEach((field) => {
+      const value = profileData[field];
+      if (value !== null && value !== undefined && value !== "") {
+        completedRequiredFields += 1;
       }
-      if (typeof value === "string") {
-        return value !== null && value !== undefined && value.trim() !== "";
-      }
-      if (typeof value === "boolean") {
-        return value !== null && value !== undefined;
-      }
-      return value !== null && value !== undefined;
     });
 
-    return Math.round((completedFields.length / criticalFields.length) * 100);
+    // Contar campos opcionales completados
+    optionalFields.forEach((field) => {
+      const value = profileData[field];
+      if (value !== null && value !== undefined && value !== "") {
+        completedOptionalFields += 1;
+      }
+    });
+
+    // Si no todos los campos requeridos están completos, max 95%
+    if (completedRequiredFields < requiredFields.length) {
+      const requiredPercentage =
+        (completedRequiredFields / requiredFields.length) * 95;
+      const optionalBonus =
+        (completedOptionalFields / optionalFields.length) * 5;
+      return Math.round(requiredPercentage + optionalBonus);
+    }
+
+    // Si todos los campos requeridos están completos, calcular hasta 100%
+    const basePercentage = 90; // 90% por campos requeridos
+    const optionalBonus =
+      (completedOptionalFields / optionalFields.length) * 10; // 10% por opcionales
+
+    return Math.round(basePercentage + optionalBonus);
+  }
+
+  // Método de instancia que usa el método estático
+  calculateProfileCompleteness(): number {
+    console.log(`🔍 Calculando completitud para perfil ${this.id}`);
+    const percentage = CompanyProfile.calculateProfileCompleteness(this);
+    console.log(`📊 Porcentaje de completitud: ${percentage}%`);
+    return percentage;
   }
 
   // Método para verificar si el perfil tiene los datos mínimos para Portfolio Builder
@@ -571,8 +647,9 @@ export class CompanyProfile {
       country: this.country,
       description: this.description,
 
-      // Completitud
-      profileCompleteness: this.calculateProfileCompleteness(),
+      // Completitud - usar el valor guardado si existe, sino calcular
+      profileCompleteness:
+        this.profileCompletionPercentage ?? this.calculateProfileCompleteness(),
       hasPortfolioData: this.hasPortfolioBuilderData(),
     };
   }

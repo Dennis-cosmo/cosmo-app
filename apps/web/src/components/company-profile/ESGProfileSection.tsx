@@ -21,6 +21,9 @@ import {
   Globe,
   CheckCircle,
   XCircle,
+  Award,
+  DollarSign,
+  Zap,
 } from "lucide-react";
 import {
   CompanyProfile,
@@ -44,6 +47,17 @@ export function ESGProfileSection({
   const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
+    // === CAMPOS DE SOSTENIBILIDAD GENERAL ===
+    overallSustainabilityScore: profile?.overallSustainabilityScore || "",
+    totalGreenInvestment: profile?.totalGreenInvestment || "",
+    annualRevenue: profile?.annualRevenue || "",
+    carbonFootprint: profile?.carbonFootprint || "",
+    energyConsumption: profile?.energyConsumption || "",
+    waterConsumption: profile?.waterConsumption || "",
+    wasteReductionPercentage: profile?.wasteReductionPercentage || "",
+    renewableEnergyPercentage: profile?.renewableEnergyPercentage || "",
+    taxonomyAlignmentPercentage: profile?.taxonomyAlignmentPercentage || "",
+
     // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
     biodiversitySensitiveAreas: profile?.biodiversitySensitiveAreas || "",
     emissionsToWater: profile?.emissionsToWater || "",
@@ -81,6 +95,17 @@ export function ESGProfileSection({
   useEffect(() => {
     if (profile) {
       setFormData({
+        // === CAMPOS DE SOSTENIBILIDAD GENERAL ===
+        overallSustainabilityScore: profile.overallSustainabilityScore || "",
+        totalGreenInvestment: profile.totalGreenInvestment || "",
+        annualRevenue: profile.annualRevenue || "",
+        carbonFootprint: profile.carbonFootprint || "",
+        energyConsumption: profile.energyConsumption || "",
+        waterConsumption: profile.waterConsumption || "",
+        wasteReductionPercentage: profile.wasteReductionPercentage || "",
+        renewableEnergyPercentage: profile.renewableEnergyPercentage || "",
+        taxonomyAlignmentPercentage: profile.taxonomyAlignmentPercentage || "",
+
         // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
         biodiversitySensitiveAreas: profile.biodiversitySensitiveAreas || "",
         emissionsToWater: profile.emissionsToWater || "",
@@ -125,9 +150,6 @@ export function ESGProfileSection({
   };
 
   const handleSave = async () => {
-    console.log("🔍 Iniciando handleSave en ESGProfileSection");
-    console.log("📝 formData:", formData);
-
     if (!onUpdate) {
       console.error("❌ No se proporcionó función onUpdate");
       return;
@@ -136,6 +158,35 @@ export function ESGProfileSection({
     setIsLoading(true);
     try {
       const updateData: UpdateCompanyProfileData = {
+        // === CAMPOS DE SOSTENIBILIDAD GENERAL ===
+        overallSustainabilityScore: formData.overallSustainabilityScore
+          ? Number(formData.overallSustainabilityScore)
+          : undefined,
+        totalGreenInvestment: formData.totalGreenInvestment
+          ? Number(formData.totalGreenInvestment)
+          : undefined,
+        annualRevenue: formData.annualRevenue
+          ? Number(formData.annualRevenue)
+          : undefined,
+        carbonFootprint: formData.carbonFootprint
+          ? Number(formData.carbonFootprint)
+          : undefined,
+        energyConsumption: formData.energyConsumption
+          ? Number(formData.energyConsumption)
+          : undefined,
+        waterConsumption: formData.waterConsumption
+          ? Number(formData.waterConsumption)
+          : undefined,
+        wasteReductionPercentage: formData.wasteReductionPercentage
+          ? Number(formData.wasteReductionPercentage)
+          : undefined,
+        renewableEnergyPercentage: formData.renewableEnergyPercentage
+          ? Number(formData.renewableEnergyPercentage)
+          : undefined,
+        taxonomyAlignmentPercentage: formData.taxonomyAlignmentPercentage
+          ? Number(formData.taxonomyAlignmentPercentage)
+          : undefined,
+
         // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
         biodiversitySensitiveAreas: formData.biodiversitySensitiveAreas
           ? Number(formData.biodiversitySensitiveAreas)
@@ -204,7 +255,6 @@ export function ESGProfileSection({
         lastESGAssessment: new Date().toISOString(),
       };
 
-      console.log("📤 Enviando updateData:", updateData);
       onUpdate(updateData);
     } catch (error) {
       console.error("❌ Error:", error);
@@ -266,6 +316,90 @@ export function ESGProfileSection({
           <h3 className="text-xl font-semibold text-white">
             {t("company_profile.sections.esg.title")}
           </h3>
+        </div>
+
+        {/* Métricas de Sostenibilidad General */}
+        <div className="p-6 rounded-lg border border-gray-700">
+          <div className="flex items-center space-x-2 mb-4">
+            <TrendingUp className="w-5 h-5 text-blue-400" />
+            <h4 className="text-lg font-medium text-white">
+              {t("company_profile.sections.esg.sustainability_general.title")}
+            </h4>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.overall_sustainability_score"
+              ),
+              profile.overallSustainabilityScore,
+              "",
+              <TrendingUp className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.total_green_investment"
+              ),
+              profile.totalGreenInvestment,
+              ` ${t("company_profile.units.currency")}`,
+              <Award className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.annual_revenue"
+              ),
+              profile.annualRevenue,
+              ` ${t("company_profile.units.currency")}`,
+              <DollarSign className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.carbon_footprint"
+              ),
+              profile.carbonFootprint,
+              ` ${t("company_profile.units.tco2e")}`,
+              <Factory className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.energy_consumption"
+              ),
+              profile.energyConsumption,
+              ` ${t("company_profile.units.mwh")}`,
+              <Zap className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.water_consumption"
+              ),
+              profile.waterConsumption,
+              ` ${t("company_profile.units.m3")}`,
+              <Droplets className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.waste_reduction_percentage"
+              ),
+              profile.wasteReductionPercentage,
+              ` ${t("company_profile.units.percentage")}`,
+              <Recycle className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.renewable_energy_percentage"
+              ),
+              profile.renewableEnergyPercentage,
+              ` ${t("company_profile.units.percentage")}`,
+              <TreePine className="w-4 h-4 text-gray-500" />
+            )}
+            {renderESGMetric(
+              t(
+                "company_profile.sections.esg.sustainability_general.taxonomy_alignment_percentage"
+              ),
+              profile.taxonomyAlignmentPercentage,
+              ` ${t("company_profile.units.percentage")}`,
+              <CheckCircle className="w-4 h-4 text-gray-500" />
+            )}
+          </div>
         </div>
 
         {/* Campos Ambientales */}
@@ -505,6 +639,178 @@ export function ESGProfileSection({
             ? t("company_profile.actions.saving_changes")
             : t("company_profile.actions.save_changes")}
         </button>
+      </div>
+
+      {/* Métricas de Sostenibilidad General */}
+      <div className="p-6 rounded-lg border border-gray-700">
+        <div className="flex items-center space-x-2 mb-4">
+          <TrendingUp className="w-5 h-5 text-blue-400" />
+          <h4 className="text-lg font-medium text-white">
+            {t("company_profile.sections.esg.sustainability_general.title")}
+          </h4>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.overall_sustainability_score"
+              )}
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={formData.overallSustainabilityScore}
+              onChange={(e) =>
+                handleInputChange("overallSustainabilityScore", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder="0-100"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.total_green_investment"
+              )}{" "}
+              ({t("company_profile.units.currency")})
+            </label>
+            <input
+              type="number"
+              value={formData.totalGreenInvestment}
+              onChange={(e) =>
+                handleInputChange("totalGreenInvestment", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder={t("company_profile.placeholders.number")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.annual_revenue"
+              )}{" "}
+              ({t("company_profile.units.currency")})
+            </label>
+            <input
+              type="number"
+              value={formData.annualRevenue}
+              onChange={(e) =>
+                handleInputChange("annualRevenue", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder={t("company_profile.placeholders.number")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.carbon_footprint"
+              )}{" "}
+              ({t("company_profile.units.tco2e")})
+            </label>
+            <input
+              type="number"
+              value={formData.carbonFootprint}
+              onChange={(e) =>
+                handleInputChange("carbonFootprint", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder={t("company_profile.placeholders.number")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.energy_consumption"
+              )}{" "}
+              ({t("company_profile.units.mwh")})
+            </label>
+            <input
+              type="number"
+              value={formData.energyConsumption}
+              onChange={(e) =>
+                handleInputChange("energyConsumption", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder={t("company_profile.placeholders.number")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.water_consumption"
+              )}{" "}
+              ({t("company_profile.units.m3")})
+            </label>
+            <input
+              type="number"
+              value={formData.waterConsumption}
+              onChange={(e) =>
+                handleInputChange("waterConsumption", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder={t("company_profile.placeholders.number")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.waste_reduction_percentage"
+              )}{" "}
+              ({t("company_profile.units.percentage")})
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={formData.wasteReductionPercentage}
+              onChange={(e) =>
+                handleInputChange("wasteReductionPercentage", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder="0-100"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.renewable_energy_percentage"
+              )}{" "}
+              ({t("company_profile.units.percentage")})
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={formData.renewableEnergyPercentage}
+              onChange={(e) =>
+                handleInputChange("renewableEnergyPercentage", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder="0-100"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t(
+                "company_profile.sections.esg.sustainability_general.taxonomy_alignment_percentage"
+              )}{" "}
+              ({t("company_profile.units.percentage")})
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={formData.taxonomyAlignmentPercentage}
+              onChange={(e) =>
+                handleInputChange("taxonomyAlignmentPercentage", e.target.value)
+              }
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+              placeholder="0-100"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Campos Ambientales */}

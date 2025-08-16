@@ -21,7 +21,6 @@ import {
   TrendingUp,
   Shield,
   Target,
-  Users,
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import {
@@ -157,12 +156,12 @@ const getTabs = (hasProfile: boolean, t: (key: string) => string) => {
       {
         id: "esg",
         label: t("company_profile.tabs.esg"),
-        icon: <Leaf className="w-5 h-5" />,
+        icon: <Target className="w-5 h-5" />,
       },
       {
         id: "validation",
         label: t("company_profile.tabs.validation"),
-        icon: <Target className="w-5 h-5" />,
+        icon: <CheckCircle className="w-5 h-5" />,
       },
       {
         id: "taxonomy",
@@ -222,6 +221,7 @@ export default function CompanyProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [autoVisibilityChange, setAutoVisibilityChange] = useState(false);
   const [selectedInvestmentPurpose, setSelectedInvestmentPurpose] = useState<
     string[]
   >([]);
@@ -242,6 +242,28 @@ export default function CompanyProfilePage() {
       return;
     }
   }, [status, router]);
+
+  // Auto-hacer visible cuando alcance 70% de completitud
+  useEffect(() => {
+    if (
+      profile &&
+      profile.profileCompletionPercentage >= 70 &&
+      profile.visibilityStatus === "private" &&
+      !saving &&
+      !autoVisibilityChange
+    ) {
+      console.log(
+        "🎯 Perfil alcanzó 70% de completitud, haciendo visible automáticamente"
+      );
+      setAutoVisibilityChange(true);
+      handleToggleVisibility();
+    }
+  }, [
+    profile?.profileCompletionPercentage,
+    profile?.visibilityStatus,
+    saving,
+    autoVisibilityChange,
+  ]);
 
   // Cargar datos del perfil en el formulario
   useEffect(() => {
@@ -350,16 +372,19 @@ export default function CompanyProfilePage() {
   };
 
   const handleToggleVisibility = async () => {
-    if (!canToggleVisibility) return;
+    if (!canToggleVisibility || saving) return;
 
     setSaving(true);
     setSaveError(null);
 
     try {
+      console.log("🔄 Cambiando visibilidad del perfil...");
       await toggleVisibility();
+      console.log("✅ Visibilidad cambiada exitosamente");
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (error: any) {
+      console.error("❌ Error cambiando visibilidad:", error);
       setSaveError(error.message);
     } finally {
       setSaving(false);
@@ -372,13 +397,19 @@ export default function CompanyProfilePage() {
   };
 
   const handleUpdateProfile = async (updateData: UpdateCompanyProfileData) => {
-    if (!profile) return;
+    console.log("🔍 handleUpdateProfile llamado con:", updateData);
+    if (!profile) {
+      console.error("❌ No hay perfil disponible");
+      return;
+    }
 
     try {
       setSaving(true);
       setSaveError(null);
 
+      console.log("📤 Llamando a updateProfile...");
       await updateProfile(updateData);
+      console.log("✅ updateProfile completado exitosamente");
       setSaveSuccess(true);
 
       // Ocultar mensaje de éxito después de 3 segundos
@@ -628,7 +659,9 @@ export default function CompanyProfilePage() {
         {saveSuccess && (
           <div className="mb-6 p-4 bg-primary-green/20 border border-primary-green/30 rounded-lg text-primary-green">
             <CheckCircle className="w-5 h-5 inline mr-2" />
-            {t("company_profile.actions.saved")}
+            {autoVisibilityChange
+              ? "¡Perfil completado! Tu perfil ahora es visible para inversores."
+              : t("company_profile.actions.saved")}
           </div>
         )}
 

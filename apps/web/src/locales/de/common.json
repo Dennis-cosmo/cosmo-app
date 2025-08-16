@@ -1343,6 +1343,18 @@
                     "title": "ESG-Profil nicht verfügbar",
                     "description": "Vervollständigen Sie die grundlegenden Informationen Ihres Unternehmens, um auf das ESG-Profil zuzugreifen"
                 },
+                "sustainability_general": {
+                    "title": "Allgemeine Nachhaltigkeitsmetriken",
+                    "overall_sustainability_score": "Gesamtnachhaltigkeitsbewertung",
+                    "total_green_investment": "Gesamte grüne Investitionen",
+                    "annual_revenue": "Jahresumsatz",
+                    "carbon_footprint": "CO2-Fußabdruck",
+                    "energy_consumption": "Energieverbrauch",
+                    "water_consumption": "Wasserverbrauch",
+                    "waste_reduction_percentage": "Abfallreduktionsprozentsatz",
+                    "renewable_energy_percentage": "Anteil erneuerbarer Energien",
+                    "taxonomy_alignment_percentage": "Taxonomie-Ausrichtungsprozentsatz"
+                },
                 "environmental": {
                     "title": "Umweltindikatoren",
                     "biodiversity_sensitive_areas": "Biodiversitätssensible Gebiete",
@@ -1402,7 +1414,10 @@
             "days": "Tage",
             "currency": "EUR",
             "count": "",
-            "score": "/100"
+            "score": "/100",
+            "tco2e": "tCO2e",
+            "mwh": "MWh",
+            "m3": "m³"
         },
         "messages": {
             "not_specified": "Nicht angegeben",

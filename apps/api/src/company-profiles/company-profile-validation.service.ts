@@ -137,15 +137,25 @@ export class CompanyProfileValidationService {
       );
       console.log(`💭 Recomendaciones:`, recommendations);
 
-      // Calcular porcentaje de completitud
+      // Calcular porcentaje de completitud usando el método unificado
       console.log(`📈 Calculando porcentaje de completitud...`);
       const completionPercentage =
-        this.calculateCompletionPercentage(syncedData);
+        this.calculateProfileCompleteness(syncedData);
       console.log(`📊 Porcentaje de completitud: ${completionPercentage}%`);
+
+      // ACTUALIZAR EL PERFIL EN LA BASE DE DATOS CON EL NUEVO PORCENTAJE
+
+      if (existingProfile) {
+        existingProfile.profileCompletionPercentage = completionPercentage;
+        existingProfile.lastUpdatedByUser = new Date();
+        await this.companyProfileRepository.save(existingProfile);
+      } else {
+        console.log(`⚠️ No se pudo actualizar el perfil porque no existe`);
+      }
 
       // Calcular métricas específicas para Portfolio Builder
       console.log(`🎯 Calculando métricas para Portfolio Builder...`);
-      const profileCompleteness = this.calculateProfileCompleteness(syncedData);
+      const profileCompleteness = completionPercentage; // Usar el mismo valor
       const hasPortfolioData = this.hasPortfolioBuilderData(syncedData);
       const portfolioBuilderStatus = this.getPortfolioBuilderStatus(syncedData);
 
@@ -667,52 +677,13 @@ export class CompanyProfileValidationService {
   }
 
   /**
-   * Calcula la completitud del perfil usando el mismo método que la entidad
+   * Calcula la completitud del perfil usando el método unificado de la entidad
    */
   private calculateProfileCompleteness(profileData: any): number {
-    const criticalFields = [
-      // Información básica (obligatoria)
-      "companyName",
-      "industry",
-      "country",
-      "description",
-
-      // Información de contacto
-      "contactEmail",
-      "contactPerson",
-
-      // Métricas de sostenibilidad básicas
-      "overallSustainabilityScore",
-      "totalGreenInvestment",
-      "annualRevenue",
-
-      // Métricas ESG
-      "overallESGScore",
-      "taxonomyAlignmentPercentage",
-      "carbonFootprint",
-
-      // Información financiera (si está disponible)
-      "sustainableTurnover",
-      "sustainableCapex",
-      "sustainableOpex",
-      "ebitda",
-    ];
-
-    const completedFields = criticalFields.filter((field) => {
-      const value = profileData[field];
-      if (typeof value === "number") {
-        return value !== null && value !== undefined && value > 0;
-      }
-      if (typeof value === "string") {
-        return value !== null && value !== undefined && value.trim() !== "";
-      }
-      if (typeof value === "boolean") {
-        return value !== null && value !== undefined;
-      }
-      return value !== null && value !== undefined;
-    });
-
-    return Math.round((completedFields.length / criticalFields.length) * 100);
+    // Crear una instancia temporal para usar el método de la entidad
+    const tempProfile = new CompanyProfile();
+    Object.assign(tempProfile, profileData);
+    return tempProfile.calculateProfileCompleteness();
   }
 
   /**

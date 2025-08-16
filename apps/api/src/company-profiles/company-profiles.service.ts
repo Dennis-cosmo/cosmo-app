@@ -135,10 +135,20 @@ export class CompanyProfilesService {
       throw new NotFoundException("Perfil no encontrado");
     }
 
-    // Para actualizaciones específicas de ESG, no necesitamos validación completa
+    // Para actualizaciones específicas de ESG, sostenibilidad general y financieras, no necesitamos validación completa
     if (
       updateDto.overallESGScore !== undefined ||
       updateDto.lastESGAssessment ||
+      updateDto.overallSustainabilityScore !== undefined ||
+      updateDto.totalGreenInvestment !== undefined ||
+      updateDto.annualRevenue !== undefined ||
+      updateDto.carbonFootprint !== undefined ||
+      updateDto.energyConsumption !== undefined ||
+      updateDto.waterConsumption !== undefined ||
+      updateDto.wasteReductionPercentage !== undefined ||
+      updateDto.renewableEnergyPercentage !== undefined ||
+      updateDto.taxonomyAlignmentPercentage !== undefined ||
+      updateDto.greenFinancingRatio !== undefined ||
       updateDto.biodiversitySensitiveAreas !== undefined ||
       updateDto.emissionsToWater !== undefined ||
       updateDto.hazardousWasteRatio !== undefined ||
@@ -237,10 +247,60 @@ export class CompanyProfilesService {
           updateDto.investmentsWithoutAccidentPrevention;
       }
 
+      // Actualizar campos de sostenibilidad general
+      if (updateDto.overallSustainabilityScore !== undefined) {
+        profile.overallSustainabilityScore =
+          updateDto.overallSustainabilityScore;
+      }
+      if (updateDto.totalGreenInvestment !== undefined) {
+        profile.totalGreenInvestment = updateDto.totalGreenInvestment;
+      }
+      if (updateDto.annualRevenue !== undefined) {
+        profile.annualRevenue = updateDto.annualRevenue;
+      }
+      if (updateDto.carbonFootprint !== undefined) {
+        profile.carbonFootprint = updateDto.carbonFootprint;
+      }
+      if (updateDto.energyConsumption !== undefined) {
+        profile.energyConsumption = updateDto.energyConsumption;
+      }
+      if (updateDto.waterConsumption !== undefined) {
+        profile.waterConsumption = updateDto.waterConsumption;
+      }
+      if (updateDto.wasteReductionPercentage !== undefined) {
+        profile.wasteReductionPercentage = updateDto.wasteReductionPercentage;
+      }
+      if (updateDto.renewableEnergyPercentage !== undefined) {
+        profile.renewableEnergyPercentage = updateDto.renewableEnergyPercentage;
+      }
+      if (updateDto.taxonomyAlignmentPercentage !== undefined) {
+        profile.taxonomyAlignmentPercentage =
+          updateDto.taxonomyAlignmentPercentage;
+      }
+      if (updateDto.greenFinancingRatio !== undefined) {
+        profile.greenFinancingRatio = updateDto.greenFinancingRatio;
+      }
+
       profile.lastUpdatedByUser = new Date();
 
-      console.log(`💾 Guardando perfil con datos ESG actualizados`);
-      return await this.companyProfileRepository.save(profile);
+      // Recalcular el porcentaje de completitud después de actualizar los campos ESG
+      const newCompletionPercentage = profile.calculateProfileCompleteness();
+      profile.profileCompletionPercentage = newCompletionPercentage;
+
+      const savedProfile = await this.companyProfileRepository.save(profile);
+
+      // Recargar el perfil para asegurar que todos los campos estén actualizados
+      const reloadedProfile = await this.companyProfileRepository.findOne({
+        where: { id: savedProfile.id },
+      });
+
+      console.log(`🔄 Perfil recargado:`, {
+        id: reloadedProfile?.id,
+        profileCompletionPercentage:
+          reloadedProfile?.profileCompletionPercentage,
+      });
+
+      return reloadedProfile || savedProfile;
     }
 
     // Para otras actualizaciones, usar la lógica completa de validación
@@ -907,89 +967,10 @@ export class CompanyProfilesService {
   private calculateCompletionPercentage(
     profile: Partial<CompanyProfile>
   ): number {
-    const requiredFields = [
-      "companyName",
-      "industry",
-      "companySize",
-      "country",
-      "description",
-      "contactEmail",
-      "contactPerson",
-      "sustainabilityMaturityLevel",
-      "revenueRange",
-      "fundingStage",
-      // Nuevos campos financieros requeridos
-      "annualRevenue",
-      "totalAssets",
-      "sustainableRevenueRatio",
-      "greenFinancingInstruments",
-    ];
-
-    const optionalFields = [
-      "companyLegalName",
-      "website",
-      "address",
-      "contactPhone",
-      "contactPosition",
-      "sustainabilityBudgetRange",
-      "sustainabilityNotes",
-      "investmentNeed",
-      "investmentPurpose",
-      // Nuevos campos financieros opcionales
-      "totalGreenInvestment",
-      "ebitda",
-      "operatingCashFlow",
-      "freeCashFlow",
-      "sustainableTurnover",
-      "sustainableCapex",
-      "sustainableOpex",
-      "totalGreenFinancing",
-      "greenFinancingRatio",
-      "investorTypes",
-      "totalFundingRaised",
-      "lastFundingRound",
-      "lastFundingAmount",
-      "esgRiskScore",
-      "esgRiskFactors",
-      "climateRiskScore",
-      "reportingFrameworks",
-      "hasEsgReport",
-      "hasCarbonDisclosure",
-      "hasSustainabilityAudit",
-    ];
-
-    let completedRequiredFields = 0;
-    let completedOptionalFields = 0;
-
-    // Contar campos requeridos completados
-    requiredFields.forEach((field) => {
-      if (profile[field as keyof CompanyProfile]) {
-        completedRequiredFields += 1;
-      }
-    });
-
-    // Contar campos opcionales completados
-    optionalFields.forEach((field) => {
-      if (profile[field as keyof CompanyProfile]) {
-        completedOptionalFields += 1;
-      }
-    });
-
-    // Si no todos los campos requeridos están completos, max 95%
-    if (completedRequiredFields < requiredFields.length) {
-      const requiredPercentage =
-        (completedRequiredFields / requiredFields.length) * 95;
-      const optionalBonus =
-        (completedOptionalFields / optionalFields.length) * 5;
-      return Math.round(requiredPercentage + optionalBonus);
-    }
-
-    // Si todos los campos requeridos están completos, calcular hasta 100%
-    const basePercentage = 90; // 90% por campos requeridos
-    const optionalBonus =
-      (completedOptionalFields / optionalFields.length) * 10; // 10% por opcionales
-
-    return Math.round(basePercentage + optionalBonus);
+    // Usar el método unificado de la entidad
+    const tempProfile = new CompanyProfile();
+    Object.assign(tempProfile, profile);
+    return tempProfile.calculateProfileCompleteness();
   }
 
   /**
@@ -1242,7 +1223,8 @@ export class CompanyProfilesService {
         financialMetrics.sustainableRevenueRatio;
       profile.taxonomyAlignmentPercentage =
         financialMetrics.taxonomyAlignmentPercentage;
-      profile.overallESGScore = financialMetrics.overallESGScore;
+      // No sobrescribir overallESGScore si ya fue establecido manualmente
+      // profile.overallESGScore = financialMetrics.overallESGScore;
 
       // Actualizar fecha del último análisis
       profile.latestAnalysisDate = new Date();

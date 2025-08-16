@@ -78,117 +78,42 @@ import {
   AlertTriangle,
   CheckCircle2,
   X,
+  TreePine,
 } from "lucide-react";
 import { useTranslation } from "../../../hooks/useTranslation";
 import CompanyDetailModal from "../../../components/portfolio-builder/CompanyDetailModal";
 import { CompanyProfile } from "@cosmo/shared";
 
 // Tipo extendido para empresas con pesos
-interface CompanyWithWeight extends CompanyProfile {
+interface CompanyWithWeight
+  extends Omit<CompanyProfile, "sustainabilityMaturityLevel"> {
   weight?: number;
   notes?: string;
+  // Campos adicionales que pueden no estar en CompanyProfile
+  esgRiskScore?: number;
+  climateRiskScore?: number;
+  carbonFootprint?: number;
+  energyConsumption?: number;
+  waterConsumption?: number;
+  greenFinancingRatio?: number;
+  totalGreenFinancing?: number;
+  ebitda?: number;
+  totalLiabilities?: number;
+  equity?: number;
+  hasEsgReport?: boolean;
+  hasCarbonDisclosure?: boolean;
+  sustainabilityMaturityLevel?: string;
 }
-
-// Mock data mejorado basado en las entidades
-const mockSelectedCompanies = [
-  {
-    id: "1",
-    companyName: "EcoTech Solutions",
-    industry: "Clean Energy",
-    country: "Germany",
-    overallSustainabilityScore: 88,
-    taxonomyAlignmentPercentage: 85,
-    totalGreenInvestment: 2500000,
-    annualRevenue: 5000000,
-    sustainabilityMaturityLevel: "advanced",
-    fundingStage: "Series A",
-    description:
-      "Líder en soluciones de energía renovable y eficiencia energética",
-    weight: 25,
-    notes: "Empresa líder en tecnología solar",
-  },
-  {
-    id: "2",
-    companyName: "Nordic Wind Power",
-    industry: "Clean Energy",
-    country: "Denmark",
-    overallSustainabilityScore: 93,
-    taxonomyAlignmentPercentage: 91,
-    totalGreenInvestment: 4500000,
-    annualRevenue: 8500000,
-    sustainabilityMaturityLevel: "leader",
-    fundingStage: "Series C",
-    description: "Parques eólicos offshore y energía marina",
-    weight: 30,
-    notes: "Excelente track record en energía eólica",
-  },
-  {
-    id: "3",
-    companyName: "Smart Grid Systems",
-    industry: "Clean Energy",
-    country: "Netherlands",
-    overallSustainabilityScore: 86,
-    taxonomyAlignmentPercentage: 88,
-    totalGreenInvestment: 3200000,
-    annualRevenue: 6800000,
-    sustainabilityMaturityLevel: "advanced",
-    fundingStage: "Series A",
-    description: "Redes inteligentes y almacenamiento de energía",
-    weight: 20,
-    notes: "Tecnología innovadora en smart grids",
-  },
-  {
-    id: "4",
-    companyName: "Green Transport Ltd",
-    industry: "Transportation",
-    country: "France",
-    overallSustainabilityScore: 82,
-    taxonomyAlignmentPercentage: 78,
-    totalGreenInvestment: 1800000,
-    annualRevenue: 3200000,
-    sustainabilityMaturityLevel: "intermediate",
-    fundingStage: "Seed",
-    description: "Movilidad sostenible y transporte eléctrico",
-    weight: 15,
-    notes: "Potencial en movilidad urbana",
-  },
-  {
-    id: "5",
-    companyName: "Circular Materials SA",
-    industry: "Recycling",
-    country: "Spain",
-    overallSustainabilityScore: 79,
-    taxonomyAlignmentPercentage: 76,
-    totalGreenInvestment: 950000,
-    annualRevenue: 2100000,
-    sustainabilityMaturityLevel: "intermediate",
-    fundingStage: "Seed",
-    description: "Economía circular y reciclaje avanzado",
-    weight: 10,
-    notes: "Enfoque innovador en economía circular",
-  },
-];
-
-// KPIs calculados basados en las entidades
-const mockPortfolioKPIs = {
-  taxonomyAlignment: 85.2,
-  sustainableTurnover: 18750000,
-  sustainableCapex: 3750000,
-  sustainableOpex: 6250000,
-  portfolioEsgScore: 87.3,
-  sectorDiversification: 0.28,
-  totalWeight: 100,
-  totalCompanies: 5,
-  totalInvestment: 12950000,
-  avgSustainabilityScore: 85.6,
-  avgTaxonomyAlignment: 83.6,
-};
 
 function PortfolioConfigureContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session } = useSession();
   const { t } = useTranslation();
+
+  // Detectar si es una edición de portfolio existente
+  const portfolioId = searchParams?.get("id");
+  const isEditing = !!portfolioId;
 
   const [selectedCompanies, setSelectedCompanies] = useState<
     CompanyWithWeight[]
@@ -205,6 +130,23 @@ function PortfolioConfigureContent() {
     totalInvestment: 0,
     avgSustainabilityScore: 0,
     avgTaxonomyAlignment: 0,
+    // Nuevos KPIs
+    avgEsgRiskScore: 0,
+    avgClimateRiskScore: 0,
+    carbonIntensity: 0,
+    energyEfficiency: 0,
+    waterEfficiency: 0,
+    greenFinancingRatio: 0,
+    totalGreenFinancing: 0,
+    geographicDiversification: 0,
+    totalRevenue: 0,
+    avgProfitMargin: 0,
+    avgDebtToEquity: 0,
+    sustainableCapexRatio: 0,
+    sustainableOpexRatio: 0,
+    esgReportingRate: 0,
+    carbonDisclosureRate: 0,
+    avgMaturityScore: 0,
   });
   const [activeTab, setActiveTab] = useState("overview");
   const [portfolioName, setPortfolioName] = useState("Mi Portfolio Sostenible");
@@ -236,8 +178,89 @@ function PortfolioConfigureContent() {
   const [targetDate, setTargetDate] = useState<string>("");
   const [benchmark, setBenchmark] = useState<string>("");
 
-  // Cargar datos del localStorage o API
+  // Cargar datos del portfolio existente si es una edición
   useEffect(() => {
+    const loadExistingPortfolio = async () => {
+      if (!isEditing || !portfolioId || !session?.accessToken) return;
+
+      try {
+        setLoading(true);
+        const response = await fetch(`/api/portfolios/${portfolioId}`, {
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Error al cargar el portfolio");
+        }
+
+        const portfolio = await response.json();
+
+        // Cargar datos del portfolio existente
+        setPortfolioName(portfolio.name);
+        setPortfolioDescription(portfolio.description || "");
+        setPortfolioVisibility(portfolio.visibility);
+        setTotalInvestment(portfolio.totalInvestment || 0);
+        setTargetReturn(portfolio.targetReturn || 0);
+        setInvestmentStrategy(portfolio.investmentStrategy || "esg_focused");
+        setRiskProfile(portfolio.riskProfile || "moderate");
+        setTargetDate(
+          portfolio.targetDate
+            ? new Date(portfolio.targetDate).toISOString().split("T")[0]
+            : ""
+        );
+        setBenchmark(portfolio.benchmark || "");
+
+        // Cargar empresas del portfolio
+        if (
+          portfolio.portfolioCompanies &&
+          portfolio.portfolioCompanies.length > 0
+        ) {
+          const companiesWithWeights = portfolio.portfolioCompanies.map(
+            (pc: any) => ({
+              id: pc.companyProfile.id,
+              companyName: pc.companyProfile.companyName,
+              industry: pc.companyProfile.industry,
+              country: pc.companyProfile.country,
+              overallSustainabilityScore:
+                pc.companyProfile.overallSustainabilityScore,
+              taxonomyAlignmentPercentage:
+                pc.companyProfile.taxonomyAlignmentPercentage,
+              sustainableTurnover: pc.companyProfile.sustainableTurnover,
+              sustainableCapex: pc.companyProfile.sustainableCapex,
+              sustainableOpex: pc.companyProfile.sustainableOpex,
+              annualRevenue: pc.companyProfile.annualRevenue,
+              contactEmail: pc.companyProfile.contactEmail,
+              contactPhone: pc.companyProfile.contactPhone,
+              weight: pc.weight,
+              notes: pc.notes || "",
+            })
+          );
+
+          setSelectedCompanies(companiesWithWeights);
+          calculatePortfolioKPIs(companiesWithWeights);
+        }
+
+        // Cargar método de peso si existe en metadata
+        if (portfolio.metadata?.weightMethod) {
+          setWeightMethod(portfolio.metadata.weightMethod);
+        }
+      } catch (error) {
+        console.error("Error loading portfolio:", error);
+        alert("Error al cargar el portfolio existente");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadExistingPortfolio();
+  }, [isEditing, portfolioId, session?.accessToken]);
+
+  // Cargar datos del localStorage o API (solo si no es edición)
+  useEffect(() => {
+    if (isEditing) return; // No cargar del localStorage si es edición
+
     const loadPortfolioData = () => {
       try {
         const savedCompanies = localStorage.getItem("selectedCompanies");
@@ -288,32 +311,28 @@ function PortfolioConfigureContent() {
   const calculatePortfolioKPIs = (companies: CompanyWithWeight[]) => {
     if (companies.length === 0) return;
 
-    const totalWeight = companies.reduce((sum, c) => sum + (c.weight || 0), 0);
+    // Asegurar que los pesos se sumen como números
+    const totalWeight = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + weight;
+    }, 0);
+
+    console.log(`Debug - Total Weight: ${totalWeight}`);
+
+    // === KPIs BÁSICOS ===
     const avgSustainabilityScore =
       companies.reduce(
         (sum, c) => sum + (c.overallSustainabilityScore || 0),
         0
       ) / companies.length;
-    // Filtrar empresas que tienen datos de taxonomía válidos
+
+    // === KPIs DE TAXONOMÍA (EU Taxonomy 2.0) ===
     const companiesWithTaxonomy = companies.filter((c) => {
       const taxonomyValue = parseFloat(
         c.taxonomyAlignmentPercentage?.toString() || "0"
       );
       return !isNaN(taxonomyValue) && taxonomyValue > 0;
     });
-
-    console.log(
-      "Debug - Companies with taxonomy data:",
-      companiesWithTaxonomy.length
-    );
-    console.log(
-      "Debug - All companies taxonomy values:",
-      companies.map((c) => ({
-        company: c.companyName,
-        taxonomy: c.taxonomyAlignmentPercentage,
-        parsed: parseFloat(c.taxonomyAlignmentPercentage?.toString() || "0"),
-      }))
-    );
 
     const avgTaxonomyAlignment =
       companiesWithTaxonomy.length > 0
@@ -325,42 +344,174 @@ function PortfolioConfigureContent() {
           ) / companiesWithTaxonomy.length
         : 0;
 
-    console.log("Debug - Average Taxonomy Alignment:", avgTaxonomyAlignment);
-
-    // Usar sustainableTurnover real de las empresas
+    // === KPIs FINANCIEROS SOSTENIBLES ===
     const sustainableTurnover = companies.reduce((sum, c) => {
-      return sum + ((c.sustainableTurnover || 0) * (c.weight || 0)) / 100;
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.sustainableTurnover || 0) * weight) / 100;
     }, 0);
 
     const sustainableCapex = companies.reduce((sum, c) => {
-      return sum + ((c.sustainableCapex || 0) * (c.weight || 0)) / 100;
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.sustainableCapex || 0) * weight) / 100;
     }, 0);
 
     const sustainableOpex = companies.reduce((sum, c) => {
-      return sum + ((c.sustainableOpex || 0) * (c.weight || 0)) / 100;
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.sustainableOpex || 0) * weight) / 100;
     }, 0);
 
-    const portfolioEsgScore =
-      companies.reduce((sum, c) => {
-        return sum + (c.overallSustainabilityScore || 0) * (c.weight || 0);
-      }, 0) / 100;
+    // === KPIs DE RIESGO ESG (TCFD) ===
+    const avgEsgRiskScore = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.esgRiskScore || 50) * weight) / 100; // Default 50 si no hay datos
+    }, 0);
 
-    // Calcular diversificación sectorial (Índice de Herfindahl)
+    const avgClimateRiskScore = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.climateRiskScore || 50) * weight) / 100;
+    }, 0);
+
+    // === KPIs DE IMPACTO AMBIENTAL ===
+    const carbonIntensity = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      const revenue = c.annualRevenue || c.sustainableTurnover || 1;
+      const carbonFootprint = c.carbonFootprint || 0;
+      return sum + ((carbonFootprint / revenue) * weight) / 100;
+    }, 0);
+
+    const energyEfficiency = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      const revenue = c.annualRevenue || c.sustainableTurnover || 1;
+      const energyConsumption = c.energyConsumption || 0;
+      return sum + ((energyConsumption / revenue) * weight) / 100;
+    }, 0);
+
+    const waterEfficiency = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      const revenue = c.annualRevenue || c.sustainableTurnover || 1;
+      const waterConsumption = c.waterConsumption || 0;
+      return sum + ((waterConsumption / revenue) * weight) / 100;
+    }, 0);
+
+    // === KPIs DE FINANCIAMIENTO VERDE (SFDR) ===
+    const greenFinancingRatio = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.greenFinancingRatio || 0) * weight) / 100;
+    }, 0);
+
+    const totalGreenFinancing = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.totalGreenFinancing || 0) * weight) / 100;
+    }, 0);
+
+    // === KPIs DE DIVERSIFICACIÓN ===
+    // Sectorial (Índice de Herfindahl)
     const sectorWeights = new Map<string, number>();
     companies.forEach((c) => {
       const sector = c.industry || "Unknown";
-      sectorWeights.set(
-        sector,
-        (sectorWeights.get(sector) || 0) + (c.weight || 0)
-      );
+      const weight = parseFloat(c.weight?.toString() || "0");
+      sectorWeights.set(sector, (sectorWeights.get(sector) || 0) + weight);
     });
 
-    const herfindahlIndex = Array.from(sectorWeights.values()).reduce(
+    const sectorDiversification = Array.from(sectorWeights.values()).reduce(
       (sum, weight) => {
         return sum + Math.pow(weight / 100, 2);
       },
       0
     );
+
+    // Geográfica
+    const geographicWeights = new Map<string, number>();
+    companies.forEach((c) => {
+      const country = c.country || "Unknown";
+      const weight = parseFloat(c.weight?.toString() || "0");
+      geographicWeights.set(
+        country,
+        (geographicWeights.get(country) || 0) + weight
+      );
+    });
+
+    const geographicDiversification = Array.from(
+      geographicWeights.values()
+    ).reduce((sum, weight) => {
+      return sum + Math.pow(weight / 100, 2);
+    }, 0);
+
+    // === KPIs FINANCIEROS TRADICIONALES ===
+    const totalRevenue = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + ((c.annualRevenue || 0) * weight) / 100;
+    }, 0);
+
+    const avgProfitMargin = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      const revenue = c.annualRevenue || 0;
+      const ebitda = c.ebitda || 0;
+      const margin = revenue > 0 ? (ebitda / revenue) * 100 : 0;
+      return sum + (margin * weight) / 100;
+    }, 0);
+
+    const avgDebtToEquity = companies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      const equity = c.equity || 1;
+      const liabilities = c.totalLiabilities || 0;
+      const ratio = equity > 0 ? (liabilities / equity) * 100 : 0;
+      return sum + (ratio * weight) / 100;
+    }, 0);
+
+    // === KPIs DE SOSTENIBILIDAD FINANCIERA ===
+    const sustainableCapexRatio =
+      sustainableCapex > 0 ? (sustainableCapex / totalRevenue) * 100 : 0;
+    const sustainableOpexRatio =
+      sustainableOpex > 0 ? (sustainableOpex / totalRevenue) * 100 : 0;
+
+    // === KPIs DE REPORTING Y COMPLIANCE ===
+    const companiesWithEsgReport = companies.filter(
+      (c) => c.hasEsgReport
+    ).length;
+    const esgReportingRate = (companiesWithEsgReport / companies.length) * 100;
+
+    const companiesWithCarbonDisclosure = companies.filter(
+      (c) => c.hasCarbonDisclosure
+    ).length;
+    const carbonDisclosureRate =
+      (companiesWithCarbonDisclosure / companies.length) * 100;
+
+    // === KPIs DE MADUREZ SOSTENIBLE ===
+    const maturityLevels = {
+      leader: 0,
+      advanced: 0,
+      intermediate: 0,
+      developing: 0,
+      beginner: 0,
+    };
+
+    companies.forEach((c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      const maturity = c.sustainabilityMaturityLevel || "beginner";
+      maturityLevels[maturity as keyof typeof maturityLevels] += weight;
+    });
+
+    const avgMaturityScore = Object.entries(maturityLevels).reduce(
+      (sum, [level, weight]) => {
+        const scores = {
+          leader: 5,
+          advanced: 4,
+          intermediate: 3,
+          developing: 2,
+          beginner: 1,
+        };
+        return sum + (scores[level as keyof typeof scores] * weight) / 100;
+      },
+      0
+    );
+
+    // === KPIs DE RENDIMIENTO DEL PORTFOLIO ===
+    const portfolioEsgScore =
+      companies.reduce((sum, c) => {
+        const weight = parseFloat(c.weight?.toString() || "0");
+        return sum + (c.overallSustainabilityScore || 0) * weight;
+      }, 0) / 100;
 
     // Calcular total investment basado en sustainableTurnover
     const totalInvestment = companies.reduce(
@@ -374,12 +525,29 @@ function PortfolioConfigureContent() {
       sustainableCapex,
       sustainableOpex,
       portfolioEsgScore,
-      sectorDiversification: herfindahlIndex,
+      sectorDiversification,
       totalWeight,
       totalCompanies: companies.length,
       totalInvestment,
       avgSustainabilityScore,
       avgTaxonomyAlignment,
+      // Nuevos KPIs
+      avgEsgRiskScore,
+      avgClimateRiskScore,
+      carbonIntensity,
+      energyEfficiency,
+      waterEfficiency,
+      greenFinancingRatio,
+      totalGreenFinancing,
+      geographicDiversification,
+      totalRevenue,
+      avgProfitMargin,
+      avgDebtToEquity,
+      sustainableCapexRatio,
+      sustainableOpexRatio,
+      esgReportingRate,
+      carbonDisclosureRate,
+      avgMaturityScore,
     });
   };
 
@@ -407,16 +575,19 @@ function PortfolioConfigureContent() {
   };
 
   const normalizeWeights = () => {
-    const totalWeight = selectedCompanies.reduce(
-      (sum, c) => sum + (c.weight || 0),
-      0
-    );
+    const totalWeight = selectedCompanies.reduce((sum, c) => {
+      const weight = parseFloat(c.weight?.toString() || "0");
+      return sum + weight;
+    }, 0);
     if (totalWeight > 0) {
       // Calcular pesos normalizados sin redondear primero
-      const normalizedWeights = selectedCompanies.map((company) => ({
-        ...company,
-        normalizedWeight: (company.weight || 0) / totalWeight,
-      }));
+      const normalizedWeights = selectedCompanies.map((company) => {
+        const weight = parseFloat(company.weight?.toString() || "0");
+        return {
+          ...company,
+          normalizedWeight: weight / totalWeight,
+        };
+      });
 
       // Aplicar redondeo inteligente para que la suma sea exactamente 100%
       const updatedCompanies = normalizedWeights.map((company, index) => {
@@ -453,7 +624,10 @@ function PortfolioConfigureContent() {
         // Para la última empresa, calcular el peso restante para que sume exactamente 100%
         const previousWeights = selectedCompanies
           .slice(0, index)
-          .reduce((sum, c) => sum + Math.round(equalWeight), 0);
+          .reduce((sum, c) => {
+            const cWeight = parseFloat(c.weight?.toString() || "0");
+            return sum + Math.round(equalWeight);
+          }, 0);
         weight = Math.max(0, 100 - previousWeights); // Asegurar que no sea negativo
       } else {
         weight = Math.round(equalWeight);
@@ -824,9 +998,15 @@ function PortfolioConfigureContent() {
 
       console.log("Saving portfolio:", portfolioData);
 
+      // Determinar el método HTTP y la URL según si es edición o creación
+      const method = isEditing ? "PUT" : "POST";
+      const url = isEditing
+        ? `/api/portfolios/${portfolioId}`
+        : "/api/portfolios";
+
       // Enviar al backend
-      const response = await fetch("/api/portfolios", {
-        method: "POST",
+      const response = await fetch(url, {
+        method,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session?.accessToken}`,
@@ -839,14 +1019,17 @@ function PortfolioConfigureContent() {
       }
 
       const savedPortfolio = await response.json();
-      console.log("Portfolio saved successfully:", savedPortfolio);
+      console.log(
+        `Portfolio ${isEditing ? "updated" : "saved"} successfully:`,
+        savedPortfolio
+      );
 
       // Simular delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
       // Mostrar opción para contactar empresas
       const shouldContact = window.confirm(
-        "¡Portfolio guardado exitosamente! ¿Te gustaría contactar a las empresas seleccionadas?"
+        `¡Portfolio ${isEditing ? "actualizado" : "guardado"} exitosamente! ¿Te gustaría contactar a las empresas seleccionadas?`
       );
 
       if (shouldContact) {
@@ -864,9 +1047,10 @@ function PortfolioConfigureContent() {
   };
 
   const tabs = [
-    { id: "overview", name: "Resumen", icon: BarChart3 },
-    { id: "analysis", name: "Análisis", icon: TrendingUp },
     { id: "settings", name: "Configuración", icon: Settings },
+    { id: "overview", name: "Resumen", icon: BarChart3 },
+    { id: "kpis", name: "KPIs", icon: Activity },
+    { id: "analysis", name: "Análisis", icon: TrendingUp },
   ];
 
   return (
@@ -923,7 +1107,9 @@ function PortfolioConfigureContent() {
                   <span>
                     {loading
                       ? t("portfolio_builder.saving")
-                      : t("portfolio_builder.save_portfolio")}
+                      : isEditing
+                        ? "Actualizar Portfolio"
+                        : t("portfolio_builder.save_portfolio")}
                   </span>
                 </motion.button>
               </div>
@@ -1272,10 +1458,10 @@ function PortfolioConfigureContent() {
                                 <Target className="h-4 w-4" />
                                 <span
                                   className={getSustainabilityColor(
-                                    company.overallSustainabilityScore
+                                    company.overallSustainabilityScore || 0
                                   )}
                                 >
-                                  {company.overallSustainabilityScore}%
+                                  {company.overallSustainabilityScore || 0}%
                                 </span>
                               </div>
                               <div className="flex items-center space-x-1">
@@ -1434,6 +1620,423 @@ function PortfolioConfigureContent() {
             </motion.div>
           )}
 
+          {activeTab === "kpis" && (
+            <motion.div
+              key="kpis"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-8"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    Indicadores Clave de Rendimiento
+                  </h3>
+                  <p className="text-gray-400">
+                    Métricas de sostenibilidad y rendimiento del portfolio
+                  </p>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="px-3 py-1 bg-green-500/10 border border-green-500/20 rounded-full">
+                    <span className="text-green-400 text-sm font-medium">
+                      {portfolioKPIs.totalCompanies} empresas
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* KPIs Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                {/* === KPIs DE SOSTENIBILIDAD === */}
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-white flex items-center">
+                    <Leaf className="h-5 w-5 text-green-400 mr-2" />
+                    Sostenibilidad
+                  </h4>
+
+                  <div className="space-y-3">
+                    {/* ESG Score */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">ESG Score</span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.portfolioEsgScore.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full"
+                          style={{
+                            width: `${portfolioKPIs.portfolioEsgScore}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Taxonomía */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Alineación Taxonomía
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.taxonomyAlignment.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full"
+                          style={{
+                            width: `${portfolioKPIs.taxonomyAlignment}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Madurez */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Madurez Sostenible
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.avgMaturityScore.toFixed(1)}/5
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full"
+                          style={{
+                            width: `${(portfolioKPIs.avgMaturityScore / 5) * 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* === KPIs FINANCIEROS === */}
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-white flex items-center">
+                    <DollarSign className="h-5 w-5 text-blue-400 mr-2" />
+                    Financieros
+                  </h4>
+
+                  <div className="space-y-3">
+                    {/* Facturación Sostenible */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Facturación Sostenible
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {formatCurrency(portfolioKPIs.sustainableTurnover)}
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-400">
+                        {portfolioKPIs.sustainableCapexRatio.toFixed(1)}% del
+                        total
+                      </div>
+                    </div>
+
+                    {/* Capex Sostenible */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Capex Sostenible
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {formatCurrency(portfolioKPIs.sustainableCapex)}
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-400">
+                        {portfolioKPIs.sustainableCapexRatio.toFixed(1)}% del
+                        total
+                      </div>
+                    </div>
+
+                    {/* Margen Promedio */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Margen EBITDA
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.avgProfitMargin.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full"
+                          style={{
+                            width: `${Math.min(portfolioKPIs.avgProfitMargin, 100)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* === KPIs DE RIESGO === */}
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-white flex items-center">
+                    <Shield className="h-5 w-5 text-red-400 mr-2" />
+                    Riesgo
+                  </h4>
+
+                  <div className="space-y-3">
+                    {/* Riesgo ESG */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Riesgo ESG
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.avgEsgRiskScore.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className={`h-2 rounded-full ${
+                            portfolioKPIs.avgEsgRiskScore < 30
+                              ? "bg-green-500"
+                              : portfolioKPIs.avgEsgRiskScore < 70
+                                ? "bg-yellow-500"
+                                : "bg-red-500"
+                          }`}
+                          style={{ width: `${portfolioKPIs.avgEsgRiskScore}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Riesgo Climático */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Riesgo Climático
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.avgClimateRiskScore.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className={`h-2 rounded-full ${
+                            portfolioKPIs.avgClimateRiskScore < 30
+                              ? "bg-green-500"
+                              : portfolioKPIs.avgClimateRiskScore < 70
+                                ? "bg-yellow-500"
+                                : "bg-red-500"
+                          }`}
+                          style={{
+                            width: `${portfolioKPIs.avgClimateRiskScore}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Intensidad Carbono */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Intensidad Carbono
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.carbonIntensity.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-400">
+                        tCO2e / €1M facturación
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* === KPIs DE DIVERSIFICACIÓN === */}
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-white flex items-center">
+                    <Globe className="h-5 w-5 text-purple-400 mr-2" />
+                    Diversificación
+                  </h4>
+
+                  <div className="space-y-3">
+                    {/* Sectorial */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Diversificación Sectorial
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {(1 - portfolioKPIs.sectorDiversification).toFixed(1)}
+                          %
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full"
+                          style={{
+                            width: `${(1 - portfolioKPIs.sectorDiversification) * 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Geográfica */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Diversificación Geográfica
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {(
+                            1 - portfolioKPIs.geographicDiversification
+                          ).toFixed(1)}
+                          %
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full"
+                          style={{
+                            width: `${(1 - portfolioKPIs.geographicDiversification) * 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* === KPIs DE FINANCIAMIENTO VERDE === */}
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-white flex items-center">
+                    <TreePine className="h-5 w-5 text-green-400 mr-2" />
+                    Financiamiento Verde
+                  </h4>
+
+                  <div className="space-y-3">
+                    {/* Ratio Financiamiento Verde */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Ratio Financiamiento Verde
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.greenFinancingRatio.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full"
+                          style={{
+                            width: `${portfolioKPIs.greenFinancingRatio}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Total Financiamiento Verde */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Total Financiamiento Verde
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {formatCurrency(portfolioKPIs.totalGreenFinancing)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* === KPIs DE COMPLIANCE === */}
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-white flex items-center">
+                    <CheckCircle className="h-5 w-5 text-yellow-400 mr-2" />
+                    Compliance
+                  </h4>
+
+                  <div className="space-y-3">
+                    {/* Reportes ESG */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Reportes ESG
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.esgReportingRate.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-yellow-400 to-yellow-600 h-2 rounded-full"
+                          style={{
+                            width: `${portfolioKPIs.esgReportingRate}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Divulgación Carbono */}
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Divulgación Carbono
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {portfolioKPIs.carbonDisclosureRate.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-yellow-400 to-yellow-600 h-2 rounded-full"
+                          style={{
+                            width: `${portfolioKPIs.carbonDisclosureRate}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Resumen Ejecutivo */}
+              <div className="bg-gray-800/30 rounded-xl p-6 border border-gray-700/50">
+                <h4 className="text-lg font-semibold text-white mb-4 flex items-center">
+                  <FileText className="h-5 w-5 text-blue-400 mr-2" />
+                  Resumen Ejecutivo
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-400">
+                      {portfolioKPIs.portfolioEsgScore.toFixed(1)}
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      ESG Score Promedio
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-400">
+                      {portfolioKPIs.taxonomyAlignment.toFixed(1)}%
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      Alineación Taxonomía
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-purple-400">
+                      {formatCurrency(portfolioKPIs.sustainableTurnover)}
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      Facturación Sostenible
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
           {activeTab === "analysis" && (
             <motion.div
               key="analysis"
@@ -1465,22 +2068,52 @@ function PortfolioConfigureContent() {
               exit={{ opacity: 0, x: -20 }}
               className="space-y-8"
             >
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    Configuración del Portfolio
+                  </h3>
+                  <p className="text-gray-400">
+                    Define los parámetros básicos y estratégicos de tu portfolio
+                  </p>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full">
+                    <span className="text-blue-400 text-sm font-medium">
+                      {isEditing ? "Editando" : "Nuevo Portfolio"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Información Básica */}
               <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
-                <h3 className="text-xl font-semibold text-white mb-6">
-                  Configuración del Portfolio
-                </h3>
+                <div className="flex items-center mb-6">
+                  <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center mr-4">
+                    <Edit3 className="h-5 w-5 text-blue-400" />
+                  </div>
+                  <div>
+                    <h4 className="text-lg font-semibold text-white">
+                      Información Básica
+                    </h4>
+                    <p className="text-sm text-gray-400">
+                      Datos fundamentales del portfolio
+                    </p>
+                  </div>
+                </div>
 
                 <div className="space-y-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-400 mb-2">
-                      Nombre del Portfolio
+                      Nombre del Portfolio *
                     </label>
                     <input
                       type="text"
                       value={portfolioName}
                       onChange={(e) => setPortfolioName(e.target.value)}
                       className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
-                      placeholder="Ingresa el nombre del portfolio"
+                      placeholder="Ej: Portfolio Sostenible 2024"
                     />
                   </div>
 
@@ -1493,7 +2126,7 @@ function PortfolioConfigureContent() {
                       onChange={(e) => setPortfolioDescription(e.target.value)}
                       rows={3}
                       className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors resize-none"
-                      placeholder="Describe tu portfolio de inversión sostenible"
+                      placeholder="Describe tu estrategia de inversión sostenible, objetivos y enfoque..."
                     />
                   </div>
 
@@ -1502,7 +2135,7 @@ function PortfolioConfigureContent() {
                       Visibilidad
                     </label>
                     <div className="flex space-x-4">
-                      <label className="flex items-center space-x-2 cursor-pointer">
+                      <label className="flex items-center space-x-2 cursor-pointer p-3 rounded-lg border border-gray-700/50 hover:border-gray-600/50 transition-colors">
                         <input
                           type="radio"
                           value="private"
@@ -1518,7 +2151,7 @@ function PortfolioConfigureContent() {
                         </div>
                       </label>
 
-                      <label className="flex items-center space-x-2 cursor-pointer">
+                      <label className="flex items-center space-x-2 cursor-pointer p-3 rounded-lg border border-gray-700/50 hover:border-gray-600/50 transition-colors">
                         <input
                           type="radio"
                           value="public"
@@ -1535,106 +2168,241 @@ function PortfolioConfigureContent() {
                       </label>
                     </div>
                   </div>
+                </div>
+              </div>
 
-                  {/* === CAMPOS DE NEGOCIO DEL PORTFOLIO === */}
-                  <div className="border-t border-border-subtle pt-6">
-                    <h4 className="text-lg font-semibold text-white mb-4">
+              {/* Parámetros de Inversión */}
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <div className="flex items-center mb-6">
+                  <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center mr-4">
+                    <Target className="h-5 w-5 text-green-400" />
+                  </div>
+                  <div>
+                    <h4 className="text-lg font-semibold text-white">
                       Parámetros de Inversión
                     </h4>
+                    <p className="text-sm text-gray-400">
+                      Configuración financiera y estratégica
+                    </p>
+                  </div>
+                </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">
-                          Inversión Total (€)
-                        </label>
-                        <input
-                          type="number"
-                          value={totalInvestment}
-                          onChange={(e) =>
-                            setTotalInvestment(Number(e.target.value))
-                          }
-                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
-                          placeholder="0"
-                        />
-                      </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Inversión Total (€) *
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={totalInvestment}
+                        onChange={(e) =>
+                          setTotalInvestment(Number(e.target.value))
+                        }
+                        className="w-full bg-gray-800/50 border border-border-subtle rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
+                        placeholder="0"
+                      />
+                      <Euro className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                    </div>
+                  </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">
-                          Retorno Objetivo (%)
-                        </label>
-                        <input
-                          type="number"
-                          value={targetReturn}
-                          onChange={(e) =>
-                            setTargetReturn(Number(e.target.value))
-                          }
-                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
-                          placeholder="0"
-                        />
-                      </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Retorno Objetivo (%)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={targetReturn}
+                        onChange={(e) =>
+                          setTargetReturn(Number(e.target.value))
+                        }
+                        className="w-full bg-gray-800/50 border border-border-subtle rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
+                        placeholder="0"
+                      />
+                      <Percent className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                    </div>
+                  </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">
-                          Estrategia de Inversión
-                        </label>
-                        <select
-                          value={investmentStrategy}
-                          onChange={(e) =>
-                            setInvestmentStrategy(e.target.value)
-                          }
-                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
-                        >
-                          <option value="esg_focused">Enfoque ESG</option>
-                          <option value="sustainable_growth">
-                            Crecimiento Sostenible
-                          </option>
-                          <option value="impact_investing">
-                            Inversión de Impacto
-                          </option>
-                          <option value="green_tech">Tecnología Verde</option>
-                          <option value="diversified">Diversificado</option>
-                        </select>
-                      </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Estrategia de Inversión
+                    </label>
+                    <select
+                      value={investmentStrategy}
+                      onChange={(e) => setInvestmentStrategy(e.target.value)}
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                    >
+                      <option value="esg_focused">Enfoque ESG</option>
+                      <option value="sustainable_growth">
+                        Crecimiento Sostenible
+                      </option>
+                      <option value="impact_investing">
+                        Inversión de Impacto
+                      </option>
+                      <option value="green_tech">Tecnología Verde</option>
+                      <option value="diversified">Diversificado</option>
+                      <option value="thematic">Temático</option>
+                      <option value="sector_focused">Enfoque Sectorial</option>
+                    </select>
+                  </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">
-                          Perfil de Riesgo
-                        </label>
-                        <select
-                          value={riskProfile}
-                          onChange={(e) => setRiskProfile(e.target.value)}
-                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
-                        >
-                          <option value="conservative">Conservador</option>
-                          <option value="moderate">Moderado</option>
-                          <option value="aggressive">Agresivo</option>
-                        </select>
-                      </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Perfil de Riesgo
+                    </label>
+                    <select
+                      value={riskProfile}
+                      onChange={(e) => setRiskProfile(e.target.value)}
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                    >
+                      <option value="conservative">Conservador</option>
+                      <option value="moderate">Moderado</option>
+                      <option value="aggressive">Agresivo</option>
+                      <option value="very_aggressive">Muy Agresivo</option>
+                    </select>
+                  </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">
-                          Fecha Objetivo
-                        </label>
-                        <input
-                          type="date"
-                          value={targetDate}
-                          onChange={(e) => setTargetDate(e.target.value)}
-                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
-                        />
-                      </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Fecha Objetivo
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="date"
+                        value={targetDate}
+                        onChange={(e) => setTargetDate(e.target.value)}
+                        className="w-full bg-gray-800/50 border border-border-subtle rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                      />
+                      <Calendar className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                    </div>
+                  </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">
-                          Benchmark
-                        </label>
-                        <input
-                          type="text"
-                          value={benchmark}
-                          onChange={(e) => setBenchmark(e.target.value)}
-                          className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
-                          placeholder="Ej: MSCI World ESG"
-                        />
-                      </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Benchmark
+                    </label>
+                    <input
+                      type="text"
+                      value={benchmark}
+                      onChange={(e) => setBenchmark(e.target.value)}
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary-green/50 transition-colors"
+                      placeholder="Ej: MSCI World ESG, S&P 500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Configuración Avanzada */}
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <div className="flex items-center mb-6">
+                  <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center mr-4">
+                    <Settings className="h-5 w-5 text-purple-400" />
+                  </div>
+                  <div>
+                    <h4 className="text-lg font-semibold text-white">
+                      Configuración Avanzada
+                    </h4>
+                    <p className="text-sm text-gray-400">
+                      Parámetros adicionales y metadatos
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Moneda Base
+                    </label>
+                    <select
+                      defaultValue="EUR"
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                    >
+                      <option value="EUR">Euro (EUR)</option>
+                      <option value="USD">Dólar (USD)</option>
+                      <option value="GBP">Libra (GBP)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Frecuencia de Rebalanceo
+                    </label>
+                    <select
+                      defaultValue="quarterly"
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                    >
+                      <option value="monthly">Mensual</option>
+                      <option value="quarterly">Trimestral</option>
+                      <option value="semi_annual">Semestral</option>
+                      <option value="annual">Anual</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Región Geográfica Principal
+                    </label>
+                    <select
+                      defaultValue="global"
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                    >
+                      <option value="global">Global</option>
+                      <option value="europe">Europa</option>
+                      <option value="north_america">América del Norte</option>
+                      <option value="asia_pacific">Asia Pacífico</option>
+                      <option value="emerging_markets">
+                        Mercados Emergentes
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">
+                      Sector Principal
+                    </label>
+                    <select
+                      defaultValue="diversified"
+                      className="w-full bg-gray-800/50 border border-border-subtle rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary-green/50 transition-colors"
+                    >
+                      <option value="diversified">Diversificado</option>
+                      <option value="clean_energy">Energía Limpia</option>
+                      <option value="technology">Tecnología</option>
+                      <option value="healthcare">Salud</option>
+                      <option value="finance">Finanzas</option>
+                      <option value="consumer">Consumo</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Resumen de Configuración */}
+              <div className="bg-gray-800/30 rounded-xl p-6 border border-gray-700/50">
+                <h4 className="text-lg font-semibold text-white mb-4 flex items-center">
+                  <CheckCircle className="h-5 w-5 text-green-400 mr-2" />
+                  Resumen de Configuración
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-400">
+                      {portfolioName || "Sin nombre"}
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      Nombre del Portfolio
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-400">
+                      {formatCurrency(totalInvestment)}
+                    </div>
+                    <div className="text-sm text-gray-400">Inversión Total</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-purple-400">
+                      {selectedCompanies.length}
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      Empresas Seleccionadas
                     </div>
                   </div>
                 </div>

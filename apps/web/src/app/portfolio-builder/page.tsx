@@ -8,20 +8,16 @@ import {
   Plus,
   BarChart3,
   TrendingUp,
-  Globe,
   ArrowRight,
   Sparkles,
   Zap,
   Scale,
-  Eye,
-  Lock,
   PieChart,
   Filter,
-  Edit3,
-  MoreHorizontal,
+  Trash2,
 } from "lucide-react";
-import { ShieldCheckIcon } from "@heroicons/react/24/outline";
 import { useTranslation } from "../../hooks/useTranslation";
+import PortfolioCard from "../../components/portfolio-builder/PortfolioCard";
 
 // Tipo para portfolios reales
 interface Portfolio {
@@ -29,6 +25,13 @@ interface Portfolio {
   name: string;
   description?: string;
   visibility: "private" | "public";
+  totalInvestment?: number;
+  targetReturn?: number;
+  investmentStrategy?: string;
+  riskProfile?: string;
+  targetDate?: string;
+  benchmark?: string;
+  isActive?: boolean;
   createdAt: string;
   updatedAt: string;
   portfolioCompanies: Array<{
@@ -147,6 +150,11 @@ export default function PortfolioBuilderPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hoveredPortfolio, setHoveredPortfolio] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [portfolioToDelete, setPortfolioToDelete] = useState<Portfolio | null>(
+    null
+  );
+  const [deletingPortfolio, setDeletingPortfolio] = useState(false);
 
   // Cargar datos reales cuando esté disponible
   useEffect(() => {
@@ -183,33 +191,37 @@ export default function PortfolioBuilderPage() {
     }
   }, [session?.accessToken]);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: "EUR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+  const handleDeletePortfolio = async (portfolio: Portfolio) => {
+    setPortfolioToDelete(portfolio);
+    setShowDeleteModal(true);
   };
 
-  const getVisibilityIcon = (visibility: string) => {
-    return visibility === "public" ? (
-      <Globe className="h-4 w-4" />
-    ) : (
-      <Lock className="h-4 w-4" />
-    );
-  };
+  const confirmDeletePortfolio = async () => {
+    if (!portfolioToDelete) return;
 
-  const getVisibilityColor = (visibility: string) => {
-    return visibility === "public" ? "text-green-400" : "text-gray-400";
-  };
+    setDeletingPortfolio(true);
+    try {
+      const response = await fetch(`/api/portfolios/${portfolioToDelete.id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
 
-  const getSustainabilityColor = (score: number) => {
-    if (score >= 85) return "text-emerald-400";
-    if (score >= 70) return "text-green-400";
-    if (score >= 55) return "text-yellow-400";
-    if (score >= 40) return "text-orange-400";
-    return "text-red-400";
+      if (!response.ok) {
+        throw new Error("Error al eliminar el portfolio");
+      }
+
+      // Actualizar la lista de portfolios
+      setPortfolios(portfolios.filter((p) => p.id !== portfolioToDelete.id));
+      setShowDeleteModal(false);
+      setPortfolioToDelete(null);
+    } catch (error) {
+      console.error("Error deleting portfolio:", error);
+      alert("Error al eliminar el portfolio");
+    } finally {
+      setDeletingPortfolio(false);
+    }
   };
 
   if (loading) {
@@ -402,289 +414,12 @@ export default function PortfolioBuilderPage() {
                 </motion.div>
               ) : (
                 portfolios.map((portfolio, index) => (
-                  <motion.div
+                  <PortfolioCard
                     key={portfolio.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ delay: index * 0.1 }}
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    className={`relative group cursor-pointer transition-all duration-300 ${
-                      hoveredPortfolio === portfolio.id
-                        ? "ring-2 ring-primary-green/50 bg-primary-green/10"
-                        : "bg-gray-900/50 hover:bg-gray-900/70"
-                    } border border-border-subtle rounded-2xl p-6 backdrop-blur-sm`}
-                    onMouseEnter={() => setHoveredPortfolio(portfolio.id)}
-                    onMouseLeave={() => setHoveredPortfolio(null)}
-                    onClick={() =>
-                      router.push(
-                        `/portfolio-builder/configure?id=${portfolio.id}`
-                      )
-                    }
-                  >
-                    {/* Header */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <h3 className="text-lg font-semibold text-white group-hover:text-primary-green transition-colors">
-                            {portfolio.name}
-                          </h3>
-                          <div
-                            className={`p-1 rounded ${getVisibilityColor(portfolio.visibility)} bg-opacity-20`}
-                          >
-                            {getVisibilityIcon(portfolio.visibility)}
-                          </div>
-                        </div>
-                        <p className="text-sm text-gray-400 line-clamp-2">
-                          {portfolio.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Métricas Principales */}
-                    <div className="grid grid-cols-3 gap-3 mb-6">
-                      <div className="text-center p-3 bg-gray-800/50 rounded-lg border border-gray-700/50">
-                        <div className="text-lg font-bold text-primary-green">
-                          {portfolio.portfolioCompanies.length}
-                        </div>
-                        <div className="text-xs text-gray-400">Empresas</div>
-                      </div>
-
-                      <div className="text-center p-3 bg-gray-800/50 rounded-lg border border-gray-700/50">
-                        <div className="text-lg font-bold text-blue-400">
-                          {formatCurrency(
-                            portfolio.portfolioKPIs.find(
-                              (kpi) => kpi.type === "totalInvestment"
-                            )?.value || 0
-                          )}
-                        </div>
-                        <div className="text-xs text-gray-400">Inversión</div>
-                      </div>
-
-                      <div className="text-center p-3 bg-gray-800/50 rounded-lg border border-gray-700/50">
-                        <div className="text-lg font-bold text-purple-400">
-                          {portfolio.portfolioKPIs.find(
-                            (kpi) => kpi.type === "targetReturn"
-                          )?.value || 0}
-                          %
-                        </div>
-                        <div className="text-xs text-gray-400">Retorno</div>
-                      </div>
-                    </div>
-
-                    {/* KPIs Destacados */}
-                    <div className="space-y-4 mb-6">
-                      {/* Score ESG */}
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm text-gray-400 flex items-center gap-2">
-                            <TrendingUp className="h-3 w-3" />
-                            Score ESG
-                          </span>
-                          <span
-                            className={`font-semibold ${getSustainabilityColor(portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0)}`}
-                          >
-                            {portfolio.portfolioKPIs.find(
-                              (kpi) => kpi.type === "avgSustainabilityScore"
-                            )?.value || 0}
-                            %
-                          </span>
-                        </div>
-                        <div className="w-full bg-gray-700 rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${getSustainabilityColor(portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0).replace("text-", "bg-")}`}
-                            style={{
-                              width: `${portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0}%`,
-                            }}
-                          ></div>
-                        </div>
-                      </div>
-
-                      {/* Taxonomía */}
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm text-gray-400 flex items-center gap-2">
-                            <Globe className="h-3 w-3" />
-                            Taxonomía
-                          </span>
-                          <span className="font-semibold text-emerald-400">
-                            {portfolio.portfolioKPIs.find(
-                              (kpi) => kpi.type === "avgTaxonomyAlignment"
-                            )?.value || 0}
-                            %
-                          </span>
-                        </div>
-                        <div className="w-full bg-gray-700 rounded-full h-2">
-                          <div
-                            className="h-2 rounded-full bg-emerald-400"
-                            style={{
-                              width: `${
-                                portfolio.portfolioKPIs.find(
-                                  (kpi) => kpi.type === "avgTaxonomyAlignment"
-                                )?.value || 0
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                      </div>
-
-                      {/* Riesgo ESG */}
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm text-gray-400 flex items-center gap-2">
-                            <ShieldCheckIcon className="h-3 w-3" />
-                            Riesgo ESG
-                          </span>
-                          <span className="font-semibold text-orange-400">
-                            {portfolio.portfolioKPIs.find(
-                              (kpi) => kpi.type === "avgEsgRiskScore"
-                            )?.value || 0}
-                          </span>
-                        </div>
-                        <div className="w-full bg-gray-700 rounded-full h-2">
-                          <div
-                            className="h-2 rounded-full bg-orange-400"
-                            style={{
-                              width: `${
-                                portfolio.portfolioKPIs.find(
-                                  (kpi) => kpi.type === "avgEsgRiskScore"
-                                )?.value || 0
-                              }%`,
-                            }}
-                          ></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Sectores y Países */}
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-xs text-gray-400 mb-2 flex items-center gap-1">
-                          <BarChart3 className="h-3 w-3" />
-                          Sectores Principales
-                        </p>
-                        <div className="flex flex-wrap gap-1">
-                          {Array.from(
-                            new Set(
-                              portfolio.portfolioCompanies.map(
-                                (company) => company.companyProfile.industry
-                              )
-                            )
-                          )
-                            .slice(0, 3)
-                            .map((industry, index) => (
-                              <span
-                                key={index}
-                                className="px-2 py-1 bg-primary-green/10 border border-primary-green/20 text-xs text-primary-green rounded-md"
-                              >
-                                {industry}
-                              </span>
-                            ))}
-                          {Array.from(
-                            new Set(
-                              portfolio.portfolioCompanies.map(
-                                (company) => company.companyProfile.industry
-                              )
-                            )
-                          ).length > 3 && (
-                            <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
-                              +
-                              {Array.from(
-                                new Set(
-                                  portfolio.portfolioCompanies.map(
-                                    (company) => company.companyProfile.industry
-                                  )
-                                )
-                              ).length - 3}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-gray-400 mb-2 flex items-center gap-1">
-                          <Globe className="h-3 w-3" />
-                          Países
-                        </p>
-                        <div className="flex flex-wrap gap-1">
-                          {Array.from(
-                            new Set(
-                              portfolio.portfolioCompanies.map(
-                                (company) => company.companyProfile.country
-                              )
-                            )
-                          )
-                            .slice(0, 3)
-                            .map((country, index) => (
-                              <span
-                                key={index}
-                                className="px-2 py-1 bg-blue-500/10 border border-blue-500/20 text-xs text-blue-400 rounded-md"
-                              >
-                                {country.replace("_", " ")}
-                              </span>
-                            ))}
-                          {Array.from(
-                            new Set(
-                              portfolio.portfolioCompanies.map(
-                                (company) => company.companyProfile.country
-                              )
-                            )
-                          ).length > 3 && (
-                            <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
-                              +
-                              {Array.from(
-                                new Set(
-                                  portfolio.portfolioCompanies.map(
-                                    (company) => company.companyProfile.country
-                                  )
-                                )
-                              ).length - 3}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Acciones */}
-                    <div className="flex items-center justify-between mt-6 pt-4 border-t border-border-subtle">
-                      <div className="text-xs text-gray-400 flex items-center gap-2">
-                        <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                        Actualizado{" "}
-                        {new Date(portfolio.updatedAt).toLocaleDateString()}
-                      </div>
-
-                      <div className="flex items-center space-x-2">
-                        <button
-                          className="p-2 hover:bg-gray-800/50 rounded-lg transition-colors group"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            router.push(
-                              `/portfolio-builder/view/${portfolio.id}`
-                            );
-                          }}
-                        >
-                          <Eye className="h-4 w-4 text-gray-400 group-hover:text-primary-green" />
-                        </button>
-                        <button
-                          className="p-2 hover:bg-gray-800/50 rounded-lg transition-colors group"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            router.push(
-                              `/portfolio-builder/edit/${portfolio.id}`
-                            );
-                          }}
-                        >
-                          <Edit3 className="h-4 w-4 text-gray-400 group-hover:text-primary-green" />
-                        </button>
-                        <button className="p-2 hover:bg-gray-800/50 rounded-lg transition-colors">
-                          <MoreHorizontal className="h-4 w-4 text-gray-400" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Efecto de brillo en hover */}
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-primary-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
-                  </motion.div>
+                    portfolio={portfolio}
+                    index={index}
+                    onDelete={handleDeletePortfolio}
+                  />
                 ))
               )}
             </AnimatePresence>
@@ -777,6 +512,53 @@ export default function PortfolioBuilderPage() {
           </div>
         </motion.div>
       </div>
+
+      {/* Modal de Confirmación de Eliminación */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className="bg-gray-900 border border-gray-700 rounded-2xl p-6 max-w-md w-full"
+          >
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-full flex items-center justify-center">
+                <Trash2 className="h-8 w-8 text-red-400" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Eliminar Portfolio
+              </h3>
+              <p className="text-gray-400 mb-6">
+                ¿Estás seguro de que quieres eliminar el portfolio{" "}
+                <span className="text-white font-medium">
+                  "{portfolioToDelete?.name}"
+                </span>
+                ? Esta acción no se puede deshacer.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowDeleteModal(false);
+                    setPortfolioToDelete(null);
+                  }}
+                  className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                  disabled={deletingPortfolio}
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={confirmDeletePortfolio}
+                  className="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors disabled:opacity-50"
+                  disabled={deletingPortfolio}
+                >
+                  {deletingPortfolio ? "Eliminando..." : "Eliminar"}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }

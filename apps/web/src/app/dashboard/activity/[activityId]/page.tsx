@@ -90,7 +90,7 @@ export default function ActivityDetailPage() {
       // Cargar análisis global más reciente para mostrar el porcentaje global correcto
       loadLatestAnalysis();
     }
-  }, [session?.accessToken, activityId]);
+  }, [session?.accessToken, activityId, getAllActivities, loadActivityHistory, loadLatestAnalysis]);
 
   if (!session) {
     return (

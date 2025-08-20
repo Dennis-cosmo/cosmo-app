@@ -233,7 +233,7 @@ export default function Header() {
           <div className="hidden md:flex items-center space-x-3">
             {/* Global Progress Indicator */}
             {isAuthenticated && <GlobalProgressIndicator />}
-            
+
             {/* Language Selector */}
             <LanguageSelector compact className="mr-2" />
 

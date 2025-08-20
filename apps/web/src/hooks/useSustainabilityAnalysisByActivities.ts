@@ -1040,7 +1040,7 @@ export const useSustainabilityAnalysisByActivities = () => {
             ),
             // CORREGIDO: Usar el valor del backend, no recalcular incorrectamente en frontend
             overallSustainablePercentage: safeToNumber(
-              latestAnalysis.overallSustainablePercentage || 0
+              latestAnalysis.overallSustainabilityScore || 0
             ),
           },
         };

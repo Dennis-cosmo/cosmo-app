@@ -715,7 +715,8 @@ export class CompanyProfilesService {
     const sustainabilityService = new SustainabilityResultsService(
       this.companyProfileRepository.manager.connection.getRepository(
         "SustainabilityAnalysisResult"
-      )
+      ),
+      null as any // TokenUsageService no es necesario para esta operación específica
     );
 
     // Obtener el último análisis

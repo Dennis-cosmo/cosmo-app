@@ -9,6 +9,7 @@ import LogoPrincipal from "./logos/LogoPrincipal";
 import { Button } from "./ui/Button";
 import { LanguageSelector } from "./ui/LanguageSelector";
 import { useTranslation } from "../hooks/useTranslation";
+import { GlobalProgressIndicator } from "./global/GlobalProgressIndicator";
 
 export default function Header() {
   const { t } = useTranslation();
@@ -228,8 +229,11 @@ export default function Header() {
             )}
           </nav>
 
-          {/* CTA Buttons */}
+          {/* Progress Indicator & CTA Buttons */}
           <div className="hidden md:flex items-center space-x-3">
+            {/* Global Progress Indicator */}
+            {isAuthenticated && <GlobalProgressIndicator />}
+            
             {/* Language Selector */}
             <LanguageSelector compact className="mr-2" />
 

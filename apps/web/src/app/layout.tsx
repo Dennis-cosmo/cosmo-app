@@ -4,7 +4,6 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { AuthProvider, I18nProvider } from "../providers";
 import { instrumentSans } from "../lib/fonts";
-
 export const metadata: Metadata = {
   title: "Cosmo - Plataforma de Finanzas Sostenibles",
   description:

@@ -90,7 +90,12 @@ export const ActivitiesAnalysisResults: React.FC<
           </div>
           <div className="bg-blue-500/10 p-4 rounded-lg border border-blue-500/20">
             <div className="text-2xl font-bold text-blue-400">
-              {formatPercentage(summary.alignmentPercentage || 0)}
+              {formatPercentage(
+                summary.alignmentPercentage ||
+                  ((summary.assignedExpenses || 0) /
+                    (summary.totalExpensesAnalyzed || 1)) *
+                    100
+              )}
             </div>
             <div className="text-sm text-[#E1E1E1]">% Alineación</div>
             <div className="text-xs text-[#E1E1E1]/60 mt-1">

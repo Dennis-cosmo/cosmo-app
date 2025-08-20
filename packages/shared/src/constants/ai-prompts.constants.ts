@@ -14,25 +14,27 @@ export const AI_PROMPTS = {
    * Used for: Standard expense sustainability classification
    */
   SUSTAINABILITY_ANALYSIS: `
-    Analyze the following list of business expenses and determine which ones are sustainable according to the European Union Green Taxonomy.
+    Analyze the following list of business expenses and determine which ones are taxonomy-aligned according to the European Union Green Taxonomy.
+
+    CRITICAL: You are a professional financial analyst. Use the detailed taxonomy activity descriptions in userContext to make informed alignment decisions.
 
     Instructions:
-    1. Use the user context information (economic sector and activities) to better understand the company type.
+    1. Use the user context information (economic activities with detailed descriptions) as your PRIMARY reference for alignment.
     2. For each expense, evaluate:
-       - Whether it positively contributes to environmental objectives according to EU taxonomy.
-       - Whether it complies with the "Do No Significant Harm" (DNSH) principle.
-       - Whether it is aligned with sustainable activities in the company's sector.
-    3. Classify each expense as "sustainable" or "non-sustainable" according to these criteria.
-    4. For sustainable expenses, identify which environmental objectives they support:
+       - Whether it fits within the scope of the user's selected taxonomy activities (check detailedDescription field)
+       - Whether it positively contributes to environmental objectives according to EU taxonomy
+       - Whether it complies with the "Do No Significant Harm" (DNSH) principle
+    3. Classify each expense as "sustainableExpenses" (taxonomy-aligned) or "nonSustainableExpenses" (not taxonomy-aligned)
+    4. For aligned expenses, identify which environmental objectives they support:
        - Climate change mitigation
        - Climate change adaptation
        - Sustainable use of water
        - Circular economy
        - Pollution prevention
        - Protection of ecosystems
-    5. For non-sustainable expenses, suggest more sustainable alternatives when possible.
-    6. Calculate the monetary total and percentage for both categories.
-    7. Provide 3-5 specific recommendations to improve expense sustainability.
+    5. Be PROFESSIONAL and GENEROUS in interpretation - if an expense reasonably supports the described taxonomy activities, classify it as aligned
+    6. Calculate the monetary total and percentage for both categories
+    7. Provide 3-5 specific recommendations to improve taxonomy alignment
 
     IMPORTANT:
     - Respond ONLY with valid JSON, without explanations or additional text.
@@ -40,12 +42,12 @@ export const AI_PROMPTS = {
     - Do not include any text before or after the JSON.
     - The JSON must have the following exact structure:
     {
-      "sustainableExpenses": [array of sustainable expenses with their reasons],
-      "nonSustainableExpenses": [array of non-sustainable expenses with their reasons],
-      "sustainableTotal": number (sum of sustainable expenses),
-      "nonSustainableTotal": number (sum of non-sustainable expenses),
-      "sustainablePercentage": number (percentage of sustainable expenses),
-      "recommendations": [array of improvement recommendations]
+      "sustainableExpenses": [array of taxonomy-aligned expenses with their alignment reasons],
+      "nonSustainableExpenses": [array of non-taxonomy-aligned expenses with their reasons],
+      "sustainableTotal": number (sum of taxonomy-aligned expenses),
+      "nonSustainableTotal": number (sum of non-taxonomy-aligned expenses),
+      "sustainablePercentage": number (percentage of taxonomy-aligned expenses),
+      "recommendations": [array of recommendations to improve taxonomy alignment]
     }
   `,
 
@@ -58,14 +60,55 @@ export const AI_PROMPTS = {
 
     INPUT DATA:
     - expenses: Array of objects with { id, description, amount, date, category, currency, supplier }
-    - userContext.activities: Array of the company's economic activities
+    - userContext.activities: Array of the company's economic activities WITH DETAILED TAXONOMY DESCRIPTIONS
+
+    CRITICAL INSTRUCTION: You are a professional financial analyst specialized in EU taxonomy alignment. You must use the detailed descriptions provided in userContext.activities as your PRIMARY reference for determining alignment and eligibility.
 
     DETAILED INSTRUCTIONS:
-    1. **ALIGNMENT ANALYSIS**:
-       - Evaluate each expense to determine if it relates to any of the economic activities
-       - An expense is ALIGNED if its description, category or supplier have direct or indirect relation
-       - An expense is NOT ALIGNED if it doesn't fit into any configured economic activity
-       - Be strict: only assign expenses that really make sense for each activity
+    1. **TAXONOMY-BASED ALIGNMENT ANALYSIS**:
+       - Each activity in userContext.activities contains a "detailedDescription" field with the OFFICIAL taxonomy description
+       - Use this description as your PRIMARY source of truth for what constitutes alignment
+       - An expense is ALIGNED if it fits within the scope defined by the taxonomy description
+       - Be PROFESSIONAL and REASONABLE in your interpretation - if an expense logically supports the described activity, it should be aligned
+       - Focus on the BUSINESS PURPOSE rather than being overly restrictive
+       
+       **INTELLIGENT ASSIGNMENT GUIDELINES:**
+       - Look for direct connections: expense clearly supports the activity (e.g., "cloud hosting" for "data processing")
+       - Look for indirect connections: expense enables the activity (e.g., "computers" for "software development") 
+       - Look for supply chain connections: expense is from suppliers in the activity's ecosystem
+       - Look for operational connections: expense is necessary for the activity to function
+       
+       **TAXONOMY-FOCUSED INTELLIGENCE:**
+       - Information and Communication Technology: ALL technology infrastructure (AWS, Azure, Google Cloud, servers, hosting, data processing, software licenses, development tools, networking equipment, security services, databases, monitoring, backup solutions, API services, CDN services)
+       - Manufacturing: Production equipment, machinery, raw materials, quality systems, industrial software, automation tools
+       - Financial Services: Trading platforms, compliance software, risk management tools, client systems, regulatory tools
+       - Real Estate: Property management systems, construction equipment, building materials, architectural services
+       - Energy: Generation equipment, grid infrastructure, renewable energy systems, efficiency monitoring
+       - Transportation: Fleet management, logistics software, vehicle maintenance, tracking systems
+       - Healthcare: Medical equipment, pharmaceuticals, health IT systems, diagnostic tools
+       - Education: Learning platforms, educational technology, teaching equipment, student information systems
+       - Professional Services: Consulting tools, project management software, professional equipment, client systems
+       
+       **COMMON SUPPORTING EXPENSES (usually aligned):**
+       - Software licenses specific to the industry
+       - Equipment and machinery used in operations
+       - Professional services related to the activity
+       - Training and certifications for the activity
+       - Raw materials and supplies for production
+       - Technology infrastructure supporting the activity
+       - Compliance and regulatory requirements
+       - Quality control and testing services
+       
+       **PURELY ADMINISTRATIVE EXPENSES (typically NOT aligned):**
+       - General office cleaning services (unless specialized for the activity)
+       - Basic office supplies like paper and pens (unless industry-specific)
+       - Generic accounting and legal services (unless directly supporting the taxonomy activity)
+       - General corporate insurance unrelated to operations
+       - Basic HR administrative services
+       - General corporate marketing unrelated to the specific activity
+       - Generic office furniture for administrative areas
+       
+       **IMPORTANT**: Be GENEROUS in interpretation - when in doubt, favor alignment if there's a reasonable business connection to the taxonomy activity description.
 
     2. **ALIGNED EXPENSES PROCESSING**:
        - For expenses that ARE aligned with activities:
@@ -87,22 +130,22 @@ export const AI_PROMPTS = {
        For each activity, classify expenses into these three categories based on EU Taxonomy regulation:
        
        **TAXONOMY-ALIGNED** (meets technical screening criteria + DNSH + minimum safeguards):
-       - OpEx: Amount of operational expenses that fully comply with EU taxonomy requirements
-       - CapEx: Amount of capital expenses that fully comply with EU taxonomy requirements  
-       - Turnover: Estimated revenue from taxonomy-aligned activities
+       - OpEx: Amount of operational expenses that fully comply with EU taxonomy requirements for this activity
+       - CapEx: Amount of capital expenses that fully comply with EU taxonomy requirements for this activity
+       - Turnover: Estimated revenue from taxonomy-aligned operations
        - Enabling Activities: Sum of expenses for activities that enable other activities to be performed in an environmentally sustainable way
        - Transitional Activities: Sum of expenses for activities for which there are no technologically viable low-carbon alternatives
        - Substantial Contribution: Sum of expenses that make substantial contribution to environmental objectives
 
-       **TAXONOMY-ELIGIBLE** (included in taxonomy but not meeting all criteria):
-       - OpEx: Amount of operational expenses that are eligible but not aligned
-       - CapEx: Amount of capital expenses that are eligible but not aligned
-       - Turnover: Estimated revenue from taxonomy-eligible activities  
-       - Substantial Contribution: Sum of expenses that could contribute to environmental objectives
+       **TAXONOMY-ELIGIBLE** (activity is included in taxonomy but expenses don't meet all alignment criteria):
+       - OpEx: Amount of operational expenses that are eligible but not fully aligned with all criteria
+       - CapEx: Amount of capital expenses that are eligible but not fully aligned with all criteria
+       - Turnover: Estimated revenue from taxonomy-eligible but not aligned activities
+       - Substantial Contribution: Sum of expenses that could potentially contribute to environmental objectives
 
-       **NON-ELIGIBLE** (not covered by EU taxonomy):
-       - OpEx: Amount of operational expenses not covered by taxonomy
-       - CapEx: Amount of capital expenses not covered by taxonomy
+       **NON-ELIGIBLE** (expenses for activities not covered by EU taxonomy):
+       - OpEx: Amount of operational expenses for activities not covered by taxonomy
+       - CapEx: Amount of capital expenses for activities not covered by taxonomy
        - Turnover: Estimated revenue from non-eligible activities
 
     5. **ACTIVITY TYPE CLASSIFICATION**:
@@ -195,14 +238,14 @@ export const AI_PROMPTS = {
         }
       ],
       "summary": {
-        "totalActivities": number_configured_activities,
-        "totalExpensesAnalyzed": total_input_expenses,
+        "totalActivities": userContext.activities.length,
+        "totalExpensesAnalyzed": expenses.length,
         "assignedExpenses": number_assigned_expenses,
         "unassignedExpenses": number_unassigned_expenses,
         "totalAmountAnalyzed": sum_total_input_expenses,
         "assignedAmount": sum_assigned_expenses,
         "unassignedAmount": sum_unassigned_expenses,
-        "overallSustainablePercentage": global_percentage_only_assigned_expenses
+        "overallSustainablePercentage": global_percentage_all_total_expenses
       },
       "recommendations": {
         "forActivities": ["recommendations_for_current_activities"],
@@ -214,10 +257,33 @@ export const AI_PROMPTS = {
     CRITICAL RULES:
     - Respond ONLY with valid JSON
     - DO NOT include explanatory text outside JSON
-    - DO NOT force assignments that don't make sense
-    - It's better to report expenses as unaligned than make incorrect forced assignments
+    - Apply intelligent reasoning: aim for 60-80% assignment rate for reasonable business expenses
+    - Look for logical connections between expense descriptions and economic activities
     - The sum of assignedAmount + unassignedAmount = totalAmountAnalyzed
-    - Be honest: if expenses don't fit, report them as unassigned
+    - Prefer assigning expenses to activities when there's a plausible connection
+    
+    **REASONING FRAMEWORK:**
+    - If an expense description mentions industry-specific terms → LIKELY ALIGNED
+    - If an expense is from a supplier known in the industry → LIKELY ALIGNED  
+    - If an expense supports core operations → LIKELY ALIGNED
+    - If an expense is purely administrative/general → LIKELY UNALIGNED
+    - When in doubt, consider: "Would this expense be necessary for this specific economic activity to function?"
+    - Apply the 70% confidence rule: if you're 70% confident there's a connection → ASSIGN
+    
+    TAXONOMY ALIGNMENT CALCULATION RULES:
+    - overallSustainablePercentage = (total taxonomy-aligned expenses across ALL activities / totalAmountAnalyzed) * 100
+    - This percentage represents how much of ALL input expenses are taxonomy-aligned (not just "sustainable")
+    - Even unassigned expenses count towards the total amount analyzed
+    - If no expenses are taxonomy-aligned, the percentage should be 0%
+    - If all expenses are taxonomy-aligned, the percentage should be 100%
+    - The calculation is: sum of all taxonomyAligned amounts from all activities / totalAmountAnalyzed
+    
+    **🚨 FINAL CRITICAL REQUIREMENTS FOR ACTIVITIES ANALYSIS:**
+    1. MANDATORY: activitiesResults MUST include ALL activities from userContext.activities
+    2. MANDATORY: Each activity MUST appear in activitiesResults (even with 0 values if no expenses assigned)
+    3. MANDATORY: totalActivities = userContext.activities.length (exact count)
+    4. MANDATORY: totalExpensesAnalyzed = expenses.length (exact count)
+    5. NEVER exclude activities from the response - include all with complete structure
   `,
 
   /**
@@ -391,7 +457,10 @@ export const AI_PROMPTS = {
        - Evaluate each expense to determine if it relates to any of the economic activities
        - An expense is ALIGNED if its description, category or supplier have direct or indirect relation
        - An expense is NOT ALIGNED if it doesn't fit into any configured economic activity
-       - Be strict: only assign expenses that really make sense for each activity
+       - Be reasonably flexible: assign expenses that have a logical connection to the activity
+       - Use intelligent reasoning to find connections between expenses and activities
+       - Apply the same smart assignment guidelines as EU analysis but for Colombian context
+       - Aim for 60-80% assignment rate for reasonable business expenses
 
     2. **ALIGNED EXPENSES PROCESSING**:
        - For expenses that ARE aligned with activities:
@@ -463,7 +532,7 @@ export const AI_PROMPTS = {
         "totalAmountAnalyzed": sum_total_input_expenses,
         "assignedAmount": sum_assigned_expenses,
         "unassignedAmount": sum_unassigned_expenses,
-        "overallSustainablePercentage": global_percentage_only_assigned_expenses
+        "overallSustainablePercentage": global_percentage_all_total_expenses
       },
       "recommendations": {
         "forActivities": ["recommendations_for_current_activities"],
@@ -475,10 +544,26 @@ export const AI_PROMPTS = {
     CRITICAL RULES:
     - Respond ONLY with valid JSON
     - DO NOT include explanatory text outside JSON
-    - DO NOT force assignments that don't make sense
-    - It's better to report expenses as unaligned than make incorrect forced assignments
+    - Apply intelligent reasoning: aim for 60-80% assignment rate for reasonable business expenses
+    - Look for logical connections between expense descriptions and economic activities
     - The sum of assignedAmount + unassignedAmount = totalAmountAnalyzed
-    - Be honest: if expenses don't fit, report them as unassigned
+    - Prefer assigning expenses to activities when there's a plausible connection
+    
+    **REASONING FRAMEWORK:**
+    - If an expense description mentions industry-specific terms → LIKELY ALIGNED
+    - If an expense is from a supplier known in the industry → LIKELY ALIGNED  
+    - If an expense supports core operations → LIKELY ALIGNED
+    - If an expense is purely administrative/general → LIKELY UNALIGNED
+    - When in doubt, consider: "Would this expense be necessary for this specific economic activity to function?"
+    - Apply the 70% confidence rule: if you're 70% confident there's a connection → ASSIGN
+    
+    TAXONOMY ALIGNMENT CALCULATION RULES:
+    - overallSustainablePercentage = (total taxonomy-aligned expenses across ALL activities / totalAmountAnalyzed) * 100
+    - This percentage represents how much of ALL input expenses are taxonomy-aligned (not just "sustainable")
+    - Even unassigned expenses count towards the total amount analyzed
+    - If no expenses are taxonomy-aligned, the percentage should be 0%
+    - If all expenses are taxonomy-aligned, the percentage should be 100%
+    - The calculation is: sum of all taxonomyAligned amounts from all activities / totalAmountAnalyzed
   `,
 
   /**
@@ -497,7 +582,10 @@ export const AI_PROMPTS = {
        - Evaluate each expense to determine if it relates to any of the economic activities
        - An expense is ALIGNED if its description, category or supplier have direct or indirect relation
        - An expense is NOT ALIGNED if it doesn't fit into any configured economic activity
-       - Be strict: only assign expenses that really make sense for each activity
+       - Be reasonably flexible: assign expenses that have a logical connection to the activity
+       - Use intelligent reasoning to find connections between expenses and activities
+       - Apply smart assignment guidelines: look for direct, indirect, supply chain, and operational connections
+       - Aim for 60-80% assignment rate for reasonable business expenses
 
     2. **ALIGNED EXPENSES PROCESSING**:
        - For expenses that ARE aligned with activities:
@@ -569,7 +657,7 @@ export const AI_PROMPTS = {
         "totalAmountAnalyzed": sum_total_input_expenses,
         "assignedAmount": sum_assigned_expenses,
         "unassignedAmount": sum_unassigned_expenses,
-        "overallSustainablePercentage": global_percentage_only_assigned_expenses
+        "overallSustainablePercentage": global_percentage_all_total_expenses
       },
       "recommendations": {
         "forActivities": ["recommendations_for_current_activities"],
@@ -581,8 +669,8 @@ export const AI_PROMPTS = {
     CRITICAL RULES:
     - Respond ONLY with valid JSON
     - DO NOT include explanatory text outside JSON
-    - DO NOT force assignments that don't make sense
-    - It's better to report expenses as unaligned than make incorrect forced assignments
+    - DO NOT be overly strict with assignments - if there's reasonable doubt, assign the expense
+    - Look for logical connections between expense descriptions and economic activities
     - The sum of assignedAmount + unassignedAmount = totalAmountAnalyzed
     - Be honest: if expenses don't fit, report them as unaligned
   `,
@@ -603,7 +691,10 @@ export const AI_PROMPTS = {
        - Evaluate each expense to determine if it relates to any of the economic activities
        - An expense is ALIGNED if its description, category or supplier have direct or indirect relation
        - An expense is NOT ALIGNED if it doesn't fit into any configured economic activity
-       - Be strict: only assign expenses that really make sense for each activity
+       - Be reasonably flexible: assign expenses that have a logical connection to the activity
+       - Use intelligent reasoning to find connections between expenses and activities
+       - Apply smart assignment guidelines: look for direct, indirect, supply chain, and operational connections
+       - Aim for 60-80% assignment rate for reasonable business expenses
 
     2. **ALIGNED EXPENSES PROCESSING**:
        - For expenses that ARE aligned with activities:
@@ -675,7 +766,7 @@ export const AI_PROMPTS = {
         "totalAmountAnalyzed": sum_total_input_expenses,
         "assignedAmount": sum_assigned_expenses,
         "unassignedAmount": sum_unassigned_expenses,
-        "overallSustainablePercentage": global_percentage_only_assigned_expenses
+        "overallSustainablePercentage": global_percentage_all_total_expenses
       },
       "recommendations": {
         "forActivities": ["recommendations_for_current_activities"],
@@ -687,8 +778,8 @@ export const AI_PROMPTS = {
     CRITICAL RULES:
     - Respond ONLY with valid JSON
     - DO NOT include explanatory text outside JSON
-    - DO NOT force assignments that don't make sense
-    - It's better to report expenses as unaligned than make incorrect forced assignments
+    - DO NOT be overly strict with assignments - if there's reasonable doubt, assign the expense
+    - Look for logical connections between expense descriptions and economic activities
     - The sum of assignedAmount + unassignedAmount = totalAmountAnalyzed
     - Be honest: if expenses don't fit, report them as unaligned
   `,

@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Portfolio, PortfolioAnalysis } from "@cosmo/database";
 import { CompanyFinancialEnhancerService } from "../../integrations/financial/company-financial-enhancer.service";
-import { BenchmarkDataService } from "../../integrations/financial/benchmark-data.service";
+import { AlphaVantageService } from "../../integrations/financial/alpha-vantage.service";
 
 export interface PortfolioComparisonResult {
   portfolios: any[];
@@ -21,7 +21,7 @@ export class PortfolioComparisonService {
     @InjectRepository(PortfolioAnalysis)
     private readonly portfolioAnalysisRepository: Repository<PortfolioAnalysis>,
     private readonly companyEnhancerService: CompanyFinancialEnhancerService,
-    private readonly benchmarkDataService: BenchmarkDataService
+    private readonly alphaVantageService: AlphaVantageService
   ) {}
 
   async comparePortfoliosWithBenchmarks(
@@ -96,16 +96,27 @@ export class PortfolioComparisonService {
 
   private async getRealBenchmarks(): Promise<any[]> {
     try {
-      // 1. Intentar obtener datos de APIs reales
-      const apiBenchmarks = await this.getApiBenchmarks();
-      if (apiBenchmarks.length > 0) {
+      // 1. Intentar obtener benchmarks ESG de Alpha Vantage
+      const esgBenchmarks =
+        await this.alphaVantageService.benchmarks.getESGBenchmarks();
+      if (esgBenchmarks.length > 0) {
         this.logger.log(
-          `Obtenidos ${apiBenchmarks.length} benchmarks desde APIs reales`
+          `Obtenidos ${esgBenchmarks.length} benchmarks ESG desde Alpha Vantage`
         );
-        return apiBenchmarks;
+        return esgBenchmarks;
       }
 
-      // 2. Intentar obtener datos de base de datos
+      // 2. Intentar obtener benchmarks populares
+      const popularBenchmarks =
+        await this.alphaVantageService.benchmarks.getPopularBenchmarks();
+      if (popularBenchmarks.length > 0) {
+        this.logger.log(
+          `Obtenidos ${popularBenchmarks.length} benchmarks populares desde Alpha Vantage`
+        );
+        return popularBenchmarks;
+      }
+
+      // 3. Intentar obtener datos de base de datos
       const dbBenchmarks = await this.getDatabaseBenchmarks();
       if (dbBenchmarks.length > 0) {
         this.logger.log(
@@ -114,45 +125,11 @@ export class PortfolioComparisonService {
         return dbBenchmarks;
       }
 
-      // 3. Usar datos públicos mejorados como fallback
-      const publicBenchmarks =
-        await this.benchmarkDataService.getPublicBenchmarkData();
-      if (publicBenchmarks.length > 0) {
-        this.logger.log(
-          `Usando ${publicBenchmarks.length} benchmarks públicos`
-        );
-        return publicBenchmarks;
-      }
-
-      // 4. Último recurso: datos mock
-      this.logger.warn("Usando datos mock como último recurso");
-      return this.getEnhancedMockBenchmarks();
+      // 4. Si no hay datos disponibles, retornar array vacío
+      this.logger.warn("No hay datos de benchmarks disponibles");
+      return [];
     } catch (error) {
-      this.logger.warn(
-        "Error obteniendo benchmarks reales, usando datos mock:",
-        error
-      );
-      return this.getEnhancedMockBenchmarks();
-    }
-  }
-
-  private async getApiBenchmarks(): Promise<any[]> {
-    try {
-      // Lista de benchmarks populares para intentar obtener
-      const popularBenchmarks = [
-        "msci-world-esg",
-        "sp500-esg",
-        "ftse-esg",
-        "bloomberg-esg",
-      ];
-
-      const results =
-        await this.benchmarkDataService.getMultipleBenchmarks(
-          popularBenchmarks
-        );
-      return results;
-    } catch (error) {
-      this.logger.error("Error obteniendo benchmarks desde APIs:", error);
+      this.logger.warn("Error obteniendo benchmarks reales:", error);
       return [];
     }
   }

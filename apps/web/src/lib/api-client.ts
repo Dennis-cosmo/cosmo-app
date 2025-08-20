@@ -6,7 +6,7 @@ const INTERNAL_API_CONFIG = {
   baseURL:
     process.env.API_INTERNAL_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:4000/api",
+    "http://api:4000/api",
   timeout: config.api.timeout,
   headers: {
     "Content-Type": "application/json",
@@ -63,8 +63,18 @@ class BaseApiClient {
       };
     }
 
-    const response = await this.client.request(requestConfig);
-    return response.data;
+    try {
+      const response = await this.client.request(requestConfig);
+      return response.data;
+    } catch (error: any) {
+      console.error("❌ Error en request:", {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message,
+        url: `${this.client.defaults.baseURL}${requestConfig.url}`,
+      });
+      throw error;
+    }
   }
 
   // Métodos genéricos

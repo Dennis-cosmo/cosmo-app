@@ -3,6 +3,8 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { CompanyProfile } from "@cosmo/database";
 import { AlphaVantageService } from "./alpha-vantage.service";
+import { StockDataService } from "./services/stock-data.service";
+import { ESGService } from "./services/esg.service";
 
 export interface EnhancedCompanyProfile extends CompanyProfile {
   financialData?: {
@@ -53,7 +55,9 @@ export class CompanyFinancialEnhancerService {
   constructor(
     @InjectRepository(CompanyProfile)
     private readonly companyProfileRepository: Repository<CompanyProfile>,
-    private readonly alphaVantageService: AlphaVantageService
+    private readonly alphaVantageService: AlphaVantageService,
+    private readonly stockDataService: StockDataService,
+    private readonly esgService: ESGService
   ) {}
 
   /**
@@ -201,11 +205,12 @@ export class CompanyFinancialEnhancerService {
         "partial";
 
       try {
-        // Obtener cotización y métricas financieras
-        const [quote, metrics, esgScore] = await Promise.allSettled([
-          this.alphaVantageService.getStockQuote(stockSymbol),
-          this.alphaVantageService.calculateFinancialMetrics(stockSymbol),
-          this.alphaVantageService.getESGScore(stockSymbol),
+        // Obtener datos usando servicios especializados
+        const [quote, metrics, esgScore, overview] = await Promise.allSettled([
+          this.stockDataService.getStockQuote(stockSymbol),
+          this.stockDataService.calculateFinancialMetrics(stockSymbol),
+          this.esgService.getESGScore(stockSymbol),
+          this.stockDataService.getCompanyOverview(stockSymbol),
         ]);
 
         // Procesar datos financieros
@@ -241,7 +246,12 @@ export class CompanyFinancialEnhancerService {
         }
 
         // Determinar estado de mejora
-        if (quote.status === "fulfilled" && quote.value !== null && metrics.status === "fulfilled" && metrics.value !== null) {
+        if (
+          quote.status === "fulfilled" &&
+          quote.value !== null &&
+          metrics.status === "fulfilled" &&
+          metrics.value !== null
+        ) {
           enhancementStatus = "enhanced";
         } else if (
           (quote.status === "fulfilled" && quote.value !== null) ||
@@ -366,4 +376,3 @@ export class CompanyFinancialEnhancerService {
     return enhancedCompanies;
   }
 }
-

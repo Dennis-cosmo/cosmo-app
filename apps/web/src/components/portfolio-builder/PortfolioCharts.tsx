@@ -39,11 +39,19 @@ export default function PortfolioCharts({
   portfolioKPIs,
   selectedCompanies,
 }: PortfolioChartsProps) {
+  // Función de seguridad para números
+  const safeNumber = (value: any, defaultValue: number = 0) => {
+    if (value === null || value === undefined || isNaN(value))
+      return defaultValue;
+    return Number(value);
+  };
+
   // Calcular distribución sectorial
   const sectorDistribution = selectedCompanies.reduce(
     (acc, company) => {
       const sector = company.industry || "Otros";
-      acc[sector] = (acc[sector] || 0) + (company.weight || 0);
+      const weight = safeNumber(company.weight);
+      acc[sector] = (acc[sector] || 0) + weight;
       return acc;
     },
     {} as Record<string, number>
@@ -53,7 +61,8 @@ export default function PortfolioCharts({
   const geographicDistribution = selectedCompanies.reduce(
     (acc, company) => {
       const country = company.country || "Otros";
-      acc[country] = (acc[country] || 0) + (company.weight || 0);
+      const weight = safeNumber(company.weight);
+      acc[country] = (acc[country] || 0) + weight;
       return acc;
     },
     {} as Record<string, number>
@@ -62,34 +71,42 @@ export default function PortfolioCharts({
   // Calcular distribución por ESG Score
   const esgDistribution = {
     "Excelente (80-100)": selectedCompanies
-      .filter((c) => (c.overallSustainabilityScore || 0) >= 80)
-      .reduce((sum, c) => sum + (c.weight || 0), 0),
+      .filter((c) => safeNumber(c.overallSustainabilityScore) >= 80)
+      .reduce((sum, c) => sum + safeNumber(c.weight), 0),
     "Bueno (60-79)": selectedCompanies
       .filter(
         (c) =>
-          (c.overallSustainabilityScore || 0) >= 60 &&
-          (c.overallSustainabilityScore || 0) < 80
+          safeNumber(c.overallSustainabilityScore) >= 60 &&
+          safeNumber(c.overallSustainabilityScore) < 80
       )
-      .reduce((sum, c) => sum + (c.weight || 0), 0),
+      .reduce((sum, c) => sum + safeNumber(c.weight), 0),
     "Promedio (40-59)": selectedCompanies
       .filter(
         (c) =>
-          (c.overallSustainabilityScore || 0) >= 40 &&
-          (c.overallSustainabilityScore || 0) < 60
+          safeNumber(c.overallSustainabilityScore) >= 40 &&
+          safeNumber(c.overallSustainabilityScore) < 60
       )
-      .reduce((sum, c) => sum + (c.weight || 0), 0),
+      .reduce((sum, c) => sum + safeNumber(c.weight), 0),
     "Bajo (<40)": selectedCompanies
-      .filter((c) => (c.overallSustainabilityScore || 0) < 40)
-      .reduce((sum, c) => sum + (c.weight || 0), 0),
+      .filter((c) => safeNumber(c.overallSustainabilityScore) < 40)
+      .reduce((sum, c) => sum + safeNumber(c.weight), 0),
   };
 
   const formatCurrency = (amount: number) => {
+    const safeAmount = safeNumber(amount);
+    if (safeAmount === 0) return "N/A";
     return new Intl.NumberFormat("es-ES", {
       style: "currency",
       currency: "EUR",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
-    }).format(amount);
+    }).format(safeAmount);
+  };
+
+  const formatPercentage = (value: number) => {
+    const safeValue = safeNumber(value);
+    if (safeValue === 0) return "N/A";
+    return `${safeValue.toFixed(1)}%`;
   };
 
   const getSustainabilityColor = (score: number) => {
@@ -120,16 +137,18 @@ export default function PortfolioCharts({
               <div>
                 <p className="text-sm text-gray-300">ESG Score</p>
                 <p
-                  className={`text-xl font-bold ${getSustainabilityColor(portfolioKPIs.portfolioEsgScore)}`}
+                  className={`text-xl font-bold ${getSustainabilityColor(safeNumber(portfolioKPIs.portfolioEsgScore))}`}
                 >
-                  {portfolioKPIs.portfolioEsgScore.toFixed(1)}
+                  {safeNumber(portfolioKPIs.portfolioEsgScore).toFixed(1)}
                 </p>
               </div>
             </div>
             <div className="w-full bg-gray-700 rounded-full h-2">
               <div
-                className={`h-2 rounded-full ${getSustainabilityColor(portfolioKPIs.portfolioEsgScore).replace("text-", "bg-")}`}
-                style={{ width: `${portfolioKPIs.portfolioEsgScore}%` }}
+                className={`h-2 rounded-full ${getSustainabilityColor(safeNumber(portfolioKPIs.portfolioEsgScore)).replace("text-", "bg-")}`}
+                style={{
+                  width: `${safeNumber(portfolioKPIs.portfolioEsgScore)}%`,
+                }}
               ></div>
             </div>
           </motion.div>
@@ -145,14 +164,18 @@ export default function PortfolioCharts({
               <div>
                 <p className="text-sm text-gray-300">Taxonomía EU</p>
                 <p className="text-xl font-bold text-blue-400">
-                  {portfolioKPIs.taxonomyAlignment.toFixed(1)}%
+                  {formatPercentage(
+                    safeNumber(portfolioKPIs.taxonomyAlignment)
+                  )}
                 </p>
               </div>
             </div>
             <div className="w-full bg-gray-700 rounded-full h-2">
               <div
                 className="h-2 rounded-full bg-blue-400"
-                style={{ width: `${portfolioKPIs.taxonomyAlignment}%` }}
+                style={{
+                  width: `${safeNumber(portfolioKPIs.taxonomyAlignment)}%`,
+                }}
               ></div>
             </div>
           </motion.div>
@@ -168,8 +191,9 @@ export default function PortfolioCharts({
               <div>
                 <p className="text-sm text-gray-300">Diversificación</p>
                 <p className="text-xl font-bold text-purple-400">
-                  {((1 - portfolioKPIs.sectorDiversification) * 100).toFixed(1)}
-                  %
+                  {formatPercentage(
+                    (1 - safeNumber(portfolioKPIs.sectorDiversification)) * 100
+                  )}
                 </p>
               </div>
             </div>
@@ -177,7 +201,7 @@ export default function PortfolioCharts({
               <div
                 className="h-2 rounded-full bg-purple-400"
                 style={{
-                  width: `${(1 - portfolioKPIs.sectorDiversification) * 100}%`,
+                  width: `${(1 - safeNumber(portfolioKPIs.sectorDiversification)) * 100}%`,
                 }}
               ></div>
             </div>
@@ -194,12 +218,12 @@ export default function PortfolioCharts({
               <div>
                 <p className="text-sm text-gray-300">Empresas</p>
                 <p className="text-xl font-bold text-orange-400">
-                  {portfolioKPIs.totalCompanies}
+                  {safeNumber(portfolioKPIs.totalCompanies)}
                 </p>
               </div>
             </div>
             <div className="text-xs text-gray-400">
-              Total: {formatCurrency(portfolioKPIs.totalInvestment)}
+              Total: {formatCurrency(safeNumber(portfolioKPIs.totalInvestment))}
             </div>
           </motion.div>
         </div>
@@ -353,13 +377,15 @@ export default function PortfolioCharts({
               <div>
                 <p className="text-sm text-gray-300">Facturación Sostenible</p>
                 <p className="text-lg font-bold text-green-400">
-                  {formatCurrency(portfolioKPIs.sustainableTurnover)}
+                  {formatCurrency(
+                    safeNumber(portfolioKPIs.sustainableTurnover)
+                  )}
                 </p>
               </div>
             </div>
             <div className="text-xs text-gray-400">
-              {portfolioKPIs.totalInvestment > 0
-                ? `${((portfolioKPIs.sustainableTurnover / portfolioKPIs.totalInvestment) * 100).toFixed(1)}% del total`
+              {safeNumber(portfolioKPIs.totalInvestment) > 0
+                ? `${((safeNumber(portfolioKPIs.sustainableTurnover) / safeNumber(portfolioKPIs.totalInvestment)) * 100).toFixed(1)}% del total`
                 : "N/A"}
             </div>
           </motion.div>
@@ -375,13 +401,13 @@ export default function PortfolioCharts({
               <div>
                 <p className="text-sm text-gray-300">Capex Sostenible</p>
                 <p className="text-lg font-bold text-blue-400">
-                  {formatCurrency(portfolioKPIs.sustainableCapex)}
+                  {formatCurrency(safeNumber(portfolioKPIs.sustainableCapex))}
                 </p>
               </div>
             </div>
             <div className="text-xs text-gray-400">
-              {portfolioKPIs.totalInvestment > 0
-                ? `${((portfolioKPIs.sustainableCapex / portfolioKPIs.totalInvestment) * 100).toFixed(1)}% del total`
+              {safeNumber(portfolioKPIs.totalInvestment) > 0
+                ? `${((safeNumber(portfolioKPIs.sustainableCapex) / safeNumber(portfolioKPIs.totalInvestment)) * 100).toFixed(1)}% del total`
                 : "N/A"}
             </div>
           </motion.div>
@@ -397,13 +423,13 @@ export default function PortfolioCharts({
               <div>
                 <p className="text-sm text-gray-300">Opex Sostenible</p>
                 <p className="text-lg font-bold text-purple-400">
-                  {formatCurrency(portfolioKPIs.sustainableOpex)}
+                  {formatCurrency(safeNumber(portfolioKPIs.sustainableOpex))}
                 </p>
               </div>
             </div>
             <div className="text-xs text-gray-400">
-              {portfolioKPIs.totalInvestment > 0
-                ? `${((portfolioKPIs.sustainableOpex / portfolioKPIs.totalInvestment) * 100).toFixed(1)}% del total`
+              {safeNumber(portfolioKPIs.totalInvestment) > 0
+                ? `${((safeNumber(portfolioKPIs.sustainableOpex) / safeNumber(portfolioKPIs.totalInvestment)) * 100).toFixed(1)}% del total`
                 : "N/A"}
             </div>
           </motion.div>

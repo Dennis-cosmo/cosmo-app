@@ -33,11 +33,12 @@ import {
 } from "./services/portfolio-pdf-generator.service";
 import { PortfolioAnalysisStorageService } from "./services/portfolio-analysis-storage.service";
 import { PortfolioComparisonService } from "./services/portfolio-comparison.service";
-import { ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { ApiOperation, ApiResponse, ApiQuery } from "@nestjs/swagger";
 import { Response } from "express";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Portfolio } from "@cosmo/database";
+import { AlphaVantageService } from "../integrations/financial/alpha-vantage.service";
 
 @Controller("portfolios")
 @UseGuards(JwtAuthGuard)
@@ -50,6 +51,7 @@ export class PortfolioController {
     private readonly portfolioPdfGeneratorService: PortfolioPdfGeneratorService,
     private readonly portfolioAnalysisStorageService: PortfolioAnalysisStorageService,
     private readonly portfolioComparisonService: PortfolioComparisonService,
+    private readonly alphaVantageService: AlphaVantageService,
     @InjectRepository(Portfolio)
     private readonly portfolioRepository: Repository<Portfolio>
   ) {}
@@ -683,6 +685,93 @@ export class PortfolioController {
       };
     } catch (error: any) {
       this.logger.error("Error comparando con benchmarks:", error);
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  // ===== ENDPOINTS DE BENCHMARKS =====
+
+  @Get("benchmarks/search")
+  @ApiOperation({ summary: "Buscar benchmarks por keywords" })
+  @ApiQuery({
+    name: "keywords",
+    required: true,
+    description: "Palabras clave para buscar",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Resultados de búsqueda de benchmarks",
+  })
+  async searchBenchmarks(@Query("keywords") keywords: string) {
+    try {
+      const results =
+        await this.alphaVantageService.benchmarks.searchBenchmarks(keywords);
+      return {
+        success: true,
+        data: results,
+        message: `Encontrados ${results.length} benchmarks para "${keywords}"`,
+      };
+    } catch (error: any) {
+      this.logger.error("Error buscando benchmarks:", error);
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Get("benchmarks/popular")
+  @ApiOperation({ summary: "Obtener benchmarks populares" })
+  @ApiResponse({ status: 200, description: "Lista de benchmarks populares" })
+  async getPopularBenchmarks() {
+    try {
+      const benchmarks =
+        await this.alphaVantageService.benchmarks.getPopularBenchmarks();
+      return {
+        success: true,
+        data: benchmarks,
+        message: `Cargados ${benchmarks.length} benchmarks populares`,
+      };
+    } catch (error: any) {
+      this.logger.error("Error obteniendo benchmarks populares:", error);
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Get("benchmarks/esg")
+  @ApiOperation({ summary: "Obtener benchmarks ESG específicos" })
+  @ApiResponse({ status: 200, description: "Lista de benchmarks ESG" })
+  async getESGBenchmarks() {
+    try {
+      const benchmarks =
+        await this.alphaVantageService.benchmarks.getESGBenchmarks();
+      return {
+        success: true,
+        data: benchmarks,
+        message: `Cargados ${benchmarks.length} benchmarks ESG`,
+      };
+    } catch (error: any) {
+      this.logger.error("Error obteniendo benchmarks ESG:", error);
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Get("benchmarks/:symbol")
+  @ApiOperation({
+    summary: "Obtener datos completos de un benchmark específico",
+  })
+  @ApiResponse({ status: 200, description: "Datos completos del benchmark" })
+  async getBenchmarkData(@Param("symbol") symbol: string) {
+    try {
+      const benchmark =
+        await this.alphaVantageService.benchmarks.getBenchmarkData(symbol);
+      if (!benchmark) {
+        throw new NotFoundException(`Benchmark ${symbol} no encontrado`);
+      }
+      return {
+        success: true,
+        data: benchmark,
+        message: `Datos del benchmark ${symbol} cargados exitosamente`,
+      };
+    } catch (error: any) {
+      this.logger.error(`Error obteniendo benchmark ${symbol}:`, error);
       throw new BadRequestException(error.message);
     }
   }

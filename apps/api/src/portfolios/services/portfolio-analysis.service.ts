@@ -9,7 +9,6 @@ import {
 } from "@cosmo/database";
 import { AiService } from "../../ai/services/ai.service";
 import { EmailService } from "../../common/services/email.service";
-import { PortfolioAnalysisStorageService } from "./portfolio-analysis-storage.service";
 
 export interface PortfolioAnalysisResult {
   // === MÉTRICAS FINANCIERAS TRADICIONALES ===
@@ -181,8 +180,7 @@ export class PortfolioAnalysisService {
     @InjectRepository(CompanyProfile)
     private readonly companyProfileRepository: Repository<CompanyProfile>,
     private readonly aiService: AiService,
-    private readonly emailService: EmailService,
-    private readonly portfolioAnalysisStorageService: PortfolioAnalysisStorageService
+    private readonly emailService: EmailService
   ) {}
 
   /**
@@ -256,19 +254,50 @@ export class PortfolioAnalysisService {
         },
       };
 
-      // Guardar el análisis en la base de datos usando el storage service
+      // Guardar el análisis en la base de datos usando SQL directo para evitar problemas de entidad
       try {
-        await this.portfolioAnalysisStorageService.saveAnalysis(portfolioId, result, {
-          confidenceLevel: result.metadata.confidenceLevel,
-          dataQuality: result.metadata.dataQuality,
-          analysisDate: result.metadata.analysisDate,
-          processingTime: 0,
-          aiProvider: "deepseek"
-        });
+        // Verificar si la tabla existe antes de insertar
+        const tableExists = await this.portfolioRepository.query(
+          `SELECT EXISTS (
+            SELECT FROM information_schema.tables 
+            WHERE table_schema = 'public' 
+            AND table_name = 'portfolio_analyses'
+          )`
+        );
+
+        if (!tableExists[0]?.exists) {
+          this.logger.warn(
+            `Tabla portfolio_analyses no existe para portfolio ${portfolioId}`
+          );
+          return result;
+        }
+
+        await this.portfolioRepository.query(
+          `INSERT INTO portfolio_analyses (
+            id, portfolio_id, analysis_data, metadata, status, created_at, updated_at
+          ) VALUES (
+            uuid_generate_v4(), $1, $2, $3, 'completed', NOW(), NOW()
+          )`,
+          [
+            portfolioId,
+            JSON.stringify(result),
+            JSON.stringify({
+              confidenceLevel: result.metadata.confidenceLevel,
+              dataQuality: result.metadata.dataQuality,
+              analysisDate: result.metadata.analysisDate,
+              processingTime: 0,
+              aiProvider: "deepseek",
+            }),
+          ]
+        );
         this.logger.log(`Análisis guardado para portfolio ${portfolioId}`);
       } catch (saveError) {
-        this.logger.error(`Error guardando análisis para portfolio ${portfolioId}:`, saveError);
+        this.logger.error(
+          `Error guardando análisis para portfolio ${portfolioId}:`,
+          saveError
+        );
         // No lanzamos el error para no fallar el análisis completo
+        // El análisis se completó exitosamente, solo falló el guardado
       }
 
       this.logger.log(`Análisis completado para portfolio ${portfolioId}`);
@@ -1329,6 +1358,4 @@ export class PortfolioAnalysisService {
       opportunityIdentification: [],
     };
   }
-
-
 }

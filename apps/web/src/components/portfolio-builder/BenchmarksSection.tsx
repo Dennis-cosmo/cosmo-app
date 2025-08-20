@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Globe,
@@ -15,32 +15,18 @@ import {
   Info,
   Shield,
   Award,
+  Search,
+  Filter,
+  Clock,
 } from "lucide-react";
-import { useSession } from "next-auth/react";
 import BenchmarkCard from "./BenchmarkCard";
 import { AnimatePresence } from "framer-motion";
-
-interface Benchmark {
-  id: string;
-  name: string;
-  description?: string;
-  source?: string;
-  lastUpdated?: string;
-  metrics: {
-    esgScore: number;
-    taxonomyAlignment: number;
-    carbonIntensity: number;
-    volatility: number;
-    sharpeRatio: number;
-    totalReturn: number;
-  };
-  metadata?: {
-    companiesCount?: number;
-    marketCap?: string;
-    region?: string;
-    sector?: string;
-  };
-}
+import {
+  useBenchmarks,
+  BenchmarkData,
+  BenchmarkSearchResult,
+} from "../../hooks/useBenchmarks";
+import BenchmarkSearch from "./BenchmarkSearch";
 
 interface BenchmarksSectionProps {
   onCompareWithBenchmark?: (benchmarkId: string) => void;
@@ -49,52 +35,35 @@ interface BenchmarksSectionProps {
 export default function BenchmarksSection({
   onCompareWithBenchmark,
 }: BenchmarksSectionProps) {
-  const { data: session } = useSession();
-  const [benchmarks, setBenchmarks] = useState<Benchmark[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    benchmarks,
+    searchResults,
+    loading,
+    error,
+    loadPopularBenchmarks,
+    loadESGBenchmarks,
+    searchBenchmarks,
+    getBenchmarkData,
+    clearError,
+  } = useBenchmarks();
 
-  useEffect(() => {
-    const loadBenchmarks = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const response = await fetch("/api/portfolios/benchmarks", {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          setBenchmarks(data.data || []);
-        } else {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-      } catch (err) {
-        console.warn("Error loading benchmarks:", err);
-        setError("No se pudieron cargar los benchmarks");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Solo cargar si tenemos sesión y token
-    if (session && session.accessToken) {
-      loadBenchmarks();
-    } else if (session === null) {
-      // Si no hay sesión, mostrar lista vacía
-      setBenchmarks([]);
-      setLoading(false);
-    }
-    // Si session es undefined, significa que aún se está cargando
-  }, [session]);
+  const [selectedBenchmark, setSelectedBenchmark] =
+    useState<BenchmarkData | null>(null);
 
   const handleCompareWithBenchmark = (benchmarkId: string) => {
     if (onCompareWithBenchmark) {
       onCompareWithBenchmark(benchmarkId);
+    }
+  };
+
+  const handleSelectBenchmark = async (benchmark: BenchmarkSearchResult) => {
+    try {
+      const benchmarkData = await getBenchmarkData(benchmark.symbol);
+      if (benchmarkData) {
+        setSelectedBenchmark(benchmarkData);
+      }
+    } catch (error) {
+      console.error("Error obteniendo datos del benchmark:", error);
     }
   };
 
@@ -132,24 +101,37 @@ export default function BenchmarksSection({
       >
         <div className="text-center py-12">
           <div className="relative">
-            <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Globe className="h-8 w-8 text-red-400" />
+            <div
+              className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 ${
+                error?.includes("Rate limit")
+                  ? "bg-orange-500/20"
+                  : "bg-red-500/20"
+              }`}
+            >
+              {error?.includes("Rate limit") ? (
+                <Clock className="h-8 w-8 text-orange-400" />
+              ) : (
+                <Globe className="h-8 w-8 text-red-400" />
+              )}
             </div>
           </div>
           <h3 className="text-xl font-semibold text-white mb-2">
-            Error al cargar benchmarks
+            {error?.includes("Rate limit")
+              ? "Rate Limit Alcanzado"
+              : "Error al cargar benchmarks"}
           </h3>
           <p className="text-gray-400 mb-4">{error}</p>
-          <button
-            onClick={() => {
-              setLoading(true);
-              setError(null);
-              // El useEffect se encargará de recargar cuando cambie el estado
-            }}
-            className="bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
-          >
-            Reintentar
-          </button>
+          {!error?.includes("Rate limit") && (
+            <button
+              onClick={() => {
+                clearError();
+                loadPopularBenchmarks();
+              }}
+              className="bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+            >
+              Reintentar
+            </button>
+          )}
         </div>
       </motion.div>
     );
@@ -197,6 +179,43 @@ export default function BenchmarksSection({
             </motion.p>
           </div>
         </div>
+
+        {/* Search and Filter Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.0 }}
+          className="mb-6"
+        >
+          <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center">
+            <div className="flex-1">
+              <BenchmarkSearch
+                onSearch={searchBenchmarks}
+                searchResults={searchResults}
+                loading={loading}
+                onSelectBenchmark={handleSelectBenchmark}
+              />
+            </div>
+            <div className="flex space-x-2">
+              <button
+                onClick={loadPopularBenchmarks}
+                disabled={loading}
+                className="px-4 py-3 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-600 text-white rounded-xl font-medium transition-all duration-200 flex items-center space-x-2"
+              >
+                <TrendingUp className="h-4 w-4" />
+                <span>Populares</span>
+              </button>
+              <button
+                onClick={loadESGBenchmarks}
+                disabled={loading}
+                className="px-4 py-3 bg-primary-green hover:bg-primary-green-dark disabled:bg-gray-600 text-white rounded-xl font-medium transition-all duration-200 flex items-center space-x-2"
+              >
+                <Leaf className="h-4 w-4" />
+                <span>ESG</span>
+              </button>
+            </div>
+          </div>
+        </motion.div>
       </div>
 
       {/* Benchmarks Grid */}
@@ -213,12 +232,26 @@ export default function BenchmarksSection({
                   <Award className="w-12 h-12 text-gray-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-2">
-                  No hay benchmarks disponibles
+                  {error
+                    ? "Error al cargar benchmarks"
+                    : "No hay benchmarks disponibles"}
                 </h3>
                 <p className="text-gray-400 mb-6 max-w-md mx-auto">
-                  Los benchmarks de referencia aparecerán aquí cuando estén
-                  disponibles.
+                  {error
+                    ? "Hubo un problema al cargar los benchmarks. Intenta de nuevo más tarde."
+                    : "Los benchmarks de referencia aparecerán aquí cuando estén disponibles."}
                 </p>
+                {error && (
+                  <button
+                    onClick={() => {
+                      clearError();
+                      loadPopularBenchmarks();
+                    }}
+                    className="bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+                  >
+                    Reintentar
+                  </button>
+                )}
               </div>
             </motion.div>
           ) : (

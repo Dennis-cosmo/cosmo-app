@@ -36,6 +36,7 @@ import { CompanyProfilesModule } from "./company-profiles/company-profiles.modul
 import { GhgModule } from "./ghg/ghg.module";
 import { PortfolioModule } from "./portfolios/portfolios.module";
 import { FinancialModule } from "./integrations/financial/financial.module";
+import { RedisModule } from "./redis/redis.module";
 import {
   CompanyProfile,
   TaxonomySector,
@@ -244,6 +245,7 @@ import {
     PortfolioModule,
     GhgModule,
     FinancialModule,
+    RedisModule,
   ],
   controllers: [AppController],
   providers: [

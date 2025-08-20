@@ -8,45 +8,72 @@ import {
   Plus,
   BarChart3,
   TrendingUp,
-  Globe,
   ArrowRight,
   Sparkles,
   Zap,
   Scale,
-  Eye,
-  EyeOff,
-  Lock,
   PieChart,
   Filter,
-  Edit3,
-  MoreHorizontal,
+  Trash2,
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
+import PortfolioCard from "../../components/portfolio-builder/PortfolioCard";
+import PortfolioComparison from "../../components/portfolio-builder/PortfolioComparison";
+import BenchmarksSection from "../../components/portfolio-builder/BenchmarksSection";
 
-// Mock data mejorado basado en las entidades
-const mockPortfolios = [
+// Tipo para portfolios reales
+interface Portfolio {
+  id: string;
+  name: string;
+  description?: string;
+  visibility: "private" | "public";
+  totalInvestment?: number;
+  targetReturn?: number;
+  investmentStrategy?: string;
+  riskProfile?: string;
+  targetDate?: string;
+  benchmark?: string;
+  isActive?: boolean;
+  createdAt: string;
+  updatedAt: string;
+  portfolioCompanies: Array<{
+    id: string;
+    weight: number;
+    notes?: string;
+    companyProfile: {
+      id: string;
+      companyName: string;
+      industry: string;
+      country: string;
+      overallSustainabilityScore: number;
+      taxonomyAlignmentPercentage: number;
+      sustainableTurnover: number;
+      sustainableCapex: number;
+      sustainableOpex: number;
+      annualRevenue: number;
+    };
+  }>;
+  portfolioKPIs: Array<{
+    id: string;
+    type: string;
+    value: number;
+    unit?: string;
+    explanation?: string;
+  }>;
+}
+
+// Datos mock de respaldo (solo si no hay datos reales)
+const fallbackPortfolios: Portfolio[] = [
   {
     id: "1",
     name: "Clean Energy Portfolio",
     description:
       "Portfolio enfocado en empresas de energía renovable y eficiencia energética",
     visibility: "private",
-    createdAt: "2024-01-15",
-    updatedAt: "2024-01-20",
-    companiesCount: 8,
-    totalInvestment: 24750000,
-    avgSustainabilityScore: 87,
-    avgTaxonomyAlignment: 82,
-    sectors: ["Clean Energy", "Technology", "Infrastructure"],
-    countries: ["Germany", "Denmark", "Netherlands"],
-    kpis: {
-      taxonomyAlignment: 85.2,
-      sustainableTurnover: 18750000,
-      sustainableCapex: 3750000,
-      sustainableOpex: 6250000,
-      portfolioEsgScore: 87.3,
-      sectorDiversification: 0.28,
-    },
+    createdAt: "2024-01-15T00:00:00Z",
+    updatedAt: "2024-01-20T00:00:00Z",
+    portfolioCompanies: [],
+    portfolioKPIs: [],
   },
   {
     id: "2",
@@ -54,45 +81,10 @@ const mockPortfolios = [
     description:
       "Inversiones en infraestructura sostenible y proyectos de impacto ambiental",
     visibility: "public",
-    createdAt: "2024-01-10",
-    updatedAt: "2024-01-18",
-    companiesCount: 12,
-    totalInvestment: 43875000,
-    avgSustainabilityScore: 84,
-    avgTaxonomyAlignment: 79,
-    sectors: ["Construction", "Transportation", "Waste Management"],
-    countries: ["France", "Spain", "Italy"],
-    kpis: {
-      taxonomyAlignment: 79.1,
-      sustainableTurnover: 33750000,
-      sustainableCapex: 6750000,
-      sustainableOpex: 11250000,
-      portfolioEsgScore: 84.2,
-      sectorDiversification: 0.31,
-    },
-  },
-  {
-    id: "3",
-    name: "Green Tech Innovation",
-    description:
-      "Portfolio de startups tecnológicas con enfoque en sostenibilidad",
-    visibility: "private",
-    createdAt: "2024-01-05",
-    updatedAt: "2024-01-15",
-    companiesCount: 6,
-    totalInvestment: 17625000,
-    avgSustainabilityScore: 91,
-    avgTaxonomyAlignment: 88,
-    sectors: ["Technology", "Biotechnology", "Clean Energy"],
-    countries: ["Germany", "Switzerland", "Netherlands"],
-    kpis: {
-      taxonomyAlignment: 88.5,
-      sustainableTurnover: 13500000,
-      sustainableCapex: 2700000,
-      sustainableOpex: 4500000,
-      portfolioEsgScore: 91.1,
-      sectorDiversification: 0.22,
-    },
+    createdAt: "2024-01-10T00:00:00Z",
+    updatedAt: "2024-01-18T00:00:00Z",
+    portfolioCompanies: [],
+    portfolioKPIs: [],
   },
 ];
 
@@ -156,59 +148,113 @@ export default function PortfolioBuilderPage() {
   const { data: session } = useSession();
   const { t } = useTranslation();
 
-  const [portfolios, setPortfolios] = useState(mockPortfolios);
-
-  const [loading, setLoading] = useState(false);
+  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [hoveredPortfolio, setHoveredPortfolio] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [portfolioToDelete, setPortfolioToDelete] = useState<Portfolio | null>(
+    null
+  );
+  const [deletingPortfolio, setDeletingPortfolio] = useState(false);
+  const [selectedPortfolios, setSelectedPortfolios] = useState<string[]>([]);
+  const [showComparison, setShowComparison] = useState(false);
+  const [selectionMode, setSelectionMode] = useState(false);
 
   // Cargar datos reales cuando esté disponible
   useEffect(() => {
     const loadPortfolios = async () => {
       try {
         setLoading(true);
-        const response = await fetch("/api/portfolios");
+        setError(null);
+
+        const response = await fetch("/api/portfolios", {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+        });
         if (response.ok) {
-          const data = await response.json();
+          const data: Portfolio[] = await response.json();
           setPortfolios(data);
+        } else {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-      } catch (error) {
-        console.error("Error loading portfolios:", error);
+      } catch (err) {
+        console.error("Error loading portfolios:", err);
+        setError("Failed to load portfolios. Please try again later.");
         // Mantener datos mock si hay error
+        setPortfolios(fallbackPortfolios);
       } finally {
         setLoading(false);
       }
     };
 
-    loadPortfolios();
-  }, []);
+    // Solo cargar si tenemos sesión y token
+    if (session && session.accessToken) {
+      loadPortfolios();
+    } else if (session === null) {
+      // Si no hay sesión, usar datos mock
+      setPortfolios(fallbackPortfolios);
+      setLoading(false);
+    }
+    // Si session es undefined, significa que aún se está cargando
+  }, [session]);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("es-ES", {
-      style: "currency",
-      currency: "EUR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+  const handleDeletePortfolio = async (portfolio: Portfolio) => {
+    setPortfolioToDelete(portfolio);
+    setShowDeleteModal(true);
   };
 
-  const getVisibilityIcon = (visibility: string) => {
-    return visibility === "public" ? (
-      <Globe className="h-4 w-4" />
-    ) : (
-      <Lock className="h-4 w-4" />
+  const confirmDeletePortfolio = async () => {
+    if (!portfolioToDelete) return;
+
+    setDeletingPortfolio(true);
+    try {
+      const response = await fetch(`/api/portfolios/${portfolioToDelete.id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Error al eliminar el portfolio");
+      }
+
+      // Actualizar la lista de portfolios
+      setPortfolios(portfolios.filter((p) => p.id !== portfolioToDelete.id));
+      setShowDeleteModal(false);
+      setPortfolioToDelete(null);
+    } catch (error) {
+      console.error("Error deleting portfolio:", error);
+      alert("Error al eliminar el portfolio");
+    } finally {
+      setDeletingPortfolio(false);
+    }
+  };
+
+  const handlePortfolioSelection = (portfolioId: string) => {
+    setSelectedPortfolios((prev) =>
+      prev.includes(portfolioId)
+        ? prev.filter((id) => id !== portfolioId)
+        : [...prev, portfolioId]
     );
   };
 
-  const getVisibilityColor = (visibility: string) => {
-    return visibility === "public" ? "text-green-400" : "text-gray-400";
+  const handleComparePortfolios = () => {
+    if (selectedPortfolios.length >= 2) {
+      setShowComparison(true);
+    } else {
+      alert("Selecciona al menos 2 portfolios para comparar");
+    }
   };
 
-  const getSustainabilityColor = (score: number) => {
-    if (score >= 85) return "text-emerald-400";
-    if (score >= 70) return "text-green-400";
-    if (score >= 55) return "text-yellow-400";
-    if (score >= 40) return "text-orange-400";
-    return "text-red-400";
+  const toggleSelectionMode = () => {
+    setSelectionMode(!selectionMode);
+    if (selectionMode) {
+      setSelectedPortfolios([]);
+    }
   };
 
   if (loading) {
@@ -230,6 +276,31 @@ export default function PortfolioBuilderPage() {
             className="text-gray-400 text-lg"
           >
             Cargando portfolios...
+          </motion.p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center"
+        >
+          <div className="relative">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-red-400 mx-auto mb-6"></div>
+            <div className="absolute inset-0 rounded-full border-2 border-red-400/20"></div>
+          </div>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-gray-400 text-lg"
+          >
+            {error}
           </motion.p>
         </motion.div>
       </div>
@@ -327,177 +398,114 @@ export default function PortfolioBuilderPage() {
             <div>
               <h2 className="text-3xl font-bold text-white mb-2">
                 {t("portfolio_builder.my_portfolios")}
+                {selectionMode && (
+                  <span className="ml-3 text-sm bg-blue-600 text-white px-3 py-1 rounded-full">
+                    Modo Selección
+                  </span>
+                )}
               </h2>
               <p className="text-gray-400">
-                {t("portfolio_builder.my_portfolios_description")}
+                {selectionMode
+                  ? "Selecciona los portfolios que quieres comparar"
+                  : t("portfolio_builder.my_portfolios_description")}
               </p>
             </div>
 
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => router.push("/portfolio-builder/select")}
-              className="flex items-center space-x-2 bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{t("portfolio_builder.new_portfolio")}</span>
-            </motion.button>
+            <div className="flex items-center space-x-3">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={toggleSelectionMode}
+                className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                  selectionMode
+                    ? "bg-blue-600 hover:bg-blue-700 text-white"
+                    : "bg-gray-700 hover:bg-gray-600 text-gray-300"
+                }`}
+              >
+                <BarChart3 className="h-4 w-4" />
+                <span>
+                  {selectionMode ? "Cancelar Selección" : "Comparar Portfolios"}
+                </span>
+              </motion.button>
+
+              {selectionMode && selectedPortfolios.length >= 2 && (
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleComparePortfolios}
+                  className="flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+                >
+                  <TrendingUp className="h-4 w-4" />
+                  <span>Comparar ({selectedPortfolios.length})</span>
+                </motion.button>
+              )}
+
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.push("/portfolio-builder/select")}
+                className="flex items-center space-x-2 bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{t("portfolio_builder.new_portfolio")}</span>
+              </motion.button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             <AnimatePresence>
-              {portfolios.map((portfolio, index) => (
+              {portfolios.length === 0 ? (
                 <motion.div
-                  key={portfolio.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  className={`relative group cursor-pointer transition-all duration-300 ${
-                    hoveredPortfolio === portfolio.id
-                      ? "ring-2 ring-primary-green/50 bg-primary-green/10"
-                      : "bg-gray-900/50 hover:bg-gray-900/70"
-                  } border border-border-subtle rounded-2xl p-6 backdrop-blur-sm`}
-                  onMouseEnter={() => setHoveredPortfolio(portfolio.id)}
-                  onMouseLeave={() => setHoveredPortfolio(null)}
-                  onClick={() =>
-                    router.push(
-                      `/portfolio-builder/configure?id=${portfolio.id}`
-                    )
-                  }
+                  className="col-span-full"
                 >
-                  {/* Header */}
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-2">
-                        <h3 className="text-lg font-semibold text-white group-hover:text-primary-green transition-colors">
-                          {portfolio.name}
-                        </h3>
-                        <div
-                          className={`p-1 rounded ${getVisibilityColor(portfolio.visibility)} bg-opacity-20`}
-                        >
-                          {getVisibilityIcon(portfolio.visibility)}
-                        </div>
-                      </div>
-                      <p className="text-sm text-gray-400 line-clamp-2">
-                        {portfolio.description}
-                      </p>
+                  <div className="text-center py-16">
+                    <div className="w-24 h-24 mx-auto mb-6 bg-gray-800/50 rounded-full flex items-center justify-center">
+                      <PieChart className="w-12 h-12 text-gray-400" />
                     </div>
+                    <h3 className="text-xl font-semibold text-white mb-2">
+                      No tienes portfolios aún
+                    </h3>
+                    <p className="text-gray-400 mb-6 max-w-md mx-auto">
+                      Crea tu primer portfolio de inversión sostenible y
+                      comienza a construir tu estrategia ESG.
+                    </p>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => router.push("/portfolio-builder/select")}
+                      className="inline-flex items-center space-x-2 bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>Crear mi primer portfolio</span>
+                    </motion.button>
                   </div>
-
-                  {/* Métricas Principales */}
-                  <div className="grid grid-cols-2 gap-4 mb-6">
-                    <div className="text-center p-3 bg-gray-800/50 rounded-lg">
-                      <div className="text-lg font-bold text-primary-green">
-                        {portfolio.companiesCount}
-                      </div>
-                      <div className="text-xs text-gray-400">Empresas</div>
-                    </div>
-
-                    <div className="text-center p-3 bg-gray-800/50 rounded-lg">
-                      <div className="text-lg font-bold text-blue-400">
-                        {formatCurrency(portfolio.totalInvestment)}
-                      </div>
-                      <div className="text-xs text-gray-400">Inversión</div>
-                    </div>
-                  </div>
-
-                  {/* KPIs Destacados */}
-                  <div className="space-y-3 mb-6">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-400">Score ESG</span>
-                      <span
-                        className={`font-semibold ${getSustainabilityColor(portfolio.avgSustainabilityScore)}`}
-                      >
-                        {portfolio.avgSustainabilityScore}%
-                      </span>
-                    </div>
-
-                    <div className="w-full bg-gray-700 rounded-full h-2">
-                      <div
-                        className={`h-2 rounded-full ${getSustainabilityColor(portfolio.avgSustainabilityScore).replace("text-", "bg-")}`}
-                        style={{
-                          width: `${portfolio.avgSustainabilityScore}%`,
-                        }}
-                      ></div>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-400">Taxonomía</span>
-                      <span className="font-semibold text-emerald-400">
-                        {portfolio.avgTaxonomyAlignment}%
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Sectores y Países */}
-                  <div className="space-y-3">
-                    <div>
-                      <p className="text-xs text-gray-400 mb-1">Sectores</p>
-                      <div className="flex flex-wrap gap-1">
-                        {portfolio.sectors.slice(0, 3).map((sector, idx) => (
-                          <span
-                            key={idx}
-                            className="px-2 py-1 bg-gray-800/50 text-xs text-gray-300 rounded"
-                          >
-                            {sector}
-                          </span>
-                        ))}
-                        {portfolio.sectors.length > 3 && (
-                          <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded">
-                            +{portfolio.sectors.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-gray-400 mb-1">Países</p>
-                      <div className="flex flex-wrap gap-1">
-                        {portfolio.countries.slice(0, 2).map((country, idx) => (
-                          <span
-                            key={idx}
-                            className="px-2 py-1 bg-gray-800/50 text-xs text-gray-300 rounded"
-                          >
-                            {country}
-                          </span>
-                        ))}
-                        {portfolio.countries.length > 2 && (
-                          <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded">
-                            +{portfolio.countries.length - 2}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Acciones */}
-                  <div className="flex items-center justify-between mt-6 pt-4 border-t border-border-subtle">
-                    <div className="text-xs text-gray-400">
-                      Actualizado {portfolio.updatedAt}
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                      <button className="p-2 hover:bg-gray-800/50 rounded-lg transition-colors">
-                        <Eye className="h-4 w-4 text-gray-400" />
-                      </button>
-                      <button className="p-2 hover:bg-gray-800/50 rounded-lg transition-colors">
-                        <Edit3 className="h-4 w-4 text-gray-400" />
-                      </button>
-                      <button className="p-2 hover:bg-gray-800/50 rounded-lg transition-colors">
-                        <MoreHorizontal className="h-4 w-4 text-gray-400" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Efecto de brillo en hover */}
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-primary-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                 </motion.div>
-              ))}
+              ) : (
+                portfolios.map((portfolio, index) => (
+                  <PortfolioCard
+                    key={portfolio.id}
+                    portfolio={portfolio}
+                    index={index}
+                    onDelete={handleDeletePortfolio}
+                    isSelected={selectedPortfolios.includes(portfolio.id)}
+                    onSelect={() => handlePortfolioSelection(portfolio.id)}
+                    showSelection={selectionMode}
+                  />
+                ))
+              )}
             </AnimatePresence>
           </div>
         </motion.div>
+
+        {/* Benchmarks Section */}
+        <BenchmarksSection
+          onCompareWithBenchmark={(benchmarkId) => {
+            // Aquí podrías implementar la lógica para comparar con benchmarks
+            console.log("Comparar con benchmark:", benchmarkId);
+          }}
+        />
 
         {/* Características Principales */}
         <motion.div
@@ -585,6 +593,64 @@ export default function PortfolioBuilderPage() {
           </div>
         </motion.div>
       </div>
+
+      {/* Modal de Confirmación de Eliminación */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className="bg-gray-900 border border-gray-700 rounded-2xl p-6 max-w-md w-full"
+          >
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-full flex items-center justify-center">
+                <Trash2 className="h-8 w-8 text-red-400" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Eliminar Portfolio
+              </h3>
+              <p className="text-gray-400 mb-6">
+                ¿Estás seguro de que quieres eliminar el portfolio{" "}
+                <span className="text-white font-medium">
+                  "{portfolioToDelete?.name}"
+                </span>
+                ? Esta acción no se puede deshacer.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowDeleteModal(false);
+                    setPortfolioToDelete(null);
+                  }}
+                  className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                  disabled={deletingPortfolio}
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={confirmDeletePortfolio}
+                  className="flex-1 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors disabled:opacity-50"
+                  disabled={deletingPortfolio}
+                >
+                  {deletingPortfolio ? "Eliminando..." : "Eliminar"}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Modal de Comparación */}
+      {showComparison && (
+        <PortfolioComparison
+          selectedPortfolioIds={selectedPortfolios}
+          onClose={() => {
+            setShowComparison(false);
+            setSelectedPortfolios([]);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,8 +1,19 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import {
+  ChevronDown,
+  DollarSign,
+  Leaf,
+  Target,
+  Building2,
+  Globe,
+  Users,
+  BarChart3,
+} from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "../../hooks/useTranslation";
+import { OPERATING_COUNTRIES } from "../auth/constants";
 
 interface FiltersProps {
   selectedCountries?: string[];
@@ -10,85 +21,24 @@ interface FiltersProps {
   selectedMinScore?: string;
   selectedFundingStages?: string[];
   selectedRevenueRanges?: string[];
+  selectedSustainableTurnoverRanges?: string[];
+  selectedSustainableCapexRanges?: string[];
+  selectedSustainableOpexRanges?: string[];
+  selectedEbitdaRanges?: string[];
+  selectedESGScoreRanges?: string[];
+  selectedTaxonomyAlignmentRanges?: string[];
   onCountriesChange: (values: string[]) => void;
   onSectorsChange: (values: string[]) => void;
   onMinScoreChange: (value: string) => void;
   onFundingStagesChange: (values: string[]) => void;
   onRevenueRangesChange: (values: string[]) => void;
+  onSustainableTurnoverRangesChange: (values: string[]) => void;
+  onSustainableCapexRangesChange: (values: string[]) => void;
+  onSustainableOpexRangesChange: (values: string[]) => void;
+  onEbitdaRangesChange: (values: string[]) => void;
+  onESGScoreRangesChange: (values: string[]) => void;
+  onTaxonomyAlignmentRangesChange: (values: string[]) => void;
 }
-
-// Países basados en los datos reales de la base de datos
-const countries = [
-  { value: "spain", label: "España" },
-  { value: "germany", label: "Alemania" },
-  { value: "france", label: "Francia" },
-  { value: "italy", label: "Italia" },
-  { value: "portugal", label: "Portugal" },
-  { value: "netherlands", label: "Países Bajos" },
-  { value: "belgium", label: "Bélgica" },
-  { value: "austria", label: "Austria" },
-  { value: "poland", label: "Polonia" },
-  { value: "sweden", label: "Suecia" },
-  { value: "norway", label: "Noruega" },
-  { value: "denmark", label: "Dinamarca" },
-  { value: "colombia", label: "Colombia" },
-  { value: "costa_rica", label: "Costa Rica" },
-  { value: "panama", label: "Panamá" },
-  { value: "mexico", label: "México" },
-];
-
-// Sectores/industrias basados en actividades económicas reales
-const sectors = [
-  { value: "Technology", label: "Tecnología" },
-  { value: "Clean Energy", label: "Energía Limpia" },
-  { value: "Renewable Energy", label: "Energías Renovables" },
-  { value: "Transportation", label: "Transporte" },
-  { value: "Construction", label: "Construcción" },
-  { value: "Manufacturing", label: "Manufactura" },
-  { value: "Agriculture", label: "Agricultura" },
-  { value: "Food & Beverage", label: "Alimentación y Bebidas" },
-  { value: "Healthcare", label: "Salud" },
-  { value: "Financial Services", label: "Servicios Financieros" },
-  { value: "Recycling", label: "Reciclaje" },
-  { value: "Waste Management", label: "Gestión de Residuos" },
-  { value: "Water Management", label: "Gestión del Agua" },
-  { value: "Biotechnology", label: "Biotecnología" },
-  { value: "Consulting", label: "Consultoría" },
-  { value: "Education", label: "Educación" },
-  { value: "Real Estate", label: "Inmobiliaria" },
-  { value: "Logistics", label: "Logística" },
-  { value: "Retail", label: "Comercio Minorista" },
-];
-
-// Puntuaciones ESG mínimas
-const minScores = [
-  { value: "all", label: "Cualquier puntuación" },
-  { value: "85", label: "85% o más (Líder ESG)" },
-  { value: "70", label: "70% o más (Excelente)" },
-  { value: "55", label: "55% o más (Bueno)" },
-  { value: "40", label: "40% o más (En desarrollo)" },
-];
-
-// Etapas de financiación
-const fundingStages = [
-  { value: "bootstrap", label: "Bootstrap" },
-  { value: "seed", label: "Seed" },
-  { value: "series-a", label: "Serie A" },
-  { value: "series-b", label: "Serie B" },
-  { value: "series-c", label: "Serie C+" },
-  { value: "ipo", label: "Cotizada" },
-];
-
-// Rangos de facturación
-const revenueRanges = [
-  { value: "under_100k", label: "< €100K" },
-  { value: "100k_500k", label: "€100K - €500K" },
-  { value: "500k_1m", label: "€500K - €1M" },
-  { value: "1m_5m", label: "€1M - €5M" },
-  { value: "5m_10m", label: "€5M - €10M" },
-  { value: "10m_50m", label: "€10M - €50M" },
-  { value: "over_50m", label: "> €50M" },
-];
 
 export default function Filters({
   selectedCountries = [],
@@ -96,13 +46,135 @@ export default function Filters({
   selectedMinScore = "all",
   selectedFundingStages = [],
   selectedRevenueRanges = [],
+  selectedSustainableTurnoverRanges = [],
+  selectedSustainableCapexRanges = [],
+  selectedSustainableOpexRanges = [],
+  selectedEbitdaRanges = [],
+  selectedESGScoreRanges = [],
+  selectedTaxonomyAlignmentRanges = [],
   onCountriesChange,
   onSectorsChange,
   onMinScoreChange,
   onFundingStagesChange,
   onRevenueRangesChange,
+  onSustainableTurnoverRangesChange,
+  onSustainableCapexRangesChange,
+  onSustainableOpexRangesChange,
+  onEbitdaRangesChange,
+  onESGScoreRangesChange,
+  onTaxonomyAlignmentRangesChange,
 }: FiltersProps) {
+  const { t } = useTranslation();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"basic" | "financial" | "esg">(
+    "basic"
+  );
+
+  // Obtener países con traducciones dinámicas (igual que en RegisterForm)
+  const getCountryOptions = () =>
+    OPERATING_COUNTRIES.map((country: { value: string; key: string }) => ({
+      value: country.value,
+      label: t(`auth.register_form.options.countries.${country.key}`),
+    }));
+
+  // Sectores/industrias basados en actividades económicas reales
+  const sectors = [
+    { value: "Clean Energy", label: "Energía Limpia" },
+    { value: "Biotechnology", label: "Biotecnología" },
+    { value: "Transportation", label: "Transporte" },
+    { value: "Construction", label: "Construcción" },
+    { value: "Recycling", label: "Reciclaje" },
+    { value: "Water Management", label: "Gestión del Agua" },
+    { value: "Tourism", label: "Turismo" },
+    { value: "Agriculture", label: "Agricultura" },
+    { value: "Financial Services", label: "Servicios Financieros" },
+  ];
+
+  // Puntuaciones ESG mínimas
+  const minScores = [
+    { value: "all", label: "Cualquier puntuación" },
+    { value: "85", label: "85% o más (Líder ESG)" },
+    { value: "70", label: "70% o más (Excelente)" },
+    { value: "55", label: "55% o más (Bueno)" },
+    { value: "40", label: "40% o más (En desarrollo)" },
+  ];
+
+  // Etapas de financiación
+  const fundingStages = [
+    { value: "Seed", label: "Seed" },
+    { value: "Series A", label: "Serie A" },
+    { value: "Series B", label: "Serie B" },
+    { value: "Series C", label: "Serie C+" },
+  ];
+
+  // Rangos de facturación
+  const revenueRanges = [
+    { value: "under_100k", label: "< €100K" },
+    { value: "100k_500k", label: "€100K - €500K" },
+    { value: "500k_1m", label: "€500K - €1M" },
+    { value: "1m_5m", label: "€1M - €5M" },
+    { value: "5m_10m", label: "€5M - €10M" },
+    { value: "10m_50m", label: "€10M - €50M" },
+    { value: "over_50m", label: "> €50M" },
+  ];
+
+  // Rangos de Sustainable Turnover
+  const sustainableTurnoverRanges = [
+    { value: "under_500k", label: "< €500K" },
+    { value: "500k_1m", label: "€500K - €1M" },
+    { value: "1m_5m", label: "€1M - €5M" },
+    { value: "5m_10m", label: "€5M - €10M" },
+    { value: "10m_25m", label: "€10M - €25M" },
+    { value: "over_25m", label: "> €25M" },
+  ];
+
+  // Rangos de Sustainable CapEx
+  const sustainableCapexRanges = [
+    { value: "under_100k", label: "< €100K" },
+    { value: "100k_500k", label: "€100K - €500K" },
+    { value: "500k_1m", label: "€500K - €1M" },
+    { value: "1m_5m", label: "€1M - €5M" },
+    { value: "5m_10m", label: "€5M - €10M" },
+    { value: "over_10m", label: "> €10M" },
+  ];
+
+  // Rangos de Sustainable OpEx
+  const sustainableOpexRanges = [
+    { value: "under_200k", label: "< €200K" },
+    { value: "200k_1m", label: "€200K - €1M" },
+    { value: "1m_5m", label: "€1M - €5M" },
+    { value: "5m_15m", label: "€5M - €15M" },
+    { value: "15m_30m", label: "€15M - €30M" },
+    { value: "over_30m", label: "> €30M" },
+  ];
+
+  // Rangos de EBITDA
+  const ebitdaRanges = [
+    { value: "under_100k", label: "< €100K" },
+    { value: "100k_500k", label: "€100K - €500K" },
+    { value: "500k_1m", label: "€500K - €1M" },
+    { value: "1m_3m", label: "€1M - €3M" },
+    { value: "3m_5m", label: "€3M - €5M" },
+    { value: "over_5m", label: "> €5M" },
+  ];
+
+  // Rangos de ESG Score
+  const esgScoreRanges = [
+    { value: "under_40", label: "< 40% (Bajo)" },
+    { value: "40_55", label: "40% - 55% (En desarrollo)" },
+    { value: "55_70", label: "55% - 70% (Bueno)" },
+    { value: "70_85", label: "70% - 85% (Excelente)" },
+    { value: "over_85", label: "> 85% (Líder)" },
+  ];
+
+  // Rangos de Taxonomy Alignment
+  const taxonomyAlignmentRanges = [
+    { value: "under_30", label: "< 30% (Baja alineación)" },
+    { value: "30_50", label: "30% - 50% (Alineación media)" },
+    { value: "50_70", label: "50% - 70% (Buena alineación)" },
+    { value: "70_85", label: "70% - 85% (Excelente alineación)" },
+    { value: "over_85", label: "> 85% (Alineación líder)" },
+  ];
 
   const getActiveFiltersCount = () => {
     return (
@@ -110,7 +182,13 @@ export default function Filters({
       selectedSectors.length +
       (selectedMinScore !== "all" ? 1 : 0) +
       selectedFundingStages.length +
-      selectedRevenueRanges.length
+      selectedRevenueRanges.length +
+      selectedSustainableTurnoverRanges.length +
+      selectedSustainableCapexRanges.length +
+      selectedSustainableOpexRanges.length +
+      selectedEbitdaRanges.length +
+      selectedESGScoreRanges.length +
+      selectedTaxonomyAlignmentRanges.length
     );
   };
 
@@ -120,6 +198,12 @@ export default function Filters({
     onMinScoreChange("all");
     onFundingStagesChange([]);
     onRevenueRangesChange([]);
+    onSustainableTurnoverRangesChange([]);
+    onSustainableCapexRangesChange([]);
+    onSustainableOpexRangesChange([]);
+    onEbitdaRangesChange([]);
+    onESGScoreRangesChange([]);
+    onTaxonomyAlignmentRangesChange([]);
   };
 
   const MultiSelectDropdown = ({
@@ -129,6 +213,7 @@ export default function Filters({
     onChange,
     isOpen,
     onToggle,
+    icon: Icon,
   }: {
     label: string;
     values: string[];
@@ -136,8 +221,8 @@ export default function Filters({
     onChange: (values: string[]) => void;
     isOpen: boolean;
     onToggle: () => void;
+    icon?: any;
   }) => {
-    // Ensure values is always an array
     const safeValues = values || [];
 
     const handleOptionToggle = (value: string) => {
@@ -167,11 +252,14 @@ export default function Filters({
               : ""
           }`}
         >
-          <span
-            className={`text-sm ${safeValues.length > 0 ? "text-primary-green" : "text-gray-300"}`}
-          >
-            {getDisplayText()}
-          </span>
+          <div className="flex items-center space-x-2">
+            {Icon && <Icon className="h-4 w-4 text-gray-400" />}
+            <span
+              className={`text-sm ${safeValues.length > 0 ? "text-primary-green" : "text-gray-300"}`}
+            >
+              {getDisplayText()}
+            </span>
+          </div>
           <ChevronDown
             className={`h-4 w-4 transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
@@ -220,6 +308,7 @@ export default function Filters({
     onChange,
     isOpen,
     onToggle,
+    icon: Icon,
   }: {
     label: string;
     value: string;
@@ -227,6 +316,7 @@ export default function Filters({
     onChange: (value: string) => void;
     isOpen: boolean;
     onToggle: () => void;
+    icon?: any;
   }) => {
     const selectedOption = options.find((opt) => opt.value === value);
 
@@ -238,11 +328,14 @@ export default function Filters({
             value !== "all" ? "border-primary-green/50 bg-primary-green/10" : ""
           }`}
         >
-          <span
-            className={`text-sm ${value !== "all" ? "text-primary-green" : "text-gray-300"}`}
-          >
-            {selectedOption?.label || label}
-          </span>
+          <div className="flex items-center space-x-2">
+            {Icon && <Icon className="h-4 w-4 text-gray-400" />}
+            <span
+              className={`text-sm ${value !== "all" ? "text-primary-green" : "text-gray-300"}`}
+            >
+              {selectedOption?.label || label}
+            </span>
+          </div>
           <ChevronDown
             className={`h-4 w-4 transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
@@ -293,7 +386,9 @@ export default function Filters({
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center space-x-2"
         >
-          <span className="text-sm text-gray-400">Filtros activos:</span>
+          <span className="text-sm text-gray-400">
+            Filtros activos: {getActiveFiltersCount()}
+          </span>
           <button
             onClick={clearAllFilters}
             className="text-xs text-primary-green hover:text-primary-green-light transition-colors"
@@ -303,97 +398,299 @@ export default function Filters({
         </motion.div>
       )}
 
-      {/* Grid de filtros */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Países */}
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Países
-          </label>
-          <MultiSelectDropdown
-            label="Seleccionar países"
-            values={selectedCountries}
-            options={countries}
-            onChange={onCountriesChange}
-            isOpen={openDropdown === "countries"}
-            onToggle={() =>
-              setOpenDropdown(openDropdown === "countries" ? null : "countries")
-            }
-          />
-        </div>
-
-        {/* Sectores */}
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Sectores
-          </label>
-          <MultiSelectDropdown
-            label="Seleccionar sectores"
-            values={selectedSectors}
-            options={sectors}
-            onChange={onSectorsChange}
-            isOpen={openDropdown === "sectors"}
-            onToggle={() =>
-              setOpenDropdown(openDropdown === "sectors" ? null : "sectors")
-            }
-          />
-        </div>
-
-        {/* Score mínimo */}
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Score ESG mínimo
-          </label>
-          <SingleSelectDropdown
-            label="Seleccionar score mínimo"
-            value={selectedMinScore}
-            options={minScores}
-            onChange={onMinScoreChange}
-            isOpen={openDropdown === "minScore"}
-            onToggle={() =>
-              setOpenDropdown(openDropdown === "minScore" ? null : "minScore")
-            }
-          />
-        </div>
-
-        {/* Etapas de financiación */}
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Etapas de financiación
-          </label>
-          <MultiSelectDropdown
-            label="Seleccionar etapas"
-            values={selectedFundingStages}
-            options={fundingStages}
-            onChange={onFundingStagesChange}
-            isOpen={openDropdown === "fundingStages"}
-            onToggle={() =>
-              setOpenDropdown(
-                openDropdown === "fundingStages" ? null : "fundingStages"
-              )
-            }
-          />
-        </div>
-
-        {/* Rangos de facturación */}
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Rangos de facturación
-          </label>
-          <MultiSelectDropdown
-            label="Seleccionar rangos"
-            values={selectedRevenueRanges}
-            options={revenueRanges}
-            onChange={onRevenueRangesChange}
-            isOpen={openDropdown === "revenueRanges"}
-            onToggle={() =>
-              setOpenDropdown(
-                openDropdown === "revenueRanges" ? null : "revenueRanges"
-              )
-            }
-          />
-        </div>
+      {/* Tabs de filtros */}
+      <div className="flex space-x-1 bg-gray-800/50 rounded-xl p-1">
+        <button
+          onClick={() => setActiveTab("basic")}
+          className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            activeTab === "basic"
+              ? "bg-primary-green/20 text-primary-green"
+              : "text-gray-400 hover:text-white"
+          }`}
+        >
+          <Building2 className="h-4 w-4" />
+          <span>Básicos</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("financial")}
+          className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            activeTab === "financial"
+              ? "bg-primary-green/20 text-primary-green"
+              : "text-gray-400 hover:text-white"
+          }`}
+        >
+          <DollarSign className="h-4 w-4" />
+          <span>Financieros</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("esg")}
+          className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            activeTab === "esg"
+              ? "bg-primary-green/20 text-primary-green"
+              : "text-gray-400 hover:text-white"
+          }`}
+        >
+          <Leaf className="h-4 w-4" />
+          <span>ESG</span>
+        </button>
       </div>
+
+      {/* Contenido de los tabs */}
+      <AnimatePresence mode="wait">
+        {activeTab === "basic" && (
+          <motion.div
+            key="basic"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            {/* Países */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Países
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar países"
+                values={selectedCountries}
+                options={getCountryOptions()}
+                onChange={onCountriesChange}
+                isOpen={openDropdown === "countries"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "countries" ? null : "countries"
+                  )
+                }
+                icon={Globe}
+              />
+            </div>
+
+            {/* Sectores */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Sectores
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar sectores"
+                values={selectedSectors}
+                options={sectors}
+                onChange={onSectorsChange}
+                isOpen={openDropdown === "sectors"}
+                onToggle={() =>
+                  setOpenDropdown(openDropdown === "sectors" ? null : "sectors")
+                }
+                icon={Building2}
+              />
+            </div>
+
+            {/* Score mínimo */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Score ESG mínimo
+              </label>
+              <SingleSelectDropdown
+                label="Seleccionar score mínimo"
+                value={selectedMinScore}
+                options={minScores}
+                onChange={onMinScoreChange}
+                isOpen={openDropdown === "minScore"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "minScore" ? null : "minScore"
+                  )
+                }
+                icon={Target}
+              />
+            </div>
+
+            {/* Etapas de financiación */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Etapas de financiación
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar etapas"
+                values={selectedFundingStages}
+                options={fundingStages}
+                onChange={onFundingStagesChange}
+                isOpen={openDropdown === "fundingStages"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "fundingStages" ? null : "fundingStages"
+                  )
+                }
+                icon={Users}
+              />
+            </div>
+
+            {/* Rangos de facturación */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Rangos de facturación
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar rangos"
+                values={selectedRevenueRanges}
+                options={revenueRanges}
+                onChange={onRevenueRangesChange}
+                isOpen={openDropdown === "revenueRanges"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "revenueRanges" ? null : "revenueRanges"
+                  )
+                }
+                icon={DollarSign}
+              />
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === "financial" && (
+          <motion.div
+            key="financial"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            {/* Sustainable Turnover */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Sustainable Turnover
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar rangos"
+                values={selectedSustainableTurnoverRanges}
+                options={sustainableTurnoverRanges}
+                onChange={onSustainableTurnoverRangesChange}
+                isOpen={openDropdown === "sustainableTurnover"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "sustainableTurnover"
+                      ? null
+                      : "sustainableTurnover"
+                  )
+                }
+                icon={DollarSign}
+              />
+            </div>
+
+            {/* Sustainable CapEx */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Sustainable CapEx
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar rangos"
+                values={selectedSustainableCapexRanges}
+                options={sustainableCapexRanges}
+                onChange={onSustainableCapexRangesChange}
+                isOpen={openDropdown === "sustainableCapex"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "sustainableCapex"
+                      ? null
+                      : "sustainableCapex"
+                  )
+                }
+                icon={Building2}
+              />
+            </div>
+
+            {/* Sustainable OpEx */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Sustainable OpEx
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar rangos"
+                values={selectedSustainableOpexRanges}
+                options={sustainableOpexRanges}
+                onChange={onSustainableOpexRangesChange}
+                isOpen={openDropdown === "sustainableOpex"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "sustainableOpex"
+                      ? null
+                      : "sustainableOpex"
+                  )
+                }
+                icon={BarChart3}
+              />
+            </div>
+
+            {/* EBITDA */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                EBITDA
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar rangos"
+                values={selectedEbitdaRanges}
+                options={ebitdaRanges}
+                onChange={onEbitdaRangesChange}
+                isOpen={openDropdown === "ebitda"}
+                onToggle={() =>
+                  setOpenDropdown(openDropdown === "ebitda" ? null : "ebitda")
+                }
+                icon={DollarSign}
+              />
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === "esg" && (
+          <motion.div
+            key="esg"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            {/* ESG Score */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Score ESG General
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar rangos"
+                values={selectedESGScoreRanges}
+                options={esgScoreRanges}
+                onChange={onESGScoreRangesChange}
+                isOpen={openDropdown === "esgScore"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "esgScore" ? null : "esgScore"
+                  )
+                }
+                icon={Target}
+              />
+            </div>
+
+            {/* Taxonomy Alignment */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Alineación con Taxonomía
+              </label>
+              <MultiSelectDropdown
+                label="Seleccionar rangos"
+                values={selectedTaxonomyAlignmentRanges}
+                options={taxonomyAlignmentRanges}
+                onChange={onTaxonomyAlignmentRangesChange}
+                isOpen={openDropdown === "taxonomyAlignment"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "taxonomyAlignment"
+                      ? null
+                      : "taxonomyAlignment"
+                  )
+                }
+                icon={Leaf}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Cerrar dropdown al hacer clic fuera */}
       {openDropdown && (

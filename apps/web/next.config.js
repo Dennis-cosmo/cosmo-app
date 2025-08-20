@@ -115,7 +115,7 @@ const nextConfig = {
   // Configuración de optimización mejorada
   swcMinify: true, // Usar SWC minifier (más rápido y estable)
   poweredByHeader: false,
-  
+
   // Configuración para evitar errores de SSR en Docker
   experimental: {
     // Mejorar hot reload en desarrollo

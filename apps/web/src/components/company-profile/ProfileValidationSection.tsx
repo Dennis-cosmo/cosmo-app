@@ -12,6 +12,16 @@ import {
   Lightbulb,
   Target,
   RefreshCw,
+  Eye,
+  EyeOff,
+  Building2,
+  Users,
+  Globe,
+  DollarSign,
+  Leaf,
+  BarChart3,
+  Shield,
+  Zap,
 } from "lucide-react";
 import { CompanyProfile } from "../../hooks/useCompanyProfile";
 
@@ -21,6 +31,14 @@ interface ValidationResult {
   recommendations: string[];
   calculatedFields: Record<string, any>;
   completionPercentage: number;
+  profileCompleteness: number;
+  hasPortfolioData: boolean;
+  portfolioBuilderStatus: {
+    hasBasicInfo: boolean;
+    hasFinancialData: boolean;
+    hasESGData: boolean;
+    isVisible: boolean;
+  };
 }
 
 interface ProfileValidationSectionProps {
@@ -41,6 +59,56 @@ const fieldLabels: Record<string, string> = {
   totalAssets: "Activos totales",
   ebitda: "EBITDA",
   sustainableRevenueRatio: "Porcentaje de ingresos sostenibles",
+  sustainableTurnover: "Facturación sostenible",
+  sustainableCapex: "Gastos de capital sostenibles",
+  sustainableOpex: "Gastos operativos sostenibles",
+  overallESGScore: "Score ESG general",
+  taxonomyAlignmentPercentage: "Alineación con taxonomía",
+  carbonFootprint: "Huella de carbono",
+  totalGreenInvestment: "Inversión verde total",
+  greenFinancingRatio: "Ratio de financiamiento verde",
+};
+
+const fieldCategories = {
+  basic: {
+    title: "Información Básica",
+    icon: Building2,
+    fields: ["companyName", "industry", "country", "description"],
+  },
+  contact: {
+    title: "Información de Contacto",
+    icon: Users,
+    fields: ["contactEmail", "contactPerson"],
+  },
+  financial: {
+    title: "Datos Financieros",
+    icon: DollarSign,
+    fields: [
+      "sustainableTurnover",
+      "sustainableCapex",
+      "sustainableOpex",
+      "ebitda",
+      "annualRevenue",
+    ],
+  },
+  esg: {
+    title: "Métricas ESG",
+    icon: Leaf,
+    fields: [
+      "overallESGScore",
+      "taxonomyAlignmentPercentage",
+      "carbonFootprint",
+    ],
+  },
+  sustainability: {
+    title: "Sostenibilidad",
+    icon: BarChart3,
+    fields: [
+      "totalGreenInvestment",
+      "sustainableRevenueRatio",
+      "greenFinancingRatio",
+    ],
+  },
 };
 
 export function ProfileValidationSection({
@@ -52,6 +120,7 @@ export function ProfileValidationSection({
     useState<ValidationResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showDetails, setShowDetails] = useState(false);
 
   const validateProfile = async () => {
     setLoading(true);
@@ -93,6 +162,44 @@ export function ProfileValidationSection({
     }
   }, [profile]);
 
+  const getFieldStatus = (fieldName: string) => {
+    if (!validationResult) return "unknown";
+
+    const value = profile[fieldName as keyof CompanyProfile];
+    if (typeof value === "number") {
+      return value > 0 ? "complete" : "missing";
+    }
+    if (typeof value === "string") {
+      return value && value.trim() !== "" ? "complete" : "missing";
+    }
+    if (typeof value === "boolean") {
+      return value !== null && value !== undefined ? "complete" : "missing";
+    }
+    return value !== null && value !== undefined ? "complete" : "missing";
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "complete":
+        return <CheckCircle className="w-4 h-4 text-green-400" />;
+      case "missing":
+        return <XCircle className="w-4 h-4 text-red-400" />;
+      default:
+        return <AlertTriangle className="w-4 h-4 text-yellow-400" />;
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "complete":
+        return "text-green-400";
+      case "missing":
+        return "text-red-400";
+      default:
+        return "text-yellow-400";
+    }
+  };
+
   if (loading) {
     return (
       <div className="p-6 rounded-lg border border-gray-700 bg-gray-900/50">
@@ -127,13 +234,13 @@ export function ProfileValidationSection({
 
   return (
     <div className="space-y-6">
-      {/* Resumen de validación */}
+      {/* Header con resumen */}
       <div className="p-6 rounded-lg border border-gray-700 bg-gray-900/50">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
             <Target className="w-5 h-5 text-primary-green" />
             <h4 className="text-lg font-medium text-white">
-              Validación del Perfil
+              Validación del Perfil de Empresa
             </h4>
           </div>
           <div className="flex items-center space-x-2">
@@ -158,19 +265,140 @@ export function ProfileValidationSection({
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-300">
-              Completitud del perfil
+              Completitud general del perfil
             </span>
             <span className="text-sm font-medium text-white">
-              {validationResult.completionPercentage}%
+              {validationResult.profileCompleteness ||
+                validationResult.completionPercentage}
+              %
             </span>
           </div>
           <div className="w-full bg-gray-700 rounded-full h-2">
             <div
               className="bg-gradient-to-r from-primary-green to-primary-green-light h-2 rounded-full transition-all duration-500"
-              style={{ width: `${validationResult.completionPercentage}%` }}
+              style={{
+                width: `${validationResult.profileCompleteness || validationResult.completionPercentage}%`,
+              }}
             ></div>
           </div>
         </div>
+
+        {/* Estado del Portfolio Builder */}
+        <div className="mt-4 p-4 bg-gray-800/50 rounded-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Globe className="w-4 h-4 text-blue-400" />
+              <span className="text-sm text-gray-300">
+                Estado para Portfolio Builder
+              </span>
+            </div>
+            <div className="flex items-center space-x-2">
+              {validationResult.hasPortfolioData ? (
+                <CheckCircle className="w-4 h-4 text-green-400" />
+              ) : (
+                <XCircle className="w-4 h-4 text-red-400" />
+              )}
+              <span
+                className={`text-sm font-medium ${
+                  validationResult.hasPortfolioData
+                    ? "text-green-400"
+                    : "text-red-400"
+                }`}
+              >
+                {validationResult.hasPortfolioData ? "Listo" : "Faltan datos"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Detalles por categorías */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h5 className="text-md font-medium text-white">
+            Detalles por categoría
+          </h5>
+          <button
+            onClick={() => setShowDetails(!showDetails)}
+            className="flex items-center space-x-2 text-sm text-gray-400 hover:text-white transition-colors"
+          >
+            {showDetails ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
+            <span>{showDetails ? "Ocultar detalles" : "Mostrar detalles"}</span>
+          </button>
+        </div>
+
+        {showDetails && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {Object.entries(fieldCategories).map(([categoryKey, category]) => {
+              const CategoryIcon = category.icon;
+              const completedFields = category.fields.filter(
+                (field) => getFieldStatus(field) === "complete"
+              );
+              const completionPercentage =
+                (completedFields.length / category.fields.length) * 100;
+
+              return (
+                <div
+                  key={categoryKey}
+                  className="p-4 rounded-lg border border-gray-700 bg-gray-900/50"
+                >
+                  <div className="flex items-center space-x-2 mb-3">
+                    <CategoryIcon className="w-4 h-4 text-primary-green" />
+                    <h6 className="text-sm font-medium text-white">
+                      {category.title}
+                    </h6>
+                  </div>
+
+                  <div className="mb-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-gray-400">
+                        {completedFields.length}/{category.fields.length} campos
+                      </span>
+                      <span className="text-xs font-medium text-white">
+                        {completionPercentage.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-700 rounded-full h-1">
+                      <div
+                        className={`h-1 rounded-full transition-all duration-300 ${
+                          completionPercentage >= 100
+                            ? "bg-green-500"
+                            : completionPercentage >= 75
+                              ? "bg-yellow-500"
+                              : completionPercentage >= 50
+                                ? "bg-orange-500"
+                                : "bg-red-500"
+                        }`}
+                        style={{ width: `${completionPercentage}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    {category.fields.map((field) => {
+                      const status = getFieldStatus(field);
+                      return (
+                        <div
+                          key={field}
+                          className="flex items-center justify-between text-xs"
+                        >
+                          <span className={`${getStatusColor(status)}`}>
+                            {fieldLabels[field] || field}
+                          </span>
+                          {getStatusIcon(status)}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Campos faltantes */}

@@ -167,6 +167,19 @@ export interface UpdateCompanyProfileData {
   investmentNeed?: string;
   investmentPurpose?: string[];
 
+  // === CAMPOS DE SOSTENIBILIDAD GENERAL ===
+  overallSustainabilityScore?: number;
+  totalGreenInvestment?: number;
+  annualRevenue?: number;
+  carbonFootprint?: number;
+  energyConsumption?: number;
+  waterConsumption?: number;
+  wasteReductionPercentage?: number;
+  renewableEnergyPercentage?: number;
+  certifications?: string[];
+  sustainabilityGoals?: string[];
+  taxonomyAlignmentPercentage?: number;
+
   // === NUEVOS CAMPOS FINANCIEROS ===
 
   // Información financiera detallada
@@ -345,7 +358,9 @@ export function useCompanyProfile() {
   // Actualizar perfil existente
   const updateProfile = useCallback(
     async (data: UpdateCompanyProfileData): Promise<CompanyProfile> => {
+      console.log("🔍 updateProfile llamado con:", data);
       if (!session?.accessToken) {
+        console.error("❌ No hay token de sesión");
         throw new Error("No hay sesión activa");
       }
 
@@ -353,6 +368,7 @@ export function useCompanyProfile() {
       setError(null);
 
       try {
+        console.log("📤 Enviando PUT request a company-profiles/my-profile");
         // Usar api.ts centralizado
         const updatedProfile = await put<CompanyProfile>(
           "company-profiles/my-profile",
@@ -464,11 +480,11 @@ export function useCompanyProfile() {
     retryLoad,
     // Utilities
     hasProfile: !!profile,
-    completionPercentage: profile?.profileCompletionPercentage || 0,
+    completionPercentage: profile?.profileCompletionPercentage ?? 0,
     canToggleVisibility:
       profile &&
       profile.profileCompletionPercentage &&
-      profile.profileCompletionPercentage >= 100,
+      profile.profileCompletionPercentage >= 70,
     isVisible: profile?.visibilityStatus === "visible",
     isPrivate: profile?.visibilityStatus === "private",
   };

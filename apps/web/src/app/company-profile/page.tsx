@@ -21,7 +21,6 @@ import {
   TrendingUp,
   Shield,
   Target,
-  Users,
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import {
@@ -157,12 +156,12 @@ const getTabs = (hasProfile: boolean, t: (key: string) => string) => {
       {
         id: "esg",
         label: t("company_profile.tabs.esg"),
-        icon: <Leaf className="w-5 h-5" />,
+        icon: <Target className="w-5 h-5" />,
       },
       {
         id: "validation",
         label: t("company_profile.tabs.validation"),
-        icon: <Target className="w-5 h-5" />,
+        icon: <CheckCircle className="w-5 h-5" />,
       },
       {
         id: "taxonomy",
@@ -218,9 +217,11 @@ export default function CompanyProfilePage() {
     fundingStage: "",
     investmentNeed: "",
   });
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [autoVisibilityChange, setAutoVisibilityChange] = useState(false);
   const [selectedInvestmentPurpose, setSelectedInvestmentPurpose] = useState<
     string[]
   >([]);
@@ -241,6 +242,28 @@ export default function CompanyProfilePage() {
       return;
     }
   }, [status, router]);
+
+  // Auto-hacer visible cuando alcance 70% de completitud
+  useEffect(() => {
+    if (
+      profile &&
+      profile.profileCompletionPercentage >= 70 &&
+      profile.visibilityStatus === "private" &&
+      !saving &&
+      !autoVisibilityChange
+    ) {
+      console.log(
+        "🎯 Perfil alcanzó 70% de completitud, haciendo visible automáticamente"
+      );
+      setAutoVisibilityChange(true);
+      handleToggleVisibility();
+    }
+  }, [
+    profile?.profileCompletionPercentage,
+    profile?.visibilityStatus,
+    saving,
+    autoVisibilityChange,
+  ]);
 
   // Cargar datos del perfil en el formulario
   useEffect(() => {
@@ -268,6 +291,23 @@ export default function CompanyProfilePage() {
         investmentNeed: profile.investmentNeed || "",
       });
       setSelectedInvestmentPurpose(profile.investmentPurpose || []);
+
+      // Manejar países múltiples
+      if (profile.country) {
+        // Si es un string, dividir por comas
+        const countries =
+          typeof profile.country === "string"
+            ? profile.country
+                .split(",")
+                .map((c) => c.trim())
+                .filter((c) => c)
+            : Array.isArray(profile.country)
+              ? profile.country
+              : [];
+        setSelectedCountries(countries);
+      } else {
+        setSelectedCountries([]);
+      }
     }
   }, [profile]);
 
@@ -293,6 +333,16 @@ export default function CompanyProfilePage() {
     });
   };
 
+  const handleCountryChange = (country: string) => {
+    setSelectedCountries((prev) => {
+      if (prev.includes(country)) {
+        return prev.filter((c) => c !== country);
+      } else {
+        return [...prev, country];
+      }
+    });
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -302,6 +352,7 @@ export default function CompanyProfilePage() {
     try {
       const dataToSave = {
         ...formData,
+        country: selectedCountries.join(", "), // Convertir array a string separado por comas
         investmentPurpose: selectedInvestmentPurpose,
       };
 
@@ -321,16 +372,19 @@ export default function CompanyProfilePage() {
   };
 
   const handleToggleVisibility = async () => {
-    if (!canToggleVisibility) return;
+    if (!canToggleVisibility || saving) return;
 
     setSaving(true);
     setSaveError(null);
 
     try {
+      console.log("🔄 Cambiando visibilidad del perfil...");
       await toggleVisibility();
+      console.log("✅ Visibilidad cambiada exitosamente");
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (error: any) {
+      console.error("❌ Error cambiando visibilidad:", error);
       setSaveError(error.message);
     } finally {
       setSaving(false);
@@ -343,13 +397,19 @@ export default function CompanyProfilePage() {
   };
 
   const handleUpdateProfile = async (updateData: UpdateCompanyProfileData) => {
-    if (!profile) return;
+    console.log("🔍 handleUpdateProfile llamado con:", updateData);
+    if (!profile) {
+      console.error("❌ No hay perfil disponible");
+      return;
+    }
 
     try {
       setSaving(true);
       setSaveError(null);
 
+      console.log("📤 Llamando a updateProfile...");
       await updateProfile(updateData);
+      console.log("✅ updateProfile completado exitosamente");
       setSaveSuccess(true);
 
       // Ocultar mensaje de éxito después de 3 segundos
@@ -599,7 +659,9 @@ export default function CompanyProfilePage() {
         {saveSuccess && (
           <div className="mb-6 p-4 bg-primary-green/20 border border-primary-green/30 rounded-lg text-primary-green">
             <CheckCircle className="w-5 h-5 inline mr-2" />
-            {t("company_profile.actions.saved")}
+            {autoVisibilityChange
+              ? "¡Perfil completado! Tu perfil ahora es visible para inversores."
+              : t("company_profile.actions.saved")}
           </div>
         )}
 
@@ -753,23 +815,53 @@ export default function CompanyProfilePage() {
                   <label className="block text-gray-300 text-sm font-medium mb-2">
                     {t("company_profile.form.contact.country")} *
                   </label>
-                  <select
-                    name="country"
-                    value={formData.country}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
-                  >
-                    {countryOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.value === ""
-                          ? t("company_profile.options.select")
-                          : t(
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                      {selectedCountries.map((country) => (
+                        <span
+                          key={country}
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-primary-green/20 text-primary-green border border-primary-green/30 rounded-full text-sm"
+                        >
+                          {t(`company_profile.options.countries.${country}`)}
+                          <button
+                            type="button"
+                            onClick={() => handleCountryChange(country)}
+                            className="ml-1 text-primary-green hover:text-white"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <select
+                      name="country"
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          handleCountryChange(e.target.value);
+                          e.target.value = "";
+                        }
+                      }}
+                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                    >
+                      <option value="">
+                        {t("company_profile.options.select_country")}
+                      </option>
+                      {countryOptions
+                        .filter(
+                          (option) =>
+                            option.value &&
+                            !selectedCountries.includes(option.value)
+                        )
+                        .map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {t(
                               `company_profile.options.countries.${option.label}`
                             )}
-                      </option>
-                    ))}
-                  </select>
+                          </option>
+                        ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>

@@ -30,6 +30,7 @@ import { useTranslation } from "../../../hooks/useTranslation";
 import SearchBar from "../../../components/investors/SearchBar";
 import Filters from "../../../components/investors/Filters";
 import { CompanyProfile } from "@cosmo/shared";
+import CompanyDetailModal from "../../../components/portfolio-builder/CompanyDetailModal";
 
 interface SelectedCompany extends CompanyProfile {
   weight: number;
@@ -108,7 +109,6 @@ export default function CompanySelectionPage() {
     []
   );
   const [loading, setLoading] = useState(true);
-  const [showSelectedPanel, setShowSelectedPanel] = useState(false);
 
   // Estados de filtros
   const [searchTerm, setSearchTerm] = useState("");
@@ -121,12 +121,31 @@ export default function CompanySelectionPage() {
   const [selectedRevenueRanges, setSelectedRevenueRanges] = useState<string[]>(
     []
   );
+  const [
+    selectedSustainableTurnoverRanges,
+    setSelectedSustainableTurnoverRanges,
+  ] = useState<string[]>([]);
+  const [selectedSustainableCapexRanges, setSelectedSustainableCapexRanges] =
+    useState<string[]>([]);
+  const [selectedSustainableOpexRanges, setSelectedSustainableOpexRanges] =
+    useState<string[]>([]);
+  const [selectedEbitdaRanges, setSelectedEbitdaRanges] = useState<string[]>(
+    []
+  );
+  const [selectedESGScoreRanges, setSelectedESGScoreRanges] = useState<
+    string[]
+  >([]);
+  const [selectedTaxonomyAlignmentRanges, setSelectedTaxonomyAlignmentRanges] =
+    useState<string[]>([]);
 
   // Estados de UI
   const [hoveredCompany, setHoveredCompany] = useState<string | null>(null);
   const [showWeightModal, setShowWeightModal] = useState<string | null>(null);
   const [weightInput, setWeightInput] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [selectedCompanyDetail, setSelectedCompanyDetail] =
+    useState<CompanyProfile | null>(null);
+  const [showCompanyDetail, setShowCompanyDetail] = useState(false);
 
   // Cargar empresas disponibles
   useEffect(() => {
@@ -141,9 +160,8 @@ export default function CompanySelectionPage() {
       } catch (error) {
         console.error("Error loading companies:", error);
         // Fallback a datos mock si la API falla
-        const mockData = getMockCompanies();
-        setCompanies(mockData);
-        setFilteredCompanies(mockData);
+        setCompanies([]);
+        setFilteredCompanies([]);
       } finally {
         setLoading(false);
       }
@@ -173,23 +191,7 @@ export default function CompanySelectionPage() {
     if (selectedCountries.length > 0) {
       filtered = filtered.filter((company) => {
         if (!company.country) return false;
-
-        // Mapear los valores de los filtros a los valores de los datos
-        const countryMapping: { [key: string]: string } = {
-          germany: "Germany",
-          denmark: "Denmark",
-          netherlands: "Netherlands",
-          spain: "Spain",
-          france: "France",
-          costa_rica: "Costa Rica",
-          colombia: "Colombia",
-          panama: "Panama",
-        };
-
-        return selectedCountries.some((selectedCountry) => {
-          const mappedCountry = countryMapping[selectedCountry];
-          return mappedCountry === company.country;
-        });
+        return selectedCountries.includes(company.country);
       });
     }
 
@@ -213,19 +215,7 @@ export default function CompanySelectionPage() {
     if (selectedFundingStages.length > 0) {
       filtered = filtered.filter((company) => {
         if (!company.fundingStage) return false;
-
-        // Mapear los valores de los filtros a los valores de los datos
-        const fundingStageMapping: { [key: string]: string } = {
-          seed: "Seed",
-          "series-a": "Series A",
-          "series-b": "Series B",
-          "series-c": "Series C",
-        };
-
-        return selectedFundingStages.some((selectedStage) => {
-          const mappedStage = fundingStageMapping[selectedStage];
-          return mappedStage === company.fundingStage;
-        });
+        return selectedFundingStages.includes(company.fundingStage);
       });
     }
 
@@ -256,6 +246,152 @@ export default function CompanySelectionPage() {
       });
     }
 
+    // Filtro por Sustainable Turnover
+    if (selectedSustainableTurnoverRanges.length > 0) {
+      filtered = filtered.filter((company) => {
+        const turnover = company.sustainableTurnover || 0;
+        return selectedSustainableTurnoverRanges.some((range) => {
+          switch (range) {
+            case "under_500k":
+              return turnover < 500000;
+            case "500k_1m":
+              return turnover >= 500000 && turnover < 1000000;
+            case "1m_5m":
+              return turnover >= 1000000 && turnover < 5000000;
+            case "5m_10m":
+              return turnover >= 5000000 && turnover < 10000000;
+            case "10m_25m":
+              return turnover >= 10000000 && turnover < 25000000;
+            case "over_25m":
+              return turnover >= 25000000;
+            default:
+              return false;
+          }
+        });
+      });
+    }
+
+    // Filtro por Sustainable CapEx
+    if (selectedSustainableCapexRanges.length > 0) {
+      filtered = filtered.filter((company) => {
+        const capex = company.sustainableCapex || 0;
+        return selectedSustainableCapexRanges.some((range) => {
+          switch (range) {
+            case "under_100k":
+              return capex < 100000;
+            case "100k_500k":
+              return capex >= 100000 && capex < 500000;
+            case "500k_1m":
+              return capex >= 500000 && capex < 1000000;
+            case "1m_5m":
+              return capex >= 1000000 && capex < 5000000;
+            case "5m_10m":
+              return capex >= 5000000 && capex < 10000000;
+            case "over_10m":
+              return capex >= 10000000;
+            default:
+              return false;
+          }
+        });
+      });
+    }
+
+    // Filtro por Sustainable OpEx
+    if (selectedSustainableOpexRanges.length > 0) {
+      filtered = filtered.filter((company) => {
+        const opex = company.sustainableOpex || 0;
+        return selectedSustainableOpexRanges.some((range) => {
+          switch (range) {
+            case "under_200k":
+              return opex < 200000;
+            case "200k_1m":
+              return opex >= 200000 && opex < 1000000;
+            case "1m_5m":
+              return opex >= 1000000 && opex < 5000000;
+            case "5m_15m":
+              return opex >= 5000000 && opex < 15000000;
+            case "15m_30m":
+              return opex >= 15000000 && opex < 30000000;
+            case "over_30m":
+              return opex >= 30000000;
+            default:
+              return false;
+          }
+        });
+      });
+    }
+
+    // Filtro por EBITDA
+    if (selectedEbitdaRanges.length > 0) {
+      filtered = filtered.filter((company) => {
+        const ebitda = company.ebitda || 0;
+        return selectedEbitdaRanges.some((range) => {
+          switch (range) {
+            case "under_100k":
+              return ebitda < 100000;
+            case "100k_500k":
+              return ebitda >= 100000 && ebitda < 500000;
+            case "500k_1m":
+              return ebitda >= 500000 && ebitda < 1000000;
+            case "1m_3m":
+              return ebitda >= 1000000 && ebitda < 3000000;
+            case "3m_5m":
+              return ebitda >= 3000000 && ebitda < 5000000;
+            case "over_5m":
+              return ebitda >= 5000000;
+            default:
+              return false;
+          }
+        });
+      });
+    }
+
+    // Filtro por ESG Score
+    if (selectedESGScoreRanges.length > 0) {
+      filtered = filtered.filter((company) => {
+        const esgScore = company.overallESGScore || 0;
+        return selectedESGScoreRanges.some((range) => {
+          switch (range) {
+            case "under_40":
+              return esgScore < 40;
+            case "40_55":
+              return esgScore >= 40 && esgScore < 55;
+            case "55_70":
+              return esgScore >= 55 && esgScore < 70;
+            case "70_85":
+              return esgScore >= 70 && esgScore < 85;
+            case "over_85":
+              return esgScore >= 85;
+            default:
+              return false;
+          }
+        });
+      });
+    }
+
+    // Filtro por Taxonomy Alignment
+    if (selectedTaxonomyAlignmentRanges.length > 0) {
+      filtered = filtered.filter((company) => {
+        const alignment = company.taxonomyAlignmentPercentage || 0;
+        return selectedTaxonomyAlignmentRanges.some((range) => {
+          switch (range) {
+            case "under_30":
+              return alignment < 30;
+            case "30_50":
+              return alignment >= 30 && alignment < 50;
+            case "50_70":
+              return alignment >= 50 && alignment < 70;
+            case "70_85":
+              return alignment >= 70 && alignment < 85;
+            case "over_85":
+              return alignment >= 85;
+            default:
+              return false;
+          }
+        });
+      });
+    }
+
     setFilteredCompanies(filtered);
   }, [
     companies,
@@ -265,422 +401,13 @@ export default function CompanySelectionPage() {
     selectedMinScore,
     selectedFundingStages,
     selectedRevenueRanges,
+    selectedSustainableTurnoverRanges,
+    selectedSustainableCapexRanges,
+    selectedSustainableOpexRanges,
+    selectedEbitdaRanges,
+    selectedESGScoreRanges,
+    selectedTaxonomyAlignmentRanges,
   ]);
-
-  // Datos mock mejorados para desarrollo con taxonomías EU, CR, CO y PA
-  const getMockCompanies = (): CompanyProfile[] => [
-    // Empresas con taxonomía EU
-    {
-      id: "1",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "EcoTech Solutions",
-      industry: "Clean Energy",
-      country: "Germany",
-      overallSustainabilityScore: 88,
-      taxonomyAlignmentPercentage: 85,
-      totalGreenInvestment: 2500000,
-      annualRevenue: 5000000,
-      carbonFootprint: 150,
-      energyConsumption: 800,
-      waterConsumption: 1200,
-      euTaxonomySectorNames: ["Energía", "Manufactura"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series A",
-      description:
-        "Líder en soluciones de energía renovable y eficiencia energética",
-      website: "https://ecotech-solutions.de",
-      contactEmail: "contact@ecotech-solutions.de",
-      contactPerson: "Dr. Anna Schmidt",
-    },
-    {
-      id: "2",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Nordic Wind Power",
-      industry: "Clean Energy",
-      country: "Denmark",
-      overallSustainabilityScore: 93,
-      taxonomyAlignmentPercentage: 91,
-      totalGreenInvestment: 4500000,
-      annualRevenue: 8500000,
-      carbonFootprint: 80,
-      energyConsumption: 1200,
-      waterConsumption: 600,
-      euTaxonomySectorNames: ["Energía", "Infraestructura"],
-      sustainabilityMaturityLevel: "leader" as any,
-      revenueRange: "10M-50M",
-      fundingStage: "Series C",
-      description: "Parques eólicos offshore y energía marina",
-      website: "https://nordic-wind.dk",
-      contactEmail: "contact@nordic-wind.dk",
-      contactPerson: "Lars Nielsen",
-    },
-    {
-      id: "3",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Smart Grid Systems",
-      industry: "Clean Energy",
-      country: "Netherlands",
-      overallSustainabilityScore: 86,
-      taxonomyAlignmentPercentage: 88,
-      totalGreenInvestment: 3200000,
-      annualRevenue: 6800000,
-      carbonFootprint: 120,
-      energyConsumption: 950,
-      waterConsumption: 800,
-      euTaxonomySectorNames: ["Energía", "Tecnología"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "10M-50M",
-      fundingStage: "Series A",
-      description: "Redes inteligentes y almacenamiento de energía",
-      website: "https://smart-grid.nl",
-      contactEmail: "info@smart-grid.nl",
-      contactPerson: "Jan van der Berg",
-    },
-    {
-      id: "4",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Circular Materials SA",
-      industry: "Recycling",
-      country: "Spain",
-      overallSustainabilityScore: 79,
-      taxonomyAlignmentPercentage: 76,
-      totalGreenInvestment: 950000,
-      annualRevenue: 2100000,
-      carbonFootprint: 95,
-      energyConsumption: 380,
-      waterConsumption: 550,
-      euTaxonomySectorNames: ["Reciclaje", "Manufactura"],
-      sustainabilityMaturityLevel: "intermediate" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Seed",
-      description: "Economía circular y reciclaje avanzado de materiales",
-      website: "https://circular-materials.es",
-      contactEmail: "hello@circular-materials.es",
-      contactPerson: "Carlos Rodríguez",
-    },
-    {
-      id: "5",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Green Transport Ltd",
-      industry: "Transportation",
-      country: "France",
-      overallSustainabilityScore: 82,
-      taxonomyAlignmentPercentage: 78,
-      totalGreenInvestment: 1800000,
-      annualRevenue: 3200000,
-      carbonFootprint: 220,
-      energyConsumption: 650,
-      waterConsumption: 900,
-      euTaxonomySectorNames: ["Transporte", "Logística"],
-      sustainabilityMaturityLevel: "intermediate" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Seed",
-      description:
-        "Movilidad sostenible y transporte eléctrico para ciudades inteligentes",
-      website: "https://green-transport.fr",
-      contactEmail: "info@green-transport.fr",
-      contactPerson: "Pierre Dubois",
-    },
-    // Empresas con taxonomía CR (Costa Rica)
-    {
-      id: "6",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Tropical BioEnergy",
-      industry: "Clean Energy",
-      country: "Costa Rica",
-      overallSustainabilityScore: 89,
-      taxonomyAlignmentPercentage: 87,
-      totalGreenInvestment: 1800000,
-      annualRevenue: 3200000,
-      carbonFootprint: 75,
-      energyConsumption: 450,
-      waterConsumption: 680,
-      euTaxonomySectorNames: ["Energía", "Agricultura"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series A",
-      description: "Energía renovable basada en biomasa tropical",
-      website: "https://tropical-bioenergy.cr",
-      contactEmail: "info@tropical-bioenergy.cr",
-      contactPerson: "María Fernández",
-    },
-    {
-      id: "7",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "EcoTourism Costa Rica",
-      industry: "Tourism",
-      country: "Costa Rica",
-      overallSustainabilityScore: 91,
-      taxonomyAlignmentPercentage: 89,
-      totalGreenInvestment: 1200000,
-      annualRevenue: 2800000,
-      carbonFootprint: 45,
-      energyConsumption: 320,
-      waterConsumption: 420,
-      euTaxonomySectorNames: ["Turismo", "Conservación"],
-      sustainabilityMaturityLevel: "leader" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series B",
-      description: "Turismo sostenible y conservación de biodiversidad",
-      website: "https://ecotourism-cr.com",
-      contactEmail: "hello@ecotourism-cr.com",
-      contactPerson: "Carlos Mora",
-    },
-    // Empresas con taxonomía CO (Colombia)
-    {
-      id: "8",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Andean Solar Power",
-      industry: "Clean Energy",
-      country: "Colombia",
-      overallSustainabilityScore: 84,
-      taxonomyAlignmentPercentage: 82,
-      totalGreenInvestment: 2800000,
-      annualRevenue: 5200000,
-      carbonFootprint: 110,
-      energyConsumption: 720,
-      waterConsumption: 850,
-      euTaxonomySectorNames: ["Energía", "Infraestructura"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series A",
-      description: "Energía solar en regiones andinas",
-      website: "https://andean-solar.co",
-      contactEmail: "contact@andean-solar.co",
-      contactPerson: "Ana Rodríguez",
-    },
-    {
-      id: "9",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Amazon Conservation Tech",
-      industry: "Biotechnology",
-      country: "Colombia",
-      overallSustainabilityScore: 87,
-      taxonomyAlignmentPercentage: 85,
-      totalGreenInvestment: 950000,
-      annualRevenue: 1800000,
-      carbonFootprint: 65,
-      energyConsumption: 280,
-      waterConsumption: 380,
-      euTaxonomySectorNames: ["Biotecnología", "Conservación"],
-      sustainabilityMaturityLevel: "intermediate" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Seed",
-      description: "Tecnología para conservación de la Amazonía",
-      website: "https://amazon-conservation.co",
-      contactEmail: "info@amazon-conservation.co",
-      contactPerson: "Luis Gómez",
-    },
-    // Empresas con taxonomía PA (Panamá)
-    {
-      id: "10",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Panama Canal Green",
-      industry: "Water Management",
-      country: "Panama",
-      overallSustainabilityScore: 92,
-      taxonomyAlignmentPercentage: 90,
-      totalGreenInvestment: 3500000,
-      annualRevenue: 7200000,
-      carbonFootprint: 85,
-      energyConsumption: 580,
-      waterConsumption: 1200,
-      euTaxonomySectorNames: ["Gestión del Agua", "Infraestructura"],
-      sustainabilityMaturityLevel: "leader" as any,
-      revenueRange: "10M-50M",
-      fundingStage: "Series B",
-      description: "Gestión sostenible del agua del Canal de Panamá",
-      website: "https://panama-canal-green.pa",
-      contactEmail: "contact@panama-canal-green.pa",
-      contactPerson: "Roberto Torres",
-    },
-    {
-      id: "11",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Tropical Agriculture Solutions",
-      industry: "Agriculture",
-      country: "Panama",
-      overallSustainabilityScore: 81,
-      taxonomyAlignmentPercentage: 79,
-      totalGreenInvestment: 1400000,
-      annualRevenue: 3100000,
-      carbonFootprint: 95,
-      energyConsumption: 420,
-      waterConsumption: 680,
-      euTaxonomySectorNames: ["Agricultura", "Sostenibilidad"],
-      sustainabilityMaturityLevel: "intermediate" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series A",
-      description: "Agricultura tropical sostenible y orgánica",
-      website: "https://tropical-agriculture.pa",
-      contactEmail: "hello@tropical-agriculture.pa",
-      contactPerson: "Isabel Moreno",
-    },
-    {
-      id: "12",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Ocean Energy Panama",
-      industry: "Clean Energy",
-      country: "Panama",
-      overallSustainabilityScore: 94,
-      taxonomyAlignmentPercentage: 92,
-      totalGreenInvestment: 4200000,
-      annualRevenue: 7800000,
-      carbonFootprint: 55,
-      energyConsumption: 850,
-      waterConsumption: 320,
-      euTaxonomySectorNames: ["Energía", "Marítimo"],
-      sustainabilityMaturityLevel: "leader" as any,
-      revenueRange: "10M-50M",
-      fundingStage: "Series C",
-      description: "Energía marina y aprovechamiento de corrientes oceánicas",
-      website: "https://ocean-energy.pa",
-      contactEmail: "info@ocean-energy.pa",
-      contactPerson: "Dr. Carlos Herrera",
-    },
-    {
-      id: "13",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Sustainable Construction Panama",
-      industry: "Construction",
-      country: "Panama",
-      overallSustainabilityScore: 76,
-      taxonomyAlignmentPercentage: 74,
-      totalGreenInvestment: 2100000,
-      annualRevenue: 4500000,
-      carbonFootprint: 180,
-      energyConsumption: 650,
-      waterConsumption: 850,
-      euTaxonomySectorNames: ["Construcción", "Materiales"],
-      sustainabilityMaturityLevel: "intermediate" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series A",
-      description: "Construcción sostenible con materiales locales",
-      website: "https://sustainable-construction.pa",
-      contactEmail: "contact@sustainable-construction.pa",
-      contactPerson: "María González",
-    },
-    {
-      id: "14",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Biodiversity Research Institute",
-      industry: "Biotechnology",
-      country: "Costa Rica",
-      overallSustainabilityScore: 89,
-      taxonomyAlignmentPercentage: 87,
-      totalGreenInvestment: 1800000,
-      annualRevenue: 3200000,
-      carbonFootprint: 70,
-      energyConsumption: 380,
-      waterConsumption: 450,
-      euTaxonomySectorNames: ["Biotecnología", "Investigación"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series B",
-      description: "Investigación en biodiversidad y conservación",
-      website: "https://biodiversity-research.cr",
-      contactEmail: "info@biodiversity-research.cr",
-      contactPerson: "Dr. Elena Vargas",
-    },
-    {
-      id: "15",
-      userId: "mock-user",
-      visibilityStatus: "visible" as any,
-      viewsCount: 0,
-      inquiriesCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      companyName: "Colombian Green Finance",
-      industry: "Financial Services",
-      country: "Colombia",
-      overallSustainabilityScore: 83,
-      taxonomyAlignmentPercentage: 81,
-      totalGreenInvestment: 1500000,
-      annualRevenue: 2800000,
-      carbonFootprint: 45,
-      energyConsumption: 220,
-      waterConsumption: 180,
-      euTaxonomySectorNames: ["Servicios Financieros", "Sostenibilidad"],
-      sustainabilityMaturityLevel: "advanced" as any,
-      revenueRange: "1M-10M",
-      fundingStage: "Series A",
-      description: "Servicios financieros verdes y sostenibles",
-      website: "https://colombian-green-finance.co",
-      contactEmail: "hello@colombian-green-finance.co",
-      contactPerson: "Santiago Pérez",
-    },
-  ];
 
   // Funciones de manejo de empresas seleccionadas
   const addCompanyToSelection = (company: CompanyProfile) => {
@@ -696,6 +423,24 @@ export default function CompanySelectionPage() {
 
   const removeCompanyFromSelection = (companyId: string) => {
     setSelectedCompanies((prev) => prev.filter((c) => c.id !== companyId));
+  };
+
+  const toggleCompanySelection = (company: CompanyProfile) => {
+    if (isCompanySelected(company.id)) {
+      removeCompanyFromSelection(company.id);
+    } else {
+      addCompanyToSelection(company);
+    }
+  };
+
+  const openCompanyDetail = (company: CompanyProfile) => {
+    setSelectedCompanyDetail(company);
+    setShowCompanyDetail(true);
+  };
+
+  const closeCompanyDetail = () => {
+    setShowCompanyDetail(false);
+    setSelectedCompanyDetail(null);
   };
 
   const updateCompanyWeight = (companyId: string, weight: number) => {
@@ -958,7 +703,7 @@ export default function CompanySelectionPage() {
           </div>
         </motion.div>
 
-        {/* Filtros y búsqueda mejorados */}
+        {/* Filtros y búsqueda */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -982,17 +727,39 @@ export default function CompanySelectionPage() {
                 selectedMinScore={selectedMinScore}
                 selectedFundingStages={selectedFundingStages}
                 selectedRevenueRanges={selectedRevenueRanges}
+                selectedSustainableTurnoverRanges={
+                  selectedSustainableTurnoverRanges
+                }
+                selectedSustainableCapexRanges={selectedSustainableCapexRanges}
+                selectedSustainableOpexRanges={selectedSustainableOpexRanges}
+                selectedEbitdaRanges={selectedEbitdaRanges}
+                selectedESGScoreRanges={selectedESGScoreRanges}
+                selectedTaxonomyAlignmentRanges={
+                  selectedTaxonomyAlignmentRanges
+                }
                 onCountriesChange={setSelectedCountries}
                 onSectorsChange={setSelectedSectors}
                 onMinScoreChange={setSelectedMinScore}
                 onFundingStagesChange={setSelectedFundingStages}
                 onRevenueRangesChange={setSelectedRevenueRanges}
+                onSustainableTurnoverRangesChange={
+                  setSelectedSustainableTurnoverRanges
+                }
+                onSustainableCapexRangesChange={
+                  setSelectedSustainableCapexRanges
+                }
+                onSustainableOpexRangesChange={setSelectedSustainableOpexRanges}
+                onEbitdaRangesChange={setSelectedEbitdaRanges}
+                onESGScoreRangesChange={setSelectedESGScoreRanges}
+                onTaxonomyAlignmentRangesChange={
+                  setSelectedTaxonomyAlignmentRanges
+                }
               />
             </div>
           </div>
         </motion.div>
 
-        {/* Estadísticas mejoradas */}
+        {/* Estadísticas */}
         {stats && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -1132,7 +899,7 @@ export default function CompanySelectionPage() {
                         ? "ring-2 ring-primary-green/50 bg-primary-green/10"
                         : "bg-gray-900/50 hover:bg-gray-900/70"
                     } border border-border-subtle rounded-2xl p-6 backdrop-blur-sm`}
-                    onClick={() => addCompanyToSelection(company)}
+                    onClick={() => toggleCompanySelection(company)}
                   >
                     {/* Badge de seleccionado */}
                     {isCompanySelected(company.id) && (
@@ -1146,6 +913,19 @@ export default function CompanySelectionPage() {
                         </div>
                       </motion.div>
                     )}
+
+                    {/* Botón de detalles */}
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openCompanyDetail(company);
+                      }}
+                      className="absolute top-4 left-4 bg-gray-800/80 hover:bg-gray-700/80 text-gray-300 hover:text-white rounded-full p-2 shadow-lg backdrop-blur-sm transition-all duration-200"
+                    >
+                      <Search className="h-4 w-4" />
+                    </motion.button>
 
                     {/* Header */}
                     <div className="mb-6">
@@ -1209,10 +989,10 @@ export default function CompanySelectionPage() {
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div className="text-center p-3 bg-gray-800/50 rounded-lg">
                         <div className="text-lg font-bold text-primary-green">
-                          {formatCurrency(company.totalGreenInvestment || 0)}
+                          {formatCurrency(company.sustainableTurnover || 0)}
                         </div>
                         <div className="text-xs text-gray-400">
-                          {t("portfolio_builder.total_green_investment")}
+                          Sustainable Turnover
                         </div>
                       </div>
 
@@ -1223,6 +1003,30 @@ export default function CompanySelectionPage() {
                         <div className="text-xs text-gray-400">
                           {t("portfolio_builder.taxonomy_alignment")}
                         </div>
+                      </div>
+                    </div>
+
+                    {/* Métricas financieras adicionales */}
+                    <div className="grid grid-cols-3 gap-2 mb-4">
+                      <div className="text-center p-2 bg-gray-800/30 rounded-lg">
+                        <div className="text-sm font-bold text-purple-400">
+                          {formatCurrency(company.sustainableCapex || 0)}
+                        </div>
+                        <div className="text-xs text-gray-400">CapEx</div>
+                      </div>
+
+                      <div className="text-center p-2 bg-gray-800/30 rounded-lg">
+                        <div className="text-sm font-bold text-orange-400">
+                          {formatCurrency(company.sustainableOpex || 0)}
+                        </div>
+                        <div className="text-xs text-gray-400">OpEx</div>
+                      </div>
+
+                      <div className="text-center p-2 bg-gray-800/30 rounded-lg">
+                        <div className="text-sm font-bold text-emerald-400">
+                          {formatCurrency(company.ebitda || 0)}
+                        </div>
+                        <div className="text-xs text-gray-400">EBITDA</div>
                       </div>
                     </div>
 
@@ -1258,7 +1062,7 @@ export default function CompanySelectionPage() {
                         ? "ring-2 ring-primary-green/50 bg-primary-green/10"
                         : "bg-gray-900/50 hover:bg-gray-900/70"
                     } border border-border-subtle rounded-xl p-6 backdrop-blur-sm`}
-                    onClick={() => addCompanyToSelection(company)}
+                    onClick={() => toggleCompanySelection(company)}
                   >
                     <div className="flex items-center space-x-6">
                       <div className="w-16 h-16 bg-gradient-to-br from-primary-green to-primary-green-dark rounded-xl flex items-center justify-center flex-shrink-0">
@@ -1311,10 +1115,10 @@ export default function CompanySelectionPage() {
 
                         <div>
                           <div className="text-lg font-bold text-primary-green">
-                            {formatCurrency(company.totalGreenInvestment || 0)}
+                            {formatCurrency(company.sustainableTurnover || 0)}
                           </div>
                           <div className="text-xs text-gray-400">
-                            {t("portfolio_builder.total_green_investment")}
+                            Sustainable Turnover
                           </div>
                         </div>
 
@@ -1325,6 +1129,27 @@ export default function CompanySelectionPage() {
                           <div className="text-xs text-gray-400">
                             {t("portfolio_builder.taxonomy_alignment")}
                           </div>
+                        </div>
+
+                        <div>
+                          <div className="text-sm font-bold text-purple-400">
+                            {formatCurrency(company.sustainableCapex || 0)}
+                          </div>
+                          <div className="text-xs text-gray-400">CapEx</div>
+                        </div>
+
+                        <div>
+                          <div className="text-sm font-bold text-orange-400">
+                            {formatCurrency(company.sustainableOpex || 0)}
+                          </div>
+                          <div className="text-xs text-gray-400">OpEx</div>
+                        </div>
+
+                        <div>
+                          <div className="text-sm font-bold text-emerald-400">
+                            {formatCurrency(company.ebitda || 0)}
+                          </div>
+                          <div className="text-xs text-gray-400">EBITDA</div>
                         </div>
                       </div>
                     </div>
@@ -1354,6 +1179,22 @@ export default function CompanySelectionPage() {
           )}
         </motion.div>
       </div>
+
+      {/* Modal de detalle de empresa */}
+      <CompanyDetailModal
+        company={selectedCompanyDetail}
+        isOpen={showCompanyDetail}
+        onClose={closeCompanyDetail}
+        onSelect={(company) => {
+          toggleCompanySelection(company);
+          closeCompanyDetail();
+        }}
+        isSelected={
+          selectedCompanyDetail
+            ? isCompanySelected(selectedCompanyDetail.id)
+            : false
+        }
+      />
     </div>
   );
 }

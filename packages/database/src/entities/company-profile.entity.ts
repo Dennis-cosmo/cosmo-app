@@ -107,10 +107,10 @@ export class CompanyProfile {
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
   globalAverageSustainabilityScore?: number; // Promedio de todos los análisis
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   totalGreenInvestment?: number;
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   annualRevenue?: number;
 
   @Column({ type: "decimal", precision: 10, scale: 2, nullable: true })
@@ -191,42 +191,42 @@ export class CompanyProfile {
   // === NUEVOS CAMPOS FINANCIEROS ===
 
   // Información financiera detallada
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   totalAssets?: number; // Activos totales
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   totalLiabilities?: number; // Pasivos totales
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   equity?: number; // Patrimonio neto
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   ebitda?: number; // EBITDA
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   operatingCashFlow?: number; // Flujo de caja operativo
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   freeCashFlow?: number; // Flujo de caja libre
 
   // Métricas de sostenibilidad financiera
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
   sustainableRevenueRatio?: number; // % de ingresos sostenibles
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   sustainableTurnover?: number; // Facturación sostenible
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   sustainableCapex?: number; // Gastos de capital sostenibles
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   sustainableOpex?: number; // Gastos operativos sostenibles
 
   // Información de financiamiento verde
   @Column({ type: "simple-array", nullable: true })
   greenFinancingInstruments?: string[]; // ["green_bonds", "sustainability_linked_loans", "green_credits"]
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   totalGreenFinancing?: number; // Financiamiento verde total
 
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
@@ -236,13 +236,13 @@ export class CompanyProfile {
   @Column({ type: "simple-array", nullable: true })
   investorTypes?: string[]; // ["venture_capital", "private_equity", "impact_investors", "banks"]
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   totalFundingRaised?: number; // Total de financiamiento recaudado
 
   @Column({ type: "varchar", nullable: true })
   lastFundingRound?: string; // Última ronda de financiamiento
 
-  @Column({ type: "decimal", precision: 15, scale: 2, nullable: true })
+  @Column({ type: "decimal", precision: 18, scale: 2, nullable: true })
   lastFundingAmount?: number; // Monto de la última ronda
 
   // Métricas de riesgo ESG
@@ -479,4 +479,178 @@ export class CompanyProfile {
 
   @UpdateDateColumn({ name: "updated_at" })
   updatedAt!: Date;
+
+  // Método estático para calcular la completitud del perfil (usado desde cualquier lugar)
+  static calculateProfileCompleteness(profileData: any): number {
+    const requiredFields = [
+      "companyName",
+      "industry",
+      "companySize",
+      "country",
+      "description",
+      "contactEmail",
+      "contactPerson",
+      "sustainabilityMaturityLevel",
+      "revenueRange",
+      "fundingStage",
+      // Nuevos campos financieros requeridos
+      "annualRevenue",
+      "totalAssets",
+      "sustainableRevenueRatio",
+      "greenFinancingInstruments",
+    ];
+
+    const optionalFields = [
+      "companyLegalName",
+      "website",
+      "address",
+      "contactPhone",
+      "contactPosition",
+      "sustainabilityBudgetRange",
+      "sustainabilityNotes",
+      "investmentNeed",
+      "investmentPurpose",
+      // Nuevos campos financieros opcionales
+      "totalGreenInvestment",
+      "ebitda",
+      "operatingCashFlow",
+      "freeCashFlow",
+      "sustainableTurnover",
+      "sustainableCapex",
+      "sustainableOpex",
+      "totalGreenFinancing",
+      "greenFinancingRatio",
+      "investorTypes",
+      "totalFundingRaised",
+      "lastFundingRound",
+      "lastFundingAmount",
+      "esgRiskScore",
+      "esgRiskFactors",
+      "climateRiskScore",
+      "reportingFrameworks",
+      "hasEsgReport",
+      "hasCarbonDisclosure",
+      "hasSustainabilityAudit",
+      // Campos ESG
+      "biodiversitySensitiveAreas",
+      "emissionsToWater",
+      "hazardousWasteRatio",
+      "emissionsOfAirPollutants",
+      "proportionRecycledMaterials",
+      "workRelatedAccidents",
+      "daysLostToInjuries",
+      "diverseSupplierSpending",
+      "incidentsOfDiscrimination",
+      "genderPayGap",
+      "womenInExecutiveLevel",
+      "employeesInReskilling",
+      "investmentsInRepurposing",
+      "earningsInNonCooperativeTaxJurisdictions",
+      "collectiveBargainingAgreements",
+      "grievanceHandlingMechanism",
+      "whistleblowerProtection",
+      "supplierCodeOfConduct",
+      "investmentsViolatingOecdGuidelines",
+      "investmentsWithoutAccidentPrevention",
+      "overallESGScore",
+      "lastESGAssessment",
+      "overallSustainabilityScore",
+      "carbonFootprint",
+      "taxonomyAlignmentPercentage",
+    ];
+
+    let completedRequiredFields = 0;
+    let completedOptionalFields = 0;
+
+    // Contar campos requeridos completados
+    requiredFields.forEach((field) => {
+      const value = profileData[field];
+      if (value !== null && value !== undefined && value !== "") {
+        completedRequiredFields += 1;
+      }
+    });
+
+    // Contar campos opcionales completados
+    optionalFields.forEach((field) => {
+      const value = profileData[field];
+      if (value !== null && value !== undefined && value !== "") {
+        completedOptionalFields += 1;
+      }
+    });
+
+    // Si no todos los campos requeridos están completos, max 95%
+    if (completedRequiredFields < requiredFields.length) {
+      const requiredPercentage =
+        (completedRequiredFields / requiredFields.length) * 95;
+      const optionalBonus =
+        (completedOptionalFields / optionalFields.length) * 5;
+      return Math.round(requiredPercentage + optionalBonus);
+    }
+
+    // Si todos los campos requeridos están completos, calcular hasta 100%
+    const basePercentage = 90; // 90% por campos requeridos
+    const optionalBonus =
+      (completedOptionalFields / optionalFields.length) * 10; // 10% por opcionales
+
+    return Math.round(basePercentage + optionalBonus);
+  }
+
+  // Método de instancia que usa el método estático
+  calculateProfileCompleteness(): number {
+    console.log(`🔍 Calculando completitud para perfil ${this.id}`);
+    const percentage = CompanyProfile.calculateProfileCompleteness(this);
+    console.log(`📊 Porcentaje de completitud: ${percentage}%`);
+    return percentage;
+  }
+
+  // Método para verificar si el perfil tiene los datos mínimos para Portfolio Builder
+  hasPortfolioBuilderData(): boolean {
+    // Verificar que tenga los campos críticos para Portfolio Builder
+    const hasBasicInfo = !!(this.companyName && this.industry && this.country);
+    const hasFinancialData = !!(
+      this.sustainableTurnover &&
+      this.sustainableCapex &&
+      this.sustainableOpex
+    );
+    const hasESGData = !!(
+      this.overallESGScore && this.taxonomyAlignmentPercentage
+    );
+    const isVisible = this.visibilityStatus === ProfileVisibilityStatus.VISIBLE;
+
+    return hasBasicInfo && hasFinancialData && hasESGData && isVisible;
+  }
+
+  // Método para obtener métricas consolidadas para Portfolio Builder
+  getPortfolioBuilderMetrics() {
+    return {
+      // Métricas financieras
+      sustainableTurnover: this.sustainableTurnover || 0,
+      sustainableCapex: this.sustainableCapex || 0,
+      sustainableOpex: this.sustainableOpex || 0,
+      ebitda: this.ebitda || 0,
+      annualRevenue: this.annualRevenue || 0,
+
+      // Métricas ESG
+      overallESGScore: this.overallESGScore || 0,
+      taxonomyAlignmentPercentage: this.taxonomyAlignmentPercentage || 0,
+      esgRiskScore: this.esgRiskScore || 50, // Default 50 si no hay datos
+      climateRiskScore: this.climateRiskScore || 50,
+
+      // Métricas de sostenibilidad
+      totalGreenInvestment: this.totalGreenInvestment || 0,
+      sustainableRevenueRatio: this.sustainableRevenueRatio || 0,
+      greenFinancingRatio: this.greenFinancingRatio || 0,
+
+      // Información básica
+      companyName: this.companyName,
+      industry: this.industry,
+      country: this.country,
+      description: this.description,
+
+      // Completitud - usar el valor guardado si existe, sino calcular
+      profileCompleteness:
+        this.profileCompletionPercentage ?? this.calculateProfileCompleteness(),
+      hasPortfolioData: this.hasPortfolioBuilderData(),
+    };
+  }
 }

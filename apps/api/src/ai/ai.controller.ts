@@ -9,21 +9,22 @@ import {
   Request,
   Param,
 } from "@nestjs/common";
-import { ApiOperation, ApiResponse, ApiTags, ApiQuery, ApiParam } from "@nestjs/swagger";
+import {
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  ApiQuery,
+  ApiParam,
+} from "@nestjs/swagger";
+import { ModuleRef } from "@nestjs/core";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { ExpenseClassifierService } from "./services/expense-classifier.service";
 import { ExpenseClassificationDto } from "./dto/expense-classification.dto";
 import { TaxonomyClassificationResponse } from "./interfaces/ai-response.interface";
 import { AiService } from "./services/ai.service";
 import { AiProviderType } from "./services/ai-provider.factory";
-import {
-  SustainabilityAnalyzerService,
-  SustainabilityJobService,
-} from "./services/sustainability-analyzer.service";
-import {
-  SustainabilityAnalysisDto,
-  SustainabilityAnalysisResultDto,
-} from "./dto/sustainability-analysis.dto";
+import { SustainabilityAnalyzerService } from "./services/sustainability-analyzer.service";
+import { SustainabilityAnalysisDto } from "./dto/sustainability-analysis.dto";
 import { SustainabilityJobRedisService } from "./services/sustainability-job-redis.service";
 import { SustainabilityResultsService } from "./services/sustainability-results.service";
 import { BatchAnalyzerService } from "./services/batch-analyzer.service";
@@ -48,11 +49,12 @@ export class AiController {
     private readonly batchAnalyzer: BatchAnalyzerService,
     private readonly companyProfilesService: CompanyProfilesService,
     private readonly profileSyncService: ProfileSyncService,
-    private readonly profileSyncValidator: ProfileSyncValidatorService,
     private readonly enhancedJobService: EnhancedSustainabilityJobService,
     private readonly persistentJobService: PersistentJobService,
     private readonly enhancedBatchAnalyzer: EnhancedBatchAnalyzerService,
-    private readonly tokenUsageService: TokenUsageService
+    private readonly tokenUsageService: TokenUsageService,
+    private readonly profileSyncValidator: ProfileSyncValidatorService, // Nueva dependencia
+    private readonly moduleRef: ModuleRef
   ) {}
 
   @Post("classify-expense")
@@ -316,8 +318,9 @@ export class AiController {
     type: Object,
   })
   async analyzeSustainabilityPersistent(
-    @Body() analysisDto: SustainabilityAnalysisDto & { 
-      autoSave?: boolean; 
+    @Body()
+    analysisDto: SustainabilityAnalysisDto & {
+      autoSave?: boolean;
       emailNotifications?: boolean;
       analysisType?: "standard" | "activities";
     },
@@ -339,10 +342,14 @@ export class AiController {
     );
 
     // Verificar si el usuario ya tiene jobs activos
-    const hasActiveJobs = await this.persistentJobService.hasActiveJobs(user.id);
+    const hasActiveJobs = await this.persistentJobService.hasActiveJobs(
+      user.id
+    );
     if (hasActiveJobs) {
-      const activeJobs = await this.persistentJobService.getActiveJobsForUser(user.id);
-      const activeJobTypes = activeJobs.map(job => job.jobType).join(", ");
+      const activeJobs = await this.persistentJobService.getActiveJobsForUser(
+        user.id
+      );
+      const activeJobTypes = activeJobs.map((job) => job.jobType).join(", ");
       throw new Error(
         `Ya tienes un análisis en progreso (${activeJobTypes}). Espera a que termine o cancélalo antes de iniciar uno nuevo.`
       );
@@ -350,10 +357,12 @@ export class AiController {
 
     const useBatchProcessing = expensesCount > BATCH_THRESHOLD;
     const batchSize = analysisDto.analysisType === "activities" ? 20 : 25;
-    const estimatedBatches = useBatchProcessing ? Math.ceil(expensesCount / batchSize) : 1;
-    const estimatedDuration = useBatchProcessing ? 
-      estimatedBatches * 30000 : // 30s por lote
-      Math.min(expensesCount * 500, 60000); // 500ms por gasto, máximo 1 min
+    const estimatedBatches = useBatchProcessing
+      ? Math.ceil(expensesCount / batchSize)
+      : 1;
+    const estimatedDuration = useBatchProcessing
+      ? estimatedBatches * 30000 // 30s por lote
+      : Math.min(expensesCount * 500, 60000); // 500ms por gasto, máximo 1 min
 
     // Crear job persistente en base de datos
     const job = await this.persistentJobService.createJob({
@@ -384,45 +393,52 @@ export class AiController {
         let result;
 
         if (useBatchProcessing) {
-          this.logger.log(`🔄 Procesamiento persistente por lotes: ${expensesCount} gastos`);
-          
+          this.logger.log(
+            `🔄 Procesamiento persistente por lotes: ${expensesCount} gastos`
+          );
+
           if (analysisDto.analysisType === "activities") {
-            result = await this.enhancedBatchAnalyzer.analyzeSustainabilityByActivitiesInBatches(
-              job.id,
-              analysisDto.expenses,
-              {
-                userContext: analysisDto.userContext,
-                options: analysisDto.options,
-                batchSize: 20,
-                maxRetries: 3,
-                delayBetweenBatches: 3000,
-              }
-            );
+            result =
+              await this.enhancedBatchAnalyzer.analyzeSustainabilityByActivitiesInBatches(
+                job.id,
+                analysisDto.expenses,
+                {
+                  userContext: analysisDto.userContext,
+                  options: analysisDto.options,
+                  batchSize: 20,
+                  maxRetries: 3,
+                  delayBetweenBatches: 3000,
+                }
+              );
           } else {
-            result = await this.enhancedBatchAnalyzer.analyzeSustainabilityInBatches(
-              job.id,
-              analysisDto.expenses,
-              {
-                userContext: analysisDto.userContext,
-                options: analysisDto.options,
-                batchSize: 25,
-                maxRetries: 3,
-                delayBetweenBatches: 2000,
-              }
-            );
+            result =
+              await this.enhancedBatchAnalyzer.analyzeSustainabilityInBatches(
+                job.id,
+                analysisDto.expenses,
+                {
+                  userContext: analysisDto.userContext,
+                  options: analysisDto.options,
+                  batchSize: 25,
+                  maxRetries: 3,
+                  delayBetweenBatches: 2000,
+                }
+              );
           }
         } else {
-          this.logger.log(`⚡ Procesamiento persistente estándar: ${expensesCount} gastos`);
-          
+          this.logger.log(
+            `⚡ Procesamiento persistente estándar: ${expensesCount} gastos`
+          );
+
           // Actualizar job a processing
           await this.persistentJobService.startJob(job.id);
-          
+
           if (analysisDto.analysisType === "activities") {
-            result = await this.sustainabilityAnalyzer.analyzeSustainabilityByActivities(
-              analysisDto.expenses,
-              analysisDto.userContext,
-              analysisDto.options
-            );
+            result =
+              await this.sustainabilityAnalyzer.analyzeSustainabilityByActivities(
+                analysisDto.expenses,
+                analysisDto.userContext,
+                analysisDto.options
+              );
           } else {
             result = await this.sustainabilityAnalyzer.analyzeSustainability(
               analysisDto.expenses,
@@ -430,16 +446,17 @@ export class AiController {
               analysisDto.options
             );
           }
-          
+
           // Completar job manualmente para procesamiento no-batch
           await this.persistentJobService.completeJob(job.id, result);
         }
 
         this.logger.log(`✅ Análisis persistente completado: ${job.id}`);
-
       } catch (err: any) {
-        this.logger.error(`❌ Error en análisis persistente ${job.id}: ${err.message}`);
-        
+        this.logger.error(
+          `❌ Error en análisis persistente ${job.id}: ${err.message}`
+        );
+
         // El job ya será marcado como fallido por el enhanced batch analyzer
         // o lo marcamos aquí si es procesamiento estándar
         const currentJob = await this.persistentJobService.getJob(job.id);
@@ -615,11 +632,19 @@ export class AiController {
       // 2. Sincronizar automáticamente el perfil de empresa usando el nuevo servicio
       let syncResult;
       try {
+        // Actualizar campos financieros del CompanyProfile basado en el análisis
+        const companyProfilesService = this.moduleRef.get(
+          "CompanyProfilesService"
+        );
         syncResult =
-          await this.profileSyncService.syncProfileWithLatestAnalysis(
+          await companyProfilesService.updateFinancialFieldsFromAnalysis(
             userId,
-            saved.id
+            data.analysisResult
           );
+        await this.profileSyncService.syncProfileWithLatestAnalysis(
+          userId,
+          saved.id
+        );
 
         if (syncResult.success) {
           this.logger.log(
@@ -812,11 +837,12 @@ export class AiController {
         `📋 Obteniendo historial de actividad ${activityCode} para usuario ${userId} (límite: ${limitNumber})`
       );
 
-      const history = await this.sustainabilityResultsService.getActivityAnalysisHistory(
-        userId,
-        activityCode,
-        limitNumber
-      );
+      const history =
+        await this.sustainabilityResultsService.getActivityAnalysisHistory(
+          userId,
+          activityCode,
+          limitNumber
+        );
 
       this.logger.log(
         `✅ Historial obtenido para actividad ${activityCode}: ${history.totalAnalyses} análisis`
@@ -828,7 +854,9 @@ export class AiController {
         `❌ Error al obtener historial de actividad ${activityCode} para usuario ${userId}: ${error.message}`,
         error.stack
       );
-      throw new Error(`Error al obtener historial de actividad: ${error.message}`);
+      throw new Error(
+        `Error al obtener historial de actividad: ${error.message}`
+      );
     }
   }
 
@@ -1271,7 +1299,10 @@ export class AiController {
 
     // Verificar que el job pertenece al usuario
     if (job.userId !== userId) {
-      return { status: "forbidden", message: "No tienes permiso para ver este job" };
+      return {
+        status: "forbidden",
+        message: "No tienes permiso para ver este job",
+      };
     }
 
     const now = new Date();
@@ -1310,7 +1341,8 @@ export class AiController {
     }
 
     if (job.completedAt && job.startedAt) {
-      response.totalProcessingTime = job.completedAt.getTime() - job.startedAt.getTime();
+      response.totalProcessingTime =
+        job.completedAt.getTime() - job.startedAt.getTime();
     }
 
     // Calcular tiempo estimado restante
@@ -1326,7 +1358,8 @@ export class AiController {
   @Get("persistent-user-jobs")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Obtiene los jobs persistentes del usuario con información detallada y paginación",
+    summary:
+      "Obtiene los jobs persistentes del usuario con información detallada y paginación",
   })
   @ApiResponse({
     status: 200,
@@ -1353,9 +1386,13 @@ export class AiController {
     const offsetNumber = offset ? parseInt(offset, 10) : 0;
 
     try {
-      const { jobs, total } = await this.persistentJobService.getUserJobs(userId, limitNumber, offsetNumber);
+      const { jobs, total } = await this.persistentJobService.getUserJobs(
+        userId,
+        limitNumber,
+        offsetNumber
+      );
 
-      const processedJobs = jobs.map(job => ({
+      const processedJobs = jobs.map((job) => ({
         jobId: job.id,
         status: job.status,
         jobType: job.jobType,
@@ -1394,10 +1431,12 @@ export class AiController {
           id: userId,
           email: req.user.email,
           name: req.user.firstName || req.user.name,
-        }
+        },
       };
     } catch (error: any) {
-      this.logger.error(`❌ Error obteniendo jobs persistentes del usuario ${userId}: ${error.message}`);
+      this.logger.error(
+        `❌ Error obteniendo jobs persistentes del usuario ${userId}: ${error.message}`
+      );
       throw new Error(`Error obteniendo jobs: ${error.message}`);
     }
   }
@@ -1417,13 +1456,18 @@ export class AiController {
     @Request() req: any
   ): Promise<any> {
     const userId = req.user.id;
-    
+
     try {
-      const cancelled = await this.persistentJobService.cancelJob(jobId, userId);
-      
+      const cancelled = await this.persistentJobService.cancelJob(
+        jobId,
+        userId
+      );
+
       if (cancelled) {
-        this.logger.log(`🛑 Job persistente cancelado: ${jobId} por usuario ${userId}`);
-        
+        this.logger.log(
+          `🛑 Job persistente cancelado: ${jobId} por usuario ${userId}`
+        );
+
         return {
           success: true,
           message: "Job cancelado exitosamente",
@@ -1434,12 +1478,15 @@ export class AiController {
       } else {
         return {
           success: false,
-          message: "No se pudo cancelar el job. Puede que no exista o ya esté completado.",
+          message:
+            "No se pudo cancelar el job. Puede que no exista o ya esté completado.",
           jobId,
         };
       }
     } catch (error: any) {
-      this.logger.error(`❌ Error cancelando job persistente ${jobId}: ${error.message}`);
+      this.logger.error(
+        `❌ Error cancelando job persistente ${jobId}: ${error.message}`
+      );
       throw new Error(`Error cancelando job: ${error.message}`);
     }
   }
@@ -1447,7 +1494,8 @@ export class AiController {
   @Get("active-jobs")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Obtiene todos los jobs activos del usuario para recuperación automática",
+    summary:
+      "Obtiene todos los jobs activos del usuario para recuperación automática",
   })
   @ApiResponse({
     status: 200,
@@ -1456,11 +1504,12 @@ export class AiController {
   })
   async getActiveJobs(@Request() req: any): Promise<any> {
     const userId = req.user.id;
-    
+
     try {
-      const activeJobs = await this.persistentJobService.getActiveJobsForUser(userId);
-      
-      const processedJobs = activeJobs.map(job => ({
+      const activeJobs =
+        await this.persistentJobService.getActiveJobsForUser(userId);
+
+      const processedJobs = activeJobs.map((job) => ({
         jobId: job.id,
         status: job.status,
         jobType: job.jobType,
@@ -1481,9 +1530,11 @@ export class AiController {
         metadata: job.metadata,
         isPersistent: true,
       }));
-      
-      this.logger.log(`🔍 Jobs activos obtenidos para usuario ${userId}: ${activeJobs.length} jobs`);
-      
+
+      this.logger.log(
+        `🔍 Jobs activos obtenidos para usuario ${userId}: ${activeJobs.length} jobs`
+      );
+
       return {
         activeJobs: processedJobs,
         count: activeJobs.length,
@@ -1492,10 +1543,12 @@ export class AiController {
           id: userId,
           email: req.user.email,
           name: req.user.firstName || req.user.name,
-        }
+        },
       };
     } catch (error: any) {
-      this.logger.error(`❌ Error obteniendo jobs activos para usuario ${userId}: ${error.message}`);
+      this.logger.error(
+        `❌ Error obteniendo jobs activos para usuario ${userId}: ${error.message}`
+      );
       throw new Error(`Error obteniendo jobs activos: ${error.message}`);
     }
   }
@@ -1891,12 +1944,13 @@ export class AiController {
   @Get("token-usage/user")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Obtiene estadísticas de uso de tokens del usuario"
+    summary: "Obtiene estadísticas de uso de tokens del usuario",
   })
-  @ApiQuery({ 
-    name: "days", 
-    required: false, 
-    description: "Número de días hacia atrás para calcular estadísticas (por defecto 30)" 
+  @ApiQuery({
+    name: "days",
+    required: false,
+    description:
+      "Número de días hacia atrás para calcular estadísticas (por defecto 30)",
   })
   @ApiResponse({
     status: 200,
@@ -1915,9 +1969,12 @@ export class AiController {
   }> {
     const userId = req.user.id;
     const daysPeriod = days ? parseInt(days) : 30;
-    
-    const stats = await this.tokenUsageService.getUserTokenStats(userId, daysPeriod);
-    
+
+    const stats = await this.tokenUsageService.getUserTokenStats(
+      userId,
+      daysPeriod
+    );
+
     return {
       ...stats,
       period: `${daysPeriod} días`,
@@ -1927,11 +1984,12 @@ export class AiController {
   @Get("token-usage/analysis/:analysisId")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Obtiene estadísticas de uso de tokens para un análisis específico"
+    summary:
+      "Obtiene estadísticas de uso de tokens para un análisis específico",
   })
-  @ApiParam({ 
-    name: "analysisId", 
-    description: "ID del análisis de sostenibilidad" 
+  @ApiParam({
+    name: "analysisId",
+    description: "ID del análisis de sostenibilidad",
   })
   @ApiResponse({
     status: 200,
@@ -1948,24 +2006,27 @@ export class AiController {
     breakdown: Array<{ operationType: string; tokens: number; cost: number }>;
   }> {
     const userId = req.user.id;
-    
+
     // Verificar que el análisis pertenece al usuario
-    const analysis = await this.sustainabilityResultsService.getAnalysisById(analysisId, userId);
+    const analysis = await this.sustainabilityResultsService.getAnalysisById(
+      analysisId,
+      userId
+    );
     if (!analysis) {
       throw new Error("Análisis no encontrado o no autorizado");
     }
-    
+
     return this.tokenUsageService.getAnalysisTokenStats(analysisId);
   }
 
   @Get("token-usage/job/:jobId")
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: "Obtiene estadísticas de uso de tokens para un trabajo específico"
+    summary: "Obtiene estadísticas de uso de tokens para un trabajo específico",
   })
-  @ApiParam({ 
-    name: "jobId", 
-    description: "ID del trabajo de análisis" 
+  @ApiParam({
+    name: "jobId",
+    description: "ID del trabajo de análisis",
   })
   @ApiResponse({
     status: 200,
@@ -1982,13 +2043,13 @@ export class AiController {
     averageTokensPerRequest: number;
   }> {
     const userId = req.user.id;
-    
+
     // Verificar que el job pertenece al usuario
     const job = await this.persistentJobService.getJob(jobId);
     if (!job || job.userId !== userId) {
       throw new Error("Trabajo no encontrado o no autorizado");
     }
-    
+
     return this.tokenUsageService.getJobTokenStats(jobId);
   }
 }

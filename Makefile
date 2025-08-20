@@ -50,19 +50,6 @@ deploy-logs: ## Monitor deployment logs
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
 		"cd /app && docker compose -f docker-compose.hetzner.yml logs -f"
 
-deploy-status: ## Check deployment status (uses .env.hetzner.production)
-	@echo "📊 Checking deployment status..."
-	@if [ -f .env.hetzner.production ]; then \
-		source .env.hetzner.production && \
-		ssh -i "$${SSH_KEY_PATH:-$$HOME/.ssh/id_ed25519_hetzner}" \
-			"$${REMOTE_USER:-root}@$$HETZNER_SERVER_IP" \
-			"cd /app && echo '=== Container Status ===' && docker compose -f docker-compose.hetzner.yml ps && echo -e '\n=== Data Volumes ===' && docker volume ls | grep -E '(postgres|redis)' && echo -e '\n=== Recent API Logs ===' && docker compose -f docker-compose.hetzner.yml logs --tail=3 api"; \
-	else \
-		echo "❌ .env.hetzner.production not found - using legacy command"; \
-		ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-			"cd /app && docker compose -f docker-compose.hetzner.yml ps"; \
-	fi
-
 deploy-restart: ## Restart all services
 	@echo "🔄 Restarting all services..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
@@ -102,42 +89,6 @@ deploy-health: ## Check system health
 	@echo "🏥 Checking system health..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
 		"df -h /mnt/hetzner-volume && docker compose -f /app/docker-compose.hetzner.yml ps"
-
-# ----------------------------------------
-# 🔄 CI/CD Configuration
-# ----------------------------------------
-
-ci-test-ssh: ## Test SSH connection to Hetzner server
-	@echo "🔌 Testing SSH connection to Hetzner server..."
-	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 "echo '✅ SSH connection working!'"
-
-ci-test-env: ## Test environment file validity
-	@echo "🧪 Testing environment file validity..."
-	@bash -c 'source .env.hetzner.production && echo "✅ Environment file is valid!"'
-
-ci-check-setup: ## Check if CI/CD prerequisites are ready
-	@echo "🔍 Checking CI/CD prerequisites..."
-	@echo ""
-	@if [ -f ~/.ssh/id_rsa_hetzner ]; then \
-		echo "✅ SSH key found: ~/.ssh/id_rsa_hetzner"; \
-	else \
-		echo "❌ SSH key not found: ~/.ssh/id_rsa_hetzner"; \
-	fi
-	@if [ -f .env.hetzner.production ]; then \
-		echo "✅ Environment file found: .env.hetzner.production"; \
-	else \
-		echo "❌ Environment file not found: .env.hetzner.production"; \
-	fi
-	@if [ -f .github/workflows/hetzner-deploy.yml ]; then \
-		echo "✅ GitHub workflow found: .github/workflows/hetzner-deploy.yml"; \
-	else \
-		echo "❌ GitHub workflow not found: .github/workflows/hetzner-deploy.yml"; \
-	fi
-	@echo ""
-	@echo "📖 Next steps:"
-	@echo "   1. Copy SSH key to GitHub secrets"
-	@echo "   2. Copy env file to GitHub secrets"
-	@echo "   3. Push to main branch to trigger deployment"
 
 # ----------------------------------------
 # 🔗 Quick Access
@@ -293,12 +244,12 @@ db-migrate: ## Run database migrations
 			sh -c "cd /app/packages/database && yarn build && npx typeorm migration:run -d dist/config/typeorm.js"; \
 	else \
 		echo "🏠 Using local environment..."; \
-		cd packages/database && yarn build && DATABASE_HOST=localhost npx typeorm migration:run -d dist/config/typeorm.js; \
+		cd packages/database && yarn build && npx typeorm migration:run -d dist/config/typeorm.js; \
 	fi
 
 db-migrate-local: ## Run database migrations on local environment (requires local postgres)
 	@echo "🔄 Running database migrations on local environment..."
-	cd packages/database && yarn build && DATABASE_HOST=localhost npx typeorm migration:run -d dist/config/typeorm.js
+	cd packages/database && yarn build && npx typeorm migration:run -d dist/config/typeorm.js
 
 db-migrate-docker: ## Run database migrations in Docker container
 	@echo "🔄 Running database migrations in Docker container..."
@@ -400,7 +351,7 @@ db-generate-hetzner: ## Generate new migration on Hetzner server
 db-revert-hetzner: ## Revert last migration on Hetzner server
 	@echo "⏪ Reverting last migration on Hetzner server..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-		"cd /app && POSTGRES_USER=cosmo_prod_user POSTGRES_PASSWORD=bpHTi6U4uJaEmUnNRuevxFAas3OPGyRi POSTGRES_DB=cosmo_production DATABASE_HOST=localhost DATABASE_PORT=5432 yarn workspace @cosmo/database run db:revert"
+		"cd /app && source .env.hetzner && yarn workspace @cosmo/database run db:revert"
 
 db-status-hetzner: ## Check database migration status on Hetzner
 	@echo "📊 Checking database status on Hetzner server..."

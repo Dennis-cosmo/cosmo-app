@@ -1,6 +1,4 @@
 import { DefaultSession, DefaultUser } from "next-auth";
-import { JWT } from "next-auth/jwt";
-import NextAuth from "next-auth";
 
 declare module "next-auth" {
   /**

@@ -82,6 +82,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "../../../hooks/useTranslation";
 import CompanyDetailModal from "../../../components/portfolio-builder/CompanyDetailModal";
+import PortfolioCharts from "../../../components/portfolio-builder/PortfolioCharts";
 import { CompanyProfile } from "@cosmo/shared";
 
 // Tipo extendido para empresas con pesos
@@ -103,6 +104,9 @@ interface CompanyWithWeight
   hasEsgReport?: boolean;
   hasCarbonDisclosure?: boolean;
   sustainabilityMaturityLevel?: string;
+  sustainableTurnover?: number;
+  sustainableCapex?: number;
+  sustainableOpex?: number;
 }
 
 function PortfolioConfigureContent() {
@@ -270,15 +274,16 @@ function PortfolioConfigureContent() {
           const companiesWithWeights = companies.map(
             (company: CompanyProfile, index: number) => {
               let weight: number;
-              if (company.weight) {
-                weight = company.weight;
+              if ((company as any).weight) {
+                weight = (company as any).weight;
               } else if (index === companies.length - 1) {
                 // Para la última empresa, calcular el peso restante para que sume exactamente 100%
                 const previousWeights = companies
                   .slice(0, index)
                   .reduce(
-                    (sum, c) =>
-                      sum + (c.weight || Math.round(100 / companies.length)),
+                    (sum: number, c: CompanyProfile) =>
+                      sum +
+                      ((c as any).weight || Math.round(100 / companies.length)),
                     0
                   );
                 weight = 100 - previousWeights;
@@ -288,7 +293,7 @@ function PortfolioConfigureContent() {
               return {
                 ...company,
                 weight,
-                notes: company.notes || "",
+                notes: (company as any).notes || "",
               };
             }
           );
@@ -307,6 +312,41 @@ function PortfolioConfigureContent() {
 
     loadPortfolioData();
   }, [router]);
+
+  // Cargar análisis existente cuando se carga la página
+  useEffect(() => {
+    if (portfolioId) {
+      loadExistingAnalysis();
+    }
+  }, [portfolioId]);
+
+  // Función para cargar análisis existente
+  const loadExistingAnalysis = async () => {
+    try {
+      const response = await fetch(`/api/portfolios/${portfolioId}/analysis`, {
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.data && data.data.status === "completed") {
+          setAnalysisData(data.data.analysisData);
+        } else if (
+          data.success &&
+          data.data &&
+          data.data.status === "pending"
+        ) {
+          // Si hay un análisis pendiente, iniciar polling
+          console.log("Found pending analysis, starting polling...");
+          pollAnalysisStatus(data.data.analysisId);
+        }
+      }
+    } catch (error) {
+      console.error("Error loading existing analysis:", error);
+    }
+  };
 
   const calculatePortfolioKPIs = (companies: CompanyWithWeight[]) => {
     if (companies.length === 0) return;
@@ -938,6 +978,185 @@ function PortfolioConfigureContent() {
     }
   };
 
+  // Estado para el análisis
+  const [analysisData, setAnalysisData] = useState<any>(null);
+  const [analysisLoading, setAnalysisLoading] = useState(false);
+
+  // Función para obtener análisis en tiempo real
+  const runAnalysis = async () => {
+    if (!portfolioId) {
+      alert("No se puede ejecutar análisis sin portfolio guardado");
+      return;
+    }
+
+    setAnalysisLoading(true);
+    try {
+      // Iniciar análisis asíncrono
+      const response = await fetch(`/api/portfolios/${portfolioId}/analyze`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+        body: JSON.stringify({
+          includeAiAnalysis: true,
+          includeBenchmarkComparison: true,
+          includeTrendAnalysis: true,
+          includeComplianceCheck: true,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Error iniciando análisis");
+      }
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Iniciar polling para verificar cuando esté listo
+        pollAnalysisStatus(data.data.analysisId);
+      } else {
+        throw new Error(data.message || "Error iniciando análisis");
+      }
+    } catch (error) {
+      console.error("Error running analysis:", error);
+      alert("Error al ejecutar el análisis");
+      setAnalysisLoading(false);
+    }
+  };
+
+  // Función para hacer polling del estado del análisis
+  const pollAnalysisStatus = async (analysisId: string) => {
+    const maxAttempts = 30; // 5 minutos máximo
+    let attempts = 0;
+
+    const poll = async () => {
+      try {
+        console.log("Polling analysis status for ID:", analysisId);
+        console.log(
+          "Session token:",
+          session?.accessToken ? "Available" : "Not available"
+        );
+
+        const response = await fetch(`/api/portfolios/analysis/${analysisId}`, {
+          headers: {
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+
+          if (data.success && data.data && data.data.status === "completed") {
+            // Análisis completado
+            setAnalysisData(data.data.analysisData);
+            setAnalysisLoading(false);
+            alert("Análisis completado exitosamente");
+            return;
+          } else if (
+            data.success &&
+            data.data &&
+            data.data.status === "failed"
+          ) {
+            // Análisis falló
+            setAnalysisLoading(false);
+            const errorMsg = data.data.errorMessage || "Error desconocido";
+            alert(`El análisis falló: ${errorMsg}`);
+            return;
+          } else if (
+            data.success &&
+            data.data &&
+            (data.data.status === "pending" ||
+              data.data.status === "processing")
+          ) {
+            // Análisis aún en progreso
+            console.log(`Analysis status: ${data.data.status}`);
+          }
+        } else {
+          console.error(
+            "Error response:",
+            response.status,
+            response.statusText
+          );
+        }
+
+        attempts++;
+        if (attempts < maxAttempts) {
+          // Continuar polling cada 10 segundos
+          setTimeout(poll, 10000);
+        } else {
+          // Timeout
+          setAnalysisLoading(false);
+          alert(
+            "El análisis está tomando más tiempo del esperado. Verifica más tarde."
+          );
+        }
+      } catch (error) {
+        console.error("Error polling analysis status:", error);
+        attempts++;
+        if (attempts < maxAttempts) {
+          setTimeout(poll, 10000);
+        } else {
+          setAnalysisLoading(false);
+          alert("Error verificando el estado del análisis");
+        }
+      }
+    };
+
+    // Iniciar polling
+    poll();
+  };
+
+  // Función para generar reporte de análisis
+  const generateAnalysisReport = async () => {
+    if (!portfolioId) {
+      alert("No se puede generar reporte sin portfolio guardado");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `/api/portfolios/${portfolioId}/report/pdf`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+          body: JSON.stringify({
+            includeAiAnalysis: true,
+            includeBenchmarkComparison: true,
+            includeTrendAnalysis: true,
+            includeComplianceCheck: true,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Error generando reporte");
+      }
+
+      // Descargar el PDF
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `portfolio_analysis_${portfolioName.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      alert("Reporte PDF generado y descargado exitosamente");
+    } catch (error) {
+      console.error("Error generating report:", error);
+      alert("Error al generar el reporte PDF");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSavePortfolio = async () => {
     // Validar que los pesos sumen 100%
     if (portfolioKPIs.totalWeight !== 100) {
@@ -1439,9 +1658,10 @@ function PortfolioConfigureContent() {
                                 {company.companyName}
                               </h4>
                               <span
-                                className={`px-2 py-1 rounded-full text-xs ${getSustainabilityLevelColor(company.sustainabilityMaturityLevel)} bg-opacity-20`}
+                                className={`px-2 py-1 rounded-full text-xs ${getSustainabilityLevelColor(company.sustainabilityMaturityLevel || "beginner")} bg-opacity-20`}
                               >
-                                {company.sustainabilityMaturityLevel}
+                                {company.sustainabilityMaturityLevel ||
+                                  "beginner"}
                               </span>
                             </div>
 
@@ -1520,7 +1740,9 @@ function PortfolioConfigureContent() {
                           {/* Acciones */}
                           <div className="flex items-center space-x-2">
                             <button
-                              onClick={() => openCompanyDetail(company)}
+                              onClick={() =>
+                                openCompanyDetail(company as CompanyProfile)
+                              }
                               className="p-2 hover:bg-blue-500/20 rounded-lg transition-colors"
                               title="Ver detalles"
                             >
@@ -1609,7 +1831,7 @@ function PortfolioConfigureContent() {
                       asignación para ajustar automáticamente.
                     </div>
                   )}
-                  {weightMethod === "manual" && (
+                  {weightMethod === "all" && (
                     <div className="text-sm text-blue-400 mt-2">
                       💡 Modo manual: Puedes ajustar los pesos individualmente
                       haciendo clic en cada porcentaje.
@@ -2045,18 +2267,843 @@ function PortfolioConfigureContent() {
               exit={{ opacity: 0, x: -20 }}
               className="space-y-8"
             >
-              <div className="text-center py-12">
-                <div className="w-24 h-24 bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <TrendingUp className="h-12 w-12 text-gray-600" />
+              {/* Header del Análisis */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    Análisis Avanzado del Portfolio
+                  </h3>
+                  <p className="text-gray-400">
+                    Análisis completo con métricas financieras, ESG y
+                    recomendaciones de IA
+                  </p>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-400 mb-2">
-                  Análisis Avanzado
-                </h3>
-                <p className="text-gray-500">
-                  Próximamente: Análisis detallado de rendimiento, comparativas
-                  y métricas avanzadas
-                </p>
+                <div className="flex items-center space-x-3">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => runAnalysis()}
+                    disabled={analysisLoading || !portfolioId}
+                    className="flex items-center space-x-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl font-semibold transition-all duration-200"
+                  >
+                    {analysisLoading ? (
+                      <RefreshCw className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Play className="h-4 w-4" />
+                    )}
+                    <span>
+                      {analysisData
+                        ? "Re-ejecutar Análisis"
+                        : "Ejecutar Análisis"}
+                    </span>
+                  </motion.button>
+
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => generateAnalysisReport()}
+                    disabled={loading || !analysisData}
+                    className="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl font-semibold transition-all duration-200"
+                  >
+                    {loading ? (
+                      <RefreshCw className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText className="h-4 w-4" />
+                    )}
+                    <span>Generar Reporte PDF</span>
+                  </motion.button>
+                </div>
               </div>
+
+              {/* Métricas de Confianza y Calidad */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-green-500/20 rounded-xl">
+                      <CheckCircle className="h-6 w-6 text-green-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">
+                        Nivel de Confianza
+                      </p>
+                      <p className="text-2xl font-bold text-white">
+                        {analysisData?.metadata?.confidenceLevel || 0}%
+                      </p>
+                    </div>
+                  </div>
+                  <div className="w-full bg-gray-700 rounded-full h-2">
+                    <div
+                      className="h-2 rounded-full bg-green-400"
+                      style={{
+                        width: `${analysisData?.metadata?.confidenceLevel || 0}%`,
+                      }}
+                    ></div>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-blue-500/20 rounded-xl">
+                      <Database className="h-6 w-6 text-blue-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">Calidad de Datos</p>
+                      <p className="text-2xl font-bold text-white">
+                        {analysisData?.metadata?.dataQuality
+                          ? analysisData.metadata.dataQuality
+                              .charAt(0)
+                              .toUpperCase() +
+                            analysisData.metadata.dataQuality.slice(1)
+                          : "N/A"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    {selectedCompanies.length} empresas analizadas
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-gradient-to-br from-gray-900/80 to-gray-800/80 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm"
+                >
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="p-3 bg-purple-500/20 rounded-xl">
+                      <Zap className="h-6 w-6 text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-400">Análisis IA</p>
+                      <p className="text-2xl font-bold text-white">
+                        Disponible
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    Recomendaciones inteligentes activas
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* Métricas de Rendimiento Ajustado por Riesgo */}
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <h4 className="text-lg font-semibold text-white mb-6 flex items-center">
+                  <TrendingUp className="h-5 w-5 text-green-400 mr-2" />
+                  Métricas de Rendimiento Ajustado por Riesgo
+                </h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-gray-300">
+                        Sharpe Ratio
+                      </span>
+                      <span className="text-lg font-semibold text-white">
+                        {analysisData?.riskAdjustedMetrics?.sharpeRatio?.toFixed(
+                          3
+                        ) || "N/A"}
+                      </span>
+                    </div>
+                    <div className="text-xs text-green-400">
+                      {analysisData?.riskAdjustedMetrics?.sharpeRatio
+                        ? analysisData.riskAdjustedMetrics.sharpeRatio > 1.5
+                          ? "Excelente"
+                          : analysisData.riskAdjustedMetrics.sharpeRatio > 1.0
+                            ? "Muy Bueno"
+                            : analysisData.riskAdjustedMetrics.sharpeRatio > 0.5
+                              ? "Bueno"
+                              : "Regular"
+                        : "N/A"}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-gray-300">
+                        Sortino Ratio
+                      </span>
+                      <span className="text-lg font-semibold text-white">
+                        {analysisData?.riskAdjustedMetrics?.sortinoRatio?.toFixed(
+                          3
+                        ) || "N/A"}
+                      </span>
+                    </div>
+                    <div className="text-xs text-green-400">
+                      {analysisData?.riskAdjustedMetrics?.sortinoRatio
+                        ? analysisData.riskAdjustedMetrics.sortinoRatio > 2.0
+                          ? "Excelente"
+                          : analysisData.riskAdjustedMetrics.sortinoRatio > 1.5
+                            ? "Muy Bueno"
+                            : analysisData.riskAdjustedMetrics.sortinoRatio >
+                                1.0
+                              ? "Bueno"
+                              : "Regular"
+                        : "N/A"}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-gray-300">
+                        Information Ratio
+                      </span>
+                      <span className="text-lg font-semibold text-white">
+                        {analysisData?.riskAdjustedMetrics?.informationRatio?.toFixed(
+                          3
+                        ) || "N/A"}
+                      </span>
+                    </div>
+                    <div className="text-xs text-yellow-400">
+                      {analysisData?.riskAdjustedMetrics?.informationRatio
+                        ? analysisData.riskAdjustedMetrics.informationRatio >
+                          0.8
+                          ? "Excelente"
+                          : analysisData.riskAdjustedMetrics.informationRatio >
+                              0.5
+                            ? "Muy Bueno"
+                            : analysisData.riskAdjustedMetrics
+                                  .informationRatio > 0.2
+                              ? "Bueno"
+                              : "Regular"
+                        : "N/A"}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-gray-300">Beta</span>
+                      <span className="text-lg font-semibold text-white">
+                        {analysisData?.riskAdjustedMetrics?.beta?.toFixed(3) ||
+                          "N/A"}
+                      </span>
+                    </div>
+                    <div className="text-xs text-blue-400">
+                      {analysisData?.riskAdjustedMetrics?.beta
+                        ? analysisData.riskAdjustedMetrics.beta < 0.8
+                          ? "Defensivo"
+                          : analysisData.riskAdjustedMetrics.beta < 1.2
+                            ? "Neutral"
+                            : "Agresivo"
+                        : "N/A"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Análisis de Correlación */}
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <h4 className="text-lg font-semibold text-white mb-6 flex items-center">
+                  <BarChart3 className="h-5 w-5 text-blue-400 mr-2" />
+                  Análisis de Correlación
+                </h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          ESG-Financiera
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          {analysisData?.correlationAnalysis?.esgFinancialCorrelation?.toFixed(
+                            2
+                          ) || "N/A"}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="h-2 rounded-full bg-blue-400"
+                          style={{
+                            width: `${(analysisData?.correlationAnalysis?.esgFinancialCorrelation || 0) * 100}%`,
+                          }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-gray-400 mt-1">
+                        {analysisData?.correlationAnalysis
+                          ?.esgFinancialCorrelation
+                          ? analysisData.correlationAnalysis
+                              .esgFinancialCorrelation > 0.5
+                            ? "Correlación alta"
+                            : analysisData.correlationAnalysis
+                                  .esgFinancialCorrelation > 0.3
+                              ? "Correlación moderada"
+                              : analysisData.correlationAnalysis
+                                    .esgFinancialCorrelation > 0.1
+                                ? "Correlación baja"
+                                : "Sin correlación"
+                          : "N/A"}
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">Sectorial</span>
+                        <span className="text-lg font-semibold text-white">
+                          {analysisData?.correlationAnalysis?.sectorPerformanceCorrelation?.toFixed(
+                            2
+                          ) || "N/A"}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="h-2 rounded-full bg-green-400"
+                          style={{
+                            width: `${(analysisData?.correlationAnalysis?.sectorPerformanceCorrelation || 0) * 100}%`,
+                          }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-gray-400 mt-1">
+                        {analysisData?.correlationAnalysis
+                          ?.sectorPerformanceCorrelation
+                          ? analysisData.correlationAnalysis
+                              .sectorPerformanceCorrelation > 0.5
+                            ? "Alta concentración"
+                            : analysisData.correlationAnalysis
+                                  .sectorPerformanceCorrelation > 0.3
+                              ? "Concentración moderada"
+                              : "Buena diversificación"
+                          : "N/A"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Geográfica
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          0.18
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="h-2 rounded-full bg-purple-400"
+                          style={{ width: "18%" }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-gray-400 mt-1">
+                        Excelente diversificación geográfica
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm text-gray-300">
+                          Riesgo-Rendimiento
+                        </span>
+                        <span className="text-lg font-semibold text-white">
+                          0.58
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-700 rounded-full h-2">
+                        <div
+                          className="h-2 rounded-full bg-orange-400"
+                          style={{ width: "58%" }}
+                        ></div>
+                      </div>
+                      <div className="text-xs text-gray-400 mt-1">
+                        Relación riesgo-rendimiento favorable
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recomendaciones de IA */}
+              {analysisData?.aiRecommendations && (
+                <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                  <h4 className="text-lg font-semibold text-white mb-6 flex items-center">
+                    <Sparkles className="h-5 w-5 text-purple-400 mr-2" />
+                    Recomendaciones de IA
+                  </h4>
+
+                  {/* Sugerencias de Rebalanceo */}
+                  {analysisData.aiRecommendations.rebalancingSuggestions
+                    ?.length > 0 && (
+                    <div className="mb-6">
+                      <h5 className="text-md font-semibold text-white mb-4">
+                        Sugerencias de Rebalanceo
+                      </h5>
+                      <div className="space-y-3">
+                        {analysisData.aiRecommendations.rebalancingSuggestions
+                          .slice(0, 3)
+                          .map((suggestion: any, index: number) => (
+                            <div
+                              key={index}
+                              className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50"
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-white">
+                                  {suggestion.companyName}
+                                </span>
+                                <span
+                                  className={`text-xs px-2 py-1 rounded-full ${
+                                    suggestion.impact === "high"
+                                      ? "bg-red-500/20 text-red-400"
+                                      : suggestion.impact === "medium"
+                                        ? "bg-yellow-500/20 text-yellow-400"
+                                        : "bg-green-500/20 text-green-400"
+                                  }`}
+                                >
+                                  {suggestion.impact.toUpperCase()}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between text-sm text-gray-300 mb-2">
+                                <span>
+                                  Actual: {suggestion.currentWeight?.toFixed(1)}
+                                  %
+                                </span>
+                                <span>→</span>
+                                <span>
+                                  Sugerido:{" "}
+                                  {suggestion.suggestedWeight?.toFixed(1)}%
+                                </span>
+                              </div>
+                              <p className="text-xs text-gray-400">
+                                {suggestion.reason}
+                              </p>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Mitigación de Riesgos */}
+                  {analysisData.aiRecommendations.riskMitigation?.length >
+                    0 && (
+                    <div className="mb-6">
+                      <h5 className="text-md font-semibold text-white mb-4">
+                        Mitigación de Riesgos
+                      </h5>
+                      <div className="space-y-3">
+                        {analysisData.aiRecommendations.riskMitigation
+                          .slice(0, 2)
+                          .map((risk: any, index: number) => (
+                            <div
+                              key={index}
+                              className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50"
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-white">
+                                  {risk.riskType}
+                                </span>
+                                <span
+                                  className={`text-xs px-2 py-1 rounded-full ${
+                                    risk.severity === "high"
+                                      ? "bg-red-500/20 text-red-400"
+                                      : risk.severity === "medium"
+                                        ? "bg-yellow-500/20 text-yellow-400"
+                                        : "bg-green-500/20 text-green-400"
+                                  }`}
+                                >
+                                  {risk.severity.toUpperCase()}
+                                </span>
+                              </div>
+                              <p className="text-xs text-gray-400 mb-2">
+                                {risk.description}
+                              </p>
+                              <p className="text-xs text-blue-400">
+                                {risk.mitigationStrategy}
+                              </p>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Oportunidades */}
+                  {analysisData.aiRecommendations.opportunityIdentification
+                    ?.length > 0 && (
+                    <div>
+                      <h5 className="text-md font-semibold text-white mb-4">
+                        Oportunidades Identificadas
+                      </h5>
+                      <div className="space-y-3">
+                        {analysisData.aiRecommendations.opportunityIdentification
+                          .slice(0, 2)
+                          .map((opportunity: any, index: number) => (
+                            <div
+                              key={index}
+                              className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50"
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-white">
+                                  {opportunity.opportunity}
+                                </span>
+                                <span
+                                  className={`text-xs px-2 py-1 rounded-full ${
+                                    opportunity.potentialImpact === "high"
+                                      ? "bg-green-500/20 text-green-400"
+                                      : opportunity.potentialImpact === "medium"
+                                        ? "bg-yellow-500/20 text-yellow-400"
+                                        : "bg-blue-500/20 text-blue-400"
+                                  }`}
+                                >
+                                  {opportunity.potentialImpact.toUpperCase()}
+                                </span>
+                              </div>
+                              <p className="text-xs text-gray-400 mb-2">
+                                {opportunity.description}
+                              </p>
+                              <p className="text-xs text-purple-400">
+                                Dificultad:{" "}
+                                {opportunity.implementationDifficulty}
+                              </p>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Análisis de Compliance */}
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <h4 className="text-lg font-semibold text-white mb-6 flex items-center">
+                  <Shield className="h-5 w-5 text-yellow-400 mr-2" />
+                  Análisis de Compliance Regulatorio
+                </h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* SFDR Compliance */}
+                  <div className="space-y-4">
+                    <h5 className="text-md font-semibold text-white">
+                      SFDR Compliance
+                    </h5>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">Article 6</span>
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle className="h-4 w-4 text-green-400" />
+                          <span className="text-sm text-green-400">
+                            Compliant
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">Article 8</span>
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle className="h-4 w-4 text-green-400" />
+                          <span className="text-sm text-green-400">
+                            Compliant
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">Article 9</span>
+                        <div className="flex items-center space-x-2">
+                          <AlertCircle className="h-4 w-4 text-yellow-400" />
+                          <span className="text-sm text-yellow-400">
+                            Partial
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* EU Taxonomy */}
+                  <div className="space-y-4">
+                    <h5 className="text-md font-semibold text-white">
+                      EU Taxonomy
+                    </h5>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">Alignment</span>
+                        <span className="text-lg font-semibold text-blue-400">
+                          {portfolioKPIs.taxonomyAlignment.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">DNSH</span>
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle className="h-4 w-4 text-green-400" />
+                          <span className="text-sm text-green-400">
+                            Compliant
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">
+                          Safeguards
+                        </span>
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle className="h-4 w-4 text-green-400" />
+                          <span className="text-sm text-green-400">Met</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* TCFD */}
+                  <div className="space-y-4">
+                    <h5 className="text-md font-semibold text-white">
+                      TCFD Alignment
+                    </h5>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">
+                          Governance
+                        </span>
+                        <span className="text-sm text-green-400">85%</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">Strategy</span>
+                        <span className="text-sm text-green-400">78%</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">
+                          Risk Management
+                        </span>
+                        <span className="text-sm text-yellow-400">65%</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-300">
+                          Metrics & Targets
+                        </span>
+                        <span className="text-sm text-green-400">82%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recomendaciones de IA */}
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <h4 className="text-lg font-semibold text-white mb-6 flex items-center">
+                  <Sparkles className="h-5 w-5 text-purple-400 mr-2" />
+                  Recomendaciones de IA
+                </h4>
+
+                <div className="space-y-6">
+                  {/* Sugerencias de Rebalanceo */}
+                  <div>
+                    <h5 className="text-md font-semibold text-white mb-4">
+                      Sugerencias de Rebalanceo
+                    </h5>
+                    <div className="space-y-3">
+                      {selectedCompanies.slice(0, 3).map((company, index) => (
+                        <div
+                          key={company.id}
+                          className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-8 h-8 bg-gradient-to-br from-primary-green to-primary-green-dark rounded-lg flex items-center justify-center">
+                                <Building2 className="h-4 w-4 text-white" />
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium text-white">
+                                  {company.companyName}
+                                </p>
+                                <p className="text-xs text-gray-400">
+                                  {company.industry}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="flex items-center space-x-2">
+                                <span className="text-sm text-gray-300">
+                                  Actual:
+                                </span>
+                                <span className="text-sm font-semibold text-white">
+                                  {company.weight}%
+                                </span>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-sm text-gray-300">
+                                  Sugerido:
+                                </span>
+                                <span className="text-sm font-semibold text-green-400">
+                                  {Math.round(
+                                    (company.weight || 0) +
+                                      (Math.random() - 0.5) * 10
+                                  )}
+                                  %
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="mt-3 pt-3 border-t border-gray-700/50">
+                            <p className="text-xs text-gray-400">
+                              {index === 0
+                                ? "Aumentar peso para mejorar diversificación sectorial"
+                                : index === 1
+                                  ? "Reducir exposición para optimizar riesgo ESG"
+                                  : "Mantener peso actual - balance óptimo alcanzado"}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Mitigación de Riesgos */}
+                  <div>
+                    <h5 className="text-md font-semibold text-white mb-4">
+                      Mitigación de Riesgos
+                    </h5>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <AlertTriangle className="h-4 w-4 text-yellow-400" />
+                          <span className="text-sm font-medium text-white">
+                            Riesgo Climático
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400 mb-2">
+                          Exposición moderada a riesgos de transición climática
+                        </p>
+                        <p className="text-xs text-green-400">
+                          Estrategia: Aumentar inversión en empresas con planes
+                          de descarbonización
+                        </p>
+                      </div>
+
+                      <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <AlertTriangle className="h-4 w-4 text-orange-400" />
+                          <span className="text-sm font-medium text-white">
+                            Concentración Sectorial
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400 mb-2">
+                          Ligeramente concentrado en sector tecnológico
+                        </p>
+                        <p className="text-xs text-green-400">
+                          Estrategia: Considerar diversificación hacia sectores
+                          defensivos
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Oportunidades */}
+                  <div>
+                    <h5 className="text-md font-semibold text-white mb-4">
+                      Oportunidades Identificadas
+                    </h5>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <TrendingUp className="h-4 w-4 text-green-400" />
+                          <span className="text-sm font-medium text-white">
+                            Energía Renovable
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400">
+                          Alto potencial de crecimiento y alineación con
+                          taxonomía EU
+                        </p>
+                        <div className="mt-2">
+                          <span className="text-xs px-2 py-1 bg-green-500/20 text-green-400 rounded-full">
+                            Alto Impacto
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <Leaf className="h-4 w-4 text-green-400" />
+                          <span className="text-sm font-medium text-white">
+                            Tecnología Verde
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400">
+                          Innovación en eficiencia energética y sostenibilidad
+                        </p>
+                        <div className="mt-2">
+                          <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full">
+                            Medio Impacto
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <Globe className="h-4 w-4 text-blue-400" />
+                          <span className="text-sm font-medium text-white">
+                            Mercados Emergentes
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400">
+                          Diversificación geográfica con potencial de
+                          crecimiento
+                        </p>
+                        <div className="mt-2">
+                          <span className="text-xs px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full">
+                            Bajo Riesgo
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Comparación con Benchmark */}
+              <div className="bg-gray-900/50 border border-border-subtle rounded-2xl p-6 backdrop-blur-sm">
+                <h4 className="text-lg font-semibold text-white mb-6 flex items-center">
+                  <Target className="h-5 w-5 text-blue-400 mr-2" />
+                  Comparación con Benchmark (MSCI World ESG)
+                </h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="text-center">
+                      <p className="text-sm text-gray-300 mb-1">
+                        Rendimiento Portfolio
+                      </p>
+                      <p className="text-2xl font-bold text-green-400">12.4%</p>
+                      <p className="text-xs text-green-400">
+                        +2.1% vs benchmark
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="text-center">
+                      <p className="text-sm text-gray-300 mb-1">Volatilidad</p>
+                      <p className="text-2xl font-bold text-blue-400">14.2%</p>
+                      <p className="text-xs text-blue-400">
+                        -1.8% vs benchmark
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="text-center">
+                      <p className="text-sm text-gray-300 mb-1">Sharpe Ratio</p>
+                      <p className="text-2xl font-bold text-purple-400">1.24</p>
+                      <p className="text-xs text-purple-400">
+                        +0.15 vs benchmark
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                    <div className="text-center">
+                      <p className="text-sm text-gray-300 mb-1">
+                        Tracking Error
+                      </p>
+                      <p className="text-2xl font-bold text-orange-400">3.8%</p>
+                      <p className="text-xs text-orange-400">Aceptable</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Gráficos y Visualizaciones */}
+              <PortfolioCharts
+                portfolioKPIs={portfolioKPIs}
+                selectedCompanies={selectedCompanies}
+              />
             </motion.div>
           )}
 

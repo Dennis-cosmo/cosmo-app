@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { useTranslation } from "../../hooks/useTranslation";
 import PortfolioCard from "../../components/portfolio-builder/PortfolioCard";
+import PortfolioComparison from "../../components/portfolio-builder/PortfolioComparison";
+import BenchmarksSection from "../../components/portfolio-builder/BenchmarksSection";
 
 // Tipo para portfolios reales
 interface Portfolio {
@@ -155,12 +157,17 @@ export default function PortfolioBuilderPage() {
     null
   );
   const [deletingPortfolio, setDeletingPortfolio] = useState(false);
+  const [selectedPortfolios, setSelectedPortfolios] = useState<string[]>([]);
+  const [showComparison, setShowComparison] = useState(false);
+  const [selectionMode, setSelectionMode] = useState(false);
 
   // Cargar datos reales cuando esté disponible
   useEffect(() => {
     const loadPortfolios = async () => {
       try {
         setLoading(true);
+        setError(null);
+
         const response = await fetch("/api/portfolios", {
           headers: {
             "Content-Type": "application/json",
@@ -183,13 +190,16 @@ export default function PortfolioBuilderPage() {
       }
     };
 
-    if (session?.accessToken) {
+    // Solo cargar si tenemos sesión y token
+    if (session && session.accessToken) {
       loadPortfolios();
-    } else {
+    } else if (session === null) {
+      // Si no hay sesión, usar datos mock
       setPortfolios(fallbackPortfolios);
       setLoading(false);
     }
-  }, [session?.accessToken]);
+    // Si session es undefined, significa que aún se está cargando
+  }, [session]);
 
   const handleDeletePortfolio = async (portfolio: Portfolio) => {
     setPortfolioToDelete(portfolio);
@@ -221,6 +231,29 @@ export default function PortfolioBuilderPage() {
       alert("Error al eliminar el portfolio");
     } finally {
       setDeletingPortfolio(false);
+    }
+  };
+
+  const handlePortfolioSelection = (portfolioId: string) => {
+    setSelectedPortfolios((prev) =>
+      prev.includes(portfolioId)
+        ? prev.filter((id) => id !== portfolioId)
+        : [...prev, portfolioId]
+    );
+  };
+
+  const handleComparePortfolios = () => {
+    if (selectedPortfolios.length >= 2) {
+      setShowComparison(true);
+    } else {
+      alert("Selecciona al menos 2 portfolios para comparar");
+    }
+  };
+
+  const toggleSelectionMode = () => {
+    setSelectionMode(!selectionMode);
+    if (selectionMode) {
+      setSelectedPortfolios([]);
     }
   };
 
@@ -365,21 +398,58 @@ export default function PortfolioBuilderPage() {
             <div>
               <h2 className="text-3xl font-bold text-white mb-2">
                 {t("portfolio_builder.my_portfolios")}
+                {selectionMode && (
+                  <span className="ml-3 text-sm bg-blue-600 text-white px-3 py-1 rounded-full">
+                    Modo Selección
+                  </span>
+                )}
               </h2>
               <p className="text-gray-400">
-                {t("portfolio_builder.my_portfolios_description")}
+                {selectionMode
+                  ? "Selecciona los portfolios que quieres comparar"
+                  : t("portfolio_builder.my_portfolios_description")}
               </p>
             </div>
 
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => router.push("/portfolio-builder/select")}
-              className="flex items-center space-x-2 bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{t("portfolio_builder.new_portfolio")}</span>
-            </motion.button>
+            <div className="flex items-center space-x-3">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={toggleSelectionMode}
+                className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
+                  selectionMode
+                    ? "bg-blue-600 hover:bg-blue-700 text-white"
+                    : "bg-gray-700 hover:bg-gray-600 text-gray-300"
+                }`}
+              >
+                <BarChart3 className="h-4 w-4" />
+                <span>
+                  {selectionMode ? "Cancelar Selección" : "Comparar Portfolios"}
+                </span>
+              </motion.button>
+
+              {selectionMode && selectedPortfolios.length >= 2 && (
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleComparePortfolios}
+                  className="flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+                >
+                  <TrendingUp className="h-4 w-4" />
+                  <span>Comparar ({selectedPortfolios.length})</span>
+                </motion.button>
+              )}
+
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.push("/portfolio-builder/select")}
+                className="flex items-center space-x-2 bg-primary-green hover:bg-primary-green-dark text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{t("portfolio_builder.new_portfolio")}</span>
+              </motion.button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -419,12 +489,23 @@ export default function PortfolioBuilderPage() {
                     portfolio={portfolio}
                     index={index}
                     onDelete={handleDeletePortfolio}
+                    isSelected={selectedPortfolios.includes(portfolio.id)}
+                    onSelect={() => handlePortfolioSelection(portfolio.id)}
+                    showSelection={selectionMode}
                   />
                 ))
               )}
             </AnimatePresence>
           </div>
         </motion.div>
+
+        {/* Benchmarks Section */}
+        <BenchmarksSection
+          onCompareWithBenchmark={(benchmarkId) => {
+            // Aquí podrías implementar la lógica para comparar con benchmarks
+            console.log("Comparar con benchmark:", benchmarkId);
+          }}
+        />
 
         {/* Características Principales */}
         <motion.div
@@ -558,6 +639,17 @@ export default function PortfolioBuilderPage() {
             </div>
           </motion.div>
         </div>
+      )}
+
+      {/* Modal de Comparación */}
+      {showComparison && (
+        <PortfolioComparison
+          selectedPortfolioIds={selectedPortfolios}
+          onClose={() => {
+            setShowComparison(false);
+            setSelectedPortfolios([]);
+          }}
+        />
       )}
     </div>
   );

@@ -10,6 +10,7 @@ import {
   MoreHorizontal,
   Trash2,
   Settings,
+  Target,
 } from "lucide-react";
 import { ShieldCheckIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
@@ -60,12 +61,18 @@ interface PortfolioCardProps {
   portfolio: Portfolio;
   index: number;
   onDelete: (portfolio: Portfolio) => void;
+  isSelected?: boolean;
+  onSelect?: () => void;
+  showSelection?: boolean;
 }
 
 export default function PortfolioCard({
   portfolio,
   index,
   onDelete,
+  isSelected = false,
+  onSelect,
+  showSelection = false,
 }: PortfolioCardProps) {
   const router = useRouter();
   const [hovered, setHovered] = useState(false);
@@ -160,8 +167,44 @@ export default function PortfolioCard({
     }
   };
 
+  // Helper para obtener KPIs de forma segura
+  const getKPIValue = (type: string, defaultValue: number = 0) => {
+    const kpi = portfolio.portfolioKPIs?.find(
+      (k) => (k as any).kpiType === type
+    );
+    return kpi?.value ? parseFloat(kpi.value.toString()) : defaultValue;
+  };
+
+  const getKPIValueFormatted = (type: string, defaultValue: string = "0.0") => {
+    const value = getKPIValue(type);
+    return value ? value.toFixed(1) : defaultValue;
+  };
+
+  // Helper para calcular el riesgo ESG promedio desde las empresas
+  const getAverageEsgRiskScore = () => {
+    if (
+      !portfolio.portfolioCompanies ||
+      portfolio.portfolioCompanies.length === 0
+    ) {
+      return 0;
+    }
+
+    const totalRisk = portfolio.portfolioCompanies.reduce((sum, company) => {
+      const riskScore = parseFloat(
+        (company.companyProfile as any)?.esgRiskScore || "0"
+      );
+      return sum + riskScore;
+    }, 0);
+
+    return totalRisk / portfolio.portfolioCompanies.length;
+  };
+
   const handleCardClick = () => {
-    router.push(`/portfolio-builder/configure?id=${portfolio.id}`);
+    if (showSelection && onSelect) {
+      onSelect();
+    } else {
+      router.push(`/portfolio-builder/view/${portfolio.id}`);
+    }
   };
 
   const handleViewClick = (e: React.MouseEvent) => {
@@ -187,14 +230,43 @@ export default function PortfolioCard({
       transition={{ delay: index * 0.1 }}
       whileHover={{ y: -8, scale: 1.02 }}
       className={`relative group cursor-pointer transition-all duration-300 ${
-        hovered
-          ? "ring-2 ring-primary-green/50 bg-primary-green/10"
-          : "bg-gray-900/50 hover:bg-gray-900/70"
+        isSelected
+          ? "ring-2 ring-blue-500 bg-blue-500/10"
+          : hovered
+            ? "ring-2 ring-primary-green/50 bg-primary-green/10"
+            : "bg-gray-900/50 hover:bg-gray-900/70"
       } border border-border-subtle rounded-2xl p-6 backdrop-blur-sm`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={handleCardClick}
     >
+      {/* Selection Indicator */}
+      {showSelection && (
+        <div className="absolute top-4 right-4 z-10">
+          <div
+            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+              isSelected
+                ? "bg-blue-500 border-blue-500"
+                : "bg-transparent border-gray-400"
+            }`}
+          >
+            {isSelected && (
+              <svg
+                className="w-4 h-4 text-white"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">
@@ -244,7 +316,7 @@ export default function PortfolioCard({
       <div className="grid grid-cols-3 gap-3 mb-6">
         <div className="text-center p-3 bg-gray-800/50 rounded-lg border border-gray-700/50">
           <div className="text-lg font-bold text-primary-green">
-            {portfolio.portfolioCompanies.length}
+            {portfolio.portfolioCompanies?.length || 0}
           </div>
           <div className="text-xs text-gray-400">Empresas</div>
         </div>
@@ -252,51 +324,38 @@ export default function PortfolioCard({
         <div className="text-center p-3 bg-gray-800/50 rounded-lg border border-gray-700/50">
           <div className="text-lg font-bold text-blue-400">
             {portfolio.totalInvestment
-              ? formatCurrency(portfolio.totalInvestment)
-              : formatCurrency(
-                  portfolio.portfolioKPIs.find(
-                    (kpi) => kpi.type === "totalInvestment"
-                  )?.value || 0
-                )}
+              ? formatCurrency(parseFloat(portfolio.totalInvestment))
+              : formatCurrency(getKPIValue("total_investment", 0).toString())}
           </div>
           <div className="text-xs text-gray-400">Inversión</div>
         </div>
 
         <div className="text-center p-3 bg-gray-800/50 rounded-lg border border-gray-700/50">
           <div className="text-lg font-bold text-purple-400">
-            {portfolio.targetReturn ||
-              portfolio.portfolioKPIs.find((kpi) => kpi.type === "targetReturn")
-                ?.value ||
-              0}
-            %
+            {getKPIValueFormatted("portfolio_esg_score")}%
           </div>
-          <div className="text-xs text-gray-400">Retorno</div>
+          <div className="text-xs text-gray-400">ESG Score</div>
         </div>
       </div>
 
       {/* KPIs Destacados */}
       <div className="space-y-4 mb-6">
-        {/* Score ESG */}
+        {/* Taxonomía EU */}
         <div>
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-400 flex items-center gap-2">
-              <TrendingUp className="h-3 w-3" />
-              Score ESG
+              <Target className="h-3 w-3" />
+              Taxonomía EU
             </span>
-            <span
-              className={`font-semibold ${getSustainabilityColor(portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0)}`}
-            >
-              {portfolio.portfolioKPIs.find(
-                (kpi) => kpi.type === "avgSustainabilityScore"
-              )?.value || 0}
-              %
+            <span className="font-semibold text-emerald-400">
+              {getKPIValueFormatted("taxonomy_alignment")}%
             </span>
           </div>
           <div className="w-full bg-gray-700 rounded-full h-2">
             <div
-              className={`h-2 rounded-full ${getSustainabilityColor(portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0).replace("text-", "bg-")}`}
+              className="h-2 rounded-full bg-emerald-400"
               style={{
-                width: `${portfolio.portfolioKPIs.find((kpi) => kpi.type === "avgSustainabilityScore")?.value || 0}%`,
+                width: `${getKPIValue("taxonomy_alignment")}%`,
               }}
             ></div>
           </div>
@@ -310,21 +369,14 @@ export default function PortfolioCard({
               Taxonomía
             </span>
             <span className="font-semibold text-emerald-400">
-              {portfolio.portfolioKPIs.find(
-                (kpi) => kpi.type === "avgTaxonomyAlignment"
-              )?.value || 0}
-              %
+              {getKPIValueFormatted("taxonomy_alignment")}%
             </span>
           </div>
           <div className="w-full bg-gray-700 rounded-full h-2">
             <div
               className="h-2 rounded-full bg-emerald-400"
               style={{
-                width: `${
-                  portfolio.portfolioKPIs.find(
-                    (kpi) => kpi.type === "avgTaxonomyAlignment"
-                  )?.value || 0
-                }%`,
+                width: `${getKPIValue("taxonomy_alignment")}%`,
               }}
             ></div>
           </div>
@@ -338,20 +390,14 @@ export default function PortfolioCard({
               Riesgo ESG
             </span>
             <span className="font-semibold text-orange-400">
-              {portfolio.portfolioKPIs.find(
-                (kpi) => kpi.type === "avgEsgRiskScore"
-              )?.value || 0}
+              {getAverageEsgRiskScore().toFixed(1)}
             </span>
           </div>
           <div className="w-full bg-gray-700 rounded-full h-2">
             <div
               className="h-2 rounded-full bg-orange-400"
               style={{
-                width: `${
-                  portfolio.portfolioKPIs.find(
-                    (kpi) => kpi.type === "avgEsgRiskScore"
-                  )?.value || 0
-                }%`,
+                width: `${getAverageEsgRiskScore()}%`,
               }}
             ></div>
           </div>
@@ -366,38 +412,47 @@ export default function PortfolioCard({
             Sectores Principales
           </p>
           <div className="flex flex-wrap gap-1">
-            {Array.from(
-              new Set(
-                portfolio.portfolioCompanies.map(
-                  (company) => company.companyProfile.industry
-                )
-              )
-            )
-              .slice(0, 3)
-              .map((industry, index) => (
-                <span
-                  key={index}
-                  className="px-2 py-1 bg-primary-green/10 border border-primary-green/20 text-xs text-primary-green rounded-md"
-                >
-                  {industry}
-                </span>
-              ))}
-            {Array.from(
-              new Set(
-                portfolio.portfolioCompanies.map(
-                  (company) => company.companyProfile.industry
-                )
-              )
-            ).length > 3 && (
-              <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
-                +
+            {portfolio.portfolioCompanies &&
+            portfolio.portfolioCompanies.length > 0 ? (
+              <>
                 {Array.from(
                   new Set(
-                    portfolio.portfolioCompanies.map(
-                      (company) => company.companyProfile.industry
-                    )
+                    portfolio.portfolioCompanies
+                      .filter((company) => company.companyProfile?.industry)
+                      .map((company) => company.companyProfile.industry)
                   )
-                ).length - 3}
+                )
+                  .slice(0, 3)
+                  .map((industry, index) => (
+                    <span
+                      key={index}
+                      className="px-2 py-1 bg-primary-green/10 border border-primary-green/20 text-xs text-primary-green rounded-md"
+                    >
+                      {industry}
+                    </span>
+                  ))}
+                {Array.from(
+                  new Set(
+                    portfolio.portfolioCompanies
+                      .filter((company) => company.companyProfile?.industry)
+                      .map((company) => company.companyProfile.industry)
+                  )
+                ).length > 3 && (
+                  <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
+                    +
+                    {Array.from(
+                      new Set(
+                        portfolio.portfolioCompanies
+                          .filter((company) => company.companyProfile?.industry)
+                          .map((company) => company.companyProfile.industry)
+                      )
+                    ).length - 3}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
+                Sin sectores
               </span>
             )}
           </div>
@@ -409,38 +464,47 @@ export default function PortfolioCard({
             Países
           </p>
           <div className="flex flex-wrap gap-1">
-            {Array.from(
-              new Set(
-                portfolio.portfolioCompanies.map(
-                  (company) => company.companyProfile.country
-                )
-              )
-            )
-              .slice(0, 3)
-              .map((country, index) => (
-                <span
-                  key={index}
-                  className="px-2 py-1 bg-blue-500/10 border border-blue-500/20 text-xs text-blue-400 rounded-md"
-                >
-                  {country.replace("_", " ")}
-                </span>
-              ))}
-            {Array.from(
-              new Set(
-                portfolio.portfolioCompanies.map(
-                  (company) => company.companyProfile.country
-                )
-              )
-            ).length > 3 && (
-              <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
-                +
+            {portfolio.portfolioCompanies &&
+            portfolio.portfolioCompanies.length > 0 ? (
+              <>
                 {Array.from(
                   new Set(
-                    portfolio.portfolioCompanies.map(
-                      (company) => company.companyProfile.country
-                    )
+                    portfolio.portfolioCompanies
+                      .filter((company) => company.companyProfile?.country)
+                      .map((company) => company.companyProfile.country)
                   )
-                ).length - 3}
+                )
+                  .slice(0, 3)
+                  .map((country, index) => (
+                    <span
+                      key={index}
+                      className="px-2 py-1 bg-blue-500/10 border border-blue-500/20 text-xs text-blue-400 rounded-md"
+                    >
+                      {country?.replace("_", " ") || country}
+                    </span>
+                  ))}
+                {Array.from(
+                  new Set(
+                    portfolio.portfolioCompanies
+                      .filter((company) => company.companyProfile?.country)
+                      .map((company) => company.companyProfile.country)
+                  )
+                ).length > 3 && (
+                  <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
+                    +
+                    {Array.from(
+                      new Set(
+                        portfolio.portfolioCompanies
+                          .filter((company) => company.companyProfile?.country)
+                          .map((company) => company.companyProfile.country)
+                      )
+                    ).length - 3}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="px-2 py-1 bg-gray-800/50 text-xs text-gray-400 rounded-md">
+                Sin países
               </span>
             )}
           </div>

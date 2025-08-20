@@ -15,6 +15,7 @@ import {
   Portfolio,
   PortfolioCompany,
   PortfolioKPI,
+  PortfolioAnalysis,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
 import { InvestorInteraction } from "./investor-interactions/entities/investor-interaction.entity";
@@ -34,6 +35,7 @@ import { SyncModule } from "./sync/sync.module";
 import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
 import { GhgModule } from "./ghg/ghg.module";
 import { PortfolioModule } from "./portfolios/portfolios.module";
+import { FinancialModule } from "./integrations/financial/financial.module";
 import {
   CompanyProfile,
   TaxonomySector,
@@ -108,6 +110,7 @@ import {
                 Portfolio,
                 PortfolioCompany,
                 PortfolioKPI,
+                PortfolioAnalysis,
                 GhgEmissionFactor,
                 GhgActivityData,
                 GhgCalculation,
@@ -205,6 +208,7 @@ import {
               Portfolio,
               PortfolioCompany,
               PortfolioKPI,
+              PortfolioAnalysis,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,
@@ -239,6 +243,7 @@ import {
     CompanyProfilesModule,
     PortfolioModule,
     GhgModule,
+    FinancialModule,
   ],
   controllers: [AppController],
   providers: [

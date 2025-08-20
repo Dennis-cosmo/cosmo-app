@@ -58,26 +58,6 @@ export default function InvestorsLayoutClient({
       icon: ChartBarIcon,
       href: "/portfolio-builder",
     },
-    {
-      name: "Company Profiles",
-      icon: GlobeAltIcon,
-      href: "#profiles",
-    },
-    {
-      name: "Impact Analysis",
-      icon: SparklesIcon,
-      href: "#impact",
-    },
-    {
-      name: "ESG Screening",
-      icon: ShieldCheckIcon,
-      href: "#esg-screening",
-    },
-    {
-      name: "Performance",
-      icon: DocumentChartBarIcon,
-      href: "#performance",
-    },
   ];
 
   // Navegación por defecto

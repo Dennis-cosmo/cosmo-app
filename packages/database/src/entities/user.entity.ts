@@ -44,10 +44,14 @@ export class User {
   @Column({ default: "active", type: "varchar" })
   status!: "active" | "inactive" | "suspended";
 
+  // ID de la organización (campo directo)
+  @Column({ name: "organization_id", nullable: true })
+  @Index()
+  organizationId?: string;
+
   // Relación con organización
   @ManyToOne(() => Organization, { nullable: true, eager: false })
   @JoinColumn({ name: "organization_id" })
-  @Index()
   organization?: Organization;
 
   // Tipo de registro (útil para lógica de negocio)

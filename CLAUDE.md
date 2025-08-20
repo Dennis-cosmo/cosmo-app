@@ -16,6 +16,8 @@ yarn dev:api                    # NestJS backend (port 4000)
 # Docker development (includes PostgreSQL and Redis)
 docker-compose up -d            # Full stack in Docker
 docker-compose logs -f          # View logs
+make docker_up_dev              # Alternative using Makefile
+make docker_reset_dev           # Reset and rebuild containers
 ```
 
 ### Database Operations
@@ -26,6 +28,11 @@ yarn db:build                   # Build database package
 yarn db:migrate                 # Run migrations
 yarn db:generate -n MigName     # Generate new migration
 yarn db:revert                  # Revert last migration
+
+# Using Makefile (works from any directory)
+make db-migrate                 # Run migrations (auto-detects Docker/local)
+make db-generate name=MigName   # Generate new migration
+make db-revert                  # Revert last migration
 
 # Quick database access
 docker-compose exec postgres psql -U postgres -d cosmo
@@ -43,6 +50,11 @@ yarn format                     # Format with Prettier
 # Testing
 yarn test                       # Run all tests
 cd apps/api && yarn test        # API tests only
+
+# Hetzner deployment
+make deploy                     # Deploy to production server
+make deploy-status              # Check deployment status
+make deploy-logs                # Monitor deployment logs
 ```
 
 ### Specialized Tasks
@@ -50,6 +62,8 @@ cd apps/api && yarn test        # API tests only
 # Taxonomy management
 cd apps/api && yarn taxonomy:populate    # Populate taxonomy data
 cd apps/api && yarn taxonomy:sync        # Sync taxonomy via API
+make taxonomy-generate                   # Generate JSON from Excel
+make taxonomy-sync-all                   # Sync all taxonomies to DB
 
 # Environment loading (always used internally)
 node scripts/env-loader.js && [command]  # All commands use this
@@ -113,9 +127,11 @@ enum RegistrationType {
 
 ### Environment Management
 - **Critical**: Always use `scripts/env-loader.js` for environment loading
-- Development uses `.env` + `.env.local`
-- Production uses `.env.hetzner.production`
-- TurboRepo manages environment variables across workspaces
+- **Development**: Uses `.env` + `.env.local` files
+- **Production**: Uses `.env.hetzner.production` specifically
+- **Docker Dev**: Uses `docker-compose.dev.yml` configuration
+- **TurboRepo**: Manages environment variables across workspaces via `turbo.json`
+- **Validation**: Critical variables are validated on startup (NEXTAUTH_SECRET, DATABASE_URL, etc.)
 
 ### Database Patterns
 ```typescript
@@ -167,27 +183,69 @@ import { Button } from "@cosmo/ui";
 ```
 
 ### Database Migrations
-Run migrations from the database package:
+**Always run migrations from the database package:**
 ```bash
 cd packages/database
 yarn db:generate -n MigrationName
 yarn db:migrate
 ```
+**Or use Makefile commands that auto-detect environment:**
+```bash
+make db-migrate                 # Works from any directory
+make db-generate name=MigName   # Generate new migration
+```
+
+### AI Integration Architecture
+- **Location**: `apps/api/src/ai/`
+- **Providers**: OpenAI + DeepSeek with factory pattern in `ai-provider.factory.ts`
+- **Caching**: Redis-based caching via `ai-cache.service.ts` 
+- **Classification**: Automated expense green/non-green classification
+- **Batch Processing**: Enhanced batch analyzer for large datasets
+- **Job Persistence**: Sustainability jobs with Redis persistence
+
+### EU Taxonomy Integration
+- **Key Component**: `EUTaxonomySelector` in `apps/web/src/components/ui/`
+- **Data Flow**: Custom hooks (`useTaxonomy`) → `/taxonomy/` API endpoints → PostgreSQL
+- **Multi-Country Support**: EU, Colombia, Costa Rica, Panama taxonomies
+- **Activity Limits**: Users can select maximum 3 activities per account
+- **JSON Sources**: Taxonomy data generated from Excel sources in `/taxonomies/`
 
 ### Type Safety
 - Project uses strict TypeScript across all workspaces
+- **Critical**: Run `yarn lint` before committing
 - Fix type errors before committing changes
 - Shared types in `packages/shared/src/types/`
 
 ### Testing Strategy
-- API: Jest unit tests with supertest for integration
-- Web: Focus on custom hooks and utility functions
-- Database: Test migrations and entity relationships
+- **API**: Jest unit tests with supertest for integration
+- **Web**: Focus on custom hooks and utility functions  
+- **Database**: Test migrations and entity relationships
+- **E2E**: Use `yarn test:e2e` for full workflow testing
 
 ### Authentication Flow
-- NextAuth with JWT strategy
-- Custom session provider in `layout.tsx`
-- Two-factor authentication support with backup codes
+- NextAuth with JWT strategy and custom session provider
+- Two-factor authentication with backup codes via `speakeasy`
 - Account cleanup service for unverified users
+- Custom auth guards and decorators in `apps/api/src/auth/`
+
+### ERP Connector Architecture
+- **Location**: `packages/connectors/` and `apps/api/src/integrations/`
+- **Supported**: QuickBooks, SAP, Xero, Oracle, Microsoft Dynamics
+- **Pattern**: OAuth2 flows with token management and field mapping
+- **Example**: QuickBooks integration in `apps/api/src/integrations/quickbooks/`
+
+### Production Deployment (Hetzner)
+- **Commands**: Use `make deploy` for full automated deployment
+- **Environment**: Uses `.env.hetzner.production` specifically
+- **Architecture**: Docker containers with PostgreSQL and Redis volumes
+- **Monitoring**: `make deploy-status` and `make deploy-logs` for health checks
+- **Backups**: Automated database backups via `make deploy-backup`
+
+### Development Workflow Best Practices
+1. **Always use environment loader**: All commands internally use `scripts/env-loader.js`
+2. **Docker-first development**: Use `make docker_up_dev` for consistent environment
+3. **Database migrations**: Always test locally before deploying
+4. **Taxonomy updates**: Use `make taxonomy-generate` and `make taxonomy-sync-all`
+5. **Multi-language support**: Update all locale files in `apps/web/src/locales/`
 
 This platform bridges sustainability reporting with financial data - always consider ESG compliance and EU taxonomy requirements when implementing features.

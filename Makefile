@@ -351,7 +351,7 @@ db-generate-hetzner: ## Generate new migration on Hetzner server
 db-revert-hetzner: ## Revert last migration on Hetzner server
 	@echo "⏪ Reverting last migration on Hetzner server..."
 	ssh -i ~/.ssh/id_rsa_hetzner root@116.203.234.222 \
-		"cd /app && source .env.hetzner && yarn workspace @cosmo/database run db:revert"
+		"cd /app && source .env.hetzner.production && yarn workspace @cosmo/database run db:revert"
 
 db-status-hetzner: ## Check database migration status on Hetzner
 	@echo "📊 Checking database status on Hetzner server..."

@@ -5,10 +5,12 @@ import CSVUploadModal from "./CSVUploadModal";
 
 interface CSVUploadButtonProps {
   onDataLoaded?: (data: any[]) => void;
+  id?: string;
 }
 
 export default function CSVUploadButton({
   onDataLoaded,
+  id = "csv-upload-button",
 }: CSVUploadButtonProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -30,6 +32,7 @@ export default function CSVUploadButton({
   return (
     <>
       <button
+        id={id}
         onClick={handleOpenModal}
         className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
       >

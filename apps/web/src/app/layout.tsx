@@ -4,6 +4,9 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { AuthProvider, I18nProvider } from "../providers";
 import { instrumentSans } from "../lib/fonts";
+import { Onborda, OnbordaProvider } from "onborda";
+import { TourCard } from "../components/Onborda/TourCard";
+import { steps } from "./dashboard/utils/steps";
 
 export const metadata: Metadata = {
   title: "Cosmo - Plataforma de Finanzas Sostenibles",
@@ -23,9 +26,17 @@ export default function RootLayout({
       >
         <I18nProvider>
           <AuthProvider>
-            <Header />
-            <main>{children}</main>
-            <Footer />
+            <OnbordaProvider>
+              <Onborda
+                steps={steps}
+                cardComponent={TourCard}
+                shadowOpacity="0.8"
+              >
+                <Header />
+                <main>{children}</main>
+                <Footer />
+              </Onborda>
+            </OnbordaProvider>
           </AuthProvider>
         </I18nProvider>
       </body>

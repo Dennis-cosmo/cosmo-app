@@ -631,7 +631,7 @@ export default function CompanyProfilePage() {
           {/* Tab Panels */}
           <TabPanel isActive={activeTab === "general"}>
             {/* Información Básica */}
-            <div className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
+            <div id="basic-company-info-step" className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
               <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
                 <Building2 className="w-6 h-6 text-primary-green inline mr-2" />
                 {t("company_profile.form.basic_info.title")}

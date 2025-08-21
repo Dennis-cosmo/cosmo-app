@@ -1,17 +1,15 @@
 "use client";
 
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "../../hooks/useTranslation";
+import { extractSustainabilityScores, getBestAvailableScore, formatSustainabilityScore } from "../../lib/sustainability-helpers";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
 import { CSVExpense } from "../../lib/csv/types";
-import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
-import { ActivitiesAnalysisResults } from "../../components/sustainability/ActivitiesAnalysisResults";
-import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
-import { BatchProgressBar } from "../../components/ui/BatchProgressBar";
+import { PersistentAnalysisCard } from "../../components/sustainability/PersistentAnalysisCard";
 import { useUserProfile } from "../../hooks/useUserProfile";
 import { useOrganizationTaxonomies } from "../../hooks/useOrganizationTaxonomies";
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
@@ -47,28 +45,12 @@ function ExpensesPageContent() {
     loading: taxonomiesLoading,
   } = useOrganizationTaxonomies();
 
-  // Hook para análisis de sostenibilidad por actividades
-  const {
-    isAnalyzing,
-    analysisResult,
-    error: analysisError,
-    isSaving,
-    savedAnalyses,
-    isLoadingSaved,
-    batchProgress,
-    jobInfo,
-    isNewAnalysis, // Nuevo estado para distinguir análisis nuevos vs cargados
-    analyzeByActivities,
-    saveAnalysis,
-    loadSavedAnalyses,
-    resetNewAnalysisFlag, // Función para resetear el flag
-  } = useSustainabilityAnalysisByActivities();
+  // Estado local para análisis (ahora manejado por PersistentAnalysisCard)
+  const [analysisResult, setAnalysisResult] = useState<any | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   // Hook para toasts
   const { toasts, removeToast, addToast } = useToast();
-
-  // Ref para rastrear si ya se mostró el toast para este análisis
-  const toastShownRef = useRef<string | null>(null);
 
   // Cargar datos desde sessionStorage al iniciar
   useEffect(() => {
@@ -108,41 +90,72 @@ function ExpensesPageContent() {
     }
   }, [status, session]);
 
-  // Mostrar toast cuando el análisis se complete exitosamente (solo para análisis nuevos)
-  useEffect(() => {
-    if (
-      session &&
-      analysisResult &&
-      !isAnalyzing &&
-      !analysisError &&
-      isNewAnalysis
-    ) {
-      // Crear un ID único para este análisis basado en el resultado
-      const analysisId = `${analysisResult.summary.totalExpensesAnalyzed}-${analysisResult.summary.overallSustainablePercentage}-${Date.now()}`;
+  // Manejar resultado de análisis completado
+  const handleAnalysisComplete = useCallback(
+    (result: any) => {
+      // Manejar diferentes tipos de resultados
+      if (result?.type === "confirmation") {
+        // Mensaje de confirmación de inicio
+        addToast("info", result.message);
+        return;
+      }
 
-      // Solo mostrar toast si no se ha mostrado ya para este análisis
-      if (toastShownRef.current !== analysisId) {
+      if (result?.type === "job_started") {
+        // Mensaje de job iniciado con éxito
+        addToast("success", result.message);
+        return;
+      }
+
+      if (result?.type === "recovery") {
+        // Análisis recuperado - no mostrar toast para evitar spam
+        setAnalysisResult(result);
+        setAnalysisError(null);
+        return;
+      }
+
+      if (result?.type === "completed") {
+        // Análisis recién completado - mostrar notificación especial
+        setAnalysisResult(result);
+        setAnalysisError(null);
+
+        const scores = extractSustainabilityScores(result);
+        const score = getBestAvailableScore(scores);
+        if (score !== null && score !== undefined) {
+          addToast(
+            "success",
+            `🎉 ${t("expenses.page.toasts.analysis_complete")} ✨ ${t("expenses.page.toasts.sustainability_score")}: ${score.toFixed(1)}%. ${t("expenses.page.toasts.check_results")}`
+          );
+        }
+        return;
+      }
+
+      // Resultado normal de análisis completado (nuevo análisis)
+      setAnalysisResult(result);
+      setAnalysisError(null);
+
+      const scores = extractSustainabilityScores(result);
+      const score = getBestAvailableScore(scores);
+      if (score !== null && score !== undefined) {
         addToast(
           "success",
-          `${t("expenses.page.toasts.analysis_complete")} ✨ ${t("expenses.page.toasts.sustainability_score")}: ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}%. ${t("expenses.page.toasts.check_results")}`
+          `${t("expenses.page.toasts.analysis_complete")} ✨ ${t("expenses.page.toasts.sustainability_score")}: ${score.toFixed(1)}%. ${t("expenses.page.toasts.check_results")}`
         );
-
-        // Marcar este análisis como mostrado
-        toastShownRef.current = analysisId;
-
-        // Resetear el flag para análisis futuros
-        resetNewAnalysisFlag();
       }
-    }
-  }, [
-    session,
-    analysisResult,
-    isAnalyzing,
-    analysisError,
-    isNewAnalysis,
-    addToast,
-    resetNewAnalysisFlag,
-  ]);
+    },
+    [addToast, t]
+  );
+
+  // Manejar errores de análisis
+  const handleAnalysisError = useCallback(
+    (error: string) => {
+      setAnalysisError(error);
+      addToast(
+        "error",
+        `${t("expenses.page.toasts.analysis_error")}: ${error}`
+      );
+    },
+    [addToast, t]
+  );
 
   // Manejar redirección desde QuickBooks sincronización
   useEffect(() => {
@@ -270,81 +283,6 @@ function ExpensesPageContent() {
     );
   };
 
-  // Función para manejar nuevo análisis por actividades
-  const handleNewAnalysisByActivities = async () => {
-    if (!expenses.length) {
-      console.error("❌ No hay gastos para analizar");
-      addToast("error", t("expenses.page.toasts.no_data"));
-      return;
-    }
-
-    console.log("🚀 Iniciando análisis por actividades...", {
-      expensesCount: expenses.length,
-      totalAmount: expenses.reduce((sum, exp) => sum + exp.amount, 0),
-    });
-
-    // Mostrar toast de inicio de análisis
-    addToast(
-      "info",
-      `${t("expenses.page.toasts.analysis_started")}: ${t("expenses.page.toasts.analyzing_expenses")}`
-    );
-
-    const userContext = {
-      organizationName: profile?.organizationName || "Mi Empresa",
-    };
-
-    try {
-      // Limpiar la ref al iniciar un nuevo análisis
-      toastShownRef.current = null;
-
-      await analyzeByActivities(expenses, userContext);
-
-      // Toast de éxito se mostrará automáticamente cuando analysisResult se actualice
-    } catch (error: any) {
-      addToast(
-        "error",
-        `${t("expenses.page.toasts.analysis_error")}: ${error.message || t("expenses.page.toasts.could_not_complete")}`
-      );
-    }
-  };
-
-  // Función para guardar análisis
-  const handleSaveAnalysis = async () => {
-    if (!analysisResult) {
-      console.error("❌ No hay resultado de análisis para guardar");
-      addToast("error", "No hay resultado de análisis para guardar");
-      return;
-    }
-
-    try {
-      const savedId = await saveAnalysis(analysisResult);
-
-      if (savedId) {
-        // Mostrar toast de éxito
-        addToast(
-          "success",
-          `${t("expenses.page.toasts.analysis_saved")} ${t("expenses.page.toasts.sustainability_score")} de ${analysisResult.summary.overallSustainablePercentage.toFixed(1)}% ha sido guardado correctamente.`
-        );
-
-        // Solo cargar análisis guardados DESPUÉS de guardar exitosamente
-        await loadSavedAnalyses(5); // Cargar solo los últimos 5
-
-        // Mostrar información adicional
-        setTimeout(() => {
-          addToast("info", t("expenses.page.toasts.profile_updated"));
-        }, 1500);
-      } else {
-        addToast("error", t("expenses.page.toasts.save_error"));
-      }
-    } catch (error: any) {
-      console.error("Error saving analysis:", error);
-      addToast(
-        "error",
-        `${t("expenses.page.toasts.analysis_error")}: ${error.message || t("expenses.page.toasts.save_error")}`
-      );
-    }
-  };
-
   // NO CARGAR ANÁLISIS AUTOMÁTICAMENTE - Solo cuando el usuario lo solicite
   // Los análisis se cargan solo después de hacer un nuevo análisis o al hacer click en "Ver Guardados"
 
@@ -418,36 +356,6 @@ function ExpensesPageContent() {
             </p>
           </div>
           <div className="mt-4 sm:mt-0 flex space-x-3">
-            {expenses.length > 0 && hasTaxonomies() && (
-              <button
-                onClick={handleNewAnalysisByActivities}
-                disabled={isAnalyzing || profileLoading || taxonomiesLoading}
-                className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-black bg-primary-green hover:bg-primary-green-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green disabled:opacity-50 transition-all duration-200 backdrop-blur-sm hover:shadow-lg hover:shadow-primary-green-glow"
-              >
-                {isAnalyzing ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black mr-2"></div>
-                    {t("expenses.page.analyzing")}
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      className="-ml-1 mr-2 h-5 w-5"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    {t("expenses.page.analyze_by_activities")}
-                  </>
-                )}
-              </button>
-            )}
             <Link
               href="/integrations/quickbooks"
               className="inline-flex items-center px-4 py-2 border border-border-subtle shadow-sm text-sm font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-green focus:ring-offset-black transition-all duration-200 backdrop-blur-sm"
@@ -539,54 +447,199 @@ function ExpensesPageContent() {
           </div>
         )}
 
-        {/* Barra de Progreso para Procesamiento por Lotes */}
-        {isAnalyzing && (
+        {/* Análisis Persistente de Sostenibilidad */}
+        {expenses.length > 0 && (
           <div className="mb-8">
-            <BatchProgressBar
-              batchProgress={batchProgress}
-              jobInfo={jobInfo}
-              className="border-border-subtle bg-gray-950"
+            <PersistentAnalysisCard
+              expenses={expenses}
+              userContext={{
+                organizationName: profile?.organizationName || "Mi Empresa",
+              }}
+              onAnalysisComplete={handleAnalysisComplete}
+              onError={handleAnalysisError}
+              className=""
             />
           </div>
         )}
 
-        {/* Análisis de Sostenibilidad por Actividades */}
+        {/* Mostrar resultado del análisis si existe */}
+        {analysisResult && (
+          <div className="mb-8 bg-green-950 border border-green-800 rounded-lg p-6">
+            <h3 className="text-lg font-medium text-green-200 mb-4">
+              ✅ Resultado del Análisis de Sostenibilidad
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-green-900/50 p-4 rounded-lg">
+                <h4 className="text-sm font-medium text-green-300 mb-2">
+                  Puntuación General
+                </h4>
+                <p className="text-2xl font-bold text-green-100">
+                  {formatSustainabilityScore(analysisResult.summary?.overallSustainablePercentage || null) ||
+                    formatSustainabilityScore(analysisResult.summary?.overallSustainabilityScore || null) ||
+                    "N/A"}
+                </p>
+              </div>
+              <div className="bg-green-900/50 p-4 rounded-lg">
+                <h4 className="text-sm font-medium text-green-300 mb-2">
+                  Gastos Analizados
+                </h4>
+                <p className="text-2xl font-bold text-green-100">
+                  {analysisResult.summary?.totalExpensesAnalyzed ||
+                    analysisResult.classifiedExpenses?.length ||
+                    0}
+                </p>
+              </div>
+              <div className="bg-green-900/50 p-4 rounded-lg">
+                <h4 className="text-sm font-medium text-green-300 mb-2">
+                  Gastos Sostenibles
+                </h4>
+                <p className="text-2xl font-bold text-green-100">
+                  {(() => {
+                    // Para análisis por actividades, sumar de todas las actividades
+                    if (
+                      analysisResult.activitiesResults &&
+                      Array.isArray(analysisResult.activitiesResults)
+                    ) {
+                      return analysisResult.activitiesResults.reduce(
+                        (total: number, activity: any) =>
+                          total +
+                          (activity.sustainableExpenses?.length ||
+                            activity.sustainableExpensesCount ||
+                            0),
+                        0
+                      );
+                    }
+                    // Para análisis estándar
+                    return (
+                      analysisResult.summary?.sustainableExpensesCount ||
+                      analysisResult.summary?.totalGreenExpenses ||
+                      analysisResult.sustainableExpenses?.length ||
+                      0
+                    );
+                  })()}
+                </p>
+              </div>
+              <div className="bg-red-900/50 p-4 rounded-lg">
+                <h4 className="text-sm font-medium text-red-300 mb-2">
+                  Gastos No Sostenibles
+                </h4>
+                <p className="text-2xl font-bold text-red-100">
+                  {(() => {
+                    // Para análisis por actividades, sumar de todas las actividades
+                    if (
+                      analysisResult.activitiesResults &&
+                      Array.isArray(analysisResult.activitiesResults)
+                    ) {
+                      return analysisResult.activitiesResults.reduce(
+                        (total: number, activity: any) =>
+                          total +
+                          (activity.nonSustainableExpenses?.length ||
+                            activity.nonSustainableExpensesCount ||
+                            0),
+                        0
+                      );
+                    }
+                    // Para análisis estándar
+                    return (
+                      analysisResult.summary?.totalNonGreenExpenses ||
+                      analysisResult.summary?.unassignedExpenses ||
+                      (analysisResult.summary?.totalExpensesAnalyzed || 0) - (analysisResult.summary?.sustainableExpensesCount || 0) ||
+                      0
+                    );
+                  })()}
+                </p>
+              </div>
+            </div>
+
+            {/* Mostrar actividades si existen */}
+            {analysisResult.activitiesResults &&
+              Array.isArray(analysisResult.activitiesResults) &&
+              analysisResult.activitiesResults.length > 0 && (
+                <div className="mt-6">
+                  <h4 className="text-lg font-medium text-green-200 mb-3">
+                    Actividades Económicas Analizadas
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {analysisResult.activitiesResults.map(
+                      (activity: any, index: number) => (
+                        <div
+                          key={index}
+                          className="bg-green-900/30 p-4 rounded-lg border border-green-800/50"
+                        >
+                          <h5
+                            className="font-medium text-green-100 mb-2 truncate"
+                            title={activity.activityName}
+                          >
+                            {activity.activityName || `Actividad ${index + 1}`}
+                          </h5>
+                          <div className="space-y-1 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-green-300">OPEX:</span>
+                              <span className="text-green-100">
+                                €{(activity.opex || 0).toFixed(0)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-green-300">CAPEX:</span>
+                              <span className="text-green-100">
+                                €{(activity.capex || 0).toFixed(0)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-green-300">
+                                Total Gastos:
+                              </span>
+                              <span className="text-green-100">
+                                {activity.totalExpenses ||
+                                  (activity.sustainableExpensesCount || 0) + (activity.nonSustainableExpensesCount || 0) ||
+                                  0}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-green-300">
+                                Sostenibles:
+                              </span>
+                              <span className="text-green-100">
+                                {activity.sustainableExpenses?.length ||
+                                  activity.sustainableExpensesCount ||
+                                  0}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-green-300">
+                                No Sostenibles:
+                              </span>
+                              <span className="text-green-100">
+                                {activity.nonSustainableExpenses?.length ||
+                                  activity.nonSustainableExpensesCount ||
+                                  0}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-green-300">Score:</span>
+                              <span className="text-green-100 font-medium">
+                                {formatSustainabilityScore(analysisResult.summary?.overallSustainablePercentage || null) ||
+                                  formatSustainabilityScore(analysisResult.summary?.overallSustainabilityScore || null) ||
+                                  "N/A"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+          </div>
+        )}
+
+        {/* Mostrar error si existe */}
         {analysisError && (
           <div className="mb-8 bg-error-red/10 border border-error-red/30 rounded-lg p-4 backdrop-blur-sm">
             <h3 className="text-lg font-medium text-error-red mb-2">
               {t("expenses.page.analysis_error")}
             </h3>
             <p className="text-error-red-light">{analysisError}</p>
-            <button
-              onClick={handleNewAnalysisByActivities}
-              className="mt-3 px-4 py-2 bg-error-red/20 text-error-red rounded-md hover:bg-error-red/30 text-sm transition-colors duration-200 backdrop-blur-sm"
-            >
-              {t("expenses.page.retry")}
-            </button>
-          </div>
-        )}
-
-        {analysisResult && (
-          <div className="mb-8">
-            <ActivitiesAnalysisResults
-              analysisResult={analysisResult}
-              onSaveAnalysis={handleSaveAnalysis}
-              isSaving={isSaving}
-            />
-          </div>
-        )}
-
-        {/* Lista de Análisis Guardados - Solo se muestra después de hacer análisis */}
-        {analysisResult && savedAnalyses.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-xl font-bold text-white mb-4">
-              {t("expenses.page.saved_analyses")}
-            </h2>
-            <SavedAnalysesList
-              analyses={savedAnalyses}
-              isLoading={isLoadingSaved}
-              onRefresh={loadSavedAnalyses}
-            />
           </div>
         )}
 

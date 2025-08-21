@@ -340,6 +340,9 @@
                     "slovenia": "Eslovenia",
                     "spain": "España",
                     "sweden": "Suecia",
+                    "united_kingdom": "Reino Unido",
+                    "switzerland": "Suiza",
+                    "united_states": "Estados Unidos",
                     "colombia": "Colombia",
                     "costa_rica": "Costa Rica",
                     "mexico": "México",
@@ -1400,6 +1403,18 @@
                     "title": "Perfil ESG No Disponible",
                     "description": "Completa la información básica de tu empresa para acceder al perfil ESG"
                 },
+                "sustainability_general": {
+                    "title": "Métricas de Sostenibilidad General",
+                    "overall_sustainability_score": "Puntuación General de Sostenibilidad",
+                    "total_green_investment": "Inversión Verde Total",
+                    "annual_revenue": "Ingresos Anuales",
+                    "carbon_footprint": "Huella de Carbono",
+                    "energy_consumption": "Consumo de Energía",
+                    "water_consumption": "Consumo de Agua",
+                    "waste_reduction_percentage": "Porcentaje de Reducción de Residuos",
+                    "renewable_energy_percentage": "Porcentaje de Energía Renovable",
+                    "taxonomy_alignment_percentage": "Porcentaje de Alineación con Taxonomía"
+                },
                 "environmental": {
                     "title": "Indicadores Ambientales",
                     "biodiversity_sensitive_areas": "Áreas Sensibles de Biodiversidad",
@@ -1459,7 +1474,10 @@
             "days": "días",
             "currency": "USD",
             "count": "",
-            "score": "/100"
+            "score": "/100",
+            "tco2e": "tCO2e",
+            "mwh": "MWh",
+            "m3": "m³"
         },
         "messages": {
             "not_specified": "No especificado",
@@ -1634,6 +1652,20 @@
         "continue_to_configure": "Continuar a Configurar",
         "total_weight": "Peso Total",
         "normalize": "Normalizar Pesos",
+        "intelligent_weights": "Pesos Inteligentes",
+        "weight_methods": {
+            "title": "Método de Asignación de Pesos",
+            "all": "Todos los Métodos",
+            "all_description": "Combinación inteligente de múltiples factores",
+            "equal": "Peso Igual",
+            "equal_description": "Distribución equitativa entre todas las empresas",
+            "market_cap": "Capitalización de Mercado",
+            "market_cap_description": "Peso basado en el valor de mercado de cada empresa",
+            "risk_adjusted": "Ajustado por Riesgo",
+            "risk_adjusted_description": "Considera volatilidad, riesgo ESG y geográfico",
+            "esg_score": "Score ESG",
+            "esg_score_description": "Peso basado en la puntuación ESG de cada empresa"
+        },
         "overview": "Vista General",
         "analysis": "Análisis",
         "settings": "Configuración",

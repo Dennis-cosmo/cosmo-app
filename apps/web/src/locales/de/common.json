@@ -398,6 +398,9 @@
                     "slovenia": "Slowenien",
                     "spain": "Spanien",
                     "sweden": "Schweden",
+                    "united_kingdom": "Vereinigtes Königreich",
+                    "switzerland": "Schweiz",
+                    "united_states": "Vereinigte Staaten",
                     "colombia": "Kolumbien",
                     "costa_rica": "Costa Rica",
                     "mexico": "Mexiko",
@@ -1340,6 +1343,18 @@
                     "title": "ESG-Profil nicht verfügbar",
                     "description": "Vervollständigen Sie die grundlegenden Informationen Ihres Unternehmens, um auf das ESG-Profil zuzugreifen"
                 },
+                "sustainability_general": {
+                    "title": "Allgemeine Nachhaltigkeitsmetriken",
+                    "overall_sustainability_score": "Gesamtnachhaltigkeitsbewertung",
+                    "total_green_investment": "Gesamte grüne Investitionen",
+                    "annual_revenue": "Jahresumsatz",
+                    "carbon_footprint": "CO2-Fußabdruck",
+                    "energy_consumption": "Energieverbrauch",
+                    "water_consumption": "Wasserverbrauch",
+                    "waste_reduction_percentage": "Abfallreduktionsprozentsatz",
+                    "renewable_energy_percentage": "Anteil erneuerbarer Energien",
+                    "taxonomy_alignment_percentage": "Taxonomie-Ausrichtungsprozentsatz"
+                },
                 "environmental": {
                     "title": "Umweltindikatoren",
                     "biodiversity_sensitive_areas": "Biodiversitätssensible Gebiete",
@@ -1399,7 +1414,10 @@
             "days": "Tage",
             "currency": "EUR",
             "count": "",
-            "score": "/100"
+            "score": "/100",
+            "tco2e": "tCO2e",
+            "mwh": "MWh",
+            "m3": "m³"
         },
         "messages": {
             "not_specified": "Nicht angegeben",
@@ -1575,6 +1593,20 @@
         "continue_to_configure": "Weiter zur Konfiguration",
         "total_weight": "Gesamtgewicht",
         "normalize": "Gewichte normalisieren",
+        "intelligent_weights": "Intelligente Gewichte",
+        "weight_methods": {
+            "title": "Gewichtszuordnungsmethode",
+            "all": "Alle Methoden",
+            "all_description": "Intelligente Kombination mehrerer Faktoren",
+            "equal": "Gleiches Gewicht",
+            "equal_description": "Gleiche Verteilung unter allen Unternehmen",
+            "market_cap": "Marktkapitalisierung",
+            "market_cap_description": "Gewicht basierend auf dem Marktwert jedes Unternehmens",
+            "risk_adjusted": "Risikoadjustiertes Gewicht",
+            "risk_adjusted_description": "Berücksichtigt Volatilität, ESG- und geografisches Risiko",
+            "esg_score": "ESG-Score Gewicht",
+            "esg_score_description": "Gewicht basierend auf dem ESG-Score jedes Unternehmens"
+        },
         "overview": "Übersicht",
         "analysis": "Analyse",
         "settings": "Einstellungen",

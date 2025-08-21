@@ -1,8 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
 import { AiService } from "./ai.service";
 import { AiCacheService } from "./ai-cache.service";
 import { SustainabilityAnalysisResultDto } from "../dto/sustainability-analysis.dto";
 import { AI_PROMPTS, AI_SYSTEM_INSTRUCTIONS, AI_CONFIG } from "@cosmo/shared";
+import { OrganizationTaxonomy, TaxonomyActivity, User } from "@cosmo/database";
 
 @Injectable()
 export class SustainabilityAnalyzerService {
@@ -10,7 +13,13 @@ export class SustainabilityAnalyzerService {
 
   constructor(
     private aiService: AiService,
-    private aiCacheService: AiCacheService
+    private aiCacheService: AiCacheService,
+    @InjectRepository(OrganizationTaxonomy)
+    private organizationTaxonomyRepository: Repository<OrganizationTaxonomy>,
+    @InjectRepository(TaxonomyActivity)
+    private taxonomyActivityRepository: Repository<TaxonomyActivity>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>
   ) {}
 
   /**
@@ -53,8 +62,11 @@ export class SustainabilityAnalyzerService {
       const primaryTaxonomyCountry = userContext.primaryTaxonomyCountry || "EU";
       const taxonomySource = this.getTaxonomySource(primaryTaxonomyCountry);
       
+      // Enriquecer contexto del usuario con descripciones detalladas de taxonomía
+      const enrichedUserContext = await this.enrichUserContextWithTaxonomyDescriptions(userContext);
+      
       // Preparar contexto de taxonomía multi-país
-      const multiCountryContext = this.prepareMultiCountryTaxonomyContext(userContext, primaryTaxonomyCountry);
+      const multiCountryContext = this.prepareMultiCountryTaxonomyContext(enrichedUserContext, primaryTaxonomyCountry);
 
       // Construir el prompt con instrucciones específicas según el país
       const prompt = this.getPromptForCountry(primaryTaxonomyCountry, "SUSTAINABILITY_ANALYSIS");
@@ -78,7 +90,7 @@ export class SustainabilityAnalyzerService {
       const requestData = {
         expenses: expensesForAI,
         userContext: {
-          ...userContext,
+          ...enrichedUserContext,
           primaryTaxonomyCountry,
           taxonomySource,
           multiCountryContext,
@@ -222,6 +234,9 @@ export class SustainabilityAnalyzerService {
       // Determinar la taxonomía principal del usuario
       const primaryTaxonomyCountry = userContext.primaryTaxonomyCountry || "EU";
       
+      // Enriquecer contexto del usuario con descripciones detalladas de taxonomía
+      const enrichedUserContext = await this.enrichUserContextWithTaxonomyDescriptions(userContext);
+      
       // Construir el prompt dinámico por actividades según el país
       const prompt = this.getPromptForCountry(primaryTaxonomyCountry, "ACTIVITIES_ANALYSIS");
       const systemInstruction = AI_SYSTEM_INSTRUCTIONS.ACTIVITIES_EXPERT;
@@ -238,13 +253,13 @@ export class SustainabilityAnalyzerService {
           supplier: String(exp.supplier ?? ""),
         })),
         userContext: {
-          ...userContext,
-          activities: userContext.euTaxonomyActivities.map((activity: any) => ({
+          ...enrichedUserContext,
+          activities: enrichedUserContext.euTaxonomyActivities.map((activity: any) => ({
             id: activity.id,
             name: activity.name,
             code: activity.code,
             sectorName: activity.sectorName,
-            description: activity.description,
+            description: activity.description, // Ahora incluye la descripción completa de la taxonomía
           })),
         },
       };
@@ -562,6 +577,118 @@ export class SustainabilityAnalyzerService {
     }
 
     return context;
+  }
+
+  /**
+   * Enriquece el contexto del usuario con descripciones detalladas de taxonomía desde la base de datos
+   */
+  private async enrichUserContextWithTaxonomyDescriptions(userContext: any): Promise<any> {
+    try {
+      this.logger.log(`🔍 Enriqueciendo contexto del usuario...`);
+      
+      // Si no hay usuario, retornar contexto original
+      if (!userContext.userId) {
+        this.logger.warn(`⚠️ No se encontró userId en el contexto`);
+        return userContext;
+      }
+
+      // Buscar usuario con su organización
+      const user = await this.userRepository.findOne({
+        where: { id: userContext.userId },
+        relations: ['organization']
+      });
+
+      if (!user || !user.organizationId) {
+        this.logger.warn(`⚠️ Usuario o organizationId no encontrado para userId: ${userContext.userId}`);
+        return userContext;
+      }
+
+      // Buscar taxonomías de la organización
+      const organizationTaxonomies = await this.organizationTaxonomyRepository.find({
+        where: { 
+          organizationId: user.organizationId,
+          isActive: true 
+        }
+      });
+
+      if (!organizationTaxonomies || organizationTaxonomies.length === 0) {
+        this.logger.warn(`⚠️ No se encontraron taxonomías para organizationId: ${user.organizationId}`);
+        return userContext;
+      }
+
+      // Enriquecer actividades con descripciones de la base de datos
+      const enrichedActivities = [];
+      
+      for (const orgTaxonomy of organizationTaxonomies) {
+        if (orgTaxonomy.activities && Array.isArray(orgTaxonomy.activities)) {
+          
+          for (const activity of orgTaxonomy.activities) {
+            // Buscar la descripción completa en la tabla taxonomy_activity
+            const taxonomyActivity = await this.taxonomyActivityRepository.findOne({
+              where: { 
+                id: activity.id,
+                country: orgTaxonomy.source,
+                isActive: true
+              }
+            });
+
+            if (taxonomyActivity) {
+              enrichedActivities.push({
+                ...activity,
+                description: taxonomyActivity.description || activity.description || '',
+                detailedDescription: taxonomyActivity.description || 'No description available',
+                source: orgTaxonomy.source,
+                country: taxonomyActivity.country,
+                naceCodes: taxonomyActivity.naceCodes || [],
+                ciiuCodes: taxonomyActivity.ciiuCodes || [],
+              });
+
+              this.logger.log(`✅ Actividad enriquecida: ${activity.name}`, {
+                id: activity.id,
+                hasDescription: !!taxonomyActivity.description,
+                source: orgTaxonomy.source,
+                descriptionLength: taxonomyActivity.description?.length || 0
+              });
+            } else {
+              // Si no se encuentra en la base de datos, mantener datos originales
+              enrichedActivities.push({
+                ...activity,
+                description: activity.description || '',
+                detailedDescription: 'Description not found in taxonomy database',
+                source: orgTaxonomy.source,
+              });
+              
+              this.logger.warn(`⚠️ No se encontró descripción para actividad ID: ${activity.id} en source: ${orgTaxonomy.source}`);
+            }
+          }
+        }
+      }
+
+      const enrichedContext = {
+        ...userContext,
+        euTaxonomyActivities: enrichedActivities,
+        taxonomyEnrichmentInfo: {
+          totalActivitiesEnriched: enrichedActivities.length,
+          activitiesWithDescriptions: enrichedActivities.filter(a => a.detailedDescription && a.detailedDescription !== 'Description not found in taxonomy database').length,
+          taxonomySources: organizationTaxonomies.map(t => t.source),
+          enrichedAt: new Date().toISOString()
+        }
+      };
+
+      this.logger.log(`✅ Contexto enriquecido:`, {
+        originalActivities: userContext.euTaxonomyActivities?.length || 0,
+        enrichedActivities: enrichedActivities.length,
+        activitiesWithDescriptions: enrichedActivities.filter(a => a.detailedDescription && a.detailedDescription !== 'Description not found in taxonomy database').length,
+        taxonomySources: organizationTaxonomies.map(t => t.source)
+      });
+
+      return enrichedContext;
+
+    } catch (error: any) {
+      this.logger.error(`❌ Error enriqueciendo contexto: ${error.message}`, error.stack);
+      // En caso de error, retornar contexto original para no bloquear el análisis
+      return userContext;
+    }
   }
 
   /**

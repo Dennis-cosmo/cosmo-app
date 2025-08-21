@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { TaxonomyActivity } from "../../data/taxonomyData";
@@ -26,8 +26,7 @@ import {
   createRegisterSchema,
   urlValidator,
 } from "./validations/register-schema";
-import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, XCircle, Search, Eye, EyeOff } from "lucide-react";
+import { CheckCircle, XCircle, Search } from "lucide-react";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -136,22 +135,6 @@ export default function RegisterForm() {
     acceptTerms: false,
     acceptPrivacy: false,
   });
-
-  // Log de depuración para monitorear cambios en el formulario
-  useEffect(() => {
-    console.log("📝 Estado del formulario actualizado:", {
-      step,
-      registrationType: formData.registrationType,
-      hasErrors: Object.keys(errors).length > 0,
-      errors,
-      formData: {
-        ...formData,
-        // No logear las contraseñas por seguridad
-        password: formData.password ? "[****]" : "",
-        confirmPassword: formData.confirmPassword ? "[****]" : "",
-      },
-    });
-  }, [step, formData, errors]);
 
   // Función para actualizar el estado del formulario
   const handleChange = (

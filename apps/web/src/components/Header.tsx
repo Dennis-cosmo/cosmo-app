@@ -9,6 +9,7 @@ import LogoPrincipal from "./logos/LogoPrincipal";
 import { Button } from "./ui/Button";
 import { LanguageSelector } from "./ui/LanguageSelector";
 import { useTranslation } from "../hooks/useTranslation";
+import { GlobalProgressIndicator } from "./global/GlobalProgressIndicator";
 
 export default function Header() {
   const { t } = useTranslation();
@@ -25,22 +26,6 @@ export default function Header() {
   const isBankOrInvestment =
     session?.user?.registrationType === "bank" ||
     session?.user?.registrationType === "investment";
-
-  // Debug temporal - solo una vez
-  useEffect(() => {
-    if (session && mounted) {
-      console.log("🔍 DEBUG HEADER SESSION:", {
-        status,
-        isAuthenticated,
-        sessionUser: session.user,
-        registrationType: session?.user?.registrationType,
-        isCompany,
-        isBankOrInvestment,
-        firstName: session?.user?.firstName,
-        organizationName: session?.user?.organizationName
-      });
-    }
-  }, [session, mounted]); // Solo cuando cambie la sesión
 
   // Evitar hidratación mismatch
   useEffect(() => {
@@ -244,8 +229,11 @@ export default function Header() {
             )}
           </nav>
 
-          {/* CTA Buttons */}
+          {/* Progress Indicator & CTA Buttons */}
           <div className="hidden md:flex items-center space-x-3">
+            {/* Global Progress Indicator */}
+            {isAuthenticated && <GlobalProgressIndicator />}
+
             {/* Language Selector */}
             <LanguageSelector compact className="mr-2" />
 

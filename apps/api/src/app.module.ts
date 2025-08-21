@@ -9,12 +9,14 @@ import {
   Report,
   SyncLog,
   SustainabilityAnalysisResult,
+  SustainabilityJob,
   TaxonomySyncLog,
   Organization,
   OrganizationTaxonomy,
   Portfolio,
   PortfolioCompany,
   PortfolioKPI,
+  PortfolioAnalysis,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
 import { InvestorInteraction } from "./investor-interactions/entities/investor-interaction.entity";
@@ -34,7 +36,17 @@ import { SyncModule } from "./sync/sync.module";
 import { CompanyProfilesModule } from "./company-profiles/company-profiles.module";
 import { GhgModule } from "./ghg/ghg.module";
 import { PortfolioModule } from "./portfolios/portfolios.module";
-import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, GhgActivityData, GhgCalculation, GhgReport } from "@cosmo/database";
+import { FinancialModule } from "./integrations/financial/financial.module";
+import { RedisModule } from "./redis/redis.module";
+import {
+  CompanyProfile,
+  TaxonomySector,
+  TaxonomyActivity,
+  GhgEmissionFactor,
+  GhgActivityData,
+  GhgCalculation,
+  GhgReport,
+} from "@cosmo/database";
 
 @Module({
   imports: [
@@ -92,6 +104,7 @@ import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, Gh
                 TaxonomyActivity,
                 TaxonomySyncLog,
                 SustainabilityAnalysisResult,
+                SustainabilityJob,
                 AiCache,
                 CompanyProfile,
                 InvestorInteraction,
@@ -100,6 +113,7 @@ import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, Gh
                 Portfolio,
                 PortfolioCompany,
                 PortfolioKPI,
+                PortfolioAnalysis,
                 GhgEmissionFactor,
                 GhgActivityData,
                 GhgCalculation,
@@ -126,11 +140,15 @@ import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, Gh
               TaxonomyActivity,
               TaxonomySyncLog,
               SustainabilityAnalysisResult,
+              SustainabilityJob,
               AiCache,
               CompanyProfile,
               InvestorInteraction,
               Organization,
               OrganizationTaxonomy,
+              Portfolio,
+              PortfolioCompany,
+              PortfolioKPI,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,
@@ -186,6 +204,7 @@ import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, Gh
               TaxonomyActivity,
               TaxonomySyncLog,
               SustainabilityAnalysisResult,
+              SustainabilityJob,
               AiCache,
               CompanyProfile,
               InvestorInteraction,
@@ -194,6 +213,7 @@ import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, Gh
               Portfolio,
               PortfolioCompany,
               PortfolioKPI,
+              PortfolioAnalysis,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,
@@ -228,6 +248,8 @@ import { CompanyProfile, TaxonomySector, TaxonomyActivity, GhgEmissionFactor, Gh
     CompanyProfilesModule,
     PortfolioModule,
     GhgModule,
+    FinancialModule,
+    RedisModule,
   ],
   controllers: [AppController],
   providers: [

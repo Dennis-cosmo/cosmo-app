@@ -4,6 +4,7 @@ import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "../../hooks/useTranslation";
+import { extractSustainabilityScores, formatSustainabilityScore, getSustainabilityColor } from "../../lib/sustainability-helpers";
 import {
   BarChart3,
   Target,
@@ -24,6 +25,7 @@ import {
 
 // Nuevos imports para análisis de sostenibilidad
 import { useSustainabilityAnalysisByActivities } from "../../hooks/useSustainabilityAnalysisByActivities";
+import { useOrganizationTaxonomies } from "../../hooks/useOrganizationTaxonomies";
 import AnalysisStatsCard from "../../components/sustainability/AnalysisStatsCard";
 import { SavedAnalysesList } from "../../components/sustainability/SavedAnalysesList";
 import { CompanyProfileVisibilityButton } from "../../components/sustainability/CompanyProfileVisibilityButton";
@@ -73,6 +75,14 @@ export default function DashboardUpdated() {
     loadLatestAnalysis,
     loadAnalysisStats,
   } = useSustainabilityAnalysisByActivities();
+
+  // Hook para actividades de la organización
+  const {
+    getAllActivities,
+    hasTaxonomies,
+    loading: taxonomiesLoading,
+    taxonomies,
+  } = useOrganizationTaxonomies();
 
   // Hook para cálculos GHG
   const {
@@ -259,14 +269,12 @@ export default function DashboardUpdated() {
             </span>
           </div>
           <div className="text-2xl font-bold text-white mb-1">
-            {hasRealData
-              ? formatCurrency(
-                  realSustainabilityData.summary?.totalAmountAnalyzed || 0
-                )
+            {analysisStats && analysisStats.totalAmountAnalyzed
+              ? formatCurrency(analysisStats.totalAmountAnalyzed)
               : "€0"}
           </div>
           <div className="text-sm text-gray-400">
-            {t("dashboard.metrics.analyzed_amount")}
+            Total Analizado (Global)
           </div>
         </div>
 
@@ -301,12 +309,10 @@ export default function DashboardUpdated() {
             </span>
           </div>
           <div className="text-2xl font-bold text-white mb-1">
-            {hasRealData
-              ? realSustainabilityData.summary?.totalActivities || 0
-              : 0}
+            {getAllActivities().length}
           </div>
           <div className="text-sm text-gray-400">
-            {t("dashboard.metrics.activities")}
+            Actividades Configuradas
           </div>
         </div>
 
@@ -318,9 +324,10 @@ export default function DashboardUpdated() {
             <span className="text-xs text-gray-400">Último</span>
           </div>
           <div className="text-2xl font-bold text-blue-400 mb-1">
-            {hasRealData
-              ? `${realSustainabilityData.summary?.overallSustainablePercentage?.toFixed(1) || 0}%`
-              : "0%"}
+            {hasRealData ? (() => {
+              const scores = extractSustainabilityScores(realSustainabilityData);
+              return formatSustainabilityScore(scores.globalPercentage);
+            })() : "0%"}
           </div>
           <div className="text-sm text-gray-400">Último Análisis</div>
         </div>
@@ -430,63 +437,57 @@ export default function DashboardUpdated() {
     </div>
   );
 
-  const renderActivitiesTab = () => (
-    <div className="space-y-6">
-      {hasRealData && realSustainabilityData.activitiesResults ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Activities List */}
-          <div className="lg:col-span-1">
-            <div className="bg-gray-900/50 rounded-xl border border-gray-700/50 overflow-hidden">
-              <div className="p-4 border-b border-gray-700/50">
-                <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                  <Target className="w-5 h-5 text-primary-green" />
-                  {t("dashboard.activities.economic_activities")}
-                  <span className="text-sm text-gray-400 ml-auto">
-                    ({(realSustainabilityData.activitiesResults || []).length}{" "}
-                    {t("dashboard.activities.activities_count")})
-                  </span>
-                </h3>
-              </div>
-              <div className="max-h-96 overflow-y-auto">
-                {(realSustainabilityData.activitiesResults || []).map(
-                  (activity: any, index: number) => (
+  const renderActivitiesTab = () => {
+    const userActivities = getAllActivities();
+    
+    return (
+      <div className="space-y-6">
+        {userActivities.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Activities List */}
+            <div className="lg:col-span-1">
+              <div className="bg-gray-900/50 rounded-xl border border-gray-700/50 overflow-hidden">
+                <div className="p-4 border-b border-gray-700/50">
+                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                    <Target className="w-5 h-5 text-primary-green" />
+                    Actividades Económicas Configuradas
+                    <span className="text-sm text-gray-400 ml-auto">
+                      ({userActivities.length} actividades)
+                    </span>
+                  </h3>
+                </div>
+                <div className="max-h-96 overflow-y-auto">
+                  {userActivities.map((activity: any, index: number) => (
                     <div
-                      key={index}
+                      key={activity.id || index}
                       onClick={() => setSelectedActivity(activity)}
                       className={`p-4 border-b border-gray-700/30 cursor-pointer transition-all duration-300 hover:bg-gray-800/50 ${
-                        selectedActivity === activity
+                        selectedActivity?.id === activity.id
                           ? "bg-primary-green/10 border-primary-green/30"
                           : ""
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-medium text-white text-sm truncate">
-                          {activity.activityName ||
-                            t("dashboard.activities.activity_without_name")}
+                          {activity.name || activity.activityName || "Sin nombre"}
                         </h4>
-                        <span
-                          className={`text-sm font-bold ${
-                            (activity.sustainablePercentage || 0) >= 70
-                              ? "text-primary-green"
-                              : (activity.sustainablePercentage || 0) >= 50
-                                ? "text-primary-600"
-                                : "text-primary-800"
-                          }`}
-                        >
-                          {(activity.sustainablePercentage || 0).toFixed(1)}%
+                        <span className="text-xs text-gray-400 bg-gray-800 px-2 py-1 rounded">
+                          {activity.country || "EU"}
                         </span>
                       </div>
                       <div className="text-xs text-gray-400">
-                        {formatCurrency(
-                          (activity.opex || 0) + (activity.capex || 0)
-                        )}
+                        Código: {activity.code || activity.activityCode || "N/A"}
                       </div>
+                      {activity.sectorName && (
+                        <div className="text-xs text-gray-500 mt-1">
+                          Sector: {activity.sectorName}
+                        </div>
+                      )}
                     </div>
-                  )
-                )}
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
           {/* Activity Detail */}
           <div className="lg:col-span-2">
@@ -495,151 +496,93 @@ export default function DashboardUpdated() {
                 <div className="flex items-start justify-between mb-6">
                   <div>
                     <h3 className="text-xl font-semibold text-white mb-2">
-                      {selectedActivity.activityName ||
-                        t("dashboard.activities.activity_without_name")}
+                      {selectedActivity.name || selectedActivity.activityName || "Sin nombre"}
                     </h3>
-                    {selectedActivity.activityCode && (
-                      <p className="text-sm text-gray-400">
-                        {t("dashboard.activities.code")}:{" "}
-                        {selectedActivity.activityCode}
+                    <p className="text-sm text-gray-400">
+                      Código: {selectedActivity.code || selectedActivity.activityCode || "N/A"}
+                    </p>
+                    {selectedActivity.sectorName && (
+                      <p className="text-sm text-gray-400 mt-1">
+                        Sector: {selectedActivity.sectorName}
+                      </p>
+                    )}
+                    {selectedActivity.description && (
+                      <p className="text-sm text-gray-500 mt-2">
+                        {selectedActivity.description}
                       </p>
                     )}
                   </div>
                   <button
-                    onClick={() =>
-                      router.push(
-                        `/dashboard/activity/${(realSustainabilityData.activitiesResults || []).indexOf(selectedActivity)}`
-                      )
-                    }
+                    onClick={() => {
+                      // Usar el índice de la actividad en lugar de ID específico
+                      const userActivities = getAllActivities();
+                      const activityIndex = userActivities.findIndex(act => 
+                        act.id === selectedActivity.id || 
+                        act.code === selectedActivity.code ||
+                        act === selectedActivity
+                      );
+                      
+                      const activityId = activityIndex >= 0 ? activityIndex.toString() : "0";
+                      
+                      console.log("🔗 Navegando a actividad:", {
+                        selectedActivity,
+                        activityIndex,
+                        activityId,
+                        userActivities: userActivities.length,
+                        url: `/dashboard/activity/${activityId}`
+                      });
+                      router.push(`/dashboard/activity/${activityId}`);
+                    }}
                     className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2"
                   >
-                    {t("dashboard.activities.view_details")}
+                    Ver Historial de Análisis
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Métricas de la actividad */}
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  <div className="bg-gray-800/50 rounded-lg p-4">
-                    <div className="text-sm text-gray-400 mb-1">
-                      {t("sustainability.activities.opex")}
+                {/* Resumen de análisis para esta actividad */}
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-white">
+                    Resumen de Análisis
+                  </h4>
+                  
+                  {savedAnalyses.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-gray-800/50 rounded-lg p-4">
+                        <div className="text-sm text-gray-400 mb-1">
+                          Total de Análisis
+                        </div>
+                        <div className="text-lg font-bold text-blue-400">
+                          {savedAnalyses.length}
+                        </div>
+                      </div>
+                      <div className="bg-gray-800/50 rounded-lg p-4">
+                        <div className="text-sm text-gray-400 mb-1">
+                          Último Análisis
+                        </div>
+                        <div className="text-lg font-bold text-primary-green">
+                          {savedAnalyses[0] ? new Date(savedAnalyses[0].analysisDate).toLocaleDateString() : 'N/A'}
+                        </div>
+                      </div>
+                      <div className="bg-gray-800/50 rounded-lg p-4">
+                        <div className="text-sm text-gray-400 mb-1">
+                          Score Promedio
+                        </div>
+                        <div className="text-lg font-bold text-yellow-400">
+                          {analysisStats?.averageSustainabilityScore?.toFixed(1) || '0.0'}%
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-lg font-bold text-blue-400">
-                      {formatCurrency(selectedActivity.opex || 0)}
+                  ) : (
+                    <div className="bg-amber-900/20 border border-amber-800/50 rounded-lg p-4">
+                      <p className="text-amber-200 text-sm">
+                        No hay análisis registrados para esta actividad aún. 
+                        Realiza un análisis de sostenibilidad en la sección de gastos para ver datos específicos.
+                      </p>
                     </div>
-                  </div>
-                  <div className="bg-gray-800/50 rounded-lg p-4">
-                    <div className="text-sm text-gray-400 mb-1">
-                      {t("sustainability.activities.capex")}
-                    </div>
-                    <div className="text-lg font-bold text-primary-green">
-                      {formatCurrency(selectedActivity.capex || 0)}
-                    </div>
-                  </div>
-                  <div className="bg-gray-800/50 rounded-lg p-4">
-                    <div className="text-sm text-gray-400 mb-1">
-                      {t("sustainability.activities.turnover")}
-                    </div>
-                    <div className="text-lg font-bold text-purple-400">
-                      {formatCurrency(selectedActivity.turnover || 0)}
-                    </div>
-                  </div>
+                  )}
                 </div>
 
-                {/* Indicadores DNSH simplificados */}
-                {selectedActivity.dnshIndicators && (
-                  <div className="space-y-4">
-                    <h4 className="text-lg font-semibold text-white">
-                      {t("sustainability.dnsh_indicators.title")}
-                    </h4>
-                    <div className="grid grid-cols-2 gap-4">
-                      {[
-                        {
-                          key: "climateChangeMitigation",
-                          label: t(
-                            "sustainability.dnsh_indicators.climate_mitigation"
-                          ),
-                          icon: "🌡️",
-                        },
-                        {
-                          key: "climateChangeAdaptation",
-                          label: t(
-                            "sustainability.dnsh_indicators.climate_adaptation"
-                          ),
-                          icon: "🌪️",
-                        },
-                        {
-                          key: "water",
-                          label: t(
-                            "sustainability.dnsh_indicators.water_resources"
-                          ),
-                          icon: "💧",
-                        },
-                        {
-                          key: "circularEconomy",
-                          label: t(
-                            "sustainability.dnsh_indicators.circular_economy"
-                          ),
-                          icon: "♻️",
-                        },
-                        {
-                          key: "pollution",
-                          label: t(
-                            "sustainability.dnsh_indicators.pollution_control"
-                          ),
-                          icon: "🏭",
-                        },
-                        {
-                          key: "biodiversity",
-                          label: t(
-                            "sustainability.dnsh_indicators.biodiversity"
-                          ),
-                          icon: "🌿",
-                        },
-                      ].map(({ key, label, icon }) => {
-                        // Ensure dnshIndicators exists and has the key, with fallback to 0
-                        const dnshIndicators =
-                          selectedActivity.dnshIndicators || {};
-                        const value =
-                          dnshIndicators[key as keyof typeof dnshIndicators] ||
-                          0;
-
-                        return (
-                          <div key={key} className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <span className="text-sm text-gray-300 flex items-center gap-2">
-                                {icon} {label}
-                              </span>
-                              <span
-                                className={`text-sm font-bold ${
-                                  value >= 80
-                                    ? "text-primary-green"
-                                    : value >= 60
-                                      ? "text-primary-600"
-                                      : "text-primary-800"
-                                }`}
-                              >
-                                {value.toFixed(0)}%
-                              </span>
-                            </div>
-                            <div className="w-full bg-gray-700 rounded-full h-2">
-                              <div
-                                className={`h-2 rounded-full transition-all duration-700 ${
-                                  value >= 80
-                                    ? "bg-gradient-to-r from-primary-green to-primary-green-light"
-                                    : value >= 60
-                                      ? "bg-gradient-to-r from-primary-600 to-primary-green"
-                                      : "bg-gradient-to-r from-primary-800 to-primary-600"
-                                }`}
-                                style={{ width: `${Math.min(value, 100)}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
             ) : (
               <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
@@ -647,37 +590,38 @@ export default function DashboardUpdated() {
                   <Target className="w-12 h-12 text-gray-600" />
                 </div>
                 <h3 className="text-lg font-semibold text-white mb-2">
-                  {t("dashboard.activities.select_activity")}
+                  Selecciona una Actividad
                 </h3>
                 <p className="text-gray-400">
-                  {t("dashboard.activities.select_activity_description")}
+                  Haz clic en una actividad de la lista para ver su historial de análisis y detalles.
                 </p>
               </div>
             )}
           </div>
         </div>
-      ) : (
-        <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
-          <div className="flex justify-center mb-4">
-            <BarChart3 className="w-16 h-16 text-gray-600" />
+        ) : (
+          <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
+            <div className="flex justify-center mb-4">
+              <Target className="w-16 h-16 text-gray-600" />
+            </div>
+            <h3 className="text-xl font-semibold text-white mb-2">
+              No tienes actividades económicas configuradas
+            </h3>
+            <p className="text-gray-400 mb-6">
+              Configura las actividades económicas de tu organización para comenzar a realizar análisis de sostenibilidad.
+            </p>
+            <button
+              onClick={() => router.push("/company-profile")}
+              className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2 mx-auto"
+            >
+              <Building className="w-4 h-4" />
+              Configurar Actividades
+            </button>
           </div>
-          <h3 className="text-xl font-semibold text-white mb-2">
-            {t("dashboard.activities.no_activities_available")}
-          </h3>
-          <p className="text-gray-400 mb-6">
-            {t("dashboard.activities.no_activities_description")}
-          </p>
-          <button
-            onClick={() => router.push("/expenses")}
-            className="px-6 py-3 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2 mx-auto"
-          >
-            <Upload className="w-4 h-4" />
-            {t("dashboard.activities.upload_expenses")}
-          </button>
-        </div>
-      )}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 
   const renderSustainabilityTab = () => (
     <div className="space-y-6">

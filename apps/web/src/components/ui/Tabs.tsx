@@ -30,6 +30,7 @@ export const Tabs: React.FC<TabsProps> = ({
       <nav className="-mb-px flex space-x-8" aria-label="Tabs">
         {tabs.map((tab) => (
           <button
+            id={tab.id}
             key={tab.id}
             onClick={() => !tab.disabled && onTabChange(tab.id)}
             disabled={tab.disabled}
@@ -67,9 +68,5 @@ export const TabPanel: React.FC<TabPanelProps> = ({
 }) => {
   if (!isActive) return null;
 
-  return (
-    <div className={cn("mt-6", className)}>
-      {children}
-    </div>
-  );
-}; 
+  return <div className={cn("mt-6", className)}>{children}</div>;
+};

@@ -37,15 +37,21 @@ export class AnalysisRequestService {
     dto: CreateAnalysisRequestDto
   ): Promise<AnalysisRequest> {
     // Verificar si ya tiene una solicitud activa pendiente
-    const existingRequest = await this.analysisRequestRepository.findOne({
+    const existingPendingRequest = await this.analysisRequestRepository.findOne({
       where: {
         userId,
         status: AnalysisRequestStatus.PENDING
       }
     });
 
-    if (existingRequest) {
+    if (existingPendingRequest) {
       throw new BadRequestException('Ya tienes una solicitud pendiente de aprobación');
+    }
+
+    // Verificar si tiene acceso activo (solicitud aprobada y activa)
+    const hasActiveAccess = await this.hasActiveAccess(userId);
+    if (hasActiveAccess) {
+      throw new BadRequestException('Ya tienes acceso activo al análisis. No necesitas crear una nueva solicitud.');
     }
 
     // Obtener datos del usuario
@@ -214,11 +220,16 @@ export class AnalysisRequestService {
     if (activeRequest && activeRequest.isActive) {
       activeRequest.analysisCountUsed += 1;
       activeRequest.tokensUsed += tokensUsed;
-      activeRequest.estimatedCostUsed += estimatedCost;
+      activeRequest.estimatedCostUsed = Number(activeRequest.estimatedCostUsed) + estimatedCost;
 
       await this.analysisRequestRepository.save(activeRequest);
 
       this.logger.debug(`Uso de análisis registrado para usuario ${userId}: ${tokensUsed} tokens, $${estimatedCost}`);
+      
+      // Log si la solicitud ahora está inactiva (ej: one-time usado completamente)
+      if (!activeRequest.isActive) {
+        this.logger.log(`Solicitud ${activeRequest.id} ahora está inactiva después del uso (${activeRequest.requestType})`);
+      }
     }
   }
 

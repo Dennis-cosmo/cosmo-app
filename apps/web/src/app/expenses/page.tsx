@@ -37,7 +37,6 @@ function ExpensesPageContent() {
   );
   const [syncStatus, setSyncStatus] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasAnalysisAccess, setHasAnalysisAccess] = useState<boolean | null>(null);
 
   // Hook para perfil de usuario
   const { profile, loading: profileLoading } = useUserProfile();
@@ -49,8 +48,8 @@ function ExpensesPageContent() {
     loading: taxonomiesLoading,
   } = useOrganizationTaxonomies();
 
-  // Hook para estado de solicitudes de análisis
-  const { hasPendingRequest } = useAnalysisRequests();
+  // Hook para estado de solicitudes de análisis (fuente única de verdad)
+  const { hasPendingRequest, hasAccess, loading: analysisLoading, refresh } = useAnalysisRequests();
 
   // Estado local para análisis (ahora manejado por PersistentAnalysisCard)
   const [analysisResult, setAnalysisResult] = useState<any | null>(null);
@@ -58,36 +57,6 @@ function ExpensesPageContent() {
 
   // Hook para toasts
   const { toasts, removeToast, addToast } = useToast();
-
-  // Verificar acceso al análisis
-  const checkAnalysisAccess = useCallback(async () => {
-    if (!session?.accessToken) {
-      setHasAnalysisAccess(false);
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/analysis-requests/status`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-        setHasAnalysisAccess(data.hasAccess);
-      } else {
-        setHasAnalysisAccess(false);
-      }
-    } catch (error) {
-      console.error("Error checking analysis access:", error);
-      setHasAnalysisAccess(false);
-    }
-  }, [session?.accessToken]);
 
   // Cargar datos desde sessionStorage al iniciar
   useEffect(() => {
@@ -120,11 +89,7 @@ function ExpensesPageContent() {
   }, [session]);
 
   // Verificar acceso al análisis cuando se carga la sesión
-  useEffect(() => {
-    if (session?.accessToken) {
-      checkAnalysisAccess();
-    }
-  }, [session?.accessToken, checkAnalysisAccess]);
+  // El acceso al análisis ya se maneja automáticamente por el hook useAnalysisRequests
 
   // Verificar autenticación y redirección temprana
   // Hooks deben ir antes de cualquier return
@@ -499,7 +464,7 @@ function ExpensesPageContent() {
         {/* Análisis de Sostenibilidad - Control de Acceso */}
         {expenses.length > 0 && (
           <div className="mb-8">
-            {hasAnalysisAccess === true ? (
+            {hasAccess ? (
               <PersistentAnalysisCard
                 expenses={expenses}
                 userContext={{
@@ -509,16 +474,18 @@ function ExpensesPageContent() {
                 onError={handleAnalysisError}
                 className=""
               />
-            ) : hasAnalysisAccess === false && !hasPendingRequest ? (
+            ) : !hasAccess && !hasPendingRequest && !analysisLoading ? (
               <AnalysisAccessRequest 
-                onRequestSent={checkAnalysisAccess}
+                onRequestSent={refresh}
                 className=""
               />
             ) : (
               <div className="bg-gray-900 border border-gray-700 rounded-lg p-6">
                 <div className="flex items-center">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-green mr-3"></div>
-                  <span className="text-gray-300">Verificando acceso al análisis...</span>
+                  <span className="text-gray-300">
+                    {analysisLoading ? "Verificando acceso al análisis..." : "Procesando solicitud..."}
+                  </span>
                 </div>
               </div>
             )}

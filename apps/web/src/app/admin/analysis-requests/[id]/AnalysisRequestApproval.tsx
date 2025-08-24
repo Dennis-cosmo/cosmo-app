@@ -130,15 +130,15 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        <span className="ml-2">Cargando solicitud...</span>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400"></div>
+        <span className="ml-2 text-gray-300">Cargando solicitud...</span>
       </div>
     );
   }
 
   if (error && !request) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+      <div className="bg-red-900/50 border border-red-700 rounded-lg p-4">
         <div className="flex">
           <div className="flex-shrink-0">
             <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
@@ -146,11 +146,11 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
             </svg>
           </div>
           <div className="ml-3">
-            <h3 className="text-sm font-medium text-red-800">Solicitud no encontrada</h3>
-            <div className="mt-2 text-sm text-red-700">
+            <h3 className="text-sm font-medium text-red-300">Solicitud no encontrada</h3>
+            <div className="mt-2 text-sm text-red-200">
               <p>{error}</p>
               <p className="mt-2">Posibles causas:</p>
-              <ul className="list-disc list-inside mt-1">
+              <ul className="list-disc list-inside mt-1 text-red-200">
                 <li>La solicitud fue cancelada por el usuario</li>
                 <li>La solicitud ya fue procesada</li>
                 <li>El enlace ha expirado</li>
@@ -159,7 +159,7 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
             <div className="mt-4">
               <button
                 onClick={() => window.location.href = '/admin'}
-                className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-gray-900"
               >
                 Ir al Panel de Admin
               </button>
@@ -173,7 +173,7 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
   if (!request) {
     return (
       <div className="text-center p-8">
-        <p className="text-gray-500">Solicitud no encontrada</p>
+        <p className="text-gray-400">Solicitud no encontrada</p>
       </div>
     );
   }
@@ -184,7 +184,7 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
     <div className="space-y-6">
       {/* Mensaje de éxito */}
       {success && (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div className="bg-green-900/50 border border-green-700 rounded-lg p-4">
           <div className="flex">
             <div className="flex-shrink-0">
               <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
@@ -192,8 +192,8 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
               </svg>
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-green-800">{success}</p>
-              <p className="mt-1 text-sm text-green-700">Redirigiendo en 3 segundos...</p>
+              <p className="text-sm font-medium text-green-300">{success}</p>
+              <p className="mt-1 text-sm text-green-200">Redirigiendo en 3 segundos...</p>
             </div>
           </div>
         </div>
@@ -201,7 +201,7 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
 
       {/* Mensaje de error */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div className="bg-red-900/50 border border-red-700 rounded-lg p-4">
           <div className="flex">
             <div className="flex-shrink-0">
               <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
@@ -209,47 +209,47 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
               </svg>
             </div>
             <div className="ml-3">
-              <h3 className="text-sm font-medium text-red-800">Error</h3>
-              <div className="mt-2 text-sm text-red-700">{error}</div>
+              <h3 className="text-sm font-medium text-red-300">Error</h3>
+              <div className="mt-2 text-sm text-red-200">{error}</div>
             </div>
           </div>
         </div>
       )}
 
       {/* Información de la solicitud */}
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h3 className="text-lg font-medium text-gray-900">Detalles de la Solicitud</h3>
-          <p className="mt-1 text-sm text-gray-500">ID: {request.id}</p>
+      <div className="bg-gray-900 shadow-lg rounded-lg border border-gray-800">
+        <div className="px-6 py-4 border-b border-gray-800">
+          <h3 className="text-lg font-medium text-white">Detalles de la Solicitud</h3>
+          <p className="mt-1 text-sm text-gray-400">ID: {request.id}</p>
         </div>
 
         <div className="px-6 py-4 space-y-4">
           {/* Información del usuario */}
           <div>
-            <h4 className="text-sm font-medium text-gray-900 mb-2">Usuario</h4>
-            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
-              <p><span className="font-medium">Nombre:</span> {request.user.firstName} {request.user.lastName}</p>
-              <p><span className="font-medium">Email:</span> {request.user.email}</p>
+            <h4 className="text-sm font-medium text-white mb-2">Usuario</h4>
+            <div className="bg-gray-800 rounded-lg p-3 space-y-2">
+              <p className="text-gray-300"><span className="font-medium text-white">Nombre:</span> {request.user.firstName} {request.user.lastName}</p>
+              <p className="text-gray-300"><span className="font-medium text-white">Email:</span> {request.user.email}</p>
               {request.user.organizationName && (
-                <p><span className="font-medium">Organización:</span> {request.user.organizationName}</p>
+                <p className="text-gray-300"><span className="font-medium text-white">Organización:</span> {request.user.organizationName}</p>
               )}
             </div>
           </div>
 
           {/* Detalles de la solicitud */}
           <div>
-            <h4 className="text-sm font-medium text-gray-900 mb-2">Solicitud</h4>
-            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
-              <p>
-                <span className="font-medium">Tipo:</span> {typeConfig?.label} 
-                <span className="text-gray-500 ml-2">({typeConfig?.description})</span>
+            <h4 className="text-sm font-medium text-white mb-2">Solicitud</h4>
+            <div className="bg-gray-800 rounded-lg p-3 space-y-2">
+              <p className="text-gray-300">
+                <span className="font-medium text-white">Tipo:</span> {typeConfig?.label} 
+                <span className="text-gray-400 ml-2">({typeConfig?.description})</span>
               </p>
-              <p><span className="font-medium">Estado actual:</span> 
+              <p className="text-gray-300"><span className="font-medium text-white">Estado actual:</span> 
                 <span className={`ml-2 px-2 py-1 text-xs font-medium rounded-full ${
-                  request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                  request.status === 'approved' ? 'bg-green-100 text-green-800' :
-                  request.status === 'rejected' ? 'bg-red-100 text-red-800' :
-                  'bg-gray-100 text-gray-800'
+                  request.status === 'pending' ? 'bg-yellow-900/50 text-yellow-300' :
+                  request.status === 'approved' ? 'bg-green-900/50 text-green-300' :
+                  request.status === 'rejected' ? 'bg-red-900/50 text-red-300' :
+                  'bg-gray-700 text-gray-300'
                 }`}>
                   {request.status === 'pending' ? 'Pendiente' :
                    request.status === 'approved' ? 'Aprobada' :
@@ -257,21 +257,21 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
                 </span>
               </p>
               {request.companyName && (
-                <p><span className="font-medium">Empresa:</span> {request.companyName}</p>
+                <p className="text-gray-300"><span className="font-medium text-white">Empresa:</span> {request.companyName}</p>
               )}
               {request.expectedExpenseCount && (
-                <p><span className="font-medium">Gastos estimados:</span> {request.expectedExpenseCount}</p>
+                <p className="text-gray-300"><span className="font-medium text-white">Gastos estimados:</span> {request.expectedExpenseCount}</p>
               )}
-              <p><span className="font-medium">Fecha de solicitud:</span> {new Date(request.createdAt).toLocaleDateString('es-ES')}</p>
+              <p className="text-gray-300"><span className="font-medium text-white">Fecha de solicitud:</span> {new Date(request.createdAt).toLocaleDateString('es-ES')}</p>
             </div>
           </div>
 
           {/* Justificación comercial */}
           {request.businessJustification && (
             <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-2">Justificación Comercial</h4>
-              <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-gray-700">{request.businessJustification}</p>
+              <h4 className="text-sm font-medium text-white mb-2">Justificación Comercial</h4>
+              <div className="bg-gray-800 rounded-lg p-3">
+                <p className="text-gray-300">{request.businessJustification}</p>
               </div>
             </div>
           )}
@@ -280,15 +280,15 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
 
       {/* Panel de administración */}
       {request.status === 'pending' && !success && (
-        <div className="bg-white shadow rounded-lg">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">Panel de Administración</h3>
+        <div className="bg-gray-900 shadow-lg rounded-lg border border-gray-800">
+          <div className="px-6 py-4 border-b border-gray-800">
+            <h3 className="text-lg font-medium text-white">Panel de Administración</h3>
           </div>
 
           <div className="px-6 py-4 space-y-4">
             {/* Notas del administrador */}
             <div>
-              <label htmlFor="adminNotes" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="adminNotes" className="block text-sm font-medium text-white mb-2">
                 Notas administrativas (opcional)
               </label>
               <textarea
@@ -296,7 +296,7 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
                 value={adminNotes}
                 onChange={(e) => setAdminNotes(e.target.value)}
                 rows={3}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full border border-gray-700 bg-gray-800 text-white rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-400"
                 placeholder="Agregar comentarios o justificación para la decisión..."
               />
             </div>
@@ -306,10 +306,10 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
               <button
                 onClick={() => handleAction('approve')}
                 disabled={processing}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
+                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
                   suggestedAction === 'approve' 
-                    ? 'bg-green-600 text-white hover:bg-green-700' 
-                    : 'bg-green-100 text-green-700 hover:bg-green-200'
+                    ? 'bg-green-600 text-white hover:bg-green-700 shadow-lg' 
+                    : 'bg-green-900/50 text-green-300 hover:bg-green-800 border border-green-700'
                 } ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {processing ? 'Procesando...' : '✓ Aprobar Solicitud'}
@@ -318,10 +318,10 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
               <button
                 onClick={() => handleAction('reject')}
                 disabled={processing}
-                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
+                className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all ${
                   suggestedAction === 'reject' 
-                    ? 'bg-red-600 text-white hover:bg-red-700' 
-                    : 'bg-red-100 text-red-700 hover:bg-red-200'
+                    ? 'bg-red-600 text-white hover:bg-red-700 shadow-lg' 
+                    : 'bg-red-900/50 text-red-300 hover:bg-red-800 border border-red-700'
                 } ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {processing ? 'Procesando...' : '✗ Rechazar Solicitud'}
@@ -329,9 +329,9 @@ export default function AnalysisRequestApproval({ requestId, suggestedAction }: 
             </div>
 
             {suggestedAction && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-sm text-blue-700">
-                  <strong>Acción sugerida:</strong> {suggestedAction === 'approve' ? 'Aprobar' : 'Rechazar'} esta solicitud
+              <div className="bg-blue-900/50 border border-blue-700 rounded-lg p-3">
+                <p className="text-sm text-blue-300">
+                  <strong className="text-blue-200">Acción sugerida:</strong> {suggestedAction === 'approve' ? 'Aprobar' : 'Rechazar'} esta solicitud
                 </p>
               </div>
             )}

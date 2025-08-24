@@ -20,8 +20,10 @@ import { ProfileSyncService } from "./services/profile-sync.service";
 import { ProfileSyncEventsService } from "./services/profile-sync-events.service";
 import { ProfileSyncValidatorService } from "./services/profile-sync-validator.service";
 import { TokenUsageService } from "./services/token-usage.service";
+import { AnalysisRequestService } from "./services/analysis-request.service";
+import { AnalysisRequestController } from "./controllers/analysis-request.controller";
 import { CompanyProfilesModule } from "../company-profiles/company-profiles.module";
-import { CompanyProfile, User, SustainabilityJob, TokenUsage, OrganizationTaxonomy, TaxonomyActivity } from "@cosmo/database";
+import { CompanyProfile, User, SustainabilityJob, TokenUsage, OrganizationTaxonomy, TaxonomyActivity, AnalysisRequest } from "@cosmo/database";
 import { CommonModule } from "../common/common.module";
 
 @Module({
@@ -35,12 +37,13 @@ import { CommonModule } from "../common/common.module";
       User, // Para EnhancedSustainabilityJobService y SustainabilityAnalyzerService
       SustainabilityJob, // Para PersistentJobService
       TokenUsage, // Para TokenUsageService
+      AnalysisRequest, // Para AnalysisRequestService
       OrganizationTaxonomy, // Para SustainabilityAnalyzerService
       TaxonomyActivity, // Para SustainabilityAnalyzerService
     ]),
     CompanyProfilesModule,
   ],
-  controllers: [AiController],
+  controllers: [AiController, AnalysisRequestController],
   providers: [
     AiService,
     AiCacheService,
@@ -58,6 +61,7 @@ import { CommonModule } from "../common/common.module";
     ProfileSyncEventsService, // Servicio de eventos
     ProfileSyncValidatorService, // Servicio de validación agregado
     TokenUsageService, // Servicio de tracking de tokens
+    AnalysisRequestService, // Servicio de solicitudes de análisis
   ],
   exports: [
     AiService,
@@ -74,6 +78,7 @@ import { CommonModule } from "../common/common.module";
     ProfileSyncEventsService, // Exportado para uso en otros módulos
     ProfileSyncValidatorService, // Exportado para uso en otros módulos
     TokenUsageService, // Exportado para uso en otros módulos
+    AnalysisRequestService, // Exportado para uso en otros módulos
   ],
 })
 export class AiModule {}

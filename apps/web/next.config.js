@@ -72,6 +72,11 @@ const nextConfig = {
         source: "/api/auth/:path*",
         destination: "/api/auth/:path*",
       },
+      // Excluimos las rutas de admin de la redirección (manejadas por Next.js)
+      {
+        source: "/api/admin/:path*",
+        destination: "/api/admin/:path*",
+      },
       // Redirigimos el resto de las peticiones /api a la API real
       {
         source: "/api/:path*",

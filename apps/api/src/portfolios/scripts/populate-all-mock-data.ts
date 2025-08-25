@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { MOCK_COMPANIES_DATA } from "../constants/mock-companies.data";
 
 // Cargar variables de entorno
-config({ path: "../../../.env" });
+config({ path: "../../.env" });
 
 // Generar UUID válido
 function generateUUID(): string {
@@ -76,12 +76,37 @@ async function populateAllMockData() {
     `📊 Generados ${users.length} usuarios y ${organizations.length} organizaciones`
   );
 
-  // Crear cliente de PostgreSQL
-  const client = new Client({
-    connectionString:
-      process.env.DATABASE_URL?.replace("postgres:", "localhost:") ||
-      "postgresql://postgres:postgres123@localhost:5432/cosmo_dev",
-  });
+  // Crear cliente de PostgreSQL usando la misma lógica que la API
+  let client: Client;
+
+  if (process.env.DATABASE_URL) {
+    const isAwsRds = process.env.DATABASE_URL.includes("rds.amazonaws.com");
+
+    if (isAwsRds) {
+      // Para AWS RDS, parsear la URL y usar parámetros individuales
+      console.log("🔗 AWS RDS detectado, usando parámetros individuales");
+      const url = new URL(process.env.DATABASE_URL);
+      client = new Client({
+        host: url.hostname,
+        port: parseInt(url.port) || 5432,
+        user: url.username,
+        password: url.password,
+        database: url.pathname.slice(1), // Remover slash inicial
+        ssl: { rejectUnauthorized: false },
+      });
+    } else {
+      console.log("🔗 Usando DATABASE_URL directo");
+      client = new Client({
+        connectionString: process.env.DATABASE_URL,
+      });
+    }
+  } else {
+    console.log("🔗 Usando configuración por defecto");
+    client = new Client({
+      connectionString:
+        "postgresql://postgres:postgres123@localhost:5432/cosmo_dev",
+    });
+  }
 
   try {
     // Conectar a la base de datos

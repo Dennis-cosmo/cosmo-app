@@ -197,7 +197,7 @@ export const usePersistentSustainabilityAnalysis = () => {
       clearInterval(pollingIntervalRef.current);
     }
 
-    const pollInterval = 1500; // 1.5 segundos para jobs persistentes - más reactivo
+    const pollInterval = 5000; // 5 segundos para evitar loops infinitos
     let consecutiveErrors = 0;
     const maxConsecutiveErrors = 3;
 
@@ -464,21 +464,37 @@ export const usePersistentSustainabilityAnalysis = () => {
    * Auto-recovery: Recupera jobs activos al cargar el hook
    */
   const autoRecoverActiveJobs = useCallback(async () => {
-    if (!session?.accessToken) return;
+    if (!session?.accessToken || isRecoveringJobs) return;
 
     setIsRecoveringJobs(true);
     console.log("🔄 Auto-recovery: Recuperando jobs activos...");
 
     try {
-      await loadActiveJobs();
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/ai/active-jobs`,
+        {
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        console.error("Error cargando jobs activos:", response.statusText);
+        return;
+      }
+
+      const data = await response.json();
+      const loadedActiveJobs = data.activeJobs || [];
+      setActiveJobs(loadedActiveJobs);
       
       // Si hay jobs activos, recuperar el más reciente que esté en progreso
-      const processingJobs = activeJobs.filter(job => 
+      const processingJobs = loadedActiveJobs.filter((job: PersistentJob) => 
         ["pending", "processing"].includes(job.status)
       );
 
       if (processingJobs.length > 0) {
-        const latestJob = processingJobs.reduce((latest, current) =>
+        const latestJob = processingJobs.reduce((latest: PersistentJob, current: PersistentJob) =>
           current.timestamps.updatedAt > latest.timestamps.updatedAt ? current : latest
         );
 
@@ -496,7 +512,7 @@ export const usePersistentSustainabilityAnalysis = () => {
     } finally {
       setIsRecoveringJobs(false);
     }
-  }, [session?.accessToken, activeJobs, startJobPolling, loadActiveJobs]);
+  }, [session?.accessToken, isRecoveringJobs, startJobPolling]);
 
   /**
    * Recupera un análisis completado por jobId
@@ -553,25 +569,31 @@ export const usePersistentSustainabilityAnalysis = () => {
     };
   }, [stopPolling]);
 
-  // Auto-recovery al cargar
-  useEffect(() => {
-    if (session?.accessToken) {
-      autoRecoverActiveJobs();
-    }
-  }, [session?.accessToken]); // Intentionally not including autoRecoverActiveJobs to avoid loops
+  // DESACTIVADO TEMPORALMENTE PARA PRESENTACIÓN
+  // Auto-recovery al cargar - solo una vez cuando hay sesión
+  // useEffect(() => {
+  //   if (session?.accessToken && !isRecoveringJobs) {
+  //     const timeoutId = setTimeout(() => {
+  //       autoRecoverActiveJobs();
+  //     }, 1000);
+      
+  //     return () => clearTimeout(timeoutId);
+  //   }
+  // }, [session?.accessToken]); // Solo depende de session, no de autoRecoverActiveJobs
 
+  // DESACTIVADO TEMPORALMENTE PARA PRESENTACIÓN
   // Recargar jobs activos cada 30 segundos como backup
-  useEffect(() => {
-    if (!session?.accessToken) return;
+  // useEffect(() => {
+  //   if (!session?.accessToken) return;
 
-    const backupInterval = setInterval(() => {
-      if (!isRecoveringJobs && isComponentMountedRef.current) {
-        loadActiveJobs();
-      }
-    }, 10000); // 10 segundos - más reactivo
+  //   const backupInterval = setInterval(() => {
+  //     if (!isRecoveringJobs && isComponentMountedRef.current && !isAnalyzing) {
+  //       loadActiveJobs();
+  //     }
+  //   }, 30000); // 30 segundos - reducido polling para evitar loops
 
-    return () => clearInterval(backupInterval);
-  }, [session?.accessToken, isRecoveringJobs, loadActiveJobs]);
+  //   return () => clearInterval(backupInterval);
+  // }, [session?.accessToken, isRecoveringJobs, isAnalyzing]); // Removido loadActiveJobs de dependencias
 
   return {
     // Estado principal

@@ -26,6 +26,7 @@ export default function Header() {
   const isBankOrInvestment =
     session?.user?.registrationType === "bank" ||
     session?.user?.registrationType === "investment";
+  const isAdmin = session?.user?.isAdmin === true;
 
   // Evitar hidratación mismatch
   useEffect(() => {
@@ -301,9 +302,22 @@ export default function Header() {
                       >
                         {t("navigation.profile")}
                       </Link>
+                      
+                      {/* Admin menu item - solo visible para administradores */}
+                      {isAdmin && (
+                        <Link
+                          href="/admin"
+                          className={`block px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 border-t border-white/10 ${
+                            isActive("/admin") ? "bg-cosmo-300" : ""
+                          }`}
+                        >
+                          🔧 Administración
+                        </Link>
+                      )}
+                      
                       <button
                         onClick={() => signOut({ callbackUrl: "/" })}
-                        className="block w-full text-left px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6"
+                        className="block w-full text-left px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 border-t border-white/10"
                       >
                         {t("auth.logout")}
                       </button>

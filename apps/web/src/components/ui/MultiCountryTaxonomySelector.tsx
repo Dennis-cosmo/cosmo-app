@@ -22,33 +22,43 @@ interface CountryOption {
 }
 
 // Función para obtener las opciones de países con traducciones dinámicas
-const getCountryOptions = (t: (key: string, params?: Record<string, any>) => string): CountryOption[] => [
+const getCountryOptions = (
+  t: (key: string, params?: Record<string, any>) => string
+): CountryOption[] => [
   {
     code: "EU",
     name: t("auth.register_form.step_content.taxonomy.countries_info.eu.name"),
     flagCode: "EU",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.eu.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.eu.description"
+    ),
     available: true,
   },
   {
     code: "CO",
     name: t("auth.register_form.step_content.taxonomy.countries_info.co.name"),
     flagCode: "CO",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.co.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.co.description"
+    ),
     available: true,
   },
   {
     code: "CR",
     name: t("auth.register_form.step_content.taxonomy.countries_info.cr.name"),
     flagCode: "CR",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.cr.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.cr.description"
+    ),
     available: true,
   },
   {
     code: "PA",
     name: t("auth.register_form.step_content.taxonomy.countries_info.pa.name"),
     flagCode: "PA",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.pa.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.pa.description"
+    ),
     available: true,
   },
 ];
@@ -181,7 +191,7 @@ export function MultiCountryTaxonomySelector({
   const [activeCountry, setActiveCountry] = useState<SupportedCountry | null>(
     selectedCountries.length > 0 ? selectedCountries[0] : null
   );
-  
+
   // Obtener opciones de países con traducciones dinámicas
   const countryOptions = getCountryOptions(t);
   const [searchQuery, setSearchQuery] = useState("");
@@ -251,12 +261,9 @@ export function MultiCountryTaxonomySelector({
   };
 
   const getSelectedActivitiesByCountry = (country: SupportedCountry) => {
-    // Filtrar actividades por país (asumiendo que las actividades tienen un campo country)
+    // Filtrar actividades por país usando el campo country que agregamos
     return selectedActivities.filter(
-      (activity) =>
-        // Por ahora, asumimos que todas las actividades son del país activo
-        // Esto necesitará ser ajustado cuando se implemente el campo country en las actividades
-        true
+      (activity) => activity.country === country
     );
   };
 

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreateTokenUsage20250115000001 implements MigrationInterface {
-    name = 'CreateTokenUsage20250115000001'
+export class CreateTokenUsage1756164097000 implements MigrationInterface {
+    name = 'CreateTokenUsage1756164097000'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         // Crear enum para ai_provider

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner, Table, TableIndex } from "typeorm";
 
-export class CreateSustainabilityJobs20250115000000 implements MigrationInterface {
-  name = "CreateSustainabilityJobs20250115000000";
+export class CreateSustainabilityJobs1756164096000 implements MigrationInterface {
+  name = "CreateSustainabilityJobs1756164096000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(

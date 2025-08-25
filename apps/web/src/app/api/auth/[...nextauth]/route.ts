@@ -180,6 +180,10 @@ const authOptions: AuthOptions = {
     process.env.NODE_ENV === "production",
   // Usar el secreto configurado o uno por defecto
   secret: process.env.NEXTAUTH_SECRET,
+  // Configurar baseUrl explícitamente para producción
+  basePath: "/api/auth",
+  // Confiar en el host para producción (necesario para NEXTAUTH_URL)
+  trustHost: true,
 };
 
 // Exportar los handlers de NextAuth

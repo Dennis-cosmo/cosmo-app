@@ -85,7 +85,11 @@ const authOptions: AuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        console.log("jwt callback - user encontrado:", user.email);
+        console.log("jwt callback - user encontrado:", {
+          email: user.email,
+          hasAccessToken: !!user.accessToken,
+          accessTokenPreview: user.accessToken ? `${user.accessToken.substring(0, 20)}...` : 'NO TOKEN'
+        });
         token.id = user.id;
         token.email = user.email;
         token.name = user.name;
@@ -97,6 +101,10 @@ const authOptions: AuthOptions = {
         token.accessToken = user.accessToken;
         token.registrationType = user.registrationType;
       }
+      console.log("jwt callback - token después de asignación:", {
+        hasAccessToken: !!token.accessToken,
+        email: token.email
+      });
       return token;
     },
     async session({ session, token }) {
@@ -106,6 +114,8 @@ const authOptions: AuthOptions = {
           console.log("session callback - token presente", {
             hasTokenId: !!token.id,
             hasTokenEmail: !!token.email,
+            hasAccessToken: !!token.accessToken,
+            accessTokenPreview: token.accessToken ? `${token.accessToken.toString().substring(0, 20)}...` : 'NO TOKEN'
           });
         }
 
@@ -174,4 +184,4 @@ const authOptions: AuthOptions = {
 
 // Exportar los handlers de NextAuth
 const handler = NextAuth(authOptions);
-export { handler as GET, handler as POST };
+export { handler as GET, handler as POST, authOptions };

@@ -18,13 +18,36 @@ async function bootstrap() {
   // Seguridad
   app.use(helmet());
 
-  // Habilitar CORS con configuración específica para desarrollo
+  // Habilitar CORS con configuración dinámica para desarrollo y producción
+  const allowedOrigins = [];
+  
+  if (process.env.NODE_ENV === 'production') {
+    // Producción: usar dominios reales
+    if (process.env.CORS_ORIGIN) {
+      allowedOrigins.push(...process.env.CORS_ORIGIN.split(','));
+    }
+    if (process.env.ALLOWED_ORIGINS) {
+      allowedOrigins.push(...process.env.ALLOWED_ORIGINS.split(','));
+    }
+    if (process.env.FRONTEND_URL) {
+      allowedOrigins.push(process.env.FRONTEND_URL);
+    }
+    if (process.env.NEXTAUTH_URL) {
+      allowedOrigins.push(process.env.NEXTAUTH_URL);
+    }
+  } else {
+    // Desarrollo: usar localhost y contenedores
+    allowedOrigins.push(
+      "http://localhost:3000",
+      "http://127.0.0.1:3000", 
+      "http://web:3000"
+    );
+  }
+
+  console.log("🌐 CORS configured for origins:", allowedOrigins);
+  
   app.enableCors({
-    origin: [
-      "http://localhost:3000", // Frontend en desarrollo local
-      "http://127.0.0.1:3000", // Frontend alternativo
-      "http://web:3000", // Frontend desde contenedor
-    ],
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -54,10 +77,16 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api", app, document);
 
-  // Iniciar el servidor en el puerto 4000
-  await app.listen(4000);
-  console.log(`La aplicación está corriendo en: http://localhost:4000`);
-  console.log(`Swagger disponible en: http://localhost:4000/api`);
+  // Iniciar el servidor en el puerto configurado
+  const port = process.env.PORT || 4000;
+  await app.listen(port);
+  
+  const apiBaseUrl = process.env.NODE_ENV === 'production' 
+    ? (process.env.NEXT_PUBLIC_API_URL || process.env.FRONTEND_URL || 'https://simplycosmo.com')
+    : `http://localhost:${port}`;
+    
+  console.log(`La aplicación está corriendo en: ${apiBaseUrl}`);
+  console.log(`Swagger disponible en: ${apiBaseUrl}/api`);
 }
 
 bootstrap();

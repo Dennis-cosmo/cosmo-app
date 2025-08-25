@@ -110,25 +110,7 @@ export class TaxonomyController {
     return this.taxonomyService.getActivitiesByCountryAndSector(country);
   }
 
-  // Nuevos endpoints multi-país
-  @Public()
-  @Get("countries/:country/sectors")
-  @ApiOperation({ summary: "Obtener sectores por país" })
-  @ApiParam({
-    name: "country",
-    description: "Código del país (EU, CR, CO, PA)",
-  })
-  @ApiResponse({
-    status: 200,
-    description: "Lista de sectores del país especificado",
-    type: TaxonomySector,
-    isArray: true,
-  })
-  async getSectorsByCountry(
-    @Param("country") country: string
-  ): Promise<TaxonomySector[]> {
-    return this.taxonomyService.getSectorsByCountry(country);
-  }
+  // Endpoints multi-país (sin duplicado)
 
   @Public()
   @Get("countries/:country/activities")

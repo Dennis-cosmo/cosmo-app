@@ -89,4 +89,24 @@ export class QuickBooksController {
       data: status,
     };
   }
+
+  @Post("exchange-tokens")
+  async exchangeTokens(
+    @Req() req: RequestWithUser,
+    @Body() body: {
+      code: string;
+      companyId: string;
+    }
+  ) {
+    const result = await this.quickBooksService.exchangeCodeForTokens(
+      body.code,
+      body.companyId,
+      req.user
+    );
+
+    return {
+      success: true,
+      data: result,
+    };
+  }
 }

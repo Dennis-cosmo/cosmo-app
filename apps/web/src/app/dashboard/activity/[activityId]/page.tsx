@@ -84,13 +84,13 @@ export default function ActivityDetailPage() {
 
       setActivityInfo(foundActivity);
 
-      // Cargar historial de análisis
+      // Cargar historial de análisis solo una vez
       loadActivityHistory(activityId, 10);
       
-      // Cargar análisis global más reciente para mostrar el porcentaje global correcto
+      // Cargar análisis global más reciente solo una vez
       loadLatestAnalysis();
     }
-  }, [session?.accessToken, activityId, getAllActivities, loadActivityHistory, loadLatestAnalysis]);
+  }, [session?.accessToken, activityId]); // REMOVIDO: getAllActivities, loadActivityHistory, loadLatestAnalysis
 
   if (!session) {
     return (

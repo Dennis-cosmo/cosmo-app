@@ -15,8 +15,11 @@ import { useOrganizationTaxonomies } from "../../hooks/useOrganizationTaxonomies
 import CachedExpensesList from "../../components/expenses/CachedExpensesList";
 import CSVUploadButton from "../../components/expenses/CSVUploadButton";
 import QuickBooksSyncStatus from "../../components/expenses/QuickBooksSyncStatus";
+import AnalysisAccessRequest from "../../components/analysis/AnalysisAccessRequest";
+import AnalysisRequestStatus from "../../components/analysis/AnalysisRequestStatus";
+import { useAnalysisRequests } from "../../hooks/use-analysis-requests";
 import { useToast, ToastContainer } from "../../components/ui/Toast";
-import { BarChart3, Leaf, RotateCcw, Sparkles } from "lucide-react";
+// Iconos importados en componentes específicos según necesidad
 
 // Tipo unificado para gastos
 type UnifiedExpense = QuickBooksExpense | CSVExpense;
@@ -44,6 +47,9 @@ function ExpensesPageContent() {
     hasTaxonomies,
     loading: taxonomiesLoading,
   } = useOrganizationTaxonomies();
+
+  // Hook para estado de solicitudes de análisis (fuente única de verdad)
+  const { hasPendingRequest, hasAccess, loading: analysisLoading, refresh } = useAnalysisRequests();
 
   // Estado local para análisis (ahora manejado por PersistentAnalysisCard)
   const [analysisResult, setAnalysisResult] = useState<any | null>(null);
@@ -81,6 +87,9 @@ function ExpensesPageContent() {
 
     loadStoredData();
   }, [session]);
+
+  // Verificar acceso al análisis cuando se carga la sesión
+  // El acceso al análisis ya se maneja automáticamente por el hook useAnalysisRequests
 
   // Verificar autenticación y redirección temprana
   // Hooks deben ir antes de cualquier return
@@ -428,6 +437,11 @@ function ExpensesPageContent() {
           )}
         </div>
 
+        {/* Estado de Solicitudes de Análisis */}
+        <div className="mb-8">
+          <AnalysisRequestStatus />
+        </div>
+
         {/* Estadísticas */}
         {expenses.length > 0 && (
           <div className="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -447,18 +461,34 @@ function ExpensesPageContent() {
           </div>
         )}
 
-        {/* Análisis Persistente de Sostenibilidad */}
+        {/* Análisis de Sostenibilidad - Control de Acceso */}
         {expenses.length > 0 && (
           <div className="mb-8">
-            <PersistentAnalysisCard
-              expenses={expenses}
-              userContext={{
-                organizationName: profile?.organizationName || "Mi Empresa",
-              }}
-              onAnalysisComplete={handleAnalysisComplete}
-              onError={handleAnalysisError}
-              className=""
-            />
+            {hasAccess ? (
+              <PersistentAnalysisCard
+                expenses={expenses}
+                userContext={{
+                  organizationName: profile?.organizationName || "Mi Empresa",
+                }}
+                onAnalysisComplete={handleAnalysisComplete}
+                onError={handleAnalysisError}
+                className=""
+              />
+            ) : !hasAccess && !hasPendingRequest && !analysisLoading ? (
+              <AnalysisAccessRequest 
+                onRequestSent={refresh}
+                className=""
+              />
+            ) : (
+              <div className="bg-gray-900 border border-gray-700 rounded-lg p-6">
+                <div className="flex items-center">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-green mr-3"></div>
+                  <span className="text-gray-300">
+                    {analysisLoading ? "Verificando acceso al análisis..." : "Procesando solicitud..."}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

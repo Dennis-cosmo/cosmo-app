@@ -17,6 +17,7 @@ import {
   PortfolioCompany,
   PortfolioKPI,
   PortfolioAnalysis,
+  AnalysisRequest,
 } from "@cosmo/database";
 import { AiCache } from "./ai/entities/ai-cache.entity";
 import { InvestorInteraction } from "./investor-interactions/entities/investor-interaction.entity";
@@ -46,6 +47,7 @@ import {
   GhgActivityData,
   GhgCalculation,
   GhgReport,
+  TokenUsage,
 } from "@cosmo/database";
 
 @Module({
@@ -114,6 +116,8 @@ import {
                 PortfolioCompany,
                 PortfolioKPI,
                 PortfolioAnalysis,
+                AnalysisRequest,
+                TokenUsage,
                 GhgEmissionFactor,
                 GhgActivityData,
                 GhgCalculation,
@@ -149,6 +153,8 @@ import {
               Portfolio,
               PortfolioCompany,
               PortfolioKPI,
+              AnalysisRequest,
+              TokenUsage,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,
@@ -214,6 +220,8 @@ import {
               PortfolioCompany,
               PortfolioKPI,
               PortfolioAnalysis,
+              AnalysisRequest,
+              TokenUsage,
               GhgEmissionFactor,
               GhgActivityData,
               GhgCalculation,

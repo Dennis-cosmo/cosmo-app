@@ -10,7 +10,8 @@ export async function GET(request: NextRequest) {
     request.nextUrl.searchParams.get("callbackUrl") || "/dashboard";
 
   // Redirigir a la página de login con el callbackUrl
-  const loginUrl = new URL("/auth/login", request.url);
+  const baseUrl = process.env.NEXTAUTH_URL || process.env.FRONTEND_URL || request.url;
+  const loginUrl = new URL("/auth/login", baseUrl);
   if (callbackUrl) {
     loginUrl.searchParams.set("callbackUrl", callbackUrl);
   }
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
   console.log("🔍 API SignIn POST route accessed");
 
   // Para POST requests, también redirigir al login
-  const loginUrl = new URL("/auth/login", request.url);
+  const baseUrl = process.env.NEXTAUTH_URL || process.env.FRONTEND_URL || request.url;
+  const loginUrl = new URL("/auth/login", baseUrl);
   return NextResponse.redirect(loginUrl);
 }

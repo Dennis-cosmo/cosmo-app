@@ -89,8 +89,11 @@ export class AppInitService implements OnApplicationBootstrap {
     this.logger.log(
       "🎯 Proceso de verificación y carga de taxonomías completado"
     );
+    const apiBaseUrl = process.env.NODE_ENV === 'production' 
+      ? (process.env.NEXT_PUBLIC_API_URL || process.env.FRONTEND_URL || 'https://simplycosmo.com')
+      : 'http://localhost:4000';
     this.logger.log(
-      "📚 Documentación disponible en: http://localhost:4000/api"
+      `📚 Documentación disponible en: ${apiBaseUrl}/api`
     );
   }
 

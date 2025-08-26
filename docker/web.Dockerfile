@@ -8,6 +8,7 @@ RUN npm install -g typescript
 # Build-time arguments (needed for Next.js build)
 ARG NEXT_PUBLIC_API_URL
 ARG NODE_ENV=production
+ARG DEPLOYMENT_ENV=production
 ARG NEXTAUTH_SECRET
 ARG NEXTAUTH_URL
 ARG QUICKBOOKS_CLIENT_ID
@@ -17,6 +18,7 @@ ARG QUICKBOOKS_REDIRECT_URI
 # Set environment variables for build
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NODE_ENV=$NODE_ENV
+ENV DEPLOYMENT_ENV=$DEPLOYMENT_ENV
 ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
 ENV NEXTAUTH_URL=$NEXTAUTH_URL
 ENV QUICKBOOKS_CLIENT_ID=$QUICKBOOKS_CLIENT_ID
@@ -46,6 +48,7 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV DEPLOYMENT_ENV=production
 
 # Copiamos el build generado de web
 COPY --from=builder /app/apps/web/.next ./apps/web/.next

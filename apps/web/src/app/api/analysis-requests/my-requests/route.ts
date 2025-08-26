@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/route";
-import { getServerApiUrl } from "../../../../lib/api-config";
+import { authOptions } from "../../../../lib/auth";
+import { getServerApiUrl } from "../../../../lib/api-urls";
 import jwt from 'jsonwebtoken';
 
 export async function GET(request: NextRequest) {

@@ -2,9 +2,10 @@ import NextAuth from "next-auth";
 import { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import z from "zod";
+import { getServerApiUrl } from "../../../../lib/api-urls";
 
-// Para NextAuth (servidor), usar SERVER_API_URL, para desarrollo usar localhost
-const API_URL = process.env.SERVER_API_URL || process.env.NEXT_PUBLIC_API_URL;
+// Usar configuración centralizada para URLs
+const API_URL = getServerApiUrl();
 
 console.log(`URL de la API configurada para autenticación: ${API_URL}`);
 console.log(`NEXTAUTH_URL: ${process.env.NEXTAUTH_URL}`);

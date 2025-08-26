@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../../auth/[...nextauth]/route";
-import { getServerApiUrl } from "../../../../lib/api-config";
+import { authOptions } from "../../../../lib/auth";
+import { getServerApiUrl } from "../../../../lib/api-urls";
 import jwt from 'jsonwebtoken';
 
 export async function GET(request: NextRequest) {
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
 
     // Hacer request al backend API (usar SERVER_API_URL para comunicación entre contenedores)
     const apiUrl = getServerApiUrl();
-    console.log('Usando API URL:', apiUrl);
+    console.log('🔄 Analysis status: Using API URL:', apiUrl);
     const backendResponse = await fetch(
       `${apiUrl}/analysis-requests/status`,
       {
@@ -48,14 +48,18 @@ export async function GET(request: NextRequest) {
       }
     );
 
+    console.log('📡 Analysis status backend response:', backendResponse.status);
+
     if (!backendResponse.ok) {
+      console.error('❌ Analysis status backend error:', backendResponse.status, backendResponse.statusText);
       return NextResponse.json(
-        { error: "Error al verificar estado de acceso" },
+        { error: "Error al verificar estado de acceso", status: backendResponse.status },
         { status: backendResponse.status }
       );
     }
 
     const data = await backendResponse.json();
+    console.log('✅ Analysis status data received');
     return NextResponse.json(data);
 
   } catch (error: any) {

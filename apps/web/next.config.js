@@ -5,7 +5,7 @@ const path = require("path");
 // Determinar qué archivo .env usar según el entorno
 // Solo usar el archivo de producción si estamos en un deployment real (Hetzner)
 const envFile =
-  process.env.DEPLOYMENT_ENV === "production"
+  process.env.DEPLOYMENT_ENV === "production" || process.env.NODE_ENV === "production"
     ? "../../.env.hetzner.production"
     : "../../.env";
 
@@ -18,6 +18,9 @@ console.log(`🔧 Cargando variables de entorno desde: ${envFile}`);
 
 const nextConfig = {
   reactStrictMode: true,
+  
+  // Asegurar que las rutas dinámicas funcionen correctamente en producción
+  generateEtags: false,
 
   // Internacionalización
   i18n: {
@@ -35,7 +38,9 @@ const nextConfig = {
 
   // Configuración de salida SOLO para producción real (Railway/Hetzner)
   output:
-    process.env.DEPLOYMENT_ENV === "production" ? "standalone" : undefined,
+    process.env.DEPLOYMENT_ENV === "production" || process.env.NODE_ENV === "production"
+      ? "standalone" 
+      : undefined,
 
   /**
    * TODO: Eliminar esta opción cuando se resuelva el problema de tipos
@@ -114,12 +119,20 @@ const nextConfig = {
     unoptimized: process.env.NODE_ENV === "development",
   },
 
+  // Configuración para corregir problemas de ruteo en producción
+  trailingSlash: false,
+
   // Configuración de fuentes para evitar timeouts durante build
   optimizeFonts: true, // Enable font optimization for proper font-manifest.json generation
 
   // Configuración de optimización mejorada
   swcMinify: true, // Usar SWC minifier (más rápido y estable)
   poweredByHeader: false,
+  
+  // Configuración para manejar rutas dinámicas en producción
+  async redirects() {
+    return [];
+  },
 
   // Configuración para evitar errores de SSR en Docker
   experimental: {

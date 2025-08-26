@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { buildRelativeApiUrl } from "../lib/api-urls";
 
 export interface GhgCalculationData {
   id: string;
@@ -36,20 +37,53 @@ export const useGhgCalculations = () => {
       setIsLoading(true);
       setError(null);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/dashboard/latest-calculation`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
+      // Usar API relativa para evitar problemas de CORS y configuración
+      const apiUrl = buildRelativeApiUrl('/ghg/dashboard/latest-calculation');
+      
+      console.log('🔄 Fetching GHG calculation from:', apiUrl);
+
+      const response = await fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${session.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        cache: 'no-cache',
+      });
+
+      console.log('📡 GHG API Response status:', response.status);
 
       if (!response.ok) {
+        // Manejar diferentes tipos de errores
+        if (response.status === 404) {
+          console.log('📭 No GHG calculations found');
+          setLatestCalculation(null);
+          setError(null);
+          return;
+        }
+        
+        if (response.status === 401) {
+          throw new Error('No autorizado. Por favor, inicia sesión nuevamente.');
+        }
+        
+        if (response.status >= 500) {
+          throw new Error('Error del servidor. Intenta nuevamente más tarde.');
+        }
+        
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
+      // Verificar si la respuesta es JSON válido
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        console.error('❌ Response is not JSON. Content-Type:', contentType);
+        const responseText = await response.text();
+        console.error('❌ Response text:', responseText.substring(0, 200));
+        throw new Error('El servidor no devolvió una respuesta JSON válida');
+      }
+
       const result = await response.json();
+      console.log('✅ GHG calculation result:', result);
       
       if (result.success && result.data) {
         setLatestCalculation(result.data);
@@ -57,8 +91,19 @@ export const useGhgCalculations = () => {
         setLatestCalculation(null);
       }
     } catch (err: any) {
-      console.error("Error fetching latest GHG calculation:", err);
-      setError(err.message || "Error al cargar el último cálculo GHG");
+      console.error("❌ Error fetching latest GHG calculation:", err);
+      
+      // Mejorar mensajes de error
+      let errorMessage = "Error al cargar el último cálculo GHG";
+      if (err.message.includes('JSON')) {
+        errorMessage = "Error de formato en la respuesta del servidor";
+      } else if (err.message.includes('fetch')) {
+        errorMessage = "Error de conexión con el servidor";
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+      
+      setError(errorMessage);
       setLatestCalculation(null);
     } finally {
       setIsLoading(false);

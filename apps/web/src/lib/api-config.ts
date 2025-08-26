@@ -1,37 +1,36 @@
 /**
- * Configuración de URLs para la API
- * Maneja automáticamente la diferencia entre cliente y servidor
+ * @deprecated Use /lib/api-urls.ts instead
+ * This file is kept for backward compatibility
  */
+import { 
+  getApiBaseUrl, 
+  getServerApiUrl as getServerApiUrlNew, 
+  getClientApiUrl as getClientApiUrlNew 
+} from './api-urls';
 
 /**
- * Obtiene la URL correcta de la API según el contexto
- * @param isServerSide - true si se ejecuta en el servidor (SSR, API routes)
- * @returns URL de la API apropiada
+ * @deprecated Use getApiBaseUrl from /lib/api-urls.ts
  */
 export const getApiUrl = (isServerSide: boolean = false): string => {
-  if (isServerSide) {
-    // En el servidor (contenedores Docker), priorizar SERVER_API_URL
-    const serverUrl = process.env.SERVER_API_URL;
-    const publicUrl = process.env.NEXT_PUBLIC_API_URL;
-    
-    // Si tenemos SERVER_API_URL, usarla (contenedores)
-    if (serverUrl) {
-      return serverUrl;
-    }
-    
-    // Fallback a NEXT_PUBLIC_API_URL (desarrollo local sin Docker)
-    return publicUrl || 'http://localhost:4000';
-  } else {
-    // En el cliente (navegador), siempre usar NEXT_PUBLIC_API_URL
-    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-  }
+  console.warn('⚠️ getApiUrl is deprecated. Use getApiBaseUrl from /lib/api-urls.ts');
+  return getApiBaseUrl(isServerSide);
 };
 
 /**
- * Alias para mayor claridad
+ * @deprecated Use getServerApiUrl from /lib/api-urls.ts
  */
-export const getServerApiUrl = () => getApiUrl(true);
-export const getClientApiUrl = () => getApiUrl(false);
+export const getServerApiUrl = () => {
+  console.warn('⚠️ getServerApiUrl is deprecated. Use getServerApiUrl from /lib/api-urls.ts');
+  return getServerApiUrlNew();
+};
+
+/**
+ * @deprecated Use getClientApiUrl from /lib/api-urls.ts
+ */
+export const getClientApiUrl = () => {
+  console.warn('⚠️ getClientApiUrl is deprecated. Use getClientApiUrl from /lib/api-urls.ts');
+  return getClientApiUrlNew();
+};
 
 /**
  * Para verificar el entorno actual

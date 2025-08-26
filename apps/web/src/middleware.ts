@@ -1,81 +1,53 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
+import { 
+  isPublicRoute, 
+  isIntegrationCallback, 
+  hasRouteAccess, 
+  getRedirectRoute, 
+  shouldAvoidRedirectLoop 
+} from "./lib/middleware-config";
 
 export default withAuth(
   function middleware(req) {
     const token = req.nextauth.token;
-    const { pathname } = req.nextUrl;
-
-    // Excluir completamente las rutas de autenticación del middleware
-    if (pathname.startsWith("/auth/") || pathname.startsWith("/api/auth/")) {
-      return NextResponse.next();
-    }
+    const { pathname, searchParams } = req.nextUrl;
 
     // Logging para debugging (solo en desarrollo)
     if (process.env.NODE_ENV === "development") {
       console.log(
-        `🔍 Middleware: ${req.method} ${pathname} - Token: ${!!token}`
+        `🔍 Middleware: ${req.method} ${pathname} - Token: ${!!token} - Type: ${token?.registrationType || 'none'}`
       );
     }
 
+    // Si no hay token, se manejará en la configuración authorized
+    if (!token) {
+      return NextResponse.next();
+    }
+
     // Si el usuario está autenticado, verificar redirecciones según tipo
-    if (token?.registrationType) {
-      const userType = token.registrationType as string;
-
-      // Redirigir usuarios de banco/inversión que intenten acceder al dashboard de empresas
-      // EXCEPCIÓN: Permitir acceso temporal a company-profile para debugging
-      // EXCEPCIÓN: Permitir acceso a integraciones si vienen de un callback OAuth
-      const isOAuthCallback =
-        req.nextUrl.searchParams.has("status") ||
-        req.nextUrl.searchParams.has("code") ||
-        req.nextUrl.searchParams.has("connected") ||
-        req.nextUrl.searchParams.has("company");
-
-      // EXCEPCIÓN: Permitir siempre acceso a páginas de integración con parámetros OAuth
-      const isIntegrationCallback =
-        pathname.startsWith("/integrations/") && isOAuthCallback;
-
-      if (
-        (userType === "bank" || userType === "investment") &&
-        !isIntegrationCallback && // ✅ PERMITIR CALLBACKS OAUTH SIEMPRE
-        (pathname.startsWith("/dashboard") ||
-          pathname.startsWith("/expenses") ||
-          pathname.startsWith("/reports") ||
-          pathname.startsWith("/integrations"))
-      ) {
-        // Solo redirigir si no viene de una redirección reciente para evitar loops
-        const referer = req.headers.get("referer");
-        if (!referer || !referer.includes("/investors")) {
-          return NextResponse.redirect(new URL("/investors", req.url));
-        }
-      }
-
-      // Manejo especial para company-profile: permitir acceso pero con warning
-      if (
-        (userType === "bank" || userType === "investment") &&
-        pathname.startsWith("/company-profile")
-      ) {
-        // Por ahora permitir acceso para debugging - se puede quitar después
-        console.warn(`Usuario tipo ${userType} accediendo a company-profile`);
-        return NextResponse.next();
-      }
-
-      // Redirigir empresas que intenten acceder a la página de investors
-      if (userType === "company" && pathname.startsWith("/investors")) {
-        // Solo redirigir si no viene de una redirección reciente para evitar loops
-        const referer = req.headers.get("referer");
-        if (!referer || !referer.includes("/dashboard")) {
-          return NextResponse.redirect(new URL("/dashboard", req.url));
-        }
-      }
-
-      // Redirección automática al login si se accede a rutas protegidas sin tipo específico
-      if (
-        !userType &&
-        pathname !== "/auth/login" &&
-        pathname !== "/auth/register"
-      ) {
+    const userType = token.registrationType as string;
+    
+    if (!userType) {
+      // Redirigir al login si no hay tipo de usuario específico
+      if (pathname !== "/auth/login" && pathname !== "/auth/register") {
         return NextResponse.redirect(new URL("/auth/login", req.url));
+      }
+      return NextResponse.next();
+    }
+
+    // Verificar si el usuario tiene acceso a la ruta
+    const hasAccess = hasRouteAccess(userType, pathname, searchParams);
+    const referer = req.headers.get("referer");
+
+    if (!hasAccess) {
+      // Obtener ruta de redirección apropiada
+      const redirectRoute = getRedirectRoute(userType);
+      
+      // Evitar loops de redirección
+      if (!shouldAvoidRedirectLoop(referer, redirectRoute)) {
+        console.log(`🔀 Redirecting ${userType} from ${pathname} to ${redirectRoute}`);
+        return NextResponse.redirect(new URL(redirectRoute, req.url));
       }
     }
 
@@ -87,20 +59,7 @@ export default withAuth(
         const { pathname } = req.nextUrl;
 
         // Permitir acceso a rutas públicas
-        if (
-          pathname === "/" ||
-          pathname.startsWith("/auth/") ||
-          pathname.startsWith("/api/auth/") || // ✅ CRÍTICO: NextAuth necesita esto
-          pathname.startsWith("/api/admin/") || // ✅ CRÍTICO: Admin API routes necesita esto
-          pathname.startsWith("/api/taxonomy/") || // ✅ CRÍTICO: Taxonomy API routes son públicas
-          pathname.startsWith("/_next/") ||
-          pathname.startsWith("/static/") ||
-          pathname.startsWith("/assets/") ||
-          pathname === "/favicon.ico" ||
-          pathname === "/robots.txt" ||
-          pathname.startsWith("/terms") ||
-          pathname.startsWith("/privacy")
-        ) {
+        if (isPublicRoute(pathname)) {
           return true;
         }
 

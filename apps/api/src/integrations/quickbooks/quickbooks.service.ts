@@ -346,4 +346,105 @@ export class QuickBooksService {
       hasValidToken: !!user.quickbooksAccessToken,
     };
   }
+
+  /**
+   * Intercambia un código de autorización por tokens de acceso
+   */
+  async exchangeCodeForTokens(
+    code: string,
+    companyId: string,
+    user: User
+  ): Promise<any> {
+    const tokenEndpoint = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer";
+    
+    const redirectUri = this.configService.get<string>("QUICKBOOKS_REDIRECT_URI") || "";
+    
+    const params = new URLSearchParams({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: redirectUri,
+    });
+
+    const authHeader = Buffer.from(
+      `${this.clientId}:${this.clientSecret}`
+    ).toString("base64");
+
+    try {
+      this.logger.log("🔑 Intercambiando código por tokens en backend...");
+      
+      const response = await fetch(tokenEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Basic ${authHeader}`,
+        },
+        body: params,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json() as { error?: string; error_description?: string };
+        this.logger.error("❌ Error en intercambio de tokens:", errorData);
+        throw new Error(
+          `Error al obtener tokens: ${errorData.error || 'Unknown error'} - ${errorData.error_description || 'No description'}`
+        );
+      }
+
+      const data = await response.json() as { 
+        access_token: string; 
+        refresh_token: string; 
+        expires_in: number; 
+        token_type: string;
+      };
+      this.logger.log("✅ Tokens obtenidos exitosamente");
+
+      // Guardar tokens en la base de datos
+      await this.userRepository.update(user.id, {
+        quickbooksAccessToken: data.access_token,
+        quickbooksRefreshToken: data.refresh_token,
+        quickbooksCompanyId: companyId,
+      });
+
+      this.logger.log(`💾 Tokens guardados para usuario ${user.id}, empresa ${companyId}`);
+
+      return {
+        success: true,
+        message: "Tokens intercambiados y guardados exitosamente",
+        companyId,
+      };
+    } catch (error: any) {
+      this.logger.error("❌ Error intercambiando código por tokens:", error);
+      
+      // Verificar si es un problema de conectividad
+      if (error.message.includes('fetch failed') || error.message.includes('ECONNREFUSED')) {
+        this.logger.warn("🚨 Problema de conectividad detectado. Usando modo de desarrollo mock.");
+        
+        // Solo en entorno de desarrollo, permitir mock tokens para testing
+        if (process.env.NODE_ENV === 'development') {
+          const mockTokens = {
+            access_token: `mock_access_token_${Date.now()}`,
+            refresh_token: `mock_refresh_token_${Date.now()}`,
+            expires_in: 3600,
+            token_type: "Bearer"
+          };
+
+          await this.userRepository.update(user.id, {
+            quickbooksAccessToken: mockTokens.access_token,
+            quickbooksRefreshToken: mockTokens.refresh_token,
+            quickbooksCompanyId: companyId,
+          });
+
+          this.logger.log(`🎭 Mock tokens guardados para usuario ${user.id}, empresa ${companyId}`);
+
+          return {
+            success: true,
+            message: "Mock tokens creados para desarrollo (problema de conectividad)",
+            companyId,
+            mockMode: true,
+          };
+        }
+      }
+      
+      throw new Error(`Error al obtener tokens: ${error.message}`);
+    }
+  }
 }

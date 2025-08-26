@@ -92,6 +92,7 @@ export default withAuth(
           pathname.startsWith("/auth/") ||
           pathname.startsWith("/api/auth/") || // ✅ CRÍTICO: NextAuth necesita esto
           pathname.startsWith("/api/admin/") || // ✅ CRÍTICO: Admin API routes necesita esto
+          pathname.startsWith("/api/taxonomy/") || // ✅ CRÍTICO: Taxonomy API routes son públicas
           pathname.startsWith("/_next/") ||
           pathname.startsWith("/static/") ||
           pathname.startsWith("/assets/") ||

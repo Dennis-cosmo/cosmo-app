@@ -12,7 +12,7 @@ export const config = {
 
   // NextAuth Configuration
   auth: {
-    url: process.env.NEXTAUTH_URL || "http://localhost:3000",
+    url: process.env.NEXTAUTH_URL || process.env.FRONTEND_URL || "http://localhost:3000",
     secret: process.env.NEXTAUTH_SECRET,
   },
 

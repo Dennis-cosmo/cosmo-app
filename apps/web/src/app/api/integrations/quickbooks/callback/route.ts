@@ -1,42 +1,7 @@
 import { NextResponse } from "next/server";
-import {
-  exchangeCodeForTokens,
-  tokenService,
-} from "../../../../../lib/quickbooks/services/auth";
-import { QuickBooksTokens } from "../../../../../lib/quickbooks/types";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../../../../../lib/auth";
-
-// Función para guardar tokens en la base de datos
-async function saveQuickBooksTokens(userId: string, tokens: QuickBooksTokens, companyId: string) {
-  // Usar SERVER_API_URL para comunicación server-to-server en Docker
-  const apiUrl = process.env.SERVER_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-  
-  try {
-    const response = await fetch(`${apiUrl}/users/${userId}/quickbooks-tokens`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-        companyId: companyId,
-        expiresIn: tokens.expiresIn,
-        tokenType: tokens.tokenType,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error al guardar tokens: ${response.statusText}`);
-    }
-
-    console.log("✅ Tokens guardados en base de datos");
-  } catch (error) {
-    console.error("❌ Error guardando tokens:", error);
-    throw error;
-  }
-}
+import { getServerApiUrl } from "../../../../../lib/api-config";
 
 // Marcar como ruta dinámica para evitar pre-renderizado estático
 export const runtime = "nodejs";
@@ -82,23 +47,43 @@ export async function GET(request: Request) {
       throw new Error("No se recibió el ID de la empresa (realmId)");
     }
 
-    console.log("🔑 Intercambiando código por tokens...");
+    console.log("🔑 Intercambiando código por tokens usando el backend...");
     
-    // Intercambiar el código por tokens de acceso
-    const tokens = await exchangeCodeForTokens(code);
+    // Usar el backend para intercambiar el código por tokens
+    const apiUrl = getServerApiUrl();
+    const response = await fetch(`${apiUrl}/integrations/quickbooks/exchange-tokens`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.accessToken}`,
+      },
+      body: JSON.stringify({
+        code,
+        companyId: realmId,
+      }),
+    });
 
-    console.log("✅ Tokens obtenidos exitosamente");
+    if (!response.ok) {
+      throw new Error(`Error en intercambio de tokens: ${response.statusText}`);
+    }
 
-    // Guardar los tokens en la base de datos del usuario
-    await saveQuickBooksTokens(session.user.id, tokens, realmId);
+    const result = await response.json();
+    console.log("✅ Tokens intercambiados exitosamente:", result);
 
     console.log("💾 Tokens guardados en BD para user:", session.user.email, "companyId:", realmId);
 
     // Redirigir al usuario a la página de éxito con parámetros específicos
-    const successUrl = new URL("/integrations/quickbooks", request.url);
+    const baseUrl = process.env.NEXTAUTH_URL || process.env.FRONTEND_URL || "http://localhost:3000";
+    const successUrl = new URL("/integrations/quickbooks", baseUrl);
     successUrl.searchParams.set("status", "success");
     successUrl.searchParams.set("company", realmId);
     successUrl.searchParams.set("connected", "true");
+    
+    // Indicar si está en modo mock
+    if (result.data?.mockMode) {
+      successUrl.searchParams.set("mock", "true");
+      console.log("🎭 Conexión establecida en modo de desarrollo (mock)");
+    }
     
     console.log("🎯 Redirigiendo a:", successUrl.toString());
 
@@ -107,7 +92,8 @@ export async function GET(request: Request) {
     console.error("❌ Error en callback de QuickBooks:", error);
 
     // Redirigir a una página de error con más información
-    const errorUrl = new URL("/integrations/quickbooks", request.url);
+    const baseUrl = process.env.NEXTAUTH_URL || process.env.FRONTEND_URL || "http://localhost:3000";
+    const errorUrl = new URL("/integrations/quickbooks", baseUrl);
     errorUrl.searchParams.set("error", "callback_failed");
     errorUrl.searchParams.set("message", encodeURIComponent(error.message));
     errorUrl.searchParams.set("timestamp", Date.now().toString());

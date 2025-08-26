@@ -74,16 +74,16 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api (API routes - handled by rewrites, except /api/auth handled by NextAuth)
+     * - api (ALL API routes - should not be handled by middleware)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
      * - assets
      *
-     * NOTA: Incluimos /api/auth en el matcher para que NextAuth pueda manejar la autorización,
-     * pero excluimos el resto de /api para que los rewrites funcionen correctamente
+     * IMPORTANTE: Excluimos TODAS las rutas /api del middleware
+     * porque pueden ser Next.js API routes o rewrites al backend
      */
-    "/((?!_next/static|_next/image|favicon.ico|assets|public).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|assets|public).*)",
   ],
 };

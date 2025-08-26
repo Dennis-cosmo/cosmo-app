@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@cosmo/web/lib/auth";
+import { authOptions } from "../../auth/[...nextauth]/route";
 
 // En Docker usamos API_INTERNAL_URL, en local usamos NEXT_PUBLIC_API_URL
 const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
+import { buildRelativeApiUrl } from '../lib/api-urls';
 
 export interface AnalysisRequest {
   id: string;
@@ -48,14 +49,29 @@ export function useAnalysisRequests() {
     if (!session) return;
 
     try {
-      const response = await fetch('/api/analysis-requests/status');
+      const apiUrl = buildRelativeApiUrl('/analysis-requests/status');
+      console.log('🔄 Fetching access status from:', apiUrl);
+      
+      const response = await fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        cache: 'no-cache',
+      });
+      
+      console.log('📡 Access status response:', response.status);
+      
       if (!response.ok) {
-        throw new Error('Error al verificar estado de acceso');
+        if (response.status === 401) {
+          throw new Error('No autorizado. Por favor, inicia sesión nuevamente.');
+        }
+        throw new Error(`Error al verificar estado de acceso (${response.status})`);
       }
       const data = await response.json();
       setAccessStatus(data);
     } catch (error) {
-      console.error('Error fetching access status:', error);
+      console.error('❌ Error fetching access status:', error);
       setError(error instanceof Error ? error.message : 'Error desconocido');
     }
   };
@@ -64,14 +80,29 @@ export function useAnalysisRequests() {
     if (!session) return;
 
     try {
-      const response = await fetch('/api/analysis-requests/my-requests');
+      const apiUrl = buildRelativeApiUrl('/analysis-requests/my-requests');
+      console.log('🔄 Fetching my requests from:', apiUrl);
+      
+      const response = await fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        cache: 'no-cache',
+      });
+      
+      console.log('📡 My requests response:', response.status);
+      
       if (!response.ok) {
-        throw new Error('Error al obtener solicitudes');
+        if (response.status === 401) {
+          throw new Error('No autorizado. Por favor, inicia sesión nuevamente.');
+        }
+        throw new Error(`Error al obtener solicitudes (${response.status})`);
       }
       const data = await response.json();
       setRequests(data.requests || []);
     } catch (error) {
-      console.error('Error fetching requests:', error);
+      console.error('❌ Error fetching requests:', error);
       setError(error instanceof Error ? error.message : 'Error desconocido');
     }
   };

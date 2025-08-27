@@ -4,9 +4,9 @@ import { config } from "./config";
 // Configuración del API para llamadas internas (server-side)
 const INTERNAL_API_CONFIG = {
   baseURL:
-    process.env.API_INTERNAL_URL ||
+    process.env.SERVER_API_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
-    "http://api:4000/api",
+    "http://api:4000",
   timeout: config.api.timeout,
   headers: {
     "Content-Type": "application/json",

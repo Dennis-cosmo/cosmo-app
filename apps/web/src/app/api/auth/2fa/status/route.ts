@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../[...nextauth]/route";
+import { getServerApiUrl } from "../../../../lib/api-urls";
 
 export const dynamic = 'force-dynamic';
 

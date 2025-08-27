@@ -1,9 +1,10 @@
+import { getServerApiUrl } from "./../../../../lib/api-urls";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../../auth/[...nextauth]/route";
 
 // En Docker usamos API_INTERNAL_URL, en local usamos NEXT_PUBLIC_API_URL
-const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
+// API URL handled by getServerApiUrl()
 
 export async function DELETE(request: NextRequest) {
   try {
@@ -24,16 +25,19 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    console.log(`Eliminando cuenta usando API URL: ${API_URL}`);
+    console.log(`Eliminando cuenta usando API URL: ${getServerApiUrl()}`);
 
     // Llamar al endpoint del backend
-    const apiResponse = await fetch(`${API_URL}/users/delete-account`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    const apiResponse = await fetch(
+      `${getServerApiUrl()}/users/delete-account`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
 
     if (!apiResponse.ok) {
       const errorData = await apiResponse.text();

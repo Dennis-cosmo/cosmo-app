@@ -53,9 +53,17 @@ export async function GET(request: NextRequest) {
 
     console.log('📡 Backend taxonomy organization response status:', backendResponse.status);
 
-    // Si es 404, devolver array vacío (no hay taxonomías configuradas)
+    // Si es 404, devolver estructura vacía pero válida (no hay taxonomías configuradas)
     if (backendResponse.status === 404) {
-      return NextResponse.json([], { status: 200 });
+      return NextResponse.json({
+        organizationId: session.user?.id || '',
+        taxonomies: [],
+        summary: {
+          totalCountries: 0,
+          totalSectors: 0,
+          totalActivities: 0,
+        }
+      }, { status: 200 });
     }
 
     // Si hay otro error, devolver error

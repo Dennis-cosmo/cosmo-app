@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "../../hooks/useTranslation";
+import { getClientApiUrl } from "../../lib/api-urls";
 import { Button } from "../ui/Button";
 import { ActivityDataForm } from "./ActivityDataForm";
 import { EmissionsOverview } from "./EmissionsOverview";

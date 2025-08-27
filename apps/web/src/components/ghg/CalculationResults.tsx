@@ -104,11 +104,10 @@ export const CalculationResults: React.FC<CalculationResultsProps> = ({
       setIsGeneratingReport(true);
       
       // Generate the report
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/ghg/reports/pdf`, {
+      const response = await fetch(`/api/ghg/reports/pdf`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
         },
         body: JSON.stringify({ calculationId: calculation.id }),
       });

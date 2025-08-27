@@ -2,11 +2,11 @@
 export const config = {
   // API Configuration
   api: {
-    // Para llamadas internas (server-side) usa API_INTERNAL_URL, para externas usa NEXT_PUBLIC_API_URL
+    // Para llamadas internas (server-side) usa SERVER_API_URL, para externas usa NEXT_PUBLIC_API_URL
     baseURL:
-      process.env.API_INTERNAL_URL ||
+      process.env.SERVER_API_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      "http://localhost:4000/api",
+      "http://localhost:4000",
     timeout: 10000,
   },
 

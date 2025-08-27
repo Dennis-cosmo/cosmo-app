@@ -9,8 +9,11 @@ export async function GET(
     const { country } = params;
     const { searchParams } = new URL(request.url);
     const sectorId = searchParams.get("sectorId");
-    
-    console.log(`Obteniendo actividades para país: ${country}`, sectorId ? `y sector: ${sectorId}` : '');
+
+    console.log(
+      `Obteniendo actividades para país: ${country}`,
+      sectorId ? `y sector: ${sectorId}` : ""
+    );
 
     // En Docker, usamos la variable API_INTERNAL_URL para contenedor api
     const apiUrl =
@@ -19,7 +22,7 @@ export async function GET(
 
     try {
       // Construir la URL con parámetros opcionales
-      const queryParams = sectorId ? `?sectorId=${sectorId}` : '';
+      const queryParams = sectorId ? `?sectorId=${sectorId}` : "";
       const activitiesResponse = await axios.get(
         `${apiUrl}/taxonomy/countries/${country}/activities${queryParams}`,
         {
@@ -34,11 +37,16 @@ export async function GET(
         );
 
         // Procesar las actividades para asegurar que tienen sectorName
-        const processedActivities = activitiesResponse.data.map((activity: any) => ({
-          ...activity,
-          sectorName: activity.sector?.name || activity.sectorName || `Sector ${activity.sectorId}`,
-          naceCodes: activity.naceCodes || [],
-        }));
+        const processedActivities = activitiesResponse.data.map(
+          (activity: any) => ({
+            ...activity,
+            sectorName:
+              activity.sector?.name ||
+              activity.sectorName ||
+              `Sector ${activity.sectorId}`,
+            naceCodes: activity.naceCodes || [],
+          })
+        );
 
         return NextResponse.json(processedActivities);
       } else {
@@ -53,7 +61,7 @@ export async function GET(
         `Error al conectar con API (${apiUrl}) para actividades país ${country}:`,
         apiError.message
       );
-      
+
       // Fallback: devolver array vacío
       return NextResponse.json([], { status: 200 });
     }

@@ -37,6 +37,9 @@ import { GhgCalculator } from "../../components/ghg/GhgCalculator";
 import { GhgDashboardCharts } from "../../components/ghg/GhgDashboardCharts";
 import { GhgEmptyState } from "../../components/ghg/GhgEmptyState";
 import { useGhgCalculations } from "../../hooks/useGhgCalculations";
+import { Onborda, OnbordaProvider, useOnborda } from "onborda";
+import { steps } from "./utils/steps";
+import { TourCard } from "@cosmo/web/components/Onborda/TourCard";
 
 export default function DashboardUpdated() {
   const { profile } = useUserProfile();
@@ -58,6 +61,11 @@ export default function DashboardUpdated() {
   const [realSustainabilityData, setRealSustainabilityData] =
     useState<any>(null);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+
+  const { startOnborda } = useOnborda();
+  const handleStartOnborda = () => {
+    startOnborda("dashboard-tour");
+  };
 
   // Hook para análisis de sostenibilidad
   const {
@@ -84,6 +92,26 @@ export default function DashboardUpdated() {
   } = useGhgCalculations();
 
   useEffect(() => {
+    const checkViedOnboarding = () => {
+      try {
+        const onboardingViewed = localStorage.getItem("onboardingViewed");
+        console.log("Onboarding viewed:", onboardingViewed);
+        if (!onboardingViewed) {
+          console.log("Starting Onborda tour");
+          handleStartOnborda();
+        } else {
+          console.log("Onboarding already viewed");
+          const isViewed = JSON.parse(onboardingViewed);
+          console.log("Is viewed:", isViewed);
+          if (!isViewed) {
+            handleStartOnborda();
+          }
+        }
+      } catch (error) {
+        console.error("Error loading portfolio data:", error);
+      }
+    };
+
     if (profile) {
       setCompanyInfo({
         organizationName:
@@ -91,6 +119,7 @@ export default function DashboardUpdated() {
         period: t("dashboard.company_info.period"),
         sustainabilityScore: t("dashboard.company_info.sustainability_score"),
       });
+      checkViedOnboarding();
     }
   }, [profile, t]);
 
@@ -187,12 +216,42 @@ export default function DashboardUpdated() {
 
   // Sidebar Navigation Items
   const sidebarItems = [
-    { id: "overview", label: t("dashboard.overview"), icon: BarChart3 },
-    { id: "activities", label: t("dashboard.activities_title"), icon: Target },
-    { id: "sustainability", label: t("dashboard.sustainability"), icon: Leaf },
-    { id: "ghg", label: t("dashboard.ghg.tab_name"), icon: Factory },
-    { id: "reports", label: t("dashboard.reports"), icon: FileText },
-    { id: "analytics", label: t("dashboard.analytics"), icon: TrendingUp },
+    {
+      id: "overview",
+      label: t("dashboard.overview"),
+      icon: BarChart3,
+      idStep: "overview-step",
+    },
+    {
+      id: "activities",
+      label: t("dashboard.activities_title"),
+      icon: Target,
+      idStep: "activities-step",
+    },
+    {
+      id: "sustainability",
+      label: t("dashboard.sustainability"),
+      icon: Leaf,
+      idStep: "sustainability-step",
+    },
+    {
+      id: "ghg",
+      label: t("dashboard.ghg.tab_name"),
+      icon: Factory,
+      idStep: "ghg-step",
+    },
+    {
+      id: "reports",
+      label: t("dashboard.reports"),
+      icon: FileText,
+      idStep: "reports-step",
+    },
+    {
+      id: "analytics",
+      label: t("dashboard.analytics"),
+      icon: TrendingUp,
+      idStep: "analytics-step",
+    },
   ];
 
   // Tab Content Components
@@ -782,6 +841,7 @@ export default function DashboardUpdated() {
             return (
               <button
                 key={item.id}
+                id={item.idStep}
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 ${
                   activeTab === item.id
@@ -797,7 +857,6 @@ export default function DashboardUpdated() {
             );
           })}
         </nav>
-
         {/* Company Info */}
         {!sidebarCollapsed && (
           <div className="p-4 border-t border-gray-700/50 mt-auto">

@@ -1,0 +1,127 @@
+export const steps: any = [
+  {
+    tour: "dashboard-tour",
+    steps: [
+      // Example steps
+      {
+        title: "Overview",
+        content: <>Sustainability metrics, analyzed expenses, overall score</>,
+        selector: "#overview-step",
+        side: "right",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+      {
+        title: "Activities",
+        content: <>Upload the activities of the company</>,
+        selector: "#activities-step",
+        side: "right",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+      {
+        title: "Sustainability",
+        content: <>Detailed analysis by economic activity</>,
+        selector: "#sustainability-step",
+        side: "right",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+      {
+        title: "GHG Calculator",
+        content: <>Carbon footprint calculator</>,
+        selector: "#ghg-step",
+        side: "right",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+      {
+        title: "Reports",
+        content: <>Reports generated and scheduled</>,
+        selector: "#reports-step",
+        side: "right",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+        nextRoute: "/company-profile",
+      },
+      {
+        title: "Basic Company Information",
+        content: <>Complete the basics data (name, location, industry)</>,
+        selector: "#basic-company-info-step",
+        side: "top",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+        prevRoute: "/dashboard",
+      },
+      {
+        title: "Financial Information",
+        content: <>Complete the financial and sustainable information</>,
+        selector: "#financial",
+        side: "top",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+      {
+        title: "ESG Information",
+        content: <>Fill the environmental, social and governance indicators</>,
+        selector: "#esg",
+        side: "top",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+      {
+        title: "Validate Profile",
+        content: <>Check and validate your profile with the missing fields</>,
+        selector: "#validation",
+        side: "top",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+      {
+        title: "Taxonomy",
+        content: (
+          <>Alignment analysis with taxonomies and international standards</>
+        ),
+        selector: "#taxonomy",
+        side: "top",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+        nextRoute: "/expenses",
+      },
+      {
+        title: "Upload CSV",
+        content: <>Upload a sample CSV file to test the functionality.</>,
+        selector: "#csv-expenses-step",
+        side: "top",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+        prevRoute: "/company-profile",
+      },
+      {
+        title: "Connect QuickBooks",
+        content: (
+          <>
+            Connect your QuickBooks account (or other compatible accounting
+            system) to import data in real time.
+          </>
+        ),
+        selector: "#quickbooks-expenses-step",
+        side: "top",
+        showControls: true,
+        pointerPadding: -1,
+        pointerRadius: 24,
+      },
+    ],
+  },
+];

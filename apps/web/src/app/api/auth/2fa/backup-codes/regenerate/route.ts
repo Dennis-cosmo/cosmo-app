@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../[...nextauth]/route";
-
-const API_BASE_URL =
-  process.env.API_INTERNAL_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000";
+import { getServerApiUrl } from "../../../../../../lib/api-urls";
 
 export async function POST(_request: NextRequest) {
   try {
@@ -16,7 +12,7 @@ export async function POST(_request: NextRequest) {
     }
 
     const response = await fetch(
-      `${API_BASE_URL}/auth/2fa/backup-codes/regenerate`,
+      `${getServerApiUrl()}/auth/2fa/backup-codes/regenerate`,
       {
         method: "POST",
         headers: {

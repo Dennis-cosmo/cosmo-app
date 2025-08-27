@@ -124,17 +124,56 @@ export function useActivityHistoricalAnalysis() {
     try {
       console.log(`🔍 Cargando historial para actividad: ${activityId} (usando endpoint específico)`);
       
-      // Usar el nuevo endpoint específico para historial de actividades
+      // Usar el endpoint de la API route de Next.js para compatibilidad con producción
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/activity-history/${activityId}?limit=${limit}`,
+        `/api/activity/${activityId}/history?limit=${limit}`,
         {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
+          credentials: 'include',
         }
       );
 
       if (!response.ok) {
+        // Si es 404, no hay análisis para esta actividad - retornar datos vacíos en lugar de error
+        if (response.status === 404) {
+          console.log("⚠️ No se encontraron análisis para la actividad:", activityId);
+          const emptyData: ActivityHistoricalData = {
+            activityId,
+            activityName: `Actividad ${activityId}`,
+            totalAnalyses: 0,
+            analyses: [],
+            trends: {
+              sustainabilityTrend: "stable",
+              averageSustainabilityScore: 0,
+              bestScore: 0,
+              worstScore: 0,
+              totalAmountAnalyzed: 0,
+            },
+            cumulativeData: {
+              totalCumulativePercentage: 0,
+              monthlyAccumulation: [],
+              quarterlyAccumulation: [],
+              yearlyAccumulation: [],
+              progressSummary: {
+                totalMonths: 0,
+                averageMonthlyImprovement: 0,
+                bestMonth: null,
+                worstMonth: null,
+                trendDirection: "stable",
+                cumulativeGrowth: 0,
+                totalImprovementMonths: 0,
+                improvementRate: 0,
+              },
+              timeSpan: {
+                startDate: "",
+                endDate: "",
+                totalDays: 0,
+                totalAnalyses: 0,
+              },
+            },
+          };
+          setHistoricalData(emptyData);
+          return emptyData;
+        }
         throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
 

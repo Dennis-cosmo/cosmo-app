@@ -28,9 +28,7 @@ export const PROTECTED_ROUTES = {
 export const PUBLIC_ROUTES = [
   '/',
   '/auth/',
-  '/api/auth/',
-  '/api/admin/',
-  '/api/taxonomy/',
+  '/api/', // Permitir todas las rutas API - se manejan internamente
   '/_next/',
   '/static/',
   '/assets/',

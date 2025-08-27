@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
-import { authOptions } from '../../../../../lib/auth';
+import { authOptions } from '../../../auth/[...nextauth]/route';
 import { getServerApiUrl } from '../../../../../lib/api-urls';
 
 export async function GET(request: NextRequest) {

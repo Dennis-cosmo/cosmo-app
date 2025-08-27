@@ -946,11 +946,9 @@ export const useSustainabilityAnalysisByActivities = () => {
       console.log("🔄 Cargando análisis más reciente...");
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/latest-sustainability-analysis`,
+        `/api/sustainability/latest-analysis`,
         {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
+          credentials: 'include',
         }
       );
 

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../../lib/auth";
+import { authOptions } from "../../api/auth/[...nextauth]/route";
 import Link from "next/link";
 
 interface ExpensePageProps {

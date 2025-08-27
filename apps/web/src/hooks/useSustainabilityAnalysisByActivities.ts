@@ -975,7 +975,12 @@ export const useSustainabilityAnalysisByActivities = () => {
         }
       }
 
-      const latestAnalysis = await response.json();
+      const latestAnalysisResponse = await response.json();
+
+      // Manejar nueva estructura de respuesta que puede ser { message: "No analysis found", data: null } o el análisis directamente
+      const latestAnalysis = latestAnalysisResponse?.data !== undefined 
+        ? latestAnalysisResponse.data 
+        : latestAnalysisResponse;
 
       if (latestAnalysis) {
         console.log("📈 Análisis más reciente cargado:", latestAnalysis.id);

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { get } from "../lib/api";
 
 export interface OrganizationTaxonomy {
   id: string;
@@ -41,8 +40,32 @@ export function useOrganizationTaxonomies() {
     setError(null);
 
     try {
-      const response = await get("/taxonomy/organization");
-      setTaxonomies(response);
+      const response = await fetch('/api/taxonomy/organization', {
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        // Verificar si la respuesta es HTML en lugar de JSON
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('text/html')) {
+          console.error('❌ Received HTML response instead of JSON from: /api/taxonomy/organization');
+          throw new Error('Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API.');
+        }
+        throw new Error(`Error al obtener taxonomías: ${response.status} ${response.statusText}`);
+      }
+
+      // Verificar que la respuesta es JSON válida
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        console.error('❌ Response is not JSON. Content-Type:', contentType);
+        throw new Error('Error del servidor: Respuesta no es JSON válida.');
+      }
+
+      const data = await response.json();
+      setTaxonomies(data);
     } catch (err: any) {
       setError(err.message || "Error al obtener taxonomías de la organización");
       console.error("Error fetching organization taxonomies:", err);

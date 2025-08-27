@@ -946,11 +946,9 @@ export const useSustainabilityAnalysisByActivities = () => {
       console.log("🔄 Cargando análisis más reciente...");
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/latest-sustainability-analysis`,
+        `/api/sustainability/latest-analysis`,
         {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
+          credentials: 'include',
         }
       );
 
@@ -977,7 +975,12 @@ export const useSustainabilityAnalysisByActivities = () => {
         }
       }
 
-      const latestAnalysis = await response.json();
+      const latestAnalysisResponse = await response.json();
+
+      // Manejar nueva estructura de respuesta que puede ser { message: "No analysis found", data: null } o el análisis directamente
+      const latestAnalysis = latestAnalysisResponse?.data !== undefined 
+        ? latestAnalysisResponse.data 
+        : latestAnalysisResponse;
 
       if (latestAnalysis) {
         console.log("📈 Análisis más reciente cargado:", latestAnalysis.id);

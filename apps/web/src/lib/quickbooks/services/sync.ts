@@ -3,7 +3,7 @@ import { tokenService } from "./auth";
 import { configService } from "./config";
 import { QuickBooksExpense, QuickBooksSyncPreferences } from "../types";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../../lib/auth";
+import { authOptions } from "../../../app/api/auth/[...nextauth]/route";
 import { getRedisClient, getFromCache, setInCache } from "../../../lib/redis";
 
 // Estado de la sincronización (en memoria para MVP, en producción sería en base de datos)

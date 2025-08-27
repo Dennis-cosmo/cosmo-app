@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@cosmo/web/lib/auth";
+import { authOptions } from "../../[...nextauth]/route";
 
 export const dynamic = 'force-dynamic';
 

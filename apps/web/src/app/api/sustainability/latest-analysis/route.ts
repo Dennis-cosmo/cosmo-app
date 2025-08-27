@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     
     // Si es 404, devolver respuesta vacía exitosa (no hay análisis)
     if (backendResponse.status === 404) {
-      return NextResponse.json(null, { status: 200 });
+      return NextResponse.json({ message: "No analysis found", data: null }, { status: 200 });
     }
 
     // Si hay otro error, devolver error

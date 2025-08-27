@@ -1,4 +1,4 @@
-import { QuickBooksConfig, QuickBooksTokens } from "../types";
+import { QuickBooksConfig, QuickBooksTokens } from "../types/index";
 
 /**
  * Configuración para la integración con QuickBooks

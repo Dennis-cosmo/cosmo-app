@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { post } from "../../lib/api";
+import { getClientApiUrl } from "../../lib/api-urls";
 import {
   BarChart,
   Bar,
@@ -67,7 +68,7 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
       };
 
       // Crear la actividad en el backend
-      await post<any>(`${process.env.NEXT_PUBLIC_API_URL}/ghg/activities`, activityData);
+      await post<any>(`/api/ghg/activities`, activityData);
 
       // 2. Crear cálculo
       const calculationData = {
@@ -76,11 +77,11 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
         reportingPeriodEnd: new Date().toISOString().split("T")[0],
       };
 
-      const calculation = await post<any>(`${process.env.NEXT_PUBLIC_API_URL}/ghg/calculations`, calculationData);
+      const calculation = await post<any>(`/api/ghg/calculations`, calculationData);
 
       // 3. Realizar cálculo
       const res = await post<any>(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/calculations/${calculation.id}/calculate`,
+        `/api/ghg/calculations/${calculation.id}/calculate`,
         {}
       );
 
@@ -96,11 +97,10 @@ export default function GHGCalculatorForm({ onClose }: GHGCalculatorFormProps) {
     setDownloading(true);
     setError(null);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/ghg/reports/pdf`, {
+      const res = await fetch(`/api/ghg/reports/pdf`, {
         method: "POST",
         headers: { 
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem('token')}` 
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({ calculationId: result.id }),
       });

@@ -1,5 +1,5 @@
 import { ensureValidAccessToken } from "./auth";
-import { QuickBooksExpense } from "../types";
+import { QuickBooksExpense } from "../types/index";
 
 /**
  * Construye la URL base para las llamadas a la API de QuickBooks

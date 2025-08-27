@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "../../hooks/useTranslation";
+import { getClientApiUrl } from "../../lib/api-urls";
 import LogoPrincipal from "../logos/LogoPrincipal";
 import IconPrincipal from "../logos/IconPrincipal";
 import { FileText } from "lucide-react";
@@ -63,8 +64,9 @@ export default function SustainabilityReportPage() {
   const loadReports = async () => {
     try {
       setLoading(true);
+      const apiUrl = getClientApiUrl();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/reports`,
+        `${apiUrl}/reports`,
         {
           headers: {
             Authorization: `Bearer ${session?.accessToken}`,
@@ -92,8 +94,9 @@ export default function SustainabilityReportPage() {
 
     setIsGenerating(true);
     try {
+      const apiUrl = getClientApiUrl();
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/reports/sustainability/generate-and-download`,
+        `${apiUrl}/reports/sustainability/generate-and-download`,
         {
           method: "POST",
           headers: {

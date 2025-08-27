@@ -1,7 +1,7 @@
 import { fetchExpenses } from "./expenses";
 import { tokenService } from "./auth";
 import { configService } from "./config";
-import { QuickBooksExpense, QuickBooksSyncPreferences } from "../types";
+import { QuickBooksExpense, QuickBooksSyncPreferences } from "../types/index";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../../../app/api/auth/[...nextauth]/route";
 import { getRedisClient, getFromCache, setInCache } from "../../../lib/redis";

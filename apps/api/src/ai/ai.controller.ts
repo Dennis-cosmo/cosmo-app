@@ -714,13 +714,16 @@ export class AiController {
         this.logger.log(
           `Obtenido análisis más reciente para usuario ${userId}: ${latestAnalysis.id}`
         );
+        return latestAnalysis;
       } else {
         this.logger.log(
           `No se encontró análisis previo para usuario ${userId}`
         );
+        return { 
+          message: "No analysis found",
+          data: null 
+        };
       }
-
-      return latestAnalysis;
     } catch (error: any) {
       this.logger.error(
         `Error al obtener análisis más reciente: ${error.message}`

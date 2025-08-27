@@ -57,17 +57,33 @@ export function useAnalysisRequests() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         cache: 'no-cache',
       });
       
       console.log('📡 Access status response:', response.status);
       
       if (!response.ok) {
+        // Verificar si la respuesta es HTML en lugar de JSON
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('text/html')) {
+          console.error('❌ Received HTML response instead of JSON from:', apiUrl);
+          throw new Error('Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API.');
+        }
+
         if (response.status === 401) {
           throw new Error('No autorizado. Por favor, inicia sesión nuevamente.');
         }
         throw new Error(`Error al verificar estado de acceso (${response.status})`);
       }
+
+      // Verificar que la respuesta es JSON válida
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        console.error('❌ Response is not JSON. Content-Type:', contentType);
+        throw new Error('Error del servidor: Respuesta no es JSON válida.');
+      }
+
       const data = await response.json();
       setAccessStatus(data);
     } catch (error) {
@@ -88,17 +104,33 @@ export function useAnalysisRequests() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         cache: 'no-cache',
       });
       
       console.log('📡 My requests response:', response.status);
       
       if (!response.ok) {
+        // Verificar si la respuesta es HTML en lugar de JSON
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('text/html')) {
+          console.error('❌ Received HTML response instead of JSON from:', apiUrl);
+          throw new Error('Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API.');
+        }
+
         if (response.status === 401) {
           throw new Error('No autorizado. Por favor, inicia sesión nuevamente.');
         }
         throw new Error(`Error al obtener solicitudes (${response.status})`);
       }
+
+      // Verificar que la respuesta es JSON válida
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        console.error('❌ Response is not JSON. Content-Type:', contentType);
+        throw new Error('Error del servidor: Respuesta no es JSON válida.');
+      }
+
       const data = await response.json();
       setRequests(data.requests || []);
     } catch (error) {

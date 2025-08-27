@@ -82,6 +82,41 @@ const nextConfig = {
         source: "/api/admin/:path*",
         destination: "/api/admin/:path*",
       },
+      // Excluimos las rutas de analysis-requests de la redirección (manejadas por Next.js)
+      {
+        source: "/api/analysis-requests/:path*",
+        destination: "/api/analysis-requests/:path*",
+      },
+      // Excluimos las rutas de integrations de la redirección (manejadas por Next.js)
+      {
+        source: "/api/integrations/:path*",
+        destination: "/api/integrations/:path*",
+      },
+      // Excluimos las rutas de users de la redirección (manejadas por Next.js)
+      {
+        source: "/api/users/:path*",
+        destination: "/api/users/:path*",
+      },
+      // Excluimos las rutas de taxonomy de la redirección (manejadas por Next.js)
+      {
+        source: "/api/taxonomy/:path*",
+        destination: "/api/taxonomy/:path*",
+      },
+      // Excluimos las rutas de sustainability de la redirección (manejadas por Next.js)
+      {
+        source: "/api/sustainability/:path*",
+        destination: "/api/sustainability/:path*",
+      },
+      // Excluimos las rutas de activity de la redirección (manejadas por Next.js)
+      {
+        source: "/api/activity/:path*",
+        destination: "/api/activity/:path*",
+      },
+      // Excluimos las rutas de ghg de la redirección (manejadas por Next.js)
+      {
+        source: "/api/ghg/:path*",
+        destination: "/api/ghg/:path*",
+      },
       // Redirigimos el resto de las peticiones /api a la API real
       {
         source: "/api/:path*",

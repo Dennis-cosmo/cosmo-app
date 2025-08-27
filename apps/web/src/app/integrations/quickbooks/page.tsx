@@ -467,12 +467,33 @@ export default function QuickBooksIntegrationPage() {
                       </p>
                       {!isConnected && (
                         <div className="mt-4">
-                          <a
-                            href="/api/integrations/quickbooks/auth"
+                          <button
+                            onClick={async () => {
+                              try {
+                                console.log('🚀 Getting QuickBooks auth URL...');
+                                const response = await fetch('/api/integrations/quickbooks/get-auth-url', {
+                                  credentials: 'include',
+                                });
+                                
+                                if (!response.ok) {
+                                  throw new Error(`Error: ${response.status}`);
+                                }
+                                
+                                const data = await response.json();
+                                console.log('🔗 Redirecting to:', data.authUrl);
+                                window.location.href = data.authUrl;
+                              } catch (error) {
+                                console.error('❌ Error getting auth URL:', error);
+                                setConnectionStatus({
+                                  type: 'error',
+                                  message: 'Error al conectar con QuickBooks. Por favor, intenta de nuevo.'
+                                });
+                              }
+                            }}
                             className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-eco-green hover:bg-lime-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eco-green"
                           >
                             Connect with QuickBooks
-                          </a>
+                          </button>
                         </div>
                       )}
                     </div>

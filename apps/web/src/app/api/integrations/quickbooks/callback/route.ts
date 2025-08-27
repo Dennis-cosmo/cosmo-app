@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "../../../../../lib/auth";
-import { getServerApiUrl } from "../../../../../lib/api-config";
+import { authOptions } from "../../../auth/[...nextauth]/route";
+import { getServerApiUrl } from "../../../../../lib/api-urls";
 
 // Marcar como ruta dinámica para evitar pre-renderizado estático
 export const runtime = "nodejs";

@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useI18n } from "../../providers";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useOrganizationTaxonomy } from "../../hooks/useOrganizationTaxonomy";
-import { MultiCountryTaxonomySelector } from "../ui/MultiCountryTaxonomySelector";
+import {
+  MultiCountryTaxonomySelector,
+  SupportedCountry,
+} from "../ui/MultiCountryTaxonomySelector";
 import { TaxonomyActivity } from "../../data/taxonomyData";
 import { Button } from "../ui/Button";
 import {
@@ -16,7 +19,7 @@ import {
 } from "lucide-react";
 
 export function TaxonomyTab() {
-  const { t } = useI18n();
+  const { t } = useTranslation();
   const {
     taxonomies,
     loading,
@@ -61,7 +64,8 @@ export function TaxonomyTab() {
     Record<
       string,
       {
-        sectors: any[];
+        sectorIds: number[];
+        sectorNames: string[];
         activities: any[];
       }
     >
@@ -89,7 +93,7 @@ export function TaxonomyTab() {
         { sectors: any[]; activities: any[] }
       > = {};
 
-      // Extraer países únicos y mapear a SupportedCountry
+      // Extraer países únicos de las taxonomías
       const countries = [
         ...new Set(taxonomies.taxonomies.map((t: any) => t.country)),
       ];
@@ -115,136 +119,66 @@ export function TaxonomyTab() {
       // Guardar los países originales para preselección
       setOriginalCountries(mappedCountries);
 
+      // Establecer el primer país como activo por defecto
+      if (mappedCountries.length > 0) {
+        setSelectedCountries(mappedCountries);
+      }
+
       // Organizar datos por país - cada taxonomía ya contiene solo los datos de su país
       taxonomies.taxonomies.forEach((taxonomy: any) => {
         const countryCode = String(taxonomy.country).toUpperCase();
         const mappedCountry =
           mappedCountries.find((c) => c === countryCode) || "EU";
 
-        // Cada país tiene sus propios datos únicos
+        // Cada país tiene sus propios datos únicos (sin duplicación)
         dataByCountry[mappedCountry] = {
           sectors: taxonomy.sectors || [],
           activities: taxonomy.activities || [],
         };
       });
 
-      setTaxonomyDataByCountry(dataByCountry);
-
-      // Guardar una copia profunda de los datos originales para el banner (sin modificar)
+      // Guardar una copia profunda de los datos originales para el banner
       const originalDataCopy = JSON.parse(JSON.stringify(dataByCountry));
       setOriginalTaxonomyData(originalDataCopy);
 
-      // Extraer todos los sectores únicos de todos los países
-      const allSectors = Object.values(dataByCountry).flatMap(
-        (country) => country.sectors
-      );
-      const uniqueSectors = allSectors.filter(
-        (sector: any, index: number, self: any[]) =>
-          index === self.findIndex((s: any) => s.id === sector.id)
-      );
+      // Para el MultiCountryTaxonomySelector, necesitamos preparar los datos
+      // organizados por país para que se preseleccionen correctamente
 
-      if (uniqueSectors.length > 0) {
-        const sectorIds = uniqueSectors.map((s: any) => s.id);
-        const sectorNames = uniqueSectors.map((s: any) => s.name);
-        setSelectedSectorIds(sectorIds);
-        setSelectedSectorNames(sectorNames);
-      }
+      // Preparar selectedDataByCountry para el selector
+      const selectedDataByCountry: {
+        [key: string]: {
+          sectorIds: number[];
+          sectorNames: string[];
+          activities: any[];
+        };
+      } = {};
 
-      // Para el MultiCountryTaxonomySelector, necesitamos todas las actividades únicas
-      // pero organizadas de manera que el selector pueda preseleccionarlas correctamente
-      const allActivities = Object.values(dataByCountry).flatMap(
-        (country) => country.activities
-      );
-      const uniqueActivities = allActivities.filter(
-        (activity: any, index: number, self: any[]) =>
-          index === self.findIndex((a: any) => a.id === activity.id)
-      );
+      // Para cada país, extraer los IDs de sectores y nombres
+      Object.entries(dataByCountry).forEach(([countryCode, countryData]) => {
+        const sectorIds = countryData.sectors.map((s: any) => s.id);
+        const sectorNames = countryData.sectors.map((s: any) => s.name);
 
-      // Agregar información del país a cada actividad para que el selector pueda filtrarlas correctamente
-      const activitiesWithCountry = uniqueActivities.map((activity: any) => {
-        // Encontrar a qué país pertenece esta actividad
-        const countryForActivity = Object.entries(dataByCountry).find(
-          ([countryCode, data]) =>
-            data.activities.some((a: any) => a.id === activity.id)
-        );
-
-        return {
-          ...activity,
-          country: countryForActivity ? countryForActivity[0] : "EU",
+        selectedDataByCountry[countryCode] = {
+          sectorIds,
+          sectorNames,
+          activities: countryData.activities || [],
         };
       });
 
-      setSelectedActivities(activitiesWithCountry);
+      // Establecer los datos organizados por país para el selector
+      setTaxonomyDataByCountry(selectedDataByCountry);
 
-      // Debug: Verificar que las actividades tengan la estructura correcta
+      // Debug: Log de los datos preparados para el selector
       console.log(
-        "Actividades para preselección:",
-        activitiesWithCountry.map((a: any) => ({
-          id: a.id,
-          name: a.name,
-          sectorId: a.sectorId,
-          sectorName: a.sectorName,
-          country: a.country,
-        }))
+        "Datos preparados para MultiCountryTaxonomySelector:",
+        selectedDataByCountry
       );
 
       // Debug: Log de los datos extraídos
       console.log("Taxonomías cargadas:", taxonomies);
       console.log("Países mapeados:", mappedCountries);
       console.log("Datos por país:", dataByCountry);
-      console.log("Sectores extraídos:", uniqueSectors);
-      console.log("Actividades extraídas:", uniqueActivities);
-
-      // Debug detallado de actividades
-      if (uniqueActivities.length > 0) {
-        console.log("Primera actividad:", uniqueActivities[0]);
-        console.log(
-          "IDs de actividades:",
-          uniqueActivities.map((a: any) => a.id)
-        );
-      }
-
-      // Debug: Verificar que las actividades con país se crearon correctamente
-      console.log(
-        "Actividades con país:",
-        activitiesWithCountry.map((a: any) => ({
-          id: a.id,
-          name: a.name,
-          country: a.country,
-        }))
-      );
-
-      // Debug: Verificar datos por país para el banner
-      console.log(
-        "Datos por país para banner:",
-        Object.entries(dataByCountry).map(([country, data]) => ({
-          country,
-          sectorsCount: data.sectors.length,
-          activitiesCount: data.activities.length,
-          sectors: data.sectors.map((s: any) => s.name),
-          activities: data.activities.map((a: any) => a.name),
-        }))
-      );
-
-      // Debug: Verificar datos originales guardados
-      console.log(
-        "Datos originales guardados:",
-        Object.entries(dataByCountry).map(([country, data]) => ({
-          country,
-          sectorsCount: data.sectors.length,
-          activitiesCount: data.activities.length,
-        }))
-      );
-
-      // Debug: Verificar que no hay duplicación en datos originales
-      console.log(
-        "Verificación de duplicación:",
-        Object.entries(dataByCountry).map(([country, data]) => ({
-          country,
-          sectors: data.sectors.map((s: any) => s.name),
-          activities: data.activities.map((a: any) => a.name),
-        }))
-      );
+      console.log("Países con datos:", Object.keys(selectedDataByCountry));
     }
   }, [taxonomies]);
 
@@ -320,17 +254,38 @@ export function TaxonomyTab() {
     });
   };
 
-  const handleCountriesChange = (countries: string[]) => {
+  const handleCountriesChange = (countries: SupportedCountry[]) => {
     setSelectedCountries(countries);
   };
 
-  const handleSectorsChange = (sectorIds: number[], sectorNames: string[]) => {
-    setSelectedSectorIds(sectorIds);
-    setSelectedSectorNames(sectorNames);
+  const handleSectorsChange = (
+    country: SupportedCountry,
+    sectorIds: number[],
+    sectorNames: string[]
+  ) => {
+    // Actualizar solo los datos del país específico sin disparar efectos secundarios
+    setTaxonomyDataByCountry((prev) => ({
+      ...prev,
+      [country]: {
+        ...prev[country],
+        sectorIds,
+        sectorNames,
+      },
+    }));
   };
 
-  const handleActivitiesChange = (activities: TaxonomyActivity[]) => {
-    setSelectedActivities(activities);
+  const handleActivitiesChange = (
+    country: SupportedCountry,
+    activities: TaxonomyActivity[]
+  ) => {
+    // Actualizar solo los datos del país específico sin disparar efectos secundarios
+    setTaxonomyDataByCountry((prev) => ({
+      ...prev,
+      [country]: {
+        ...prev[country],
+        activities,
+      },
+    }));
   };
 
   const handleSave = async () => {
@@ -343,11 +298,28 @@ export function TaxonomyTab() {
     clearError();
 
     try {
+      // Preparar datos para el backend usando la nueva estructura por país
+      const allSectorIds: number[] = [];
+      const allSectorNames: string[] = [];
+      const allActivities: any[] = [];
+
+      Object.values(taxonomyDataByCountry).forEach((countryData) => {
+        if (countryData.sectorIds) {
+          allSectorIds.push(...countryData.sectorIds);
+        }
+        if (countryData.sectorNames) {
+          allSectorNames.push(...countryData.sectorNames);
+        }
+        if (countryData.activities) {
+          allActivities.push(...countryData.activities);
+        }
+      });
+
       await updateTaxonomies({
         selectedCountries,
-        sectorIds: selectedSectorIds,
-        sectorNames: selectedSectorNames,
-        activities: selectedActivities,
+        sectorIds: allSectorIds,
+        sectorNames: allSectorNames,
+        activities: allActivities,
       });
       setSaveSuccess(true);
 
@@ -572,7 +544,7 @@ export function TaxonomyTab() {
                       {JSON.stringify({
                         id: selectedActivities[0]?.id,
                         name: selectedActivities[0]?.name,
-                        country: selectedActivities[0]?.country,
+
                         sectorId: selectedActivities[0]?.sectorId,
                       })}
                     </p>
@@ -584,11 +556,11 @@ export function TaxonomyTab() {
         )}
 
         <MultiCountryTaxonomySelector
-          selectedCountries={Object.keys(originalTaxonomyData) as any}
+          selectedCountries={
+            Object.keys(originalTaxonomyData) as SupportedCountry[]
+          }
           onCountriesChange={handleCountriesChange}
-          selectedSectorIds={selectedSectorIds}
-          selectedSectorNames={selectedSectorNames}
-          selectedActivities={selectedActivities}
+          selectedDataByCountry={taxonomyDataByCountry}
           onSectorsChange={handleSectorsChange}
           onActivitiesChange={handleActivitiesChange}
           maxActivities={undefined}
@@ -596,6 +568,8 @@ export function TaxonomyTab() {
           disabled={loading || isSaving}
           showCountrySelector={true}
         />
+
+        {/* Debug info */}
       </div>
 
       {/* Información adicional */}
@@ -634,7 +608,7 @@ export function TaxonomyTab() {
       {/* Botones de acción */}
       <div className="flex gap-4 justify-end">
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={handleReset}
           disabled={loading || isSaving}
           className="border-cosmo-600 text-white hover:bg-cosmo-800"

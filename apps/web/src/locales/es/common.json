@@ -173,7 +173,7 @@
         "register_page": {
             "title": "Crea tu cuenta en Cosmo",
             "subtitle": "Únete a la revolución de las finanzas sostenibles.",
-            "create_account": "Crea tu cuenta",
+            "create_account": "Crear tu cuenta",
             "form_description": "Completa el formulario para empezar",
             "already_have_account": "¿Ya tienes una cuenta?",
             "login_here": "Inicia sesión aquí"
@@ -211,7 +211,7 @@
                     "title": "Registro de Banco"
                 },
                 "investment": {
-                    "title": "Registro de Inversión"
+                    "title": "Registro de Inversionista"
                 }
             },
             "form_labels": {
@@ -266,7 +266,8 @@
                 "next": "Siguiente",
                 "create_account": "Crear cuenta",
                 "registering": "Registrando...",
-                "change_registration_type": "Cambiar tipo de registro"
+                "change_registration_type": "Cambiar tipo de registro",
+                "understood": "Entendido"
             },
             "validation_errors": {
                 "email_required": "Por favor, introduce un email válido",
@@ -510,6 +511,17 @@
                     },
                     "loading": {
                         "sectors": "Cargando sectores..."
+                    },
+                    "sectors_translations": {
+                        "construction": "Construcción y actividades inmobiliarias",
+                        "energy": "Energía",
+                        "environmental": "Protección y restauración medioambiental",
+                        "forestry": "Silvicultura",
+                        "information": "Información y comunicación",
+                        "manufacturing": "Manufactura",
+                        "professional": "Actividades profesionales, científicas y técnicas",
+                        "transport": "Transporte",
+                        "water": "Suministro de agua, saneamiento, gestión de residuos"
                     }
                 },
                 "structured_products": {
@@ -558,6 +570,13 @@
                     "completion_info_description": "Una vez que completes el registro, recibirás un email de confirmación y podrás acceder inmediatamente a tu panel de control."
                 }
             }
+        },
+        "register_success": {
+            "title": "¡Registro exitoso!",
+            "description": "Tu cuenta ha sido creada con éxito. Te hemos enviado un correo de confirmación a tu dirección de email. Por favor, verifica tu bandeja de entrada.",
+            "login_button": "Iniciar sesión",
+            "support_text": "¿Tienes problemas para iniciar sesión?",
+            "support_link": "Contacta con soporte"
         }
     },
     "header": {
@@ -669,6 +688,10 @@
                     "title": "Gobernanza",
                     "description": "Independencia del consejo y análisis de cumplimiento"
                 }
+            },
+            "portfolio_builder": {
+                "title": "Constructor de Portafolios Sostenibles",
+                "description": "Crea y optimiza portafolios de inversión alineados con criterios ESG y taxonomías verdes. Utiliza nuestra herramienta avanzada para construir carteras que maximicen el impacto ambiental y social mientras mantienen rendimientos financieros sólidos."
             }
         },
         "green_tracking": {

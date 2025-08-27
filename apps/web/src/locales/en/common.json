@@ -263,7 +263,7 @@
                     "title": "Bank Registration"
                 },
                 "investment": {
-                    "title": "Investment Registration"
+                    "title": "Investor Registration"
                 }
             },
             "form_labels": {
@@ -318,7 +318,8 @@
                 "next": "Next",
                 "create_account": "Create account",
                 "registering": "Registering...",
-                "change_registration_type": "Change registration type"
+                "change_registration_type": "Change registration type",
+                "understood": "Understood"
             },
             "validation_errors": {
                 "email_required": "Please enter a valid email",
@@ -562,6 +563,17 @@
                     },
                     "loading": {
                         "sectors": "Loading sectors..."
+                    },
+                    "sectors_translations": {
+                        "construction": "Construction and real estate activities",
+                        "energy": "Energy",
+                        "environmental": "Environmental protection and restoration",
+                        "forestry": "Forestry",
+                        "information": "Information and communication",
+                        "manufacturing": "Manufacturing",
+                        "professional": "Professional, scientific and technical activities",
+                        "transport": "Transport",
+                        "water": "Water supply, sanitation, waste management"
                     }
                 },
                 "structured_products": {
@@ -610,6 +622,13 @@
                     "completion_info_description": "Once you complete registration, you will receive a confirmation email and can immediately access your dashboard."
                 }
             }
+        },
+        "register_success": {
+            "title": "Registration successful!",
+            "description": "Your account has been created successfully. We have sent a confirmation email to your email address. Please check your inbox.",
+            "login_button": "Sign in",
+            "support_text": "Having trouble signing in?",
+            "support_link": "Contact support"
         }
     },
     "header": {
@@ -725,6 +744,10 @@
                     "title": "Governance",
                     "description": "Board independence & compliance analysis"
                 }
+            },
+            "portfolio_builder": {
+                "title": "Sustainable Portfolio Builder",
+                "description": "Create and optimize investment portfolios aligned with ESG criteria and green taxonomies. Use our advanced tool to build portfolios that maximize environmental and social impact while maintaining solid financial returns."
             }
         },
         "green_tracking": {

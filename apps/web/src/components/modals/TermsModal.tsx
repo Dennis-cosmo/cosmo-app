@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { TermsContent } from "../../app/terms/components/TermsContent";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "../../hooks/useTranslation";
 
 interface TermsModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface TermsModalProps {
 }
 
 export function TermsModal({ isOpen, onClose }: TermsModalProps) {
+  const { t } = useTranslation();
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Manejar el cierre con la tecla Escape
@@ -102,7 +104,9 @@ export function TermsModal({ isOpen, onClose }: TermsModalProps) {
                     transition={{ delay: 0.2 }}
                     className="text-2xl font-semibold leading-6 text-white mb-4"
                   >
-                    Términos y Condiciones
+                    {t(
+                      "auth.register_form.step_content.verification.terms_link"
+                    )}
                   </motion.h3>
                   <div className="mt-2 prose prose-lg max-w-none">
                     <motion.div
@@ -139,7 +143,7 @@ export function TermsModal({ isOpen, onClose }: TermsModalProps) {
                   className="inline-flex w-full justify-center rounded-md bg-eco-green px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-eco-green focus:ring-offset-2 sm:ml-3 sm:w-auto transition-colors duration-200"
                   onClick={onClose}
                 >
-                  Entendido
+                  {t("common.buttons.understood")}
                 </motion.button>
               </div>
             </motion.div>

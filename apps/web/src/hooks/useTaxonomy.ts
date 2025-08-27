@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import { useTranslation } from "./useTranslation";
 import {
   staticSectors,
   staticActivities,
@@ -38,43 +39,91 @@ const fallbackSectors: TaxonomySector[] = [
 
 // Hook para obtener sectores de taxonomía por país
 export function useTaxonomySectors(country: string = "EU") {
-  const [sectors, setSectors] = useState<TaxonomySector[]>(staticSectors);
+  const { t } = useTranslation();
+  const [sectors, setSectors] = useState<TaxonomySector[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Función para traducir sectores
+  const translateSectors = (sectorsData: TaxonomySector[]) => {
+    const sectorTranslations: { [key: string]: string } = {
+      "Construcción y actividades inmobiliarias": "construction",
+      Energía: "energy",
+      "Protección y restauración medioambiental": "environmental",
+      Silvicultura: "forestry",
+      "Información y comunicación": "information",
+      Manufactura: "manufacturing",
+      "Actividades profesionales, científicas y técnicas": "professional",
+      Transporte: "transport",
+      "Suministro de agua, saneamiento, gestión de residuos": "water",
+    };
+
+    return sectorsData.map((sector) => {
+      const originalName = sector.originalName || sector.name;
+      const translationKey = sectorTranslations[originalName];
+
+      return {
+        ...sector,
+        originalName: originalName,
+        name: translationKey
+          ? t(
+              `auth.register_form.step_content.taxonomy.sectors_translations.${translationKey}`
+            )
+          : sector.name,
+      };
+    });
+  };
 
   useEffect(() => {
     const fetchSectors = async () => {
       try {
         // Inicialmente usamos datos estáticos pero intentamos actualizar con datos de API
         setLoading(true);
-        
+
         // Usar endpoint específico por país
         const endpoint = `/api/taxonomy/countries/${country}/sectors`;
-        
+
         const response = await axios.get(endpoint);
         const data = response.data;
 
         if (data && Array.isArray(data) && data.length > 0) {
-          console.log(`Sectores obtenidos de API para ${country}:`, data.length);
-          setSectors(data);
+          console.log(
+            `Sectores obtenidos de API para ${country}:`,
+            data.length
+          );
+          setSectors(translateSectors(data));
         } else {
           console.log(
             `No se obtuvieron sectores de API para ${country}, usando datos estáticos`
           );
+          setSectors(translateSectors(staticSectors));
         }
         setError(null);
       } catch (err: any) {
-        console.error(`Error al obtener sectores de taxonomía para ${country}:`, err);
+        console.error(
+          `Error al obtener sectores de taxonomía para ${country}:`,
+          err
+        );
         setError(err.message || "Error al cargar sectores");
-        console.log(`Usando datos estáticos de sectores para ${country} debido al error`);
-        // Ya tenemos datos estáticos cargados, así que no hacemos nada más
+        console.log(
+          `Usando datos estáticos de sectores para ${country} debido al error`
+        );
+        setSectors(translateSectors(staticSectors));
       } finally {
         setLoading(false);
       }
     };
 
     fetchSectors();
-  }, [country]); // Depende del país seleccionado
+  }, [country]); // Depende solo del país seleccionado
+
+  // Efecto separado para actualizar traducciones cuando cambie el idioma
+  useEffect(() => {
+    // Si ya tenemos sectores cargados, solo actualizar las traducciones
+    if (sectors.length > 0) {
+      setSectors(translateSectors(sectors));
+    }
+  }, [t]); // Solo depende de la función de traducción
 
   return { sectors, loading, error };
 }
@@ -91,15 +140,18 @@ export function useAllTaxonomyActivities(country: string = "EU") {
       try {
         // Inicialmente usamos datos estáticos pero intentamos actualizar con datos de API
         setLoading(true);
-        
+
         // Usar endpoint específico por país
         const endpoint = `/api/taxonomy/countries/${country}/activities`;
-        
+
         const response = await axios.get(endpoint);
         const data = response.data;
 
         if (data && Array.isArray(data) && data.length > 0) {
-          console.log(`Actividades obtenidas de API para ${country}:`, data.length);
+          console.log(
+            `Actividades obtenidas de API para ${country}:`,
+            data.length
+          );
 
           // Asegurarse de que cada actividad tenga los campos necesarios
           const processedActivities = data.map((activity: any) => ({
@@ -122,7 +174,9 @@ export function useAllTaxonomyActivities(country: string = "EU") {
       } catch (err: any) {
         console.error(`Error al obtener actividades para ${country}:`, err);
         setError(err.message || "Error al cargar actividades");
-        console.log(`Usando datos estáticos de actividades para ${country} debido al error`);
+        console.log(
+          `Usando datos estáticos de actividades para ${country} debido al error`
+        );
         // Ya tenemos datos estáticos cargados, así que no hacemos nada más
       } finally {
         setLoading(false);
@@ -161,65 +215,75 @@ export function useSearchTaxonomyActivities(country: string = "EU") {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const searchActivities = useCallback(async (query: string) => {
-    if (!query || query.trim().length < 3) {
-      setSearchResults([]);
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      // Intentar obtener resultados de la API
-      try {
-        // Usar endpoint específico por país
-        const endpoint = `/api/taxonomy/countries/${country}/activities/search?query=${encodeURIComponent(query)}`;
-        
-        const response = await axios.get(endpoint);
-        const data = response.data;
-
-        if (data && Array.isArray(data) && data.length > 0) {
-          console.log(`Resultados de búsqueda de API para ${country}:`, data.length);
-          setSearchResults(data);
-          setLoading(false);
-          return;
-        } else {
-          console.log(
-            `No se encontraron resultados en la API para ${country}, buscando en datos estáticos`
-          );
-        }
-      } catch (apiError) {
-        console.error(
-          `Error de API en búsqueda para ${country}, usando datos estáticos:`,
-          apiError
-        );
+  const searchActivities = useCallback(
+    async (query: string) => {
+      if (!query || query.trim().length < 3) {
+        setSearchResults([]);
+        return;
       }
 
-      // Si la API falla o no devuelve datos, usar la búsqueda estática
-      const results = searchStaticActivities(query);
-      console.log(
-        `Búsqueda estática para "${query}" en ${country}: ${results.length} resultados`
-      );
-      setSearchResults(results);
-      setError(null);
-    } catch (err: any) {
-      console.error(`Error al buscar actividades para ${country}: ${err.message}`);
-      setError(err.message || "Error al buscar actividades");
+      try {
+        setLoading(true);
 
-      // Último recurso: búsqueda en datos estáticos
-      const results = searchStaticActivities(query);
-      setSearchResults(results);
-    } finally {
-      setLoading(false);
-    }
-  }, [country]); // Depende del país seleccionado
+        // Intentar obtener resultados de la API
+        try {
+          // Usar endpoint específico por país
+          const endpoint = `/api/taxonomy/countries/${country}/activities/search?query=${encodeURIComponent(query)}`;
+
+          const response = await axios.get(endpoint);
+          const data = response.data;
+
+          if (data && Array.isArray(data) && data.length > 0) {
+            console.log(
+              `Resultados de búsqueda de API para ${country}:`,
+              data.length
+            );
+            setSearchResults(data);
+            setLoading(false);
+            return;
+          } else {
+            console.log(
+              `No se encontraron resultados en la API para ${country}, buscando en datos estáticos`
+            );
+          }
+        } catch (apiError) {
+          console.error(
+            `Error de API en búsqueda para ${country}, usando datos estáticos:`,
+            apiError
+          );
+        }
+
+        // Si la API falla o no devuelve datos, usar la búsqueda estática
+        const results = searchStaticActivities(query);
+        console.log(
+          `Búsqueda estática para "${query}" en ${country}: ${results.length} resultados`
+        );
+        setSearchResults(results);
+        setError(null);
+      } catch (err: any) {
+        console.error(
+          `Error al buscar actividades para ${country}: ${err.message}`
+        );
+        setError(err.message || "Error al buscar actividades");
+
+        // Último recurso: búsqueda en datos estáticos
+        const results = searchStaticActivities(query);
+        setSearchResults(results);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [country]
+  ); // Depende del país seleccionado
 
   return { searchActivities, searchResults, loading, error };
 }
 
 // Hook para obtener países disponibles
 export function useAvailableCountries() {
-  const [countries, setCountries] = useState<Array<{ code: string; name: string; flag: string; description: string }>>([]);
+  const [countries, setCountries] = useState<
+    Array<{ code: string; name: string; flag: string; description: string }>
+  >([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 

@@ -107,9 +107,6 @@ export default function RegisterForm() {
 
     // Taxonomía (solo para empresas)
     selectedTaxonomyCountries: [] as SupportedCountry[],
-    euTaxonomySectorIds: [] as number[],
-    euTaxonomySectorNames: [] as string[],
-    euTaxonomyActivities: [] as TaxonomyActivity[],
 
     // Información de sostenibilidad (solo para empresas, se usarán para CompanyProfile)
     sustainabilityLevel: "",
@@ -134,6 +131,30 @@ export default function RegisterForm() {
     // Verificación
     acceptTerms: false,
     acceptPrivacy: false,
+
+    // Datos de taxonomía por país
+    taxonomyDataByCountry: {
+      EU: {
+        sectorIds: [],
+        sectorNames: [],
+        activities: [],
+      },
+      CO: {
+        sectorIds: [],
+        sectorNames: [],
+        activities: [],
+      },
+      CR: {
+        sectorIds: [],
+        sectorNames: [],
+        activities: [],
+      },
+      PA: {
+        sectorIds: [],
+        sectorNames: [],
+        activities: [],
+      },
+    },
   });
 
   // Función para actualizar el estado del formulario
@@ -230,19 +251,38 @@ export default function RegisterForm() {
   };
 
   // Manejador para el cambio de sectores de taxonomía
-  const handleSectorsChange = (sectorIds: number[], sectorNames: string[]) => {
+  const handleSectorsChange = (
+    country: SupportedCountry,
+    sectorIds: number[],
+    sectorNames: string[]
+  ) => {
     setFormData({
       ...formData,
-      euTaxonomySectorIds: sectorIds,
-      euTaxonomySectorNames: sectorNames,
+      taxonomyDataByCountry: {
+        ...formData.taxonomyDataByCountry,
+        [country]: {
+          ...formData.taxonomyDataByCountry[country],
+          sectorIds,
+          sectorNames,
+        },
+      },
     });
   };
 
   // Manejador para el cambio de actividades de taxonomía
-  const handleActivitiesChange = (activities: TaxonomyActivity[]) => {
+  const handleActivitiesChange = (
+    country: SupportedCountry,
+    activities: TaxonomyActivity[]
+  ) => {
     setFormData({
       ...formData,
-      euTaxonomyActivities: activities,
+      taxonomyDataByCountry: {
+        ...formData.taxonomyDataByCountry,
+        [country]: {
+          ...formData.taxonomyDataByCountry[country],
+          activities,
+        },
+      },
     });
   };
 
@@ -411,8 +451,6 @@ export default function RegisterForm() {
           confirmPassword: formData.confirmPassword,
           firstName: formData.firstName,
           lastName: formData.lastName,
-          organizationName: formData.organizationName,
-          operatingCountries: formData.operatingCountries,
         };
 
       case 3:
@@ -424,18 +462,21 @@ export default function RegisterForm() {
             taxId: formData.taxId,
             companySize: formData.companySize,
             website: formData.website,
+            operatingCountries: formData.operatingCountries,
           };
         } else if (formData.registrationType === RegistrationType.BANK) {
           return {
             organizationName: formData.organizationName,
             authorizedRepresentative: formData.authorizedRepresentative,
             bankDetails: formData.bankDetails,
+            operatingCountries: formData.operatingCountries,
           };
         } else if (formData.registrationType === RegistrationType.INVESTMENT) {
           return {
             organizationName: formData.organizationName,
             authorizedRepresentative: formData.authorizedRepresentative,
             investmentDetails: formData.investmentDetails,
+            operatingCountries: formData.operatingCountries,
           };
         }
         break;
@@ -445,9 +486,7 @@ export default function RegisterForm() {
           // Taxonomía para empresas
           return {
             selectedTaxonomyCountries: formData.selectedTaxonomyCountries,
-            euTaxonomySectorIds: formData.euTaxonomySectorIds,
-            euTaxonomySectorNames: formData.euTaxonomySectorNames,
-            euTaxonomyActivities: formData.euTaxonomyActivities,
+            taxonomyDataByCountry: formData.taxonomyDataByCountry,
           };
         } else if (formData.registrationType === RegistrationType.BANK) {
           // Productos estructurados para bancos
@@ -541,14 +580,6 @@ export default function RegisterForm() {
                 2,
                 t("auth.register_form.validation_errors.last_name_required")
               ),
-            operatingCountries: z
-              .array(z.string())
-              .min(
-                1,
-                t(
-                  "auth.register_form.validation_errors.operating_countries_required"
-                )
-              ),
           })
           .refine((data) => data.password === data.confirmPassword, {
             message: t(
@@ -577,6 +608,14 @@ export default function RegisterForm() {
               )
               .optional()
               .or(z.literal("")),
+            operatingCountries: z
+              .array(z.string())
+              .min(
+                1,
+                t(
+                  "auth.register_form.validation_errors.operating_countries_required"
+                )
+              ),
           });
         } else if (formData.registrationType === RegistrationType.BANK) {
           return z.object({
@@ -606,6 +645,14 @@ export default function RegisterForm() {
               structuredProducts: z.array(z.string()).optional(),
               regulatoryLicense: z.string().optional(),
             }),
+            operatingCountries: z
+              .array(z.string())
+              .min(
+                1,
+                t(
+                  "auth.register_form.validation_errors.operating_countries_required"
+                )
+              ),
           });
         } else if (formData.registrationType === RegistrationType.INVESTMENT) {
           return z.object({
@@ -636,6 +683,14 @@ export default function RegisterForm() {
               ultimateBeneficiaryOwner: z.string().optional(),
               esgCertificationPath: z.string().optional(),
             }),
+            operatingCountries: z
+              .array(z.string())
+              .min(
+                1,
+                t(
+                  "auth.register_form.validation_errors.operating_countries_required"
+                )
+              ),
           });
         }
         break;
@@ -644,8 +699,16 @@ export default function RegisterForm() {
         if (formData.registrationType === RegistrationType.COMPANY) {
           // Taxonomía para empresas (opcional)
           return z.object({
-            euTaxonomySectorIds: z.array(z.number()).optional(),
-            euTaxonomyActivities: z.array(z.any()).optional(),
+            selectedTaxonomyCountries: z.array(z.string()).optional(),
+            taxonomyDataByCountry: z
+              .record(
+                z.object({
+                  sectorIds: z.array(z.number()).optional(),
+                  sectorNames: z.array(z.string()).optional(),
+                  activities: z.array(z.any()).optional(),
+                })
+              )
+              .optional(),
           });
         } else if (formData.registrationType === RegistrationType.BANK) {
           // Productos estructurados para bancos
@@ -684,8 +747,17 @@ export default function RegisterForm() {
             sustainabilityBudgetRange: z.string().optional(),
             sustainabilityNotes: z.string().optional(),
           });
+        } else if (formData.registrationType === RegistrationType.INVESTMENT) {
+          // Documentación KYC para inversiones (todo opcional)
+          return z.object({
+            investmentDetails: z.object({
+              legalEntityRegistration: z.string().optional(),
+              ultimateBeneficiaryOwner: z.string().optional(),
+              esgCertificationPath: z.string().optional(),
+            }),
+          });
         } else {
-          // Verificación para Bank y Investment
+          // Verificación para Bank
           return z.object({
             acceptTerms: z
               .boolean()
@@ -749,9 +821,12 @@ export default function RegisterForm() {
       website: "",
       authorizedRepresentative: "",
       selectedTaxonomyCountries: [],
-      euTaxonomySectorIds: [],
-      euTaxonomySectorNames: [],
-      euTaxonomyActivities: [],
+      taxonomyDataByCountry: {
+        EU: { sectorIds: [], sectorNames: [], activities: [] },
+        CO: { sectorIds: [], sectorNames: [], activities: [] },
+        CR: { sectorIds: [], sectorNames: [], activities: [] },
+        PA: { sectorIds: [], sectorNames: [], activities: [] },
+      },
       sustainabilityLevel: "",
       sustainabilityGoals: [],
       certifications: [],
@@ -843,25 +918,11 @@ export default function RegisterForm() {
           validatedData.selectedTaxonomyCountries;
       }
       if (
-        "euTaxonomySectorIds" in validatedData &&
-        validatedData.euTaxonomySectorIds
+        "taxonomyDataByCountry" in validatedData &&
+        validatedData.taxonomyDataByCountry
       ) {
-        registrationData.euTaxonomySectorIds =
-          validatedData.euTaxonomySectorIds;
-      }
-      if (
-        "euTaxonomySectorNames" in validatedData &&
-        validatedData.euTaxonomySectorNames
-      ) {
-        registrationData.euTaxonomySectorNames =
-          validatedData.euTaxonomySectorNames;
-      }
-      if (
-        "euTaxonomyActivities" in validatedData &&
-        validatedData.euTaxonomyActivities
-      ) {
-        registrationData.euTaxonomyActivities =
-          validatedData.euTaxonomyActivities;
+        registrationData.taxonomyDataByCountry =
+          validatedData.taxonomyDataByCountry;
       }
 
       // Información de sostenibilidad (se usará para CompanyProfile)
@@ -1145,36 +1206,6 @@ export default function RegisterForm() {
           )}
         </div>
       </div>
-
-      <div>
-        <label className="block text-white/80 text-sm font-medium mb-2">
-          {t("auth.register_form.form_labels.operating_countries")} *
-        </label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto bg-cosmo-800/30 border border-emerald-900/20 rounded-lg p-3">
-          {getOperatingCountryOptions().map((country) => (
-            <label key={country.value} className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                checked={formData.operatingCountries.includes(country.value)}
-                onChange={(e) =>
-                  handleMultiSelect(
-                    "operatingCountries",
-                    country.value,
-                    e.target.checked
-                  )
-                }
-                className="w-4 h-4 text-emerald-500 bg-transparent border border-emerald-700/40 rounded focus:ring-emerald-500/30 focus:ring-2"
-              />
-              <span className="text-sm text-white/80">{country.label}</span>
-            </label>
-          ))}
-        </div>
-        {errors.operatingCountries && (
-          <p className="text-red-400 text-sm mt-1">
-            {errors.operatingCountries}
-          </p>
-        )}
-      </div>
     </div>
   );
 
@@ -1270,6 +1301,36 @@ export default function RegisterForm() {
           className="w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm placeholder-emerald-200/30"
           placeholder={t("auth.register_form.placeholders.website")}
         />
+      </div>
+
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.operating_countries")} *
+        </label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto bg-cosmo-800/30 border border-emerald-900/20 rounded-lg p-3">
+          {getOperatingCountryOptions().map((country) => (
+            <label key={country.value} className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                checked={formData.operatingCountries.includes(country.value)}
+                onChange={(e) =>
+                  handleMultiSelect(
+                    "operatingCountries",
+                    country.value,
+                    e.target.checked
+                  )
+                }
+                className="w-4 h-4 text-emerald-500 bg-transparent border border-emerald-700/40 rounded focus:ring-emerald-500/30 focus:ring-2"
+              />
+              <span className="text-sm text-white/80">{country.label}</span>
+            </label>
+          ))}
+        </div>
+        {errors.operatingCountries && (
+          <p className="text-red-400 text-sm mt-1">
+            {errors.operatingCountries}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -1377,6 +1438,36 @@ export default function RegisterForm() {
             placeholder="Número de licencia o autorización"
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.operating_countries")} *
+        </label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto bg-cosmo-800/30 border border-emerald-900/20 rounded-lg p-3">
+          {getOperatingCountryOptions().map((country) => (
+            <label key={country.value} className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                checked={formData.operatingCountries.includes(country.value)}
+                onChange={(e) =>
+                  handleMultiSelect(
+                    "operatingCountries",
+                    country.value,
+                    e.target.checked
+                  )
+                }
+                className="w-4 h-4 text-emerald-500 bg-transparent border border-emerald-700/40 rounded focus:ring-emerald-500/30 focus:ring-2"
+              />
+              <span className="text-sm text-white/80">{country.label}</span>
+            </label>
+          ))}
+        </div>
+        {errors.operatingCountries && (
+          <p className="text-red-400 text-sm mt-1">
+            {errors.operatingCountries}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -1511,6 +1602,36 @@ export default function RegisterForm() {
           />
         </div>
       </div>
+
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.operating_countries")} *
+        </label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto bg-cosmo-800/30 border border-emerald-900/20 rounded-lg p-3">
+          {getOperatingCountryOptions().map((country) => (
+            <label key={country.value} className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                checked={formData.operatingCountries.includes(country.value)}
+                onChange={(e) =>
+                  handleMultiSelect(
+                    "operatingCountries",
+                    country.value,
+                    e.target.checked
+                  )
+                }
+                className="w-4 h-4 text-emerald-500 bg-transparent border border-emerald-700/40 rounded focus:ring-emerald-500/30 focus:ring-2"
+              />
+              <span className="text-sm text-white/80">{country.label}</span>
+            </label>
+          ))}
+        </div>
+        {errors.operatingCountries && (
+          <p className="text-red-400 text-sm mt-1">
+            {errors.operatingCountries}
+          </p>
+        )}
+      </div>
     </div>
   );
 
@@ -1530,8 +1651,7 @@ export default function RegisterForm() {
         <MultiCountryTaxonomySelector
           selectedCountries={formData.selectedTaxonomyCountries}
           onCountriesChange={handleCountriesTaxonomyChange}
-          selectedSectorIds={formData.euTaxonomySectorIds}
-          selectedActivities={formData.euTaxonomyActivities}
+          selectedDataByCountry={formData.taxonomyDataByCountry}
           onSectorsChange={handleSectorsChange}
           onActivitiesChange={handleActivitiesChange}
           maxActivities={undefined}
@@ -2007,7 +2127,9 @@ export default function RegisterForm() {
             }`}
           />
           <span className="text-white/80">
-            Acepto la{" "}
+            {t(
+              "auth.register_form.step_content.verification.accept_privacy_text"
+            )}{" "}
             <button
               type="button"
               onClick={() => setIsPrivacyModalOpen(true)}
@@ -2015,7 +2137,10 @@ export default function RegisterForm() {
             >
               {t("auth.register_form.step_content.verification.privacy_link")}
             </button>{" "}
-            y el tratamiento de mis datos personales *
+            {t(
+              "auth.register_form.step_content.verification.accept_privacy_suffix"
+            )}{" "}
+            *
           </span>
         </label>
         {errors.acceptPrivacy && (

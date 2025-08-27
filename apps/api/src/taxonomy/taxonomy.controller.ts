@@ -3,10 +3,12 @@ import {
   Get,
   Query,
   Post,
+  Put,
   Logger,
   Param,
   Request,
   UseGuards,
+  Body,
 } from "@nestjs/common";
 import {
   ApiOperation,
@@ -440,6 +442,93 @@ export class TaxonomyController {
     } catch (error: any) {
       this.logger.error(
         `Error obteniendo taxonomías de organización: ${error.message}`
+      );
+      throw error;
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put("organization")
+  @ApiOperation({
+    summary: "Actualizar taxonomías de la organización del usuario autenticado",
+    description:
+      "Actualiza las taxonomías configuradas para la organización del usuario",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Taxonomías actualizadas correctamente",
+  })
+  async updateOrganizationTaxonomies(
+    @Request() req: any,
+    @Body() taxonomyData: {
+      selectedCountries: string[];
+      sectorIds: number[];
+      sectorNames: string[];
+      activities: any[];
+    }
+  ): Promise<{
+    message: string;
+    taxonomies: any[];
+    summary: {
+      totalCountries: number;
+      totalSectors: number;
+      totalActivities: number;
+    };
+  }> {
+    try {
+      const userId = req.user.id;
+
+      // Obtener el usuario con su organización
+      const user = await this.taxonomyService.getUserWithOrganization(userId);
+      if (!user?.organization?.id) {
+        throw new Error("Usuario no tiene organización asociada");
+      }
+
+      const organizationId = user.organization.id;
+
+      // Actualizar taxonomías usando el servicio existente
+      const updatedTaxonomies = await this.organizationTaxonomyService.createOrUpdateTaxonomies(
+        organizationId,
+        taxonomyData
+      );
+
+      // Procesar las taxonomías para el frontend
+      const processedTaxonomies = updatedTaxonomies.map((taxonomy) => ({
+        id: taxonomy.id,
+        source: taxonomy.source,
+        country: taxonomy.country,
+        sectors: taxonomy.sectors || [],
+        activities: taxonomy.activities || [],
+        alignmentPercentage: taxonomy.alignmentPercentage,
+        metadata: taxonomy.metadata,
+        isActive: taxonomy.isActive,
+        createdAt: taxonomy.createdAt,
+        updatedAt: taxonomy.updatedAt,
+      }));
+
+      // Calcular resumen
+      const totalCountries = processedTaxonomies.length;
+      const totalSectors = processedTaxonomies.reduce(
+        (sum, tax) => sum + (tax.sectors?.length || 0),
+        0
+      );
+      const totalActivities = processedTaxonomies.reduce(
+        (sum, tax) => sum + (tax.activities?.length || 0),
+        0
+      );
+
+      return {
+        message: "Taxonomías actualizadas correctamente",
+        taxonomies: processedTaxonomies,
+        summary: {
+          totalCountries,
+          totalSectors,
+          totalActivities,
+        },
+      };
+    } catch (error: any) {
+      this.logger.error(
+        `Error actualizando taxonomías de organización: ${error.message}`
       );
       throw error;
     }

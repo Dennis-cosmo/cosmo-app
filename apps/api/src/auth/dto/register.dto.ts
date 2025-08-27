@@ -245,6 +245,31 @@ export class RegisterDto {
 
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
+  taxonomyDataByCountry?: {
+    EU?: {
+      sectorIds: number[];
+      sectorNames: string[];
+      activities: any[];
+    };
+    CO?: {
+      sectorIds: number[];
+      sectorNames: string[];
+      activities: any[];
+    };
+    CR?: {
+      sectorIds: number[];
+      sectorNames: string[];
+      activities: any[];
+    };
+    PA?: {
+      sectorIds: number[];
+      sectorNames: string[];
+      activities: any[];
+    };
+  };
+
+  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
+  @IsOptional()
   @IsArray({ message: "Los IDs de sectores deben ser un array" })
   euTaxonomySectorIds?: number[];
 

@@ -319,17 +319,24 @@ export class AuthService {
       };
 
       // Debug temporal - eliminar después
-      this.logger.log("🔍 DEBUG LOGIN RESPONSE:", JSON.stringify({
-        userResponse,
-        userObject: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          registrationType: user.registrationType,
-          organizationName: user.organizationName,
-          organization: user.organization?.name
-        }
-      }, null, 2));
+      this.logger.log(
+        "🔍 DEBUG LOGIN RESPONSE:",
+        JSON.stringify(
+          {
+            userResponse,
+            userObject: {
+              id: user.id,
+              email: user.email,
+              firstName: user.firstName,
+              registrationType: user.registrationType,
+              organizationName: user.organizationName,
+              organization: user.organization?.name,
+            },
+          },
+          null,
+          2
+        )
+      );
 
       return {
         accessToken,
@@ -546,35 +553,29 @@ export class AuthService {
         const savedUser = await this.usersRepository.save(user);
 
         // Guardar taxonomías multi-país si están presentes
-        if (
+        this.logger.log(`🔍 Verificando datos de taxonomía para registro:`, {
+          selectedTaxonomyCountries: registerDto.selectedTaxonomyCountries,
+          taxonomyDataByCountry: registerDto.taxonomyDataByCountry,
+        });
+
+        // Solo guardar taxonomías si hay países seleccionados Y hay datos de taxonomía
+        const hasCountries =
           Array.isArray(registerDto.selectedTaxonomyCountries) &&
-          registerDto.selectedTaxonomyCountries.length > 0 &&
-          Array.isArray(registerDto.euTaxonomyActivities) &&
-          registerDto.euTaxonomyActivities.length > 0
-        ) {
+          registerDto.selectedTaxonomyCountries.length > 0;
+        const hasTaxonomyData =
+          registerDto.taxonomyDataByCountry &&
+          Object.keys(registerDto.taxonomyDataByCountry).length > 0;
+
+        if (hasCountries && hasTaxonomyData) {
           try {
-            await this.organizationTaxonomyService.createOrUpdateTaxonomies(
+            await this.organizationTaxonomyService.createOrUpdateTaxonomiesFromCountryData(
               organization.id,
-              {
-                selectedCountries: registerDto.selectedTaxonomyCountries,
-                sectorIds: registerDto.euTaxonomySectorIds || [],
-                sectorNames: registerDto.euTaxonomySectorNames || [],
-                activities: registerDto.euTaxonomyActivities.map(
-                  (activity) => ({
-                    id: activity.id,
-                    name: activity.name,
-                    sectorId: activity.sectorId,
-                    sectorName: activity.sectorName,
-                    naceCodes: activity.naceCodes || [],
-                    ciiuCodes: [],
-                    description: "",
-                  })
-                ) as any,
-              }
+              registerDto.selectedTaxonomyCountries || [],
+              registerDto.taxonomyDataByCountry || {}
             );
 
             this.logger.log(
-              `Taxonomías multi-país guardadas para organización ${organization.id}: ${registerDto.selectedTaxonomyCountries.join(", ")}`
+              `✅ Taxonomías multi-país guardadas para organización ${organization.id}: ${(registerDto.selectedTaxonomyCountries || []).join(", ")}`
             );
           } catch (error) {
             this.logger.error(
@@ -582,6 +583,10 @@ export class AuthService {
             );
             // No fallar el registro por error en taxonomías
           }
+        } else {
+          this.logger.log(
+            `⚠️ No se guardaron taxonomías - países seleccionados: ${registerDto.selectedTaxonomyCountries || "ninguno"}, datos de taxonomía: ${hasTaxonomyData ? "sí" : "no"}`
+          );
         }
 
         // Crear CompanyProfile si es una empresa y hay datos de perfil

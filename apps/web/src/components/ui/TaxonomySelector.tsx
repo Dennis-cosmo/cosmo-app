@@ -7,7 +7,7 @@ import {
   useSearchTaxonomyActivities,
 } from "../../hooks/useTaxonomy";
 import { TaxonomySector, TaxonomyActivity } from "../../data/taxonomyData";
-import { useI18n } from "../../providers";
+import { useTranslation } from "../../hooks/useTranslation";
 
 interface TaxonomyActivityProps {
   activity: TaxonomyActivity;
@@ -88,8 +88,10 @@ const TaxonomyActivityItem = ({
           <span className="text-xs text-white/60 mt-1">{naceCodesText}</span>
           {activity.sectorName && (
             <span className="text-xs text-white/60">
-              {t("auth.register_form.step_content.taxonomy.nace_codes.sector_label")}:{" "}
-              {activity.sectorName}
+              {t(
+                "auth.register_form.step_content.taxonomy.nace_codes.sector_label"
+              )}
+              : {activity.sectorName}
             </span>
           )}
         </div>
@@ -123,8 +125,10 @@ export function TaxonomySelector({
   source = "EU",
   country,
 }: TaxonomySelectorProps) {
-  const { t } = useI18n();
-  const { sectors, loading: loadingSectors } = useTaxonomySectors(country || "EU");
+  const { t } = useTranslation();
+  const { sectors, loading: loadingSectors } = useTaxonomySectors(
+    country || "EU"
+  );
   const {
     allActivities,
     getActivitiesBySectors,
@@ -228,9 +232,12 @@ export function TaxonomySelector({
       // Verificar límite solo si está definido
       if (maxActivities && selectedActivities.length >= maxActivities) {
         alert(
-          t("auth.register_form.step_content.taxonomy.activities.max_reached_alert", {
-            count: maxActivities,
-          })
+          t(
+            "auth.register_form.step_content.taxonomy.activities.max_reached_alert",
+            {
+              count: maxActivities,
+            }
+          )
         );
         return;
       }
@@ -292,7 +299,9 @@ export function TaxonomySelector({
               </h4>
               <span className="text-xs bg-eco-green/20 text-eco-green px-2 py-1 rounded-full font-medium">
                 {selectedSectorIds.length}{" "}
-                {t("auth.register_form.step_content.taxonomy.sectors.selected_count")}
+                {t(
+                  "auth.register_form.step_content.taxonomy.sectors.selected_count"
+                )}
               </span>
             </div>
 
@@ -320,7 +329,9 @@ export function TaxonomySelector({
                     ></path>
                   </svg>
                   <span className="text-xs sm:text-sm">
-                    {t("auth.register_form.step_content.taxonomy.loading.sectors")}
+                    {t(
+                      "auth.register_form.step_content.taxonomy.loading.sectors"
+                    )}
                   </span>
                 </div>
               </div>
@@ -351,13 +362,19 @@ export function TaxonomySelector({
               <div className="mb-2 sm:mb-3 flex justify-between items-center">
                 <div>
                   <h4 className="font-medium text-sm text-white">
-                    {t("auth.register_form.step_content.taxonomy.activities.title")}
+                    {t(
+                      "auth.register_form.step_content.taxonomy.activities.title"
+                    )}
                   </h4>
                   <p className="text-xs text-white/60 mt-1">
-                    {maxActivities 
-                      ? t("auth.register_form.step_content.taxonomy.activities.subtitle_with_limit", { count: maxActivities })
-                      : t("auth.register_form.step_content.taxonomy.activities.subtitle_no_limit")
-                    }
+                    {maxActivities
+                      ? t(
+                          "auth.register_form.step_content.taxonomy.activities.subtitle_with_limit",
+                          { count: maxActivities }
+                        )
+                      : t(
+                          "auth.register_form.step_content.taxonomy.activities.subtitle_no_limit"
+                        )}
                   </p>
                   {selectedSectorNames.length > 0 && (
                     <p className="text-xs text-white/60 mt-1">
@@ -370,16 +387,19 @@ export function TaxonomySelector({
                 </div>
                 <span
                   className={`text-xs font-medium px-2 py-1 rounded-full ${
-                    maxActivities && selectedActivities.length >= maxActivities 
-                      ? "bg-amber-100 text-amber-700" 
+                    maxActivities && selectedActivities.length >= maxActivities
+                      ? "bg-amber-100 text-amber-700"
                       : "bg-eco-green/10 text-eco-green"
                   }`}
                 >
                   {selectedActivities.length}
                   {maxActivities && `/${maxActivities}`}{" "}
-                  {t("auth.register_form.step_content.taxonomy.activities.selected_label", {
-                    count: selectedActivities.length,
-                  })}
+                  {t(
+                    "auth.register_form.step_content.taxonomy.activities.selected_label",
+                    {
+                      count: selectedActivities.length,
+                    }
+                  )}
                 </span>
               </div>
 
@@ -454,7 +474,9 @@ export function TaxonomySelector({
                         ></path>
                       </svg>
                       <span className="text-xs sm:text-sm">
-                        {t("auth.register_form.step_content.taxonomy.activities.loading")}
+                        {t(
+                          "auth.register_form.step_content.taxonomy.activities.loading"
+                        )}
                       </span>
                     </div>
                   </div>
@@ -502,7 +524,8 @@ export function TaxonomySelector({
                         (a) => a.id === activity.id
                       );
                       const maxReached =
-                        maxActivities !== undefined && selectedActivities.length >= maxActivities;
+                        maxActivities !== undefined &&
+                        selectedActivities.length >= maxActivities;
 
                       return (
                         <TaxonomyActivityItem
@@ -551,12 +574,16 @@ export function TaxonomySelector({
                 )}
               </div>
               <p className="text-xs mt-2 text-white/60">
-                {maxActivities 
-                  ? t("auth.register_form.step_content.taxonomy.activities.help_text", {
-                      count: maxActivities,
-                    })
-                  : t("auth.register_form.step_content.taxonomy.activities.help_text_no_limit")
-                }
+                {maxActivities
+                  ? t(
+                      "auth.register_form.step_content.taxonomy.activities.help_text",
+                      {
+                        count: maxActivities,
+                      }
+                    )
+                  : t(
+                      "auth.register_form.step_content.taxonomy.activities.help_text_no_limit"
+                    )}
               </p>
             </>
           ) : (
@@ -577,10 +604,14 @@ export function TaxonomySelector({
                   />
                 </svg>
                 <h3 className="mt-3 text-sm font-medium text-white">
-                  {t("auth.register_form.step_content.taxonomy.empty_state.title")}
+                  {t(
+                    "auth.register_form.step_content.taxonomy.empty_state.title"
+                  )}
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm text-white/60">
-                  {t("auth.register_form.step_content.taxonomy.empty_state.description")}
+                  {t(
+                    "auth.register_form.step_content.taxonomy.empty_state.description"
+                  )}
                 </p>
               </div>
             </div>
@@ -589,4 +620,4 @@ export function TaxonomySelector({
       </div>
     </div>
   );
-} 
+}

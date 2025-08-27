@@ -29,6 +29,7 @@ import {
   ProfileValidationSection,
   TaxonomyValidationSection,
 } from "../../components/company-profile";
+import { TaxonomyTab } from "../../components/company-profile/TaxonomyTab";
 import { Tabs, TabPanel } from "../../components/ui/Tabs";
 
 // Opciones para los campos de selección
@@ -1215,12 +1216,8 @@ export default function CompanyProfilePage() {
           </TabPanel>
 
           <TabPanel isActive={activeTab === "taxonomy"}>
-            {/* Validación de Estándares Green Finance */}
-            <TaxonomyValidationSection
-              profileId={hasProfile ? profile!.id : ""}
-              isEditing={!saving}
-              hasProfile={hasProfile}
-            />
+            {/* Configuración de Taxonomías */}
+            <TaxonomyTab />
           </TabPanel>
 
           {/* Botones de Acción */}

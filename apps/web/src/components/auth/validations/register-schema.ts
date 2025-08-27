@@ -124,19 +124,28 @@ export const createRegisterSchema = (
 
         // Taxonomía multi-país (opcional para empresas)
         selectedTaxonomyCountries: z.array(z.string()).optional(),
-        euTaxonomySectorIds: z.array(z.number()).optional(),
-        euTaxonomySectorNames: z.array(z.string()).optional(),
-        euTaxonomyActivities: z
-          .array(
-            z.object({
-              id: z.number(),
-              name: z.string(),
-              sectorId: z.number(),
-              sectorName: z.string().optional(),
-              naceCodes: z.array(z.string()).optional(),
-            })
-          )
-          .optional(),
+        taxonomyDataByCountry: z.object({
+          EU: z.object({
+            sectorIds: z.array(z.number()),
+            sectorNames: z.array(z.string()),
+            activities: z.array(z.any()),
+          }).optional(),
+          CO: z.object({
+            sectorIds: z.array(z.number()),
+            sectorNames: z.array(z.string()),
+            activities: z.array(z.any()),
+          }).optional(),
+          CR: z.object({
+            sectorIds: z.array(z.number()),
+            sectorNames: z.array(z.string()),
+            activities: z.array(z.any()),
+          }).optional(),
+          PA: z.object({
+            sectorIds: z.array(z.number()),
+            sectorNames: z.array(z.string()),
+            activities: z.array(z.any()),
+          }).optional(),
+        }).optional(),
 
         // Información de sostenibilidad (opcional para empresas)
         sustainabilityLevel: z.string().optional(),

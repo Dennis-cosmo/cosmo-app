@@ -7,7 +7,7 @@ import {
   useSearchTaxonomyActivities,
 } from "../../hooks/useTaxonomy";
 import { TaxonomySector, TaxonomyActivity } from "../../data/taxonomyData";
-import { useI18n } from "../../providers";
+import { useTranslation } from "../../hooks/useTranslation";
 
 interface EUTaxonomyActivityProps {
   activity: TaxonomyActivity;
@@ -88,8 +88,10 @@ const EUTaxonomyActivityItem = ({
           <span className="text-xs text-white/60 mt-1">{naceCodesText}</span>
           {activity.sectorName && (
             <span className="text-xs text-white/60">
-              {t("auth.register_form.step_content.taxonomy.nace_codes.sector_label")}:{" "}
-              {activity.sectorName}
+              {t(
+                "auth.register_form.step_content.taxonomy.nace_codes.sector_label"
+              )}
+              : {activity.sectorName}
             </span>
           )}
         </div>
@@ -119,7 +121,7 @@ export function EUTaxonomySelector({
   disabled = false,
   error,
 }: EUTaxonomySelectorProps) {
-  const { t } = useI18n();
+  const { t } = useTranslation();
   const { sectors, loading: loadingSectors } = useTaxonomySectors();
   const {
     allActivities,
@@ -225,9 +227,12 @@ export function EUTaxonomySelector({
       if (selectedActivities.length >= maxActivities) {
         // Mostrar mensaje más visible y descriptivo
         alert(
-          t("auth.register_form.step_content.taxonomy.activities.max_reached_alert", {
-            count: maxActivities,
-          })
+          t(
+            "auth.register_form.step_content.taxonomy.activities.max_reached_alert",
+            {
+              count: maxActivities,
+            }
+          )
         );
         return;
       }
@@ -268,7 +273,9 @@ export function EUTaxonomySelector({
               </h4>
               <span className="text-xs bg-eco-green/20 text-eco-green px-2 py-1 rounded-full font-medium">
                 {selectedSectorIds.length}{" "}
-                {t("auth.register_form.step_content.taxonomy.sectors.selected_count")}
+                {t(
+                  "auth.register_form.step_content.taxonomy.sectors.selected_count"
+                )}
               </span>
             </div>
 
@@ -296,7 +303,9 @@ export function EUTaxonomySelector({
                     ></path>
                   </svg>
                   <span className="text-xs sm:text-sm">
-                    {t("auth.register_form.step_content.taxonomy.loading.sectors")}
+                    {t(
+                      "auth.register_form.step_content.taxonomy.loading.sectors"
+                    )}
                   </span>
                 </div>
               </div>
@@ -327,10 +336,14 @@ export function EUTaxonomySelector({
               <div className="mb-2 sm:mb-3 flex justify-between items-center">
                 <div>
                   <h4 className="font-medium text-sm text-white">
-                    {t("auth.register_form.step_content.taxonomy.activities.title")}
+                    {t(
+                      "auth.register_form.step_content.taxonomy.activities.title"
+                    )}
                   </h4>
                   <p className="text-xs text-white/60 mt-1">
-                    {t("auth.register_form.step_content.taxonomy.activities.subtitle")}
+                    {t(
+                      "auth.register_form.step_content.taxonomy.activities.subtitle"
+                    )}
                   </p>
                   {selectedSectorNames.length > 0 && (
                     <p className="text-xs text-white/60 mt-1">
@@ -345,9 +358,12 @@ export function EUTaxonomySelector({
                   className={`text-xs font-medium px-2 py-1 rounded-full ${selectedActivities.length >= maxActivities ? "bg-amber-100 text-amber-700" : "bg-eco-green/10 text-eco-green"}`}
                 >
                   {selectedActivities.length}/{maxActivities}{" "}
-                  {t("auth.register_form.step_content.taxonomy.activities.selected_label", {
-                    count: selectedActivities.length,
-                  })}
+                  {t(
+                    "auth.register_form.step_content.taxonomy.activities.selected_label",
+                    {
+                      count: selectedActivities.length,
+                    }
+                  )}
                 </span>
               </div>
 
@@ -423,7 +439,9 @@ export function EUTaxonomySelector({
                         ></path>
                       </svg>
                       <span className="text-xs sm:text-sm">
-                        {t("auth.register_form.step_content.taxonomy.activities.loading")}
+                        {t(
+                          "auth.register_form.step_content.taxonomy.activities.loading"
+                        )}
                       </span>
                     </div>
                   </div>
@@ -576,9 +594,12 @@ export function EUTaxonomySelector({
                 )}
               </div>
               <p className="text-xs mt-2 text-white/60">
-                {t("auth.register_form.step_content.taxonomy.activities.help_text", {
-                  count: maxActivities,
-                })}
+                {t(
+                  "auth.register_form.step_content.taxonomy.activities.help_text",
+                  {
+                    count: maxActivities,
+                  }
+                )}
               </p>
             </>
           ) : (
@@ -599,10 +620,14 @@ export function EUTaxonomySelector({
                   />
                 </svg>
                 <h3 className="mt-3 text-sm font-medium text-white">
-                  {t("auth.register_form.step_content.taxonomy.empty_state.title")}
+                  {t(
+                    "auth.register_form.step_content.taxonomy.empty_state.title"
+                  )}
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm text-white/60">
-                  {t("auth.register_form.step_content.taxonomy.empty_state.description")}
+                  {t(
+                    "auth.register_form.step_content.taxonomy.empty_state.description"
+                  )}
                 </p>
               </div>
             </div>

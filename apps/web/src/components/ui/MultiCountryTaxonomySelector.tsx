@@ -8,7 +8,7 @@ import {
   useSearchTaxonomyActivities,
 } from "../../hooks/useTaxonomy";
 import { TaxonomySector, TaxonomyActivity } from "../../data/taxonomyData";
-import { useI18n } from "../../providers";
+import { useTranslation } from "../../hooks/useTranslation";
 
 // Tipos de países soportados
 export type SupportedCountry = "EU" | "CO" | "CR" | "PA";
@@ -22,33 +22,43 @@ interface CountryOption {
 }
 
 // Función para obtener las opciones de países con traducciones dinámicas
-const getCountryOptions = (t: (key: string, params?: Record<string, any>) => string): CountryOption[] => [
+const getCountryOptions = (
+  t: (key: string, params?: Record<string, any>) => string
+): CountryOption[] => [
   {
     code: "EU",
     name: t("auth.register_form.step_content.taxonomy.countries_info.eu.name"),
     flagCode: "EU",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.eu.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.eu.description"
+    ),
     available: true,
   },
   {
     code: "CO",
     name: t("auth.register_form.step_content.taxonomy.countries_info.co.name"),
     flagCode: "CO",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.co.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.co.description"
+    ),
     available: true,
   },
   {
     code: "CR",
     name: t("auth.register_form.step_content.taxonomy.countries_info.cr.name"),
     flagCode: "CR",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.cr.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.cr.description"
+    ),
     available: true,
   },
   {
     code: "PA",
     name: t("auth.register_form.step_content.taxonomy.countries_info.pa.name"),
     flagCode: "PA",
-    description: t("auth.register_form.step_content.taxonomy.countries_info.pa.description"),
+    description: t(
+      "auth.register_form.step_content.taxonomy.countries_info.pa.description"
+    ),
     available: true,
   },
 ];
@@ -56,11 +66,22 @@ const getCountryOptions = (t: (key: string, params?: Record<string, any>) => str
 interface MultiCountryTaxonomySelectorProps {
   selectedCountries?: SupportedCountry[];
   onCountriesChange: (countries: SupportedCountry[]) => void;
-  selectedSectorIds?: number[];
-  selectedSectorNames?: string[];
-  selectedActivities?: TaxonomyActivity[];
-  onSectorsChange: (sectorIds: number[], sectorNames: string[]) => void;
-  onActivitiesChange: (activities: TaxonomyActivity[]) => void;
+  selectedDataByCountry?: {
+    [key: string]: {
+      sectorIds: number[];
+      sectorNames: string[];
+      activities: TaxonomyActivity[];
+    };
+  };
+  onSectorsChange: (
+    country: SupportedCountry,
+    sectorIds: number[],
+    sectorNames: string[]
+  ) => void;
+  onActivitiesChange: (
+    country: SupportedCountry,
+    activities: TaxonomyActivity[]
+  ) => void;
   maxActivities?: number;
   maxCountries?: number;
   disabled?: boolean;
@@ -166,9 +187,7 @@ const ActivityItem = ({
 export function MultiCountryTaxonomySelector({
   selectedCountries = [],
   onCountriesChange,
-  selectedSectorIds = [],
-  selectedSectorNames = [],
-  selectedActivities = [],
+  selectedDataByCountry = {},
   onSectorsChange,
   onActivitiesChange,
   maxActivities,
@@ -177,11 +196,23 @@ export function MultiCountryTaxonomySelector({
   error,
   showCountrySelector = true,
 }: MultiCountryTaxonomySelectorProps) {
-  const { t } = useI18n();
+  const { t } = useTranslation();
   const [activeCountry, setActiveCountry] = useState<SupportedCountry | null>(
     selectedCountries.length > 0 ? selectedCountries[0] : null
   );
-  
+
+  // Actualizar activeCountry cuando cambien los países seleccionados
+  useEffect(() => {
+    if (selectedCountries.length > 0 && !activeCountry) {
+      setActiveCountry(selectedCountries[0]);
+    } else if (selectedCountries.length === 0) {
+      setActiveCountry(null);
+    } else if (activeCountry && !selectedCountries.includes(activeCountry)) {
+      // Si el país activo ya no está seleccionado, cambiar al primer país disponible
+      setActiveCountry(selectedCountries[0]);
+    }
+  }, [selectedCountries, activeCountry]);
+
   // Obtener opciones de países con traducciones dinámicas
   const countryOptions = getCountryOptions(t);
   const [searchQuery, setSearchQuery] = useState("");
@@ -245,19 +276,11 @@ export function MultiCountryTaxonomySelector({
 
   // Obtener sectores y actividades seleccionados por país
   const getSelectedSectorsByCountry = (country: SupportedCountry) => {
-    // Esta lógica necesitará ser ajustada según cómo se almacenen los sectores por país
-    // Por ahora, asumimos que todos los sectores están en el mismo array
-    return selectedSectorIds;
+    return selectedDataByCountry[country]?.sectorIds || [];
   };
 
   const getSelectedActivitiesByCountry = (country: SupportedCountry) => {
-    // Filtrar actividades por país (asumiendo que las actividades tienen un campo country)
-    return selectedActivities.filter(
-      (activity) =>
-        // Por ahora, asumimos que todas las actividades son del país activo
-        // Esto necesitará ser ajustado cuando se implemente el campo country en las actividades
-        true
-    );
+    return selectedDataByCountry[country]?.activities || [];
   };
 
   // Manejar cambio en la selección de país
@@ -301,33 +324,40 @@ export function MultiCountryTaxonomySelector({
     isChecked: boolean,
     sectorName: string
   ) => {
+    if (!activeCountry) return;
+
+    const currentSectorIds = getSelectedSectorsByCountry(activeCountry);
+    const currentSectorNames =
+      selectedDataByCountry[activeCountry]?.sectorNames || [];
+
     let newSelectedIds: number[];
     let newSelectedNames: string[];
 
     if (isChecked) {
       // Añadir sector
-      newSelectedIds = [...selectedSectorIds, sectorId];
-      newSelectedNames = [...selectedSectorNames, sectorName];
+      newSelectedIds = [...currentSectorIds, sectorId];
+      newSelectedNames = [...currentSectorNames, sectorName];
     } else {
       // Quitar sector
-      newSelectedIds = selectedSectorIds.filter((id) => id !== sectorId);
-      newSelectedNames = selectedSectorNames.filter(
+      newSelectedIds = currentSectorIds.filter((id) => id !== sectorId);
+      newSelectedNames = currentSectorNames.filter(
         (name) => name !== sectorName
       );
 
       // Quitar actividades de este sector
-      const sectorActivities = selectedActivities.filter(
+      const currentActivities = getSelectedActivitiesByCountry(activeCountry);
+      const sectorActivities = currentActivities.filter(
         (a) => a.sectorId === sectorId
       );
       if (sectorActivities.length > 0) {
-        const remainingActivities = selectedActivities.filter(
+        const remainingActivities = currentActivities.filter(
           (a) => a.sectorId !== sectorId
         );
-        onActivitiesChange(remainingActivities);
+        onActivitiesChange(activeCountry, remainingActivities);
       }
     }
 
-    onSectorsChange(newSelectedIds, newSelectedNames);
+    onSectorsChange(activeCountry, newSelectedIds, newSelectedNames);
   };
 
   // Manejar selección de actividades
@@ -335,8 +365,12 @@ export function MultiCountryTaxonomySelector({
     activity: TaxonomyActivity,
     isSelected: boolean
   ) => {
+    if (!activeCountry) return;
+
+    const currentActivities = getSelectedActivitiesByCountry(activeCountry);
+
     if (isSelected) {
-      if (maxActivities && selectedActivities.length >= maxActivities) {
+      if (maxActivities && currentActivities.length >= maxActivities) {
         alert(
           t(
             "auth.register_form.step_content.taxonomy.activities.max_reached_alert",
@@ -347,10 +381,11 @@ export function MultiCountryTaxonomySelector({
         );
         return;
       }
-      onActivitiesChange([...selectedActivities, activity]);
+      onActivitiesChange(activeCountry, [...currentActivities, activity]);
     } else {
       onActivitiesChange(
-        selectedActivities.filter((a) => a.id !== activity.id)
+        activeCountry,
+        currentActivities.filter((a) => a.id !== activity.id)
       );
     }
   };
@@ -384,7 +419,7 @@ export function MultiCountryTaxonomySelector({
         sectorName: sector ? sector.name : `Sector ${activity.sectorId}`,
       };
     });
-  }, [activeCountry, activeCountryData, selectedSectorIds]);
+  }, [activeCountry, activeCountryData, selectedDataByCountry]);
 
   return (
     <div className="space-y-6">
@@ -590,12 +625,13 @@ export function MultiCountryTaxonomySelector({
                     <span
                       className={`text-xs font-medium px-2 py-1 rounded-full ${
                         maxActivities &&
-                        selectedActivities.length >= maxActivities
+                        getSelectedActivitiesByCountry(activeCountry).length >=
+                          maxActivities
                           ? "bg-amber-100 text-amber-700"
                           : "bg-eco-green/10 text-eco-green"
                       }`}
                     >
-                      {selectedActivities.length}
+                      {getSelectedActivitiesByCountry(activeCountry).length}
                       {maxActivities ? `/${maxActivities}` : ""}{" "}
                       {t(
                         "auth.register_form.step_content.taxonomy.activities.selected_label"
@@ -677,17 +713,18 @@ export function MultiCountryTaxonomySelector({
                             <ActivityItem
                               key={activity.id}
                               activity={activity}
-                              selected={selectedActivities.some(
-                                (a) => a.id === activity.id
-                              )}
+                              selected={getSelectedActivitiesByCountry(
+                                activeCountry
+                              ).some((a) => a.id === activity.id)}
                               onSelect={handleActivitySelect}
                               disabled={
                                 disabled ||
                                 (maxActivities &&
-                                  selectedActivities.length >= maxActivities &&
-                                  !selectedActivities.some(
-                                    (a) => a.id === activity.id
-                                  ))
+                                  getSelectedActivitiesByCountry(activeCountry)
+                                    .length >= maxActivities &&
+                                  !getSelectedActivitiesByCountry(
+                                    activeCountry
+                                  ).some((a) => a.id === activity.id))
                               }
                               countryCode={activeCountry}
                               t={t}
@@ -706,11 +743,12 @@ export function MultiCountryTaxonomySelector({
                           </div>
                         )}
                         {filteredActivities.map((activity) => {
-                          const isSelected = selectedActivities.some(
-                            (a) => a.id === activity.id
-                          );
+                          const isSelected = getSelectedActivitiesByCountry(
+                            activeCountry
+                          ).some((a) => a.id === activity.id);
                           const maxReached = maxActivities
-                            ? selectedActivities.length >= maxActivities
+                            ? getSelectedActivitiesByCountry(activeCountry)
+                                .length >= maxActivities
                             : false;
 
                           return (

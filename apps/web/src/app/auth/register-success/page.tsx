@@ -1,15 +1,12 @@
-import Link from "next/link";
-import { Metadata } from "next";
+"use client";
+
 import IconPrincipal from "../../../components/logos/IconPrincipal";
 import LogoPrincipal from "../../../components/logos/LogoPrincipal";
 import { Button } from "../../../components/ui/Button";
-
-export const metadata: Metadata = {
-  title: "Registro exitoso | Cosmo",
-  description: "Registro completado con éxito en Cosmo",
-};
+import { useTranslation } from "../../../hooks/useTranslation";
 
 export default function RegisterSuccessPage() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex items-center justify-center bg-pure-white dark:bg-deep-space">
       <div className="w-full max-w-md text-center">
@@ -39,22 +36,22 @@ export default function RegisterSuccessPage() {
             </div>
           </div>
 
-          <h1 className="text-3xl font-bold mb-4">¡Registro exitoso!</h1>
+          <h1 className="text-3xl font-bold mb-4">
+            {t("auth.register_success.title")}
+          </h1>
           <p className="text-grey-stone mb-6">
-            Tu cuenta ha sido creada con éxito. Te hemos enviado un correo de
-            confirmación a tu dirección de email. Por favor, verifica tu bandeja
-            de entrada.
+            {t("auth.register_success.description")}
           </p>
 
           <Button asChild href="/auth/login" variant="primary" size="lg">
-            Iniciar sesión
+            {t("auth.register_success.login_button")}
           </Button>
         </div>
 
         <p className="text-grey-stone">
-          ¿Tienes problemas para iniciar sesión?{" "}
+          {t("auth.register_success.support_text")}{" "}
           <a href="#" className="text-eco-green hover:text-lime-accent">
-            Contacta con soporte
+            {t("auth.register_success.support_link")}
           </a>
         </p>
       </div>

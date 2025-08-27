@@ -1,242 +1,127 @@
+"use client";
+
+import { useTranslation } from "../../../hooks/useTranslation";
+
 export function PrivacyContent() {
+  const { t } = useTranslation();
+
   return (
     <div className="text-white space-y-6">
-      <p className="text-base text-white">
-        Esta Política de Privacidad explica cómo Cosmo ("nosotros", "nuestro",
-        "nos") recopila, utiliza, comparte y protege sus datos personales cuando
-        utiliza nuestra plataforma, servicios o sitio web (en conjunto, los
-        "Servicios"), de acuerdo con el Reglamento General de Protección de
-        Datos (GDPR) y otras leyes de protección de datos de la UE aplicables.
-      </p>
+      <p className="text-base text-white">{t("privacy.content.intro")}</p>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          1. Quiénes Somos
+          {t("privacy.content.who_we_are.title")}
         </h2>
         <p className="text-base text-white">
-          Cosmo es una plataforma fintech con sede en la Unión Europea, enfocada
-          en permitir el acceso a finanzas sostenibles y verdes para bancos,
-          inversores y empresas.
+          {t("privacy.content.who_we_are.description")}
         </p>
         <ul className="list-disc pl-6 mt-2 space-y-1">
-          <li>Controlador: Cosmo (TransCircular UG)</li>
-          <li>Dirección: Schumannstr. 27 60325 Frankfurt am Main</li>
-          <li>Email de contacto: contact@simplycosmo.com</li>
+          <li>{t("privacy.content.who_we_are.controller")}</li>
+          <li>{t("privacy.content.who_we_are.address")}</li>
+          <li>{t("privacy.content.who_we_are.email")}</li>
         </ul>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          2. Qué Datos Recopilamos
+          {t("privacy.content.data_collection.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          Recopilamos los siguientes tipos de datos, dependiendo de su uso de
-          nuestros Servicios:
+          {t("privacy.content.data_collection.description")}
         </p>
         <ul className="list-disc pl-6 space-y-2">
           <li>
-            <strong className="text-white">Datos de Identificación:</strong>
-            Nombre, dirección de correo electrónico, cargo, nombre de la
-            empresa, número de teléfono
+            <strong className="text-white">
+              {t("privacy.content.data_collection.identification")}
+            </strong>
+            {t("privacy.content.data_collection.identification_desc")}
           </li>
           <li>
             <strong className="text-white">
-              Datos de Inicio de Sesión y Cuenta:
+              {t("privacy.content.data_collection.login")}
             </strong>
-            Nombre de usuario, contraseña, historial de inicio de sesión,
-            registros de acceso
+            {t("privacy.content.data_collection.login_desc")}
           </li>
           <li>
             <strong className="text-white">
-              Información Financiera y Empresarial:
+              {t("privacy.content.data_collection.financial")}
             </strong>
-            Perfiles de instituciones, intereses de inversión, métricas ESG,
-            documentación cargada
+            {t("privacy.content.data_collection.financial_desc")}
           </li>
           <li>
-            <strong className="text-white">Datos Técnicos:</strong> Dirección
-            IP, ID del dispositivo, tipo de navegador, cookies, análisis de uso
+            <strong className="text-white">
+              {t("privacy.content.data_collection.technical")}
+            </strong>{" "}
+            {t("privacy.content.data_collection.technical_desc")}
           </li>
           <li>
-            <strong className="text-white">Comunicaciones:</strong> Mensajes,
-            consultas de soporte, comentarios
+            <strong className="text-white">
+              {t("privacy.content.data_collection.communications")}
+            </strong>{" "}
+            {t("privacy.content.data_collection.communications_desc")}
           </li>
         </ul>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          3. Bases Legales para el Procesamiento
+          {t("privacy.content.legal_basis.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          Procesamos sus datos personales en las siguientes bases legales:
+          {t("privacy.content.legal_basis.description")}
         </p>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-700">
             <thead>
               <tr>
                 <th className="px-4 py-2 text-left text-sm font-medium text-white">
-                  Propósito
+                  {t("privacy.content.legal_basis.purpose")}
                 </th>
                 <th className="px-4 py-2 text-left text-sm font-medium text-white">
-                  Base Legal
+                  {t("privacy.content.legal_basis.legal_basis")}
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-700">
               <tr>
                 <td className="px-4 py-2 text-sm">
-                  Creación y acceso a la cuenta
+                  {t("privacy.content.legal_basis.account_creation")}
                 </td>
                 <td className="px-4 py-2 text-sm">
-                  Contrato (Art. 6(1)(b) GDPR)
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2 text-sm">Comunicación y soporte</td>
-                <td className="px-4 py-2 text-sm">
-                  Interés Legítimo (Art. 6(1)(f))
+                  {t("privacy.content.legal_basis.account_creation_basis")}
                 </td>
               </tr>
               <tr>
                 <td className="px-4 py-2 text-sm">
-                  Marketing y boletines (con consentimiento)
+                  {t("privacy.content.legal_basis.communication")}
                 </td>
                 <td className="px-4 py-2 text-sm">
-                  Consentimiento (Art. 6(1)(a))
-                </td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2 text-sm">
-                  Cumplimiento legal (ej. AML/KYC)
-                </td>
-                <td className="px-4 py-2 text-sm">
-                  Obligación Legal (Art. 6(1)(c))
+                  {t("privacy.content.legal_basis.communication_basis")}
                 </td>
               </tr>
               <tr>
                 <td className="px-4 py-2 text-sm">
-                  Análisis y mejora de la plataforma
+                  {t("privacy.content.legal_basis.marketing")}
                 </td>
-                <td className="px-4 py-2 text-sm">Interés Legítimo</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-white mb-3">
-          4. Cómo Utilizamos Sus Datos
-        </h2>
-        <p className="text-base mb-2 text-white">
-          Utilizamos los datos personales para:
-        </p>
-        <ul className="list-disc pl-6 space-y-1">
-          <li>Proporcionar y mantener nuestra plataforma y Servicios</li>
-          <li>
-            Emparejar usuarios con oportunidades relevantes de finanzas verdes
-          </li>
-          <li>Realizar verificaciones de cumplimiento (ej. ESG, KYC/AML)</li>
-          <li>
-            Enviar actualizaciones de servicio y boletines (solo con
-            consentimiento)
-          </li>
-          <li>Detectar fraudes y hacer cumplir los Términos de Servicio</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-white mb-3">
-          5. Cómo Compartimos Sus Datos
-        </h2>
-        <p className="text-base mb-2 text-white">
-          Podemos compartir sus datos con:
-        </p>
-        <ul className="list-disc pl-6 space-y-1">
-          <li>
-            Proveedores de Servicios: Alojamiento en la nube, servicios de
-            correo electrónico, herramientas de análisis
-          </li>
-          <li>
-            Contrapartes Financieras: Si está autorizado por usted, para
-            emparejamiento de finanzas verdes
-          </li>
-          <li>
-            Reguladores y Fuerzas del Orden: Cuando sea legalmente requerido
-          </li>
-          <li>
-            Integraciones de Terceros: Solo si las activa (ej. proveedores de
-            datos ESG)
-          </li>
-        </ul>
-        <p className="text-base mt-2 text-white">
-          Todos los procesadores están sujetos a Acuerdos de Procesamiento de
-          Datos conformes con el Art. 28 GDPR.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-white mb-3">
-          6. Transferencias Internacionales
-        </h2>
-        <p className="text-base mb-2 text-white">
-          Si sus datos se transfieren fuera del Espacio Económico Europeo (EEE),
-          nos aseguramos de que estén protegidos por:
-        </p>
-        <ul className="list-disc pl-6 space-y-1">
-          <li>Decisiones de Adecuación</li>
-          <li>Cláusulas Contractuales Estándar (SCCs)</li>
-          <li>Reglas Corporativas Vinculantes (BCRs) (cuando corresponda)</li>
-        </ul>
-        <p className="text-base mt-2 text-white">
-          Puede solicitar una copia de las garantías relevantes contactándonos.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-white mb-3">
-          7. Retención de Datos
-        </h2>
-        <p className="text-base mb-2 text-white">
-          Conservamos sus datos solo durante el tiempo necesario para los fines
-          establecidos en esta Política:
-        </p>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-700">
-            <thead>
-              <tr>
-                <th className="px-4 py-2 text-left text-sm font-medium text-white">
-                  Tipo de Dato
-                </th>
-                <th className="px-4 py-2 text-left text-sm font-medium text-white">
-                  Período de Retención
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-700">
-              <tr>
-                <td className="px-4 py-2 text-sm">Datos de Cuenta</td>
                 <td className="px-4 py-2 text-sm">
-                  Hasta 7 años después del cierre
+                  {t("privacy.content.legal_basis.marketing_basis")}
                 </td>
               </tr>
               <tr>
                 <td className="px-4 py-2 text-sm">
-                  Registros de Transacciones
+                  {t("privacy.content.legal_basis.compliance")}
                 </td>
                 <td className="px-4 py-2 text-sm">
-                  Según lo requieran las leyes AML/KYC
+                  {t("privacy.content.legal_basis.compliance_basis")}
                 </td>
               </tr>
               <tr>
-                <td className="px-4 py-2 text-sm">Análisis y registros</td>
-                <td className="px-4 py-2 text-sm">12-24 meses</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-2 text-sm">Preferencias de marketing</td>
                 <td className="px-4 py-2 text-sm">
-                  Hasta que retire el consentimiento
+                  {t("privacy.content.legal_basis.analytics")}
+                </td>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.legal_basis.analytics_basis")}
                 </td>
               </tr>
             </tbody>
@@ -246,95 +131,188 @@ export function PrivacyContent() {
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          8. Sus Derechos bajo GDPR
+          {t("privacy.content.data_usage.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          Tiene los siguientes derechos bajo GDPR:
+          {t("privacy.content.data_usage.description")}
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li>Acceso – Obtener una copia de sus datos</li>
-          <li>Rectificación – Corregir datos inexactos o incompletos</li>
-          <li>
-            Supresión ("Derecho al Olvido") – Solicitar la eliminación de datos
-          </li>
-          <li>Restricción – Limitar cómo se procesan sus datos</li>
-          <li>
-            Portabilidad – Recibir datos en un formato estructurado y legible
-            por máquina
-          </li>
-          <li>
-            Oposición – Oponerse al procesamiento por motivos de interés
-            legítimo
-          </li>
-          <li>
-            Retirar Consentimiento – En cualquier momento, cuando corresponda
-          </li>
+          <li>{t("privacy.content.data_usage.provide_platform")}</li>
+          <li>{t("privacy.content.data_usage.match_opportunities")}</li>
+          <li>{t("privacy.content.data_usage.compliance_checks")}</li>
+          <li>{t("privacy.content.data_usage.send_updates")}</li>
+          <li>{t("privacy.content.data_usage.fraud_detection")}</li>
         </ul>
-        <p className="text-base mt-2 text-white">
-          Para ejercer sus derechos, contacte a: contact@simplycosmo.com
-        </p>
-        <p className="text-base mt-2 text-white">
-          También tiene derecho a presentar una queja ante su Autoridad de
-          Protección de Datos local (DPA).
-        </p>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          9. Cookies y Tecnologías de Seguimiento
-        </h2>
-        <p className="text-base mb-2 text-white">Utilizamos cookies para:</p>
-        <ul className="list-disc pl-6 space-y-1">
-          <li>Analizar el uso</li>
-          <li>Mejorar el rendimiento de la plataforma</li>
-          <li>Recordar preferencias de usuario</li>
-        </ul>
-        <p className="text-base mt-2 text-white">
-          Puede gestionar las preferencias de cookies a través de nuestro Panel
-          de Configuración de Cookies. Para más detalles, consulte nuestra
-          Política de Cookies.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold text-white mb-3">
-          10. Seguridad de Datos
+          {t("privacy.content.data_sharing.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          Implementamos medidas técnicas y organizativas (TOMs) para proteger
-          sus datos personales, incluyendo:
+          {t("privacy.content.data_sharing.description")}
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li>Cifrado de datos (en tránsito y en reposo)</li>
-          <li>Autenticación multifactor (MFA)</li>
-          <li>Control de acceso y registro de auditoría</li>
-          <li>Evaluaciones de seguridad regulares y pruebas de penetración</li>
+          <li>{t("privacy.content.data_sharing.service_providers")}</li>
+          <li>{t("privacy.content.data_sharing.financial_partners")}</li>
+          <li>{t("privacy.content.data_sharing.regulators")}</li>
+          <li>{t("privacy.content.data_sharing.third_party")}</li>
+        </ul>
+        <p className="text-base mt-2 text-white">
+          {t("privacy.content.data_sharing.processors_note")}
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-white mb-3">
+          {t("privacy.content.international_transfers.title")}
+        </h2>
+        <p className="text-base mb-2 text-white">
+          {t("privacy.content.international_transfers.description")}
+        </p>
+        <ul className="list-disc pl-6 space-y-1">
+          <li>{t("privacy.content.international_transfers.adequacy")}</li>
+          <li>{t("privacy.content.international_transfers.sccs")}</li>
+          <li>{t("privacy.content.international_transfers.bcrs")}</li>
+        </ul>
+        <p className="text-base mt-2 text-white">
+          {t("privacy.content.international_transfers.guarantees_note")}
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-white mb-3">
+          {t("privacy.content.data_retention.title")}
+        </h2>
+        <p className="text-base mb-2 text-white">
+          {t("privacy.content.data_retention.description")}
+        </p>
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-700">
+            <thead>
+              <tr>
+                <th className="px-4 py-2 text-left text-sm font-medium text-white">
+                  {t("privacy.content.data_retention.data_type")}
+                </th>
+                <th className="px-4 py-2 text-left text-sm font-medium text-white">
+                  {t("privacy.content.data_retention.retention_period")}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-700">
+              <tr>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.account_data")}
+                </td>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.account_retention")}
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.transaction_records")}
+                </td>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.transaction_retention")}
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.analytics_logs")}
+                </td>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.analytics_retention")}
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.marketing_preferences")}
+                </td>
+                <td className="px-4 py-2 text-sm">
+                  {t("privacy.content.data_retention.marketing_retention")}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-white mb-3">
+          {t("privacy.content.gdpr_rights.title")}
+        </h2>
+        <p className="text-base mb-2 text-white">
+          {t("privacy.content.gdpr_rights.description")}
+        </p>
+        <ul className="list-disc pl-6 space-y-1">
+          <li>{t("privacy.content.gdpr_rights.access")}</li>
+          <li>{t("privacy.content.gdpr_rights.rectification")}</li>
+          <li>{t("privacy.content.gdpr_rights.erasure")}</li>
+          <li>{t("privacy.content.gdpr_rights.restriction")}</li>
+          <li>{t("privacy.content.gdpr_rights.portability")}</li>
+          <li>{t("privacy.content.gdpr_rights.objection")}</li>
+          <li>{t("privacy.content.gdpr_rights.withdraw_consent")}</li>
+        </ul>
+        <p className="text-base mt-2 text-white">
+          {t("privacy.content.gdpr_rights.contact_info")}
+        </p>
+        <p className="text-base mt-2 text-white">
+          {t("privacy.content.gdpr_rights.complaint_right")}
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-white mb-3">
+          {t("privacy.content.cookies.title")}
+        </h2>
+        <p className="text-base mb-2 text-white">
+          {t("privacy.content.cookies.description")}
+        </p>
+        <ul className="list-disc pl-6 space-y-1">
+          <li>{t("privacy.content.cookies.analyze_usage")}</li>
+          <li>{t("privacy.content.cookies.improve_performance")}</li>
+          <li>{t("privacy.content.cookies.remember_preferences")}</li>
+        </ul>
+        <p className="text-base mt-2 text-white">
+          {t("privacy.content.cookies.manage_preferences")}
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-semibold text-white mb-3">
+          {t("privacy.content.data_security.title")}
+        </h2>
+        <p className="text-base mb-2 text-white">
+          {t("privacy.content.data_security.description")}
+        </p>
+        <ul className="list-disc pl-6 space-y-1">
+          <li>{t("privacy.content.data_security.encryption")}</li>
+          <li>{t("privacy.content.data_security.mfa")}</li>
+          <li>{t("privacy.content.data_security.access_control")}</li>
+          <li>{t("privacy.content.data_security.security_assessments")}</li>
         </ul>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          11. Cambios en Esta Política
+          {t("privacy.content.policy_changes.title")}
         </h2>
         <p className="text-base text-white">
-          Podemos actualizar esta Política de Privacidad para reflejar cambios
-          legales u operativos. Se le notificará sobre cambios materiales cuando
-          sea requerido bajo GDPR.
+          {t("privacy.content.policy_changes.description")}
         </p>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          12. Contáctenos
+          {t("privacy.content.contact.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          Para cualquier pregunta relacionada con la privacidad o para ejercer
-          sus derechos, por favor contacte a:
+          {t("privacy.content.contact.description")}
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li>Oficial de Protección de Datos (DPO)</li>
-          <li>Email: contact@simplycosmo.com</li>
-          <li>Dirección: Schumannstr. 27 60325 Frankfurt am Main</li>
+          <li>{t("privacy.content.contact.dpo")}</li>
+          <li>{t("privacy.content.contact.email")}</li>
+          <li>{t("privacy.content.contact.address")}</li>
         </ul>
       </section>
     </div>

@@ -1,127 +1,120 @@
+"use client";
+
+import { useTranslation } from "../../../hooks/useTranslation";
+
 export function TermsContent() {
+  const { t } = useTranslation();
+
   return (
     <div className="text-gray-200 space-y-6">
-      <p className="text-base text-white">
-        Bienvenido a Cosmo. Al acceder y utilizar nuestra plataforma, usted
-        acepta estar sujeto a estos Términos y Condiciones. Por favor, léalos
-        cuidadosamente.
-      </p>
+      <p className="text-base text-white">{t("terms.content.intro")}</p>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          1. Definiciones
+          {t("terms.content.definitions.title")}
         </h2>
         <ul className="list-disc pl-6 space-y-2">
           <li>
-            <strong className="text-white">"Plataforma"</strong> se refiere al
-            sitio web, aplicaciones y servicios de Cosmo.
+            <strong className="text-white">
+              {t("terms.content.definitions.platform")}
+            </strong>{" "}
+            {t("terms.content.definitions.platform_desc")}
           </li>
           <li>
-            <strong className="text-white">"Usuario"</strong> significa
-            cualquier persona que acceda o utilice la Plataforma.
+            <strong className="text-white">
+              {t("terms.content.definitions.user")}
+            </strong>{" "}
+            {t("terms.content.definitions.user_desc")}
           </li>
           <li>
-            <strong className="text-white">"Contenido"</strong> incluye
-            cualquier información, datos, texto, software, música, sonido,
-            fotografías, gráficos, video, mensajes u otros materiales.
+            <strong className="text-white">
+              {t("terms.content.definitions.content")}
+            </strong>{" "}
+            {t("terms.content.definitions.content_desc")}
           </li>
         </ul>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          2. Uso de la Plataforma
+          {t("terms.content.platform_use.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          Al utilizar nuestra Plataforma, usted acepta:
+          {t("terms.content.platform_use.description")}
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li>Proporcionar información precisa y completa</li>
-          <li>Mantener la confidencialidad de su cuenta</li>
-          <li>Notificar inmediatamente cualquier uso no autorizado</li>
-          <li>No utilizar la Plataforma para fines ilegales</li>
+          <li>{t("terms.content.platform_use.accurate_info")}</li>
+          <li>{t("terms.content.platform_use.account_confidentiality")}</li>
+          <li>{t("terms.content.platform_use.unauthorized_use")}</li>
+          <li>{t("terms.content.platform_use.no_illegal_use")}</li>
         </ul>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          3. Propiedad Intelectual
+          {t("terms.content.intellectual_property.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          Todo el contenido y materiales disponibles en la Plataforma están
-          protegidos por derechos de autor y otras leyes de propiedad
-          intelectual. Usted acepta:
+          {t("terms.content.intellectual_property.description")}
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li>
-            No copiar, modificar o distribuir el contenido sin autorización
-          </li>
-          <li>No utilizar el contenido para fines comerciales sin permiso</li>
-          <li>Respetar todos los derechos de propiedad intelectual</li>
+          <li>{t("terms.content.intellectual_property.no_copy")}</li>
+          <li>{t("terms.content.intellectual_property.no_commercial_use")}</li>
+          <li>{t("terms.content.intellectual_property.respect_rights")}</li>
         </ul>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          4. Privacidad y Protección de Datos
+          {t("terms.content.privacy.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          El uso de su información personal está regido por nuestra Política de
-          Privacidad, que forma parte de estos Términos. Usted acepta que
-          podemos procesar sus datos personales de acuerdo con nuestra Política
-          de Privacidad.
+          {t("terms.content.privacy.description")}
         </p>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          5. Limitación de Responsabilidad
+          {t("terms.content.liability.title")}
         </h2>
         <p className="text-base mb-2 text-white">
-          En la medida permitida por la ley aplicable, Cosmo no será responsable
-          por:
+          {t("terms.content.liability.description")}
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li>Daños indirectos, incidentales o consecuentes</li>
-          <li>Pérdida de datos o interrupción del negocio</li>
-          <li>
-            Daños resultantes del uso o la imposibilidad de usar la Plataforma
-          </li>
+          <li>{t("terms.content.liability.indirect_damages")}</li>
+          <li>{t("terms.content.liability.data_loss")}</li>
+          <li>{t("terms.content.liability.platform_damages")}</li>
         </ul>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          6. Modificaciones
+          {t("terms.content.modifications.title")}
         </h2>
         <p className="text-base text-white">
-          Nos reservamos el derecho de modificar estos Términos en cualquier
-          momento. Las modificaciones entrarán en vigor inmediatamente después
-          de su publicación en la Plataforma. Su uso continuado de la Plataforma
-          constituirá su aceptación de los Términos modificados.
+          {t("terms.content.modifications.description")}
         </p>
       </section>
 
       <section>
         <h2 className="text-xl font-semibold text-white mb-3">
-          7. Ley Aplicable
+          {t("terms.content.applicable_law.title")}
         </h2>
         <p className="text-base text-white">
-          Estos Términos se regirán e interpretarán de acuerdo con las leyes de
-          la Unión Europea, sin tener en cuenta sus disposiciones sobre
-          conflictos de leyes.
+          {t("terms.content.applicable_law.description")}
         </p>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-white mb-3">8. Contacto</h2>
+        <h2 className="text-xl font-semibold text-white mb-3">
+          {t("terms.content.contact.title")}
+        </h2>
         <p className="text-base mb-2 text-white">
-          Para cualquier pregunta sobre estos Términos, por favor contáctenos
-          en:
+          {t("terms.content.contact.description")}
         </p>
         <ul className="list-disc pl-6 space-y-1">
-          <li>Email: contact@simplycosmo.com</li>
-          <li>Dirección: Schumannstr. 27 60325 Frankfurt am Main</li>
+          <li>{t("terms.content.contact.email")}</li>
+          <li>{t("terms.content.contact.address")}</li>
         </ul>
       </section>
     </div>

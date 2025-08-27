@@ -29,6 +29,7 @@ import {
   ProfileValidationSection,
   TaxonomyValidationSection,
 } from "../../components/company-profile";
+import { TaxonomyTab } from "../../components/company-profile/TaxonomyTab";
 import { Tabs, TabPanel } from "../../components/ui/Tabs";
 
 // Opciones para los campos de selección
@@ -168,6 +169,11 @@ const getTabs = (hasProfile: boolean, t: (key: string) => string) => {
         label: t("company_profile.tabs.taxonomy"),
         icon: <Shield className="w-5 h-5" />,
       },
+      /*  {
+        id: "taxonomy-validation",
+        label: t("company_profile.tabs.taxonomy-validation"),
+        icon: <CheckCircle className="w-5 h-5" />,
+      },*/
     ];
   }
 
@@ -693,7 +699,10 @@ export default function CompanyProfilePage() {
           {/* Tab Panels */}
           <TabPanel isActive={activeTab === "general"}>
             {/* Información Básica */}
-            <div id="basic-company-info-step" className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle">
+            <div
+              id="basic-company-info-step"
+              className="bg-gradient-to-r from-gray-950 to-gray-900 p-6 rounded-lg border border-border-subtle"
+            >
               <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
                 <Building2 className="w-6 h-6 text-primary-green inline mr-2" />
                 {t("company_profile.form.basic_info.title")}
@@ -1215,13 +1224,18 @@ export default function CompanyProfilePage() {
           </TabPanel>
 
           <TabPanel isActive={activeTab === "taxonomy"}>
-            {/* Validación de Estándares Green Finance */}
+            {/* Configuración de Taxonomías */}
+            <TaxonomyTab />
+          </TabPanel>
+
+          {/* Validación de Estándares Green Finance */}
+          {/* <TabPanel isActive={activeTab === "taxonomy-validation"}>
             <TaxonomyValidationSection
               profileId={hasProfile ? profile!.id : ""}
               isEditing={!saving}
               hasProfile={hasProfile}
             />
-          </TabPanel>
+          </TabPanel>*/}
 
           {/* Botones de Acción */}
           <div className="flex flex-col sm:flex-row gap-4 justify-between">

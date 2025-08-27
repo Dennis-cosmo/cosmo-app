@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { PrivacyContent } from "../../app/privacy/components/PrivacyContent";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "../../hooks/useTranslation";
 
 interface PrivacyModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface PrivacyModalProps {
 }
 
 export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
+  const { t } = useTranslation();
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Manejar el cierre con la tecla Escape
@@ -77,7 +79,9 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
                 className="absolute right-4 top-4 rounded-md text-gray-200 hover:text-white focus:outline-none focus:ring-2 focus:ring-eco-green focus:ring-offset-2 focus:ring-offset-gray-900"
                 onClick={onClose}
               >
-                <span className="sr-only">Cerrar</span>
+                <span className="sr-only">
+                  {t("auth.register_form.buttons.close")}
+                </span>
                 <svg
                   className="h-6 w-6"
                   fill="none"
@@ -102,7 +106,9 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
                     transition={{ delay: 0.2 }}
                     className="text-2xl font-semibold leading-6 text-white mb-4"
                   >
-                    Política de Privacidad
+                    {t(
+                      "auth.register_form.step_content.verification.privacy_link"
+                    )}
                   </motion.h3>
                   <div className="mt-2 prose prose-lg max-w-none">
                     <motion.div
@@ -112,10 +118,14 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
                       className="text-sm text-white mb-8"
                     >
                       <p className="text-white">
-                        Fecha de vigencia: 1 de junio de 2025
+                        {t(
+                          "auth.register_form.step_content.verification.modal.effective_date"
+                        )}
                       </p>
                       <p className="text-white">
-                        Última actualización: 1 de junio de 2025
+                        {t(
+                          "auth.register_form.step_content.verification.modal.last_updated"
+                        )}
                       </p>
                     </motion.div>
                     <motion.div
@@ -139,7 +149,7 @@ export function PrivacyModal({ isOpen, onClose }: PrivacyModalProps) {
                   className="inline-flex w-full justify-center rounded-md bg-eco-green px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-lime-accent focus:outline-none focus:ring-2 focus:ring-eco-green focus:ring-offset-2 sm:ml-3 sm:w-auto transition-colors duration-200"
                   onClick={onClose}
                 >
-                  Entendido
+                  {t("auth.register_form.buttons.understood")}
                 </motion.button>
               </div>
             </motion.div>

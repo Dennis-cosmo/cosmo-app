@@ -32,7 +32,8 @@
         "about": "About",
         "portfolio": "Portfolio",
         "bank_portfolio": "Bank Portfolio",
-        "investment_portfolio": "Investment Portfolio"
+        "investment_portfolio": "Investment Portfolio",
+        "company_profile": "Company Profile"
     },
     "actions": {
         "save": "Save",
@@ -263,7 +264,7 @@
                     "title": "Bank Registration"
                 },
                 "investment": {
-                    "title": "Investment Registration"
+                    "title": "Investor Registration"
                 }
             },
             "form_labels": {
@@ -318,7 +319,9 @@
                 "next": "Next",
                 "create_account": "Create account",
                 "registering": "Registering...",
-                "change_registration_type": "Change registration type"
+                "change_registration_type": "Change registration type",
+                "understood": "Understood",
+                "close": "Close"
             },
             "validation_errors": {
                 "email_required": "Please enter a valid email",
@@ -562,6 +565,17 @@
                     },
                     "loading": {
                         "sectors": "Loading sectors..."
+                    },
+                    "sectors_translations": {
+                        "construction": "Construction and real estate activities",
+                        "energy": "Energy",
+                        "environmental": "Environmental protection and restoration",
+                        "forestry": "Forestry",
+                        "information": "Information and communication",
+                        "manufacturing": "Manufacturing",
+                        "professional": "Professional, scientific and technical activities",
+                        "transport": "Transport",
+                        "water": "Water supply, sanitation, waste management"
                     }
                 },
                 "structured_products": {
@@ -606,10 +620,21 @@
                     "accept_privacy_suffix": "and the processing of my personal data",
                     "terms_link": "terms and conditions",
                     "privacy_link": "privacy policy",
+                    "modal": {
+                        "effective_date": "Effective date: June 1, 2025",
+                        "last_updated": "Last updated: June 1, 2025"
+                    },
                     "completion_info_title": "Almost done!",
                     "completion_info_description": "Once you complete registration, you will receive a confirmation email and can immediately access your dashboard."
                 }
             }
+        },
+        "register_success": {
+            "title": "Registration successful!",
+            "description": "Your account has been created successfully. We have sent a confirmation email to your email address. Please check your inbox.",
+            "login_button": "Sign in",
+            "support_text": "Having trouble signing in?",
+            "support_link": "Contact support"
         }
     },
     "header": {
@@ -630,6 +655,182 @@
         "please_try_again": "Please try again",
         "operation_failed": "Operation failed",
         "access_denied": "Access denied"
+    },
+    "terms": {
+        "content": {
+            "intro": "Welcome to Cosmo. By accessing and using our platform, you agree to be bound by these Terms and Conditions. Please read them carefully.",
+            "definitions": {
+                "title": "1. Definitions",
+                "platform": "\"Platform\"",
+                "platform_desc": "refers to the website, applications, and services of Cosmo.",
+                "user": "\"User\"",
+                "user_desc": "means any person who accesses or uses the Platform.",
+                "content": "\"Content\"",
+                "content_desc": "includes any information, data, text, software, music, sound, photographs, graphics, video, messages, or other materials."
+            },
+            "platform_use": {
+                "title": "2. Platform Use",
+                "description": "By using our Platform, you agree to:",
+                "accurate_info": "Provide accurate and complete information",
+                "account_confidentiality": "Maintain the confidentiality of your account",
+                "unauthorized_use": "Immediately notify any unauthorized use",
+                "no_illegal_use": "Not use the Platform for illegal purposes"
+            },
+            "intellectual_property": {
+                "title": "3. Intellectual Property",
+                "description": "All content and materials available on the Platform are protected by copyright and other intellectual property laws. You agree to:",
+                "no_copy": "Not copy, modify, or distribute content without authorization",
+                "no_commercial_use": "Not use content for commercial purposes without permission",
+                "respect_rights": "Respect all intellectual property rights"
+            },
+            "privacy": {
+                "title": "4. Privacy and Data Protection",
+                "description": "The use of your personal information is governed by our Privacy Policy, which forms part of these Terms. You agree that we may process your personal data in accordance with our Privacy Policy."
+            },
+            "liability": {
+                "title": "5. Limitation of Liability",
+                "description": "To the extent permitted by applicable law, Cosmo will not be liable for:",
+                "indirect_damages": "Indirect, incidental, or consequential damages",
+                "data_loss": "Data loss or business interruption",
+                "platform_damages": "Damages resulting from the use or inability to use the Platform"
+            },
+            "modifications": {
+                "title": "6. Modifications",
+                "description": "We reserve the right to modify these Terms at any time. Modifications will take effect immediately upon their publication on the Platform. Your continued use of the Platform will constitute your acceptance of the modified Terms."
+            },
+            "applicable_law": {
+                "title": "7. Applicable Law",
+                "description": "These Terms will be governed and interpreted in accordance with the laws of the European Union, without regard to its conflict of law provisions."
+            },
+            "contact": {
+                "title": "8. Contact",
+                "description": "For any questions about these Terms, please contact us at:",
+                "email": "Email: contact@simplycosmo.com",
+                "address": "Address: Schumannstr. 27 60325 Frankfurt am Main"
+            }
+        }
+    },
+    "privacy": {
+        "content": {
+            "intro": "This Privacy Policy explains how Cosmo (\"we\", \"our\", \"us\") collects, uses, shares, and protects your personal data when you use our platform, services, or website (collectively, the \"Services\"), in accordance with the General Data Protection Regulation (GDPR) and other applicable EU data protection laws.",
+            "who_we_are": {
+                "title": "1. Who We Are",
+                "description": "Cosmo is a fintech platform headquartered in the European Union, focused on enabling access to sustainable and green finance for banks, investors, and companies.",
+                "controller": "Controller: Cosmo (TransCircular UG)",
+                "address": "Address: Schumannstr. 27 60325 Frankfurt am Main",
+                "email": "Contact email: contact@simplycosmo.com"
+            },
+            "data_collection": {
+                "title": "2. What Data We Collect",
+                "description": "We collect the following types of data, depending on your use of our Services:",
+                "identification": "Identification Data:",
+                "identification_desc": "Name, email address, position, company name, phone number",
+                "login": "Login and Account Data:",
+                "login_desc": "Username, password, login history, access logs",
+                "financial": "Financial and Business Information:",
+                "financial_desc": "Institution profiles, investment interests, ESG metrics, uploaded documentation",
+                "technical": "Technical Data:",
+                "technical_desc": "IP address, device ID, browser type, cookies, usage analytics",
+                "communications": "Communications:",
+                "communications_desc": "Messages, support inquiries, comments"
+            },
+            "legal_basis": {
+                "title": "3. Legal Basis for Processing",
+                "description": "We process your personal data on the following legal bases:",
+                "purpose": "Purpose",
+                "legal_basis": "Legal Basis",
+                "account_creation": "Account creation and access",
+                "account_creation_basis": "Contract (Art. 6(1)(b) GDPR)",
+                "communication": "Communication and support",
+                "communication_basis": "Legitimate Interest (Art. 6(1)(f))",
+                "marketing": "Marketing and newsletters (with consent)",
+                "marketing_basis": "Consent (Art. 6(1)(a))",
+                "compliance": "Legal compliance (e.g., AML/KYC)",
+                "compliance_basis": "Legal Obligation (Art. 6(1)(c))",
+                "analytics": "Platform analysis and improvement",
+                "analytics_basis": "Legitimate Interest"
+            },
+            "data_usage": {
+                "title": "4. How We Use Your Data",
+                "description": "We use personal data to:",
+                "provide_platform": "Provide and maintain our platform and Services",
+                "match_opportunities": "Match users with relevant green finance opportunities",
+                "compliance_checks": "Perform compliance checks (e.g., ESG, KYC/AML)",
+                "send_updates": "Send service updates and newsletters (only with consent)",
+                "fraud_detection": "Detect fraud and enforce Terms of Service"
+            },
+            "data_sharing": {
+                "title": "5. How We Share Your Data",
+                "description": "We may share your data with:",
+                "service_providers": "Service Providers: Cloud hosting, email services, analytics tools",
+                "financial_partners": "Financial Counterparties: If authorized by you, for green finance matching",
+                "regulators": "Regulators and Law Enforcement: When legally required",
+                "third_party": "Third-party Integrations: Only if you activate them (e.g., ESG data providers)",
+                "processors_note": "All processors are subject to Data Processing Agreements compliant with Art. 28 GDPR."
+            },
+            "international_transfers": {
+                "title": "6. International Transfers",
+                "description": "If your data is transferred outside the European Economic Area (EEA), we ensure it is protected by:",
+                "adequacy": "Adequacy Decisions",
+                "sccs": "Standard Contractual Clauses (SCCs)",
+                "bcrs": "Binding Corporate Rules (BCRs) (where applicable)",
+                "guarantees_note": "You may request a copy of the relevant safeguards by contacting us."
+            },
+            "data_retention": {
+                "title": "7. Data Retention",
+                "description": "We retain your data only for the time necessary for the purposes established in this Policy:",
+                "data_type": "Data Type",
+                "retention_period": "Retention Period",
+                "account_data": "Account Data",
+                "account_retention": "Up to 7 years after closure",
+                "transaction_records": "Transaction Records",
+                "transaction_retention": "As required by AML/KYC laws",
+                "analytics_logs": "Analytics and logs",
+                "analytics_retention": "12-24 months",
+                "marketing_preferences": "Marketing preferences",
+                "marketing_retention": "Until consent is withdrawn"
+            },
+            "gdpr_rights": {
+                "title": "8. Your Rights under GDPR",
+                "description": "You have the following rights under GDPR:",
+                "access": "Access – Obtain a copy of your data",
+                "rectification": "Rectification – Correct inaccurate or incomplete data",
+                "erasure": "Erasure (\"Right to be Forgotten\") – Request deletion of data",
+                "restriction": "Restriction – Limit how your data is processed",
+                "portability": "Portability – Receive data in a structured, machine-readable format",
+                "objection": "Objection – Object to processing on legitimate interest grounds",
+                "withdraw_consent": "Withdraw Consent – At any time, where applicable",
+                "contact_info": "To exercise your rights, contact: contact@simplycosmo.com",
+                "complaint_right": "You also have the right to lodge a complaint with your local Data Protection Authority (DPA)."
+            },
+            "cookies": {
+                "title": "9. Cookies and Tracking Technologies",
+                "description": "We use cookies to:",
+                "analyze_usage": "Analyze usage",
+                "improve_performance": "Improve platform performance",
+                "remember_preferences": "Remember user preferences",
+                "manage_preferences": "You can manage cookie preferences through our Cookie Settings Panel. For more details, see our Cookie Policy."
+            },
+            "data_security": {
+                "title": "10. Data Security",
+                "description": "We implement technical and organizational measures (TOMs) to protect your personal data, including:",
+                "encryption": "Data encryption (in transit and at rest)",
+                "mfa": "Multi-factor authentication (MFA)",
+                "access_control": "Access control and audit logging",
+                "security_assessments": "Regular security assessments and penetration testing"
+            },
+            "policy_changes": {
+                "title": "11. Changes to This Policy",
+                "description": "We may update this Privacy Policy to reflect legal or operational changes. You will be notified of material changes when required under GDPR."
+            },
+            "contact": {
+                "title": "12. Contact Us",
+                "description": "For any privacy-related questions or to exercise your rights, please contact:",
+                "dpo": "Data Protection Officer (DPO)",
+                "email": "Email: contact@simplycosmo.com",
+                "address": "Address: Schumannstr. 27 60325 Frankfurt am Main"
+            }
+        }
     },
     "footer": {
         "terms": "Terms and conditions",
@@ -725,6 +926,10 @@
                     "title": "Governance",
                     "description": "Board independence & compliance analysis"
                 }
+            },
+            "portfolio_builder": {
+                "title": "Sustainable Portfolio Builder",
+                "description": "Create and optimize investment portfolios aligned with ESG criteria and green taxonomies. Use our advanced tool to build portfolios that maximize environmental and social impact while maintaining solid financial returns."
             }
         },
         "green_tracking": {
@@ -1509,7 +1714,8 @@
             "financial": "Financial Profile",
             "esg": "ESG Profile",
             "validation": "Profile Validation",
-            "taxonomy": "Green Finance Validation"
+            "taxonomy": "Taxonomy Configuration",
+            "taxonomy-validation": "Green Finance Validation"
         },
         "placeholders": {
             "number": "0.00",

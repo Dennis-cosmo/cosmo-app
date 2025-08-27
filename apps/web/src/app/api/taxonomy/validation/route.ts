@@ -1,3 +1,4 @@
+import { getServerApiUrl } from "./../../../../lib/api-urls";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../../auth/[...nextauth]/route";
@@ -6,7 +7,7 @@ import { authOptions } from "../../auth/[...nextauth]/route";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
+// API URL handled by getServerApiUrl()
 
 export async function POST(request: Request) {
   try {
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
 
     // Llamar al API de NestJS
     const response = await fetch(
-      `${API_URL}/taxonomy/validation/company-profile/${profileId}`,
+      `${getServerApiUrl()}/taxonomy/validation/company-profile/${profileId}`,
       {
         method: "POST",
         headers: {

@@ -1,11 +1,7 @@
+import { getServerApiUrl } from "./../../../../../lib/api-urls";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../[...nextauth]/route";
-
-const API_BASE_URL =
-  process.env.API_INTERNAL_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000";
 
 export async function POST(_request: NextRequest) {
   try {
@@ -15,7 +11,7 @@ export async function POST(_request: NextRequest) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
-    const response = await fetch(`${API_BASE_URL}/auth/2fa/setup`, {
+    const response = await fetch(`${getServerApiUrl()}/auth/2fa/setup`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

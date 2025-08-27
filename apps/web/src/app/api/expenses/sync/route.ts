@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "../../auth/[...nextauth]/route";
+import { getServerApiUrl } from "../../../../lib/api-urls";
 
 // Marcar como ruta dinámica para evitar pre-renderizado estático
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
+// API URL handled by getServerApiUrl()
 
 /**
  * Endpoint para sincronizar gastos con la API del backend
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
     }
 
     // Enviar los datos al backend
-    const apiUrl = `${API_URL}/expenses/sync`;
+    const apiUrl = `${getServerApiUrl()}/expenses/sync`;
     console.log(`Enviando petición a: ${apiUrl}`);
 
     const backendResponse = await fetch(apiUrl, {
@@ -85,7 +86,7 @@ export async function GET(request: Request) {
     }
 
     // Obtener gastos del backend
-    const apiUrl = `${API_URL}/expenses`;
+    const apiUrl = `${getServerApiUrl()}/expenses`;
 
     const backendResponse = await fetch(apiUrl, {
       headers: {

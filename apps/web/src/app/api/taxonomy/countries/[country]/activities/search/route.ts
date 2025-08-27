@@ -9,12 +9,14 @@ export async function GET(
     const { country } = params;
     const { searchParams } = new URL(request.url);
     const query = searchParams.get("query");
-    
+
     if (!query || query.trim().length < 3) {
       return NextResponse.json([], { status: 200 });
     }
-    
-    console.log(`Buscando actividades para país: ${country}, query: "${query}"`);
+
+    console.log(
+      `Buscando actividades para país: ${country}, query: "${query}"`
+    );
 
     // En Docker, usamos la variable API_INTERNAL_URL para contenedor api
     const apiUrl =
@@ -39,7 +41,10 @@ export async function GET(
         // Procesar los resultados para asegurar que tienen sectorName
         const processedResults = searchResponse.data.map((activity: any) => ({
           ...activity,
-          sectorName: activity.sector?.name || activity.sectorName || `Sector ${activity.sectorId}`,
+          sectorName:
+            activity.sector?.name ||
+            activity.sectorName ||
+            `Sector ${activity.sectorId}`,
           naceCodes: activity.naceCodes || [],
         }));
 
@@ -56,7 +61,7 @@ export async function GET(
         `Error al conectar con API (${apiUrl}) para búsqueda ${country}:`,
         apiError.message
       );
-      
+
       // Fallback: devolver array vacío
       return NextResponse.json([], { status: 200 });
     }

@@ -30,7 +30,7 @@ export async function GET() {
           "Respuesta de países no tiene formato esperado:",
           countriesResponse.data
         );
-        
+
         // Fallback a países por defecto
         const fallbackCountries = {
           countries: [
@@ -58,9 +58,9 @@ export async function GET() {
               flag: "🇵🇦",
               description: "Taxonomía de Panamá",
             },
-          ]
+          ],
         };
-        
+
         return NextResponse.json(fallbackCountries);
       }
     } catch (apiError: any) {
@@ -68,7 +68,7 @@ export async function GET() {
         `Error al conectar con API (${apiUrl}) para países:`,
         apiError.message
       );
-      
+
       // Fallback a países por defecto
       const fallbackCountries = {
         countries: [
@@ -96,26 +96,26 @@ export async function GET() {
             flag: "🇵🇦",
             description: "Taxonomía de Panamá",
           },
-        ]
+        ],
       };
-      
+
       return NextResponse.json(fallbackCountries);
     }
   } catch (error) {
     console.error("Error general al obtener países:", error);
-    
+
     // Fallback final
     const fallbackCountries = {
       countries: [
         {
           code: "EU",
-          name: "Unión Europea", 
+          name: "Unión Europea",
           flag: "🇪🇺",
           description: "Taxonomía de la Unión Europea",
-        }
-      ]
+        },
+      ],
     };
-    
+
     return NextResponse.json(fallbackCountries, { status: 500 });
   }
 }

@@ -7,7 +7,7 @@ export async function GET(
 ) {
   try {
     const { country } = params;
-    
+
     console.log(`Obteniendo sectores para país: ${country}`);
 
     // En Docker, usamos la variable API_INTERNAL_URL para contenedor api
@@ -43,7 +43,7 @@ export async function GET(
         `Error al conectar con API (${apiUrl}) para país ${country}:`,
         apiError.message
       );
-      
+
       // Fallback: devolver array vacío
       return NextResponse.json([], { status: 200 });
     }

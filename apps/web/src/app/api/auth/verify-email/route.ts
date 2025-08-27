@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerApiUrl } from "../../../../lib/api-urls";
 
 export const dynamic = "force-dynamic";
-
-const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,7 +20,7 @@ export async function GET(request: NextRequest) {
 
     // Hacer petición al backend
     const response = await fetch(
-      `${API_URL}/auth/verify-email?token=${token}`,
+      `${getServerApiUrl()}/auth/verify-email?token=${token}`,
       {
         method: "GET",
         headers: {

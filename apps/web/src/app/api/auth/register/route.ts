@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
-
-// API URL para el servicio de autenticación
-// En el servidor usamos la URL interna para comunicación server-side
-// API_INTERNAL_URL es para server-to-server, NEXT_PUBLIC_API_URL es para cliente
-const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
+import { getServerApiUrl } from "../../../../lib/api-urls";
 
 export async function POST(request: Request) {
   try {
     const data = await request.json();
-    console.log("Registro de usuario - proxy a API:", API_URL);
+    const apiUrl = getServerApiUrl();
+    console.log("Registro de usuario - proxy a API:", apiUrl);
 
     // Validar el tipo de taxonomía si está presente
     if (data.taxonomyType && !["EU", "LATAM"].includes(data.taxonomyType)) {
@@ -19,7 +16,7 @@ export async function POST(request: Request) {
     }
 
     // Enviar la petición al backend real
-    const apiResponse = await fetch(`${API_URL}/auth/register`, {
+    const apiResponse = await fetch(`${apiUrl}/auth/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

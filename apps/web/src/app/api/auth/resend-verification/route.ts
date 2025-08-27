@@ -1,6 +1,7 @@
+import { getServerApiUrl } from "./../../../../lib/api-urls";
 import { NextRequest, NextResponse } from "next/server";
 
-const API_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
+// API URL handled by getServerApiUrl()
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,13 +18,16 @@ export async function POST(request: NextRequest) {
     console.log(`Reenviando email de verificación a: ${data.email}`);
 
     // Hacer petición al backend
-    const response = await fetch(`${API_URL}/auth/resend-verification`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
+    const response = await fetch(
+      `${getServerApiUrl()}/auth/resend-verification`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
 
     const result = await response.json();
 

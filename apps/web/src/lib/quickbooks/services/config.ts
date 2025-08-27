@@ -2,7 +2,7 @@ import {
   QuickBooksSyncPreferences,
   QuickBooksSavedConfig,
   calculateNextSyncTime,
-} from "../types";
+} from "../types/index";
 
 // Objeto para almacenar la configuración en memoria (en producción sería una base de datos)
 let savedConfigs: Record<string, QuickBooksSavedConfig> = {};

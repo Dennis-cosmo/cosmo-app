@@ -1421,7 +1421,8 @@
             "financial": "Finanzprofil",
             "esg": "ESG-Profil",
             "validation": "Profilvalidierung",
-            "taxonomy": "Green Finance Validierung"
+            "taxonomy": "Taxonomie-Konfiguration",
+            "taxonomy-validation": "Green Finance Validierung"
         },
         "placeholders": {
             "number": "0,00",

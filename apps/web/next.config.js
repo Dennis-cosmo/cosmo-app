@@ -5,7 +5,8 @@ const path = require("path");
 // Determinar qué archivo .env usar según el entorno
 // Solo usar el archivo de producción si estamos en un deployment real (Hetzner)
 const envFile =
-  process.env.DEPLOYMENT_ENV === "production" || process.env.NODE_ENV === "production"
+  process.env.DEPLOYMENT_ENV === "production" ||
+  process.env.NODE_ENV === "production"
     ? "../../.env.hetzner.production"
     : "../../.env";
 
@@ -18,7 +19,7 @@ console.log(`🔧 Cargando variables de entorno desde: ${envFile}`);
 
 const nextConfig = {
   reactStrictMode: true,
-  
+
   // Asegurar que las rutas dinámicas funcionen correctamente en producción
   generateEtags: false,
 
@@ -38,8 +39,9 @@ const nextConfig = {
 
   // Configuración de salida SOLO para producción real (Railway/Hetzner)
   output:
-    process.env.DEPLOYMENT_ENV === "production" || process.env.NODE_ENV === "production"
-      ? "standalone" 
+    process.env.DEPLOYMENT_ENV === "production" ||
+    process.env.NODE_ENV === "production"
+      ? "standalone"
       : undefined,
 
   /**
@@ -163,7 +165,7 @@ const nextConfig = {
   // Configuración de optimización mejorada
   swcMinify: true, // Usar SWC minifier (más rápido y estable)
   poweredByHeader: false,
-  
+
   // Configuración para manejar rutas dinámicas en producción
   async redirects() {
     return [];

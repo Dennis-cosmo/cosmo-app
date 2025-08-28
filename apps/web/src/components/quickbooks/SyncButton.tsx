@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 interface SyncButtonProps {
   companyId: string | undefined;
@@ -16,6 +17,7 @@ export default function SyncButton({
   isRunning,
   syncStatus,
 }: SyncButtonProps) {
+  const { data: session } = useSession();
   const [isSyncing, setIsSyncing] = useState(isRunning);
   const [syncProgress, setSyncProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +57,7 @@ export default function SyncButton({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.accessToken}`,
         },
         body: JSON.stringify({
           companyId,
@@ -88,7 +91,13 @@ export default function SyncButton({
       const checkStatus = async () => {
         try {
           const statusResponse = await fetch(
-            `/api/integrations/quickbooks/sync?companyId=${companyId}`
+            `/api/integrations/quickbooks/sync?companyId=${companyId}`,
+            {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${session?.accessToken}`,
+              },
+            }
           );
           if (statusResponse.ok) {
             const statusData = await statusResponse.json();

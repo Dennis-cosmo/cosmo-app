@@ -499,6 +499,10 @@ export default function QuickBooksIntegrationPage() {
                                 const response = await fetch(
                                   "/api/integrations/quickbooks/get-auth-url",
                                   {
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                      "Authorization": `Bearer ${session.accessToken}`,
+                                    },
                                     credentials: "include",
                                   }
                                 );

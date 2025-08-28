@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
+import { getServerSession } from "next-auth";
 import { authOptions } from "../../../auth/[...nextauth]/route";
 
 // Import local functions to avoid path issues
@@ -33,32 +33,50 @@ export const dynamic = "force-dynamic";
 /**
  * Ruta para obtener la URL de autorización de QuickBooks
  * GET /api/integrations/quickbooks/get-auth-url
+ * POST /api/integrations/quickbooks/get-auth-url
  */
 export async function GET(request: NextRequest) {
-  console.log("🚀 PRODUCTION DEBUG: QuickBooks get-auth-url endpoint loaded successfully");
+  return handleAuthUrlRequest(request);
+}
+
+export async function POST(request: NextRequest) {
+  return handleAuthUrlRequest(request);
+}
+
+async function handleAuthUrlRequest(request: NextRequest) {
   console.log("🚀 Obteniendo URL de autorización de QuickBooks");
-  
+
   const envVars = {
-    QUICKBOOKS_CLIENT_ID: process.env.QUICKBOOKS_CLIENT_ID ? 'SET' : 'NOT SET',
-    QUICKBOOKS_CLIENT_SECRET: process.env.QUICKBOOKS_CLIENT_SECRET ? 'SET' : 'NOT SET',
-    QUICKBOOKS_REDIRECT_URI: process.env.QUICKBOOKS_REDIRECT_URI || 'NOT SET',
-    QUICKBOOKS_ENVIRONMENT: process.env.QUICKBOOKS_ENVIRONMENT || 'NOT SET',
-    NODE_ENV: process.env.NODE_ENV
+    QUICKBOOKS_CLIENT_ID: process.env.QUICKBOOKS_CLIENT_ID ? "SET" : "NOT SET",
+    QUICKBOOKS_CLIENT_SECRET: process.env.QUICKBOOKS_CLIENT_SECRET
+      ? "SET"
+      : "NOT SET",
+    QUICKBOOKS_REDIRECT_URI: process.env.QUICKBOOKS_REDIRECT_URI || "NOT SET",
+    QUICKBOOKS_ENVIRONMENT: process.env.QUICKBOOKS_ENVIRONMENT || "NOT SET",
+    NODE_ENV: process.env.NODE_ENV,
   };
-  
+
   console.log("🔧 Environment variables check:", envVars);
-  
+
   try {
     // Check environment variables first
-    if (!process.env.QUICKBOOKS_CLIENT_ID || !process.env.QUICKBOOKS_CLIENT_SECRET || !process.env.QUICKBOOKS_REDIRECT_URI) {
+    if (
+      !process.env.QUICKBOOKS_CLIENT_ID ||
+      !process.env.QUICKBOOKS_CLIENT_SECRET ||
+      !process.env.QUICKBOOKS_REDIRECT_URI
+    ) {
       console.error("❌ Missing QuickBooks environment variables");
-      return NextResponse.json({
-        error: "QuickBooks not configured",
-        message: "Las variables de entorno de QuickBooks no están configuradas en el servidor",
-        missingVars: envVars
-      }, { status: 500 });
+      return NextResponse.json(
+        {
+          error: "QuickBooks not configured",
+          message:
+            "Las variables de entorno de QuickBooks no están configuradas en el servidor",
+          missingVars: envVars,
+        },
+        { status: 500 }
+      );
     }
-    
+
     // Verificar que el usuario está autenticado
     const session = await getServerSession(authOptions);
 
@@ -81,14 +99,14 @@ export async function GET(request: NextRequest) {
     console.log("🔗 URL de autorización generada:", authUrl);
 
     // Devolver la URL como JSON
-    return NextResponse.json({ 
+    return NextResponse.json({
       authUrl,
       state,
       debug: {
         envConfigured: true,
         userAuthenticated: true,
-        timestamp: new Date().toISOString()
-      }
+        timestamp: new Date().toISOString(),
+      },
     });
   } catch (error: any) {
     console.error("❌ Error al generar URL de autorización:", error);
@@ -96,14 +114,17 @@ export async function GET(request: NextRequest) {
     console.error("❌ Error details:", {
       name: error.name,
       message: error.message,
-      cause: error.cause
+      cause: error.cause,
     });
 
-    return NextResponse.json({
-      error: "Error al generar URL de autorización",
-      message: error.message,
-      envVars: envVars,
-      stack: error.stack
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: "Error al generar URL de autorización",
+        message: error.message,
+        envVars: envVars,
+        stack: error.stack,
+      },
+      { status: 500 }
+    );
   }
 }

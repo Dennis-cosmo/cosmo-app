@@ -43,7 +43,7 @@ export default function RegisterForm() {
   const getOperatingCountryOptions = () =>
     OPERATING_COUNTRIES.map((country) => ({
       value: country.value,
-      label: t(`auth.register_form.options.countries.${country.key}`),
+      label: t(`countries.${country.key}`),
     }));
 
   const getStructuredProductsOptions = () =>

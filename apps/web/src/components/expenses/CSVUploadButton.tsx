@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "../../hooks/useTranslation";
 import CSVUploadModal from "./CSVUploadModal";
 
 interface CSVUploadButtonProps {
@@ -12,6 +13,7 @@ export default function CSVUploadButton({
   onDataLoaded,
   id = "csv-upload-button",
 }: CSVUploadButtonProps) {
+  const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenModal = () => {
@@ -48,7 +50,7 @@ export default function CSVUploadButton({
             clipRule="evenodd"
           />
         </svg>
-        Subir Gastos CSV
+        {t("expenses.upload.upload_expenses_csv")}
       </button>
 
       <CSVUploadModal

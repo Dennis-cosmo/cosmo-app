@@ -26,7 +26,8 @@ export interface OrganizationTaxonomiesResponse {
 
 export function useOrganizationTaxonomies() {
   const { data: session, status } = useSession();
-  const [taxonomies, setTaxonomies] = useState<OrganizationTaxonomiesResponse | null>(null);
+  const [taxonomies, setTaxonomies] =
+    useState<OrganizationTaxonomiesResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,28 +41,35 @@ export function useOrganizationTaxonomies() {
     setError(null);
 
     try {
-      const response = await fetch('/api/taxonomy/organization', {
-        credentials: 'include',
+      const response = await fetch("/api/taxonomy/organization", {
+        credentials: "include",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
         },
       });
 
       if (!response.ok) {
         // Verificar si la respuesta es HTML en lugar de JSON
-        const contentType = response.headers.get('content-type');
-        if (contentType && contentType.includes('text/html')) {
-          console.error('❌ Received HTML response instead of JSON from: /api/taxonomy/organization');
-          throw new Error('Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API.');
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.includes("text/html")) {
+          console.error(
+            "❌ Received HTML response instead of JSON from: /api/taxonomy/organization"
+          );
+          throw new Error(
+            "Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API."
+          );
         }
-        throw new Error(`Error al obtener taxonomías: ${response.status} ${response.statusText}`);
+        throw new Error(
+          `Error al obtener taxonomías: ${response.status} ${response.statusText}`
+        );
       }
 
       // Verificar que la respuesta es JSON válida
-      const contentType = response.headers.get('content-type');
-      if (!contentType || !contentType.includes('application/json')) {
-        console.error('❌ Response is not JSON. Content-Type:', contentType);
-        throw new Error('Error del servidor: Respuesta no es JSON válida.');
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        console.error("❌ Response is not JSON. Content-Type:", contentType);
+        throw new Error("Error del servidor: Respuesta no es JSON válida.");
       }
 
       const data = await response.json();
@@ -83,34 +91,36 @@ export function useOrganizationTaxonomies() {
   // Función para obtener todas las actividades de todas las taxonomías
   const getAllActivities = () => {
     if (!taxonomies) return [];
-    
+
     const allActivities: any[] = [];
-    taxonomies.taxonomies.forEach(taxonomy => {
+    taxonomies.taxonomies.forEach((taxonomy) => {
       if (taxonomy.activities && Array.isArray(taxonomy.activities)) {
-        allActivities.push(...taxonomy.activities.map(activity => ({
-          ...activity,
-          country: taxonomy.country,
-          source: taxonomy.source,
-        })));
+        allActivities.push(
+          ...taxonomy.activities.map((activity) => ({
+            ...activity,
+            country: taxonomy.country,
+            source: taxonomy.source,
+          }))
+        );
       }
     });
-    
+
     return allActivities;
   };
 
   // Función para obtener sectores de una taxonomía específica
   const getSectorsByCountry = (country: string) => {
     if (!taxonomies) return [];
-    
-    const taxonomy = taxonomies.taxonomies.find(t => t.country === country);
+
+    const taxonomy = taxonomies.taxonomies.find((t) => t.country === country);
     return taxonomy?.sectors || [];
   };
 
   // Función para obtener actividades de una taxonomía específica
   const getActivitiesByCountry = (country: string) => {
     if (!taxonomies) return [];
-    
-    const taxonomy = taxonomies.taxonomies.find(t => t.country === country);
+
+    const taxonomy = taxonomies.taxonomies.find((t) => t.country === country);
     return taxonomy?.activities || [];
   };
 
@@ -122,7 +132,7 @@ export function useOrganizationTaxonomies() {
   // Función para obtener países configurados
   const getConfiguredCountries = () => {
     if (!taxonomies) return [];
-    return taxonomies.taxonomies.map(t => t.country);
+    return taxonomies.taxonomies.map((t) => t.country);
   };
 
   return {
@@ -136,4 +146,4 @@ export function useOrganizationTaxonomies() {
     hasTaxonomies,
     getConfiguredCountries,
   };
-} 
+}

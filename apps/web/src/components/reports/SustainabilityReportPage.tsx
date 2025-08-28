@@ -65,14 +65,11 @@ export default function SustainabilityReportPage() {
     try {
       setLoading(true);
       const apiUrl = getClientApiUrl();
-      const response = await fetch(
-        `${apiUrl}/reports`,
-        {
-          headers: {
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
-        }
-      );
+      const response = await fetch(`${apiUrl}/reports`, {
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -140,7 +137,7 @@ export default function SustainabilityReportPage() {
       // Intentar obtener URL firmada de S3 primero
       try {
         const urlResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/reports/${reportId}/download-url`,
+          `/api/reports/${reportId}/download-url`,
           {
             headers: {
               Authorization: `Bearer ${session.accessToken}`,
@@ -167,14 +164,11 @@ export default function SustainabilityReportPage() {
       }
 
       // Fallback: descarga directa
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/reports/${reportId}/download`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
+      const response = await fetch(`/api/reports/${reportId}/download`, {
+        headers: {
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -201,24 +195,17 @@ export default function SustainabilityReportPage() {
   const deleteReport = async (reportId: string, reportName: string) => {
     if (!session?.accessToken) return;
 
-    if (
-      !confirm(
-        `${t("reports.page.delete_confirmation")} "${reportName}"?`
-      )
-    ) {
+    if (!confirm(`${t("reports.page.delete_confirmation")} "${reportName}"?`)) {
       return;
     }
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/reports/${reportId}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
+      const response = await fetch(`/api/reports/${reportId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -247,8 +234,16 @@ export default function SustainabilityReportPage() {
 
   // Obtener badge de score
   const getScoreBadge = (score: number) => {
-    if (score >= 70) return { color: "bg-green-500", label: t("reports.page.score_badges.high") };
-    if (score >= 50) return { color: "bg-yellow-500", label: t("reports.page.score_badges.medium") };
+    if (score >= 70)
+      return {
+        color: "bg-green-500",
+        label: t("reports.page.score_badges.high"),
+      };
+    if (score >= 50)
+      return {
+        color: "bg-yellow-500",
+        label: t("reports.page.score_badges.medium"),
+      };
     return { color: "bg-red-500", label: t("reports.page.score_badges.low") };
   };
 
@@ -286,7 +281,9 @@ export default function SustainabilityReportPage() {
                   : "bg-[#3E9D0A] hover:bg-[#4BAE0C] text-white"
               }`}
             >
-              {isGenerating ? t("reports.page.generating") : t("reports.page.generate_new_report")}
+              {isGenerating
+                ? t("reports.page.generating")
+                : t("reports.page.generate_new_report")}
             </button>
           </div>
         </div>
@@ -320,13 +317,17 @@ export default function SustainabilityReportPage() {
             <div className="text-2xl font-bold text-[#3E9D0A] mb-2">
               {reports.length}
             </div>
-            <div className="text-sm text-gray-400">{t("reports.stats.total_reports")}</div>
+            <div className="text-sm text-gray-400">
+              {t("reports.stats.total_reports")}
+            </div>
           </div>
           <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
             <div className="text-2xl font-bold text-blue-400 mb-2">
               {reports.filter((r) => r.metadata?.uploadedToS3).length}
             </div>
-            <div className="text-sm text-gray-400">{t("reports.stats.in_s3")}</div>
+            <div className="text-sm text-gray-400">
+              {t("reports.stats.in_s3")}
+            </div>
           </div>
           <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
             <div className="text-2xl font-bold text-yellow-400 mb-2">
@@ -338,7 +339,9 @@ export default function SustainabilityReportPage() {
                 : "0"}
               %
             </div>
-            <div className="text-sm text-gray-400">{t("reports.stats.average_score")}</div>
+            <div className="text-sm text-gray-400">
+              {t("reports.stats.average_score")}
+            </div>
           </div>
           <div className="bg-gradient-to-r from-[#1A1A1A] to-[#2A2A2A] p-6 rounded-lg border border-[#3E9D0A]/20">
             <div className="text-2xl font-bold text-purple-400 mb-2">
@@ -347,7 +350,9 @@ export default function SustainabilityReportPage() {
                 .reduce((sum, r) => sum + (r.totalGreenExpenses || 0), 0)
                 .toLocaleString("es-ES")}
             </div>
-            <div className="text-sm text-gray-400">{t("reports.stats.green_expenses_total")}</div>
+            <div className="text-sm text-gray-400">
+              {t("reports.stats.green_expenses_total")}
+            </div>
           </div>
         </div>
 
@@ -365,7 +370,9 @@ export default function SustainabilityReportPage() {
           {loading ? (
             <div className="p-8 text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#3E9D0A] mx-auto mb-4"></div>
-              <p className="text-gray-400">{t("reports.page.loading_reports")}</p>
+              <p className="text-gray-400">
+                {t("reports.page.loading_reports")}
+              </p>
             </div>
           ) : reports.length === 0 ? (
             <div className="p-8 text-center">

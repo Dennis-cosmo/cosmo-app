@@ -8,7 +8,7 @@ export interface ActivityAnalysisResult {
   activityName: string;
   activityCode?: string;
   sectorName?: string;
-  
+
   // Métricas financieras básicas
   opex: number;
   capex: number;
@@ -40,7 +40,7 @@ export interface ActivityAnalysisResult {
   };
 
   // Clasificación de tipo de actividad EU Taxonomy
-  activityType?: 'enabling' | 'transitional' | 'standard';
+  activityType?: "enabling" | "transitional" | "standard";
 
   dnshIndicators: {
     climateChangeMitigation: number;
@@ -213,30 +213,27 @@ export const useSustainabilityAnalysisByActivities = () => {
         });
 
         // Enviar lote individual
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/ai/analyze-sustainability-batch`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${session.accessToken}`,
+        const response = await fetch(`/api/ai/analyze-sustainability-batch`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.accessToken}`,
+          },
+          body: JSON.stringify({
+            batchId: `${sessionId}-batch-${batchNumber}`,
+            expenses: batches[i],
+            userContext,
+            batchInfo: {
+              batchNumber,
+              totalBatches: batches.length,
+              batchSize: batches[i].length,
             },
-            body: JSON.stringify({
-              batchId: `${sessionId}-batch-${batchNumber}`,
-              expenses: batches[i],
-              userContext,
-              batchInfo: {
-                batchNumber,
-                totalBatches: batches.length,
-                batchSize: batches[i].length,
-              },
-              options: {
-                maxTokens: 4000,
-                temperature: 0.2,
-              },
-            }),
-          }
-        );
+            options: {
+              maxTokens: 4000,
+              temperature: 0.2,
+            },
+          }),
+        });
 
         if (!response.ok) {
           const errorData = await response.json();
@@ -616,7 +613,7 @@ export const useSustainabilityAnalysisByActivities = () => {
       console.log("⚡ Usando procesamiento estándar (backend)");
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/analyze-sustainability-by-activities`,
+        `/api/ai/analyze-sustainability-by-activities`,
         {
           method: "POST",
           headers: {
@@ -665,7 +662,7 @@ export const useSustainabilityAnalysisByActivities = () => {
       // Polling para obtener resultado con soporte para progreso
       const pollResult = async (): Promise<void> => {
         const resultResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/ai/analyze-sustainability-result?jobId=${jobResponse.jobId}`,
+          `/api/ai/analyze-sustainability-result?jobId=${jobResponse.jobId}`,
           {
             headers: {
               Authorization: `Bearer ${session.accessToken}`,
@@ -846,24 +843,21 @@ export const useSustainabilityAnalysisByActivities = () => {
         ).toFixed(1)}%`,
       });
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/save-sustainability-analysis`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.accessToken}`,
+      const response = await fetch(`/api/ai/save-sustainability-analysis`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+        body: JSON.stringify({
+          analysisResult: optimizedAnalysis,
+          metadata: {
+            aiModel: "gpt-4o",
+            processingTimeMs: analysisData.processingTimeMs || 5000, // Usar tiempo real o 5 segundos por defecto
+            ...metadata,
           },
-          body: JSON.stringify({
-            analysisResult: optimizedAnalysis,
-            metadata: {
-              aiModel: "gpt-4o",
-              processingTimeMs: analysisData.processingTimeMs || 5000, // Usar tiempo real o 5 segundos por defecto
-              ...metadata,
-            },
-          }),
-        }
-      );
+        }),
+      });
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -904,7 +898,7 @@ export const useSustainabilityAnalysisByActivities = () => {
         console.log("📚 Cargando análisis guardados...");
 
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/ai/sustainability-analyses?limit=${limit}`,
+          `/api/ai/sustainability-analyses?limit=${limit}`,
           {
             headers: {
               Authorization: `Bearer ${session.accessToken}`,
@@ -945,12 +939,9 @@ export const useSustainabilityAnalysisByActivities = () => {
     try {
       console.log("🔄 Cargando análisis más reciente...");
 
-      const response = await fetch(
-        `/api/sustainability/latest-analysis`,
-        {
-          credentials: 'include',
-        }
-      );
+      const response = await fetch(`/api/sustainability/latest-analysis`, {
+        credentials: "include",
+      });
 
       if (!response.ok) {
         // Verificar si la respuesta es HTML en lugar de JSON
@@ -978,9 +969,10 @@ export const useSustainabilityAnalysisByActivities = () => {
       const latestAnalysisResponse = await response.json();
 
       // Manejar nueva estructura de respuesta que puede ser { message: "No analysis found", data: null } o el análisis directamente
-      const latestAnalysis = latestAnalysisResponse?.data !== undefined 
-        ? latestAnalysisResponse.data 
-        : latestAnalysisResponse;
+      const latestAnalysis =
+        latestAnalysisResponse?.data !== undefined
+          ? latestAnalysisResponse.data
+          : latestAnalysisResponse;
 
       if (latestAnalysis) {
         console.log("📈 Análisis más reciente cargado:", latestAnalysis.id);
@@ -1081,14 +1073,11 @@ export const useSustainabilityAnalysisByActivities = () => {
     }
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/sustainability-analysis-stats`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
+      const response = await fetch(`/api/ai/sustainability-analysis-stats`, {
+        headers: {
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+      });
 
       if (!response.ok) {
         const errorData = await response.json();

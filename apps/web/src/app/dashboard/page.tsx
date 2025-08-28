@@ -4,7 +4,11 @@ import { useUserProfile } from "../../hooks/useUserProfile";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "../../hooks/useTranslation";
-import { extractSustainabilityScores, formatSustainabilityScore, getSustainabilityColor } from "../../lib/sustainability-helpers";
+import {
+  extractSustainabilityScores,
+  formatSustainabilityScore,
+  getSustainabilityColor,
+} from "../../lib/sustainability-helpers";
 import {
   BarChart3,
   Target,
@@ -170,7 +174,7 @@ export default function DashboardUpdated() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/reports/sustainability/generate-and-download`,
+        `/api/reports/sustainability/generate-and-download`,
         {
           method: "POST",
           headers: {
@@ -273,9 +277,7 @@ export default function DashboardUpdated() {
               ? formatCurrency(analysisStats.totalAmountAnalyzed)
               : "€0"}
           </div>
-          <div className="text-sm text-gray-400">
-            Total Analizado (Global)
-          </div>
+          <div className="text-sm text-gray-400">Total Analizado (Global)</div>
         </div>
 
         <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-primary-green/30 transition-all duration-300">
@@ -311,9 +313,7 @@ export default function DashboardUpdated() {
           <div className="text-2xl font-bold text-white mb-1">
             {getAllActivities().length}
           </div>
-          <div className="text-sm text-gray-400">
-            Actividades Configuradas
-          </div>
+          <div className="text-sm text-gray-400">Actividades Configuradas</div>
         </div>
 
         <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50 hover:border-blue-500/30 transition-all duration-300">
@@ -324,10 +324,14 @@ export default function DashboardUpdated() {
             <span className="text-xs text-gray-400">Último</span>
           </div>
           <div className="text-2xl font-bold text-blue-400 mb-1">
-            {hasRealData ? (() => {
-              const scores = extractSustainabilityScores(realSustainabilityData);
-              return formatSustainabilityScore(scores.globalPercentage);
-            })() : "0%"}
+            {hasRealData
+              ? (() => {
+                  const scores = extractSustainabilityScores(
+                    realSustainabilityData
+                  );
+                  return formatSustainabilityScore(scores.globalPercentage);
+                })()
+              : "0%"}
           </div>
           <div className="text-sm text-gray-400">Último Análisis</div>
         </div>
@@ -439,7 +443,7 @@ export default function DashboardUpdated() {
 
   const renderActivitiesTab = () => {
     const userActivities = getAllActivities();
-    
+
     return (
       <div className="space-y-6">
         {userActivities.length > 0 ? (
@@ -469,14 +473,17 @@ export default function DashboardUpdated() {
                     >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-medium text-white text-sm truncate">
-                          {activity.name || activity.activityName || "Sin nombre"}
+                          {activity.name ||
+                            activity.activityName ||
+                            "Sin nombre"}
                         </h4>
                         <span className="text-xs text-gray-400 bg-gray-800 px-2 py-1 rounded">
                           {activity.country || "EU"}
                         </span>
                       </div>
                       <div className="text-xs text-gray-400">
-                        Código: {activity.code || activity.activityCode || "N/A"}
+                        Código:{" "}
+                        {activity.code || activity.activityCode || "N/A"}
                       </div>
                       {activity.sectorName && (
                         <div className="text-xs text-gray-500 mt-1">
@@ -489,116 +496,131 @@ export default function DashboardUpdated() {
               </div>
             </div>
 
-          {/* Activity Detail */}
-          <div className="lg:col-span-2">
-            {selectedActivity ? (
-              <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
-                <div className="flex items-start justify-between mb-6">
-                  <div>
-                    <h3 className="text-xl font-semibold text-white mb-2">
-                      {selectedActivity.name || selectedActivity.activityName || "Sin nombre"}
-                    </h3>
-                    <p className="text-sm text-gray-400">
-                      Código: {selectedActivity.code || selectedActivity.activityCode || "N/A"}
-                    </p>
-                    {selectedActivity.sectorName && (
-                      <p className="text-sm text-gray-400 mt-1">
-                        Sector: {selectedActivity.sectorName}
+            {/* Activity Detail */}
+            <div className="lg:col-span-2">
+              {selectedActivity ? (
+                <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-700/50">
+                  <div className="flex items-start justify-between mb-6">
+                    <div>
+                      <h3 className="text-xl font-semibold text-white mb-2">
+                        {selectedActivity.name ||
+                          selectedActivity.activityName ||
+                          "Sin nombre"}
+                      </h3>
+                      <p className="text-sm text-gray-400">
+                        Código:{" "}
+                        {selectedActivity.code ||
+                          selectedActivity.activityCode ||
+                          "N/A"}
                       </p>
-                    )}
-                    {selectedActivity.description && (
-                      <p className="text-sm text-gray-500 mt-2">
-                        {selectedActivity.description}
-                      </p>
+                      {selectedActivity.sectorName && (
+                        <p className="text-sm text-gray-400 mt-1">
+                          Sector: {selectedActivity.sectorName}
+                        </p>
+                      )}
+                      {selectedActivity.description && (
+                        <p className="text-sm text-gray-500 mt-2">
+                          {selectedActivity.description}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        // Usar el índice de la actividad en lugar de ID específico
+                        const userActivities = getAllActivities();
+                        const activityIndex = userActivities.findIndex(
+                          (act) =>
+                            act.id === selectedActivity.id ||
+                            act.code === selectedActivity.code ||
+                            act === selectedActivity
+                        );
+
+                        const activityId =
+                          activityIndex >= 0 ? activityIndex.toString() : "0";
+
+                        console.log("🔗 Navegando a actividad:", {
+                          selectedActivity,
+                          activityIndex,
+                          activityId,
+                          userActivities: userActivities.length,
+                          url: `/dashboard/activity/${activityId}`,
+                        });
+                        router.push(`/dashboard/activity/${activityId}`);
+                      }}
+                      className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2"
+                    >
+                      Ver Historial de Análisis
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Resumen de análisis para esta actividad */}
+                  <div className="space-y-4">
+                    <h4 className="text-lg font-semibold text-white">
+                      Resumen de Análisis
+                    </h4>
+
+                    {savedAnalyses.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="bg-gray-800/50 rounded-lg p-4">
+                          <div className="text-sm text-gray-400 mb-1">
+                            Total de Análisis
+                          </div>
+                          <div className="text-lg font-bold text-blue-400">
+                            {savedAnalyses.length}
+                          </div>
+                        </div>
+                        <div className="bg-gray-800/50 rounded-lg p-4">
+                          <div className="text-sm text-gray-400 mb-1">
+                            Último Análisis
+                          </div>
+                          <div className="text-lg font-bold text-primary-green">
+                            {savedAnalyses[0]
+                              ? new Date(
+                                  savedAnalyses[0].analysisDate
+                                ).toLocaleDateString()
+                              : "N/A"}
+                          </div>
+                        </div>
+                        <div className="bg-gray-800/50 rounded-lg p-4">
+                          <div className="text-sm text-gray-400 mb-1">
+                            Score Promedio
+                          </div>
+                          <div className="text-lg font-bold text-yellow-400">
+                            {analysisStats?.averageSustainabilityScore?.toFixed(
+                              1
+                            ) || "0.0"}
+                            %
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-amber-900/20 border border-amber-800/50 rounded-lg p-4">
+                        <p className="text-amber-200 text-sm">
+                          No hay análisis registrados para esta actividad aún.
+                          Realiza un análisis de sostenibilidad en la sección de
+                          gastos para ver datos específicos.
+                        </p>
+                      </div>
                     )}
                   </div>
-                  <button
-                    onClick={() => {
-                      // Usar el índice de la actividad en lugar de ID específico
-                      const userActivities = getAllActivities();
-                      const activityIndex = userActivities.findIndex(act => 
-                        act.id === selectedActivity.id || 
-                        act.code === selectedActivity.code ||
-                        act === selectedActivity
-                      );
-                      
-                      const activityId = activityIndex >= 0 ? activityIndex.toString() : "0";
-                      
-                      console.log("🔗 Navegando a actividad:", {
-                        selectedActivity,
-                        activityIndex,
-                        activityId,
-                        userActivities: userActivities.length,
-                        url: `/dashboard/activity/${activityId}`
-                      });
-                      router.push(`/dashboard/activity/${activityId}`);
-                    }}
-                    className="px-4 py-2 bg-primary-green hover:bg-primary-green-hover text-black rounded-lg transition-colors font-medium flex items-center gap-2"
-                  >
-                    Ver Historial de Análisis
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
                 </div>
-
-                {/* Resumen de análisis para esta actividad */}
-                <div className="space-y-4">
-                  <h4 className="text-lg font-semibold text-white">
-                    Resumen de Análisis
-                  </h4>
-                  
-                  {savedAnalyses.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="bg-gray-800/50 rounded-lg p-4">
-                        <div className="text-sm text-gray-400 mb-1">
-                          Total de Análisis
-                        </div>
-                        <div className="text-lg font-bold text-blue-400">
-                          {savedAnalyses.length}
-                        </div>
-                      </div>
-                      <div className="bg-gray-800/50 rounded-lg p-4">
-                        <div className="text-sm text-gray-400 mb-1">
-                          Último Análisis
-                        </div>
-                        <div className="text-lg font-bold text-primary-green">
-                          {savedAnalyses[0] ? new Date(savedAnalyses[0].analysisDate).toLocaleDateString() : 'N/A'}
-                        </div>
-                      </div>
-                      <div className="bg-gray-800/50 rounded-lg p-4">
-                        <div className="text-sm text-gray-400 mb-1">
-                          Score Promedio
-                        </div>
-                        <div className="text-lg font-bold text-yellow-400">
-                          {analysisStats?.averageSustainabilityScore?.toFixed(1) || '0.0'}%
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="bg-amber-900/20 border border-amber-800/50 rounded-lg p-4">
-                      <p className="text-amber-200 text-sm">
-                        No hay análisis registrados para esta actividad aún. 
-                        Realiza un análisis de sostenibilidad en la sección de gastos para ver datos específicos.
-                      </p>
-                    </div>
-                  )}
+              ) : (
+                <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
+                  <div className="flex justify-center mb-4">
+                    <Target className="w-12 h-12 text-gray-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    Selecciona una Actividad
+                  </h3>
+                  <p className="text-gray-400">
+                    Haz clic en una actividad de la lista para ver su historial
+                    de análisis y detalles.
+                  </p>
                 </div>
-
-              </div>
-            ) : (
-              <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
-                <div className="flex justify-center mb-4">
-                  <Target className="w-12 h-12 text-gray-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-white mb-2">
-                  Selecciona una Actividad
-                </h3>
-                <p className="text-gray-400">
-                  Haz clic en una actividad de la lista para ver su historial de análisis y detalles.
-                </p>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
         ) : (
           <div className="bg-gray-900/50 rounded-xl p-12 border border-gray-700/50 text-center">
             <div className="flex justify-center mb-4">
@@ -608,7 +630,8 @@ export default function DashboardUpdated() {
               No tienes actividades económicas configuradas
             </h3>
             <p className="text-gray-400 mb-6">
-              Configura las actividades económicas de tu organización para comenzar a realizar análisis de sostenibilidad.
+              Configura las actividades económicas de tu organización para
+              comenzar a realizar análisis de sostenibilidad.
             </p>
             <button
               onClick={() => router.push("/company-profile")}

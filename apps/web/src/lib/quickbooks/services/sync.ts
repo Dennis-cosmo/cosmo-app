@@ -306,20 +306,17 @@ const notifyBackendOfSync = async (
 
     // Solo enviar la cantidad de gastos y el sistema de origen
     // sin incluir los datos sensibles
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/expenses/sync-memory`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.accessToken}`,
-        },
-        body: JSON.stringify({
-          expenses: new Array(expensesCount).fill({}), // Array vacío del tamaño correcto
-          sourceSystem,
-        }),
-      }
-    );
+    const response = await fetch(`/api/expenses/sync-memory`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      body: JSON.stringify({
+        expenses: new Array(expensesCount).fill({}), // Array vacío del tamaño correcto
+        sourceSystem,
+      }),
+    });
 
     if (!response.ok) {
       const errorData = await response.json();

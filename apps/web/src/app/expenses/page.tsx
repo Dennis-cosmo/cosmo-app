@@ -6,7 +6,11 @@ import { redirect } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "../../hooks/useTranslation";
-import { extractSustainabilityScores, getBestAvailableScore, formatSustainabilityScore } from "../../lib/sustainability-helpers";
+import {
+  extractSustainabilityScores,
+  getBestAvailableScore,
+  formatSustainabilityScore,
+} from "../../lib/sustainability-helpers";
 import { QuickBooksExpense } from "../../lib/quickbooks/types";
 import { CSVExpense } from "../../lib/csv/types";
 import { PersistentAnalysisCard } from "../../components/sustainability/PersistentAnalysisCard";
@@ -49,7 +53,12 @@ function ExpensesPageContent() {
   } = useOrganizationTaxonomies();
 
   // Hook para estado de solicitudes de análisis (fuente única de verdad)
-  const { hasPendingRequest, hasAccess, loading: analysisLoading, refresh } = useAnalysisRequests();
+  const {
+    hasPendingRequest,
+    hasAccess,
+    loading: analysisLoading,
+    refresh,
+  } = useAnalysisRequests();
 
   // Estado local para análisis (ahora manejado por PersistentAnalysisCard)
   const [analysisResult, setAnalysisResult] = useState<any | null>(null);
@@ -203,16 +212,13 @@ function ExpensesPageContent() {
     setIsLoading(true);
     try {
       // Llamar al endpoint real de sincronización de QuickBooks
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/integrations/quickbooks/sync`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${session?.accessToken}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`/api/integrations/quickbooks/sync`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+          "Content-Type": "application/json",
+        },
+      });
 
       if (response.ok) {
         const qbResponse = await response.json();
@@ -475,16 +481,15 @@ function ExpensesPageContent() {
                 className=""
               />
             ) : !hasAccess && !hasPendingRequest && !analysisLoading ? (
-              <AnalysisAccessRequest 
-                onRequestSent={refresh}
-                className=""
-              />
+              <AnalysisAccessRequest onRequestSent={refresh} className="" />
             ) : (
               <div className="bg-gray-900 border border-gray-700 rounded-lg p-6">
                 <div className="flex items-center">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-green mr-3"></div>
                   <span className="text-gray-300">
-                    {analysisLoading ? "Verificando acceso al análisis..." : "Procesando solicitud..."}
+                    {analysisLoading
+                      ? "Verificando acceso al análisis..."
+                      : "Procesando solicitud..."}
                   </span>
                 </div>
               </div>
@@ -504,8 +509,12 @@ function ExpensesPageContent() {
                   Puntuación General
                 </h4>
                 <p className="text-2xl font-bold text-green-100">
-                  {formatSustainabilityScore(analysisResult.summary?.overallSustainablePercentage || null) ||
-                    formatSustainabilityScore(analysisResult.summary?.overallSustainabilityScore || null) ||
+                  {formatSustainabilityScore(
+                    analysisResult.summary?.overallSustainablePercentage || null
+                  ) ||
+                    formatSustainabilityScore(
+                      analysisResult.summary?.overallSustainabilityScore || null
+                    ) ||
                     "N/A"}
                 </p>
               </div>
@@ -573,7 +582,9 @@ function ExpensesPageContent() {
                     return (
                       analysisResult.summary?.totalNonGreenExpenses ||
                       analysisResult.summary?.unassignedExpenses ||
-                      (analysisResult.summary?.totalExpensesAnalyzed || 0) - (analysisResult.summary?.sustainableExpensesCount || 0) ||
+                      (analysisResult.summary?.totalExpensesAnalyzed || 0) -
+                        (analysisResult.summary?.sustainableExpensesCount ||
+                          0) ||
                       0
                     );
                   })()}
@@ -621,7 +632,9 @@ function ExpensesPageContent() {
                               </span>
                               <span className="text-green-100">
                                 {activity.totalExpenses ||
-                                  (activity.sustainableExpensesCount || 0) + (activity.nonSustainableExpensesCount || 0) ||
+                                  (activity.sustainableExpensesCount || 0) +
+                                    (activity.nonSustainableExpensesCount ||
+                                      0) ||
                                   0}
                               </span>
                             </div>
@@ -648,8 +661,14 @@ function ExpensesPageContent() {
                             <div className="flex justify-between">
                               <span className="text-green-300">Score:</span>
                               <span className="text-green-100 font-medium">
-                                {formatSustainabilityScore(analysisResult.summary?.overallSustainablePercentage || null) ||
-                                  formatSustainabilityScore(analysisResult.summary?.overallSustainabilityScore || null) ||
+                                {formatSustainabilityScore(
+                                  analysisResult.summary
+                                    ?.overallSustainablePercentage || null
+                                ) ||
+                                  formatSustainabilityScore(
+                                    analysisResult.summary
+                                      ?.overallSustainabilityScore || null
+                                  ) ||
                                   "N/A"}
                               </span>
                             </div>

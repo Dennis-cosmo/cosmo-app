@@ -69,7 +69,7 @@ export const useEnhancedSustainabilityAnalysis = () => {
     getJobStats,
     isLoading: isLoadingPersisted,
   } = useJobPersistence();
-  
+
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [currentJob, setCurrentJob] = useState<EnhancedJobStatus | null>(null);
   const [analysisResult, setAnalysisResult] = useState<any | null>(null);
@@ -81,114 +81,120 @@ export const useEnhancedSustainabilityAnalysis = () => {
   /**
    * Inicia un análisis mejorado con auto-guardado y notificaciones
    */
-  const startEnhancedAnalysis = useCallback(async (
-    expenses: any[],
-    userContext: any,
-    options: {
-      analysisType?: "standard" | "activities";
-      autoSave?: boolean;
-      emailNotifications?: boolean;
-    } = {}
-  ): Promise<EnhancedJobInfo | null> => {
-    if (!session?.accessToken) {
-      setError("No hay sesión activa");
-      return null;
-    }
-
-    // 🚨 VALIDACIÓN: Verificar si ya hay jobs activos
-    if (hasActiveJobs()) {
-      const activeJobsList = getActiveJobs();
-      const activeJobTypes = activeJobsList.map(job => job.analysisType).join(", ");
-      setError(
-        `Ya tienes un análisis en progreso (${activeJobTypes}). Espera a que termine o cancélalo antes de iniciar uno nuevo.`
-      );
-      return null;
-    }
-
-    // Verificar si hay taxonomías configuradas para análisis por actividades
-    if (options.analysisType === "activities" && !hasTaxonomies()) {
-      setError(
-        "No hay taxonomías configuradas para la organización. Configure las taxonomías en su perfil primero."
-      );
-      return null;
-    }
-
-    setIsAnalyzing(true);
-    setError(null);
-    setCurrentJob(null);
-    setAnalysisResult(null);
-
-    try {
-      console.log("🚀 Iniciando análisis mejorado...", {
-        expensesCount: expenses.length,
-        analysisType: options.analysisType || "standard",
-        autoSave: options.autoSave !== false,
-        emailNotifications: options.emailNotifications !== false,
-      });
-
-      // Actualizar contexto del usuario con actividades de la organización si es necesario
-      const updatedUserContext = options.analysisType === "activities"
-        ? {
-            ...userContext,
-            euTaxonomyActivities: getAllActivities(),
-          }
-        : userContext;
-
-      // Iniciar análisis mejorado
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/analyze-sustainability-enhanced`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-          body: JSON.stringify({
-            expenses,
-            userContext: updatedUserContext,
-            analysisType: options.analysisType || "standard",
-            autoSave: options.autoSave !== false, // Por defecto true
-            emailNotifications: options.emailNotifications !== false, // Por defecto true
-            options: {
-              maxTokens: 4000,
-              temperature: 0.2,
-            },
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          errorData.message || "Error al iniciar análisis mejorado"
-        );
+  const startEnhancedAnalysis = useCallback(
+    async (
+      expenses: any[],
+      userContext: any,
+      options: {
+        analysisType?: "standard" | "activities";
+        autoSave?: boolean;
+        emailNotifications?: boolean;
+      } = {}
+    ): Promise<EnhancedJobInfo | null> => {
+      if (!session?.accessToken) {
+        setError("No hay sesión activa");
+        return null;
       }
 
-      const jobInfo: EnhancedJobInfo = await response.json();
-      console.log("📋 Job mejorado creado:", jobInfo);
+      // 🚨 VALIDACIÓN: Verificar si ya hay jobs activos
+      if (hasActiveJobs()) {
+        const activeJobsList = getActiveJobs();
+        const activeJobTypes = activeJobsList
+          .map((job) => job.analysisType)
+          .join(", ");
+        setError(
+          `Ya tienes un análisis en progreso (${activeJobTypes}). Espera a que termine o cancélalo antes de iniciar uno nuevo.`
+        );
+        return null;
+      }
 
-      // 💾 PERSISTIR JOB: Guardar en localStorage para recuperación
-      persistJob({
-        jobId: jobInfo.jobId,
-        status: "pending",
-        analysisType: options.analysisType || "standard",
-        totalExpenses: expenses.length,
-        autoSave: jobInfo.autoSave,
-        emailNotifications: jobInfo.emailNotifications,
-        estimatedDuration: jobInfo.estimatedDuration,
-      });
+      // Verificar si hay taxonomías configuradas para análisis por actividades
+      if (options.analysisType === "activities" && !hasTaxonomies()) {
+        setError(
+          "No hay taxonomías configuradas para la organización. Configure las taxonomías en su perfil primero."
+        );
+        return null;
+      }
 
-      // Iniciar polling para seguimiento del job
-      startJobPolling(jobInfo.jobId);
+      setIsAnalyzing(true);
+      setError(null);
+      setCurrentJob(null);
+      setAnalysisResult(null);
 
-      return jobInfo;
-    } catch (err: any) {
-      console.error("❌ Error en análisis mejorado:", err);
-      setError(err.message);
-      setIsAnalyzing(false);
-      return null;
-    }
-  }, [session?.accessToken, hasTaxonomies, getAllActivities]);
+      try {
+        console.log("🚀 Iniciando análisis mejorado...", {
+          expensesCount: expenses.length,
+          analysisType: options.analysisType || "standard",
+          autoSave: options.autoSave !== false,
+          emailNotifications: options.emailNotifications !== false,
+        });
+
+        // Actualizar contexto del usuario con actividades de la organización si es necesario
+        const updatedUserContext =
+          options.analysisType === "activities"
+            ? {
+                ...userContext,
+                euTaxonomyActivities: getAllActivities(),
+              }
+            : userContext;
+
+        // Iniciar análisis mejorado
+        const response = await fetch(
+          `/api/ai/analyze-sustainability-enhanced`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${session.accessToken}`,
+            },
+            body: JSON.stringify({
+              expenses,
+              userContext: updatedUserContext,
+              analysisType: options.analysisType || "standard",
+              autoSave: options.autoSave !== false, // Por defecto true
+              emailNotifications: options.emailNotifications !== false, // Por defecto true
+              options: {
+                maxTokens: 4000,
+                temperature: 0.2,
+              },
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(
+            errorData.message || "Error al iniciar análisis mejorado"
+          );
+        }
+
+        const jobInfo: EnhancedJobInfo = await response.json();
+        console.log("📋 Job mejorado creado:", jobInfo);
+
+        // 💾 PERSISTIR JOB: Guardar en localStorage para recuperación
+        persistJob({
+          jobId: jobInfo.jobId,
+          status: "pending",
+          analysisType: options.analysisType || "standard",
+          totalExpenses: expenses.length,
+          autoSave: jobInfo.autoSave,
+          emailNotifications: jobInfo.emailNotifications,
+          estimatedDuration: jobInfo.estimatedDuration,
+        });
+
+        // Iniciar polling para seguimiento del job
+        startJobPolling(jobInfo.jobId);
+
+        return jobInfo;
+      } catch (err: any) {
+        console.error("❌ Error en análisis mejorado:", err);
+        setError(err.message);
+        setIsAnalyzing(false);
+        return null;
+      }
+    },
+    [session?.accessToken, hasTaxonomies, getAllActivities]
+  );
 
   /**
    * Inicia el polling para seguir el estado del job
@@ -202,7 +208,9 @@ export const useEnhancedSustainabilityAnalysis = () => {
       try {
         if (Date.now() - startTime > maxPollingTime) {
           console.log("⏰ Timeout de polling alcanzado");
-          setError("El análisis está tomando más tiempo del esperado. Recibirás un email cuando esté listo.");
+          setError(
+            "El análisis está tomando más tiempo del esperado. Recibirás un email cuando esté listo."
+          );
           setIsAnalyzing(false);
           return;
         }
@@ -228,7 +236,7 @@ export const useEnhancedSustainabilityAnalysis = () => {
           console.log("✅ Análisis completado:", status);
           setAnalysisResult(status.result);
           setIsAnalyzing(false);
-          
+
           // Mostrar notificación de éxito
           if (status.metadata.autoSave && status.savedAnalysisId) {
             console.log(`💾 Análisis auto-guardado: ${status.savedAnalysisId}`);
@@ -239,7 +247,7 @@ export const useEnhancedSustainabilityAnalysis = () => {
 
           // Remover job de persistencia después de 1 hora (se mantiene en estado para mostrar)
           setTimeout(() => removeJob(jobId), 60 * 60 * 1000);
-          
+
           return;
         }
 
@@ -250,7 +258,7 @@ export const useEnhancedSustainabilityAnalysis = () => {
 
           // Mantener job fallido por 1 hora para debugging
           setTimeout(() => removeJob(jobId), 60 * 60 * 1000);
-          
+
           return;
         }
 
@@ -272,95 +280,104 @@ export const useEnhancedSustainabilityAnalysis = () => {
   /**
    * Obtiene el estado detallado de un job
    */
-  const getJobStatus = useCallback(async (jobId: string): Promise<EnhancedJobStatus | null> => {
-    if (!session?.accessToken) {
-      return null;
-    }
+  const getJobStatus = useCallback(
+    async (jobId: string): Promise<EnhancedJobStatus | null> => {
+      if (!session?.accessToken) {
+        return null;
+      }
 
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/enhanced-job-status?jobId=${jobId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
+      try {
+        const response = await fetch(
+          `/api/ai/enhanced-job-status?jobId=${jobId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${session.accessToken}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          console.error(
+            "Error obteniendo estado del job:",
+            response.statusText
+          );
+          return null;
         }
-      );
 
-      if (!response.ok) {
-        console.error("Error obteniendo estado del job:", response.statusText);
+        const status = await response.json();
+
+        if (status.status === "not_found" || status.status === "forbidden") {
+          return null;
+        }
+
+        return status;
+      } catch (err: any) {
+        console.error("Error obteniendo estado del job:", err);
         return null;
       }
-
-      const status = await response.json();
-      
-      if (status.status === "not_found" || status.status === "forbidden") {
-        return null;
-      }
-
-      return status;
-    } catch (err: any) {
-      console.error("Error obteniendo estado del job:", err);
-      return null;
-    }
-  }, [session?.accessToken]);
+    },
+    [session?.accessToken]
+  );
 
   /**
    * Carga los jobs del usuario
    */
-  const loadUserJobs = useCallback(async (limit: number = 10): Promise<void> => {
-    if (!session?.accessToken) {
-      setError("No hay sesión activa");
-      return;
-    }
+  const loadUserJobs = useCallback(
+    async (limit: number = 10): Promise<void> => {
+      if (!session?.accessToken) {
+        setError("No hay sesión activa");
+        return;
+      }
 
-    setIsLoadingJobs(true);
-    setError(null);
+      setIsLoadingJobs(true);
+      setError(null);
 
-    try {
-      console.log("📚 Cargando jobs del usuario...");
+      try {
+        console.log("📚 Cargando jobs del usuario...");
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ai/user-jobs?limit=${limit}`,
-        {
+        const response = await fetch(`/api/ai/user-jobs?limit=${limit}`, {
           headers: {
             Authorization: `Bearer ${session.accessToken}`,
           },
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || "Error al cargar jobs");
         }
-      );
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Error al cargar jobs");
+        const data = await response.json();
+        console.log("📊 Jobs cargados:", data.jobs.length);
+
+        setUserJobs(data.jobs);
+        setIsLoadingJobs(false);
+      } catch (err: any) {
+        console.error("❌ Error cargando jobs:", err);
+        setError(err.message);
+        setIsLoadingJobs(false);
       }
-
-      const data = await response.json();
-      console.log("📊 Jobs cargados:", data.jobs.length);
-
-      setUserJobs(data.jobs);
-      setIsLoadingJobs(false);
-    } catch (err: any) {
-      console.error("❌ Error cargando jobs:", err);
-      setError(err.message);
-      setIsLoadingJobs(false);
-    }
-  }, [session?.accessToken]);
+    },
+    [session?.accessToken]
+  );
 
   /**
    * Recupera un análisis completado por jobId
    */
-  const recoverAnalysis = useCallback(async (jobId: string): Promise<boolean> => {
-    const status = await getJobStatus(jobId);
-    
-    if (status && status.status === "completed" && status.result) {
-      setAnalysisResult(status.result);
-      setCurrentJob(status);
-      console.log(`🔄 Análisis recuperado: ${jobId}`);
-      return true;
-    }
-    
-    return false;
-  }, [getJobStatus]);
+  const recoverAnalysis = useCallback(
+    async (jobId: string): Promise<boolean> => {
+      const status = await getJobStatus(jobId);
+
+      if (status && status.status === "completed" && status.result) {
+        setAnalysisResult(status.result);
+        setCurrentJob(status);
+        console.log(`🔄 Análisis recuperado: ${jobId}`);
+        return true;
+      }
+
+      return false;
+    },
+    [getJobStatus]
+  );
 
   /**
    * Auto-recovery: Recupera jobs activos al entrar a la página
@@ -372,13 +389,16 @@ export const useEnhancedSustainabilityAnalysis = () => {
     if (activeJobsList.length === 0) return;
 
     setIsRecoveringJob(true);
-    console.log("🔄 Auto-recovery: Recuperando jobs activos...", activeJobsList);
+    console.log(
+      "🔄 Auto-recovery: Recuperando jobs activos...",
+      activeJobsList
+    );
 
     try {
       // Verificar el estado actual de cada job activo
       for (const persistedJob of activeJobsList) {
         const currentStatus = await getJobStatus(persistedJob.jobId);
-        
+
         if (currentStatus) {
           // Actualizar persistencia con estado actual
           updatePersistedJob(persistedJob.jobId, {
@@ -391,14 +411,21 @@ export const useEnhancedSustainabilityAnalysis = () => {
           if (currentStatus.status === "completed" && currentStatus.result) {
             setAnalysisResult(currentStatus.result);
             setCurrentJob(currentStatus);
-            console.log(`✅ Auto-recovery: Análisis recuperado ${persistedJob.jobId}`);
+            console.log(
+              `✅ Auto-recovery: Análisis recuperado ${persistedJob.jobId}`
+            );
           }
           // Si está en progreso, continuar con polling
-          else if (currentStatus.status === "processing" || currentStatus.status === "pending") {
+          else if (
+            currentStatus.status === "processing" ||
+            currentStatus.status === "pending"
+          ) {
             setCurrentJob(currentStatus);
             setIsAnalyzing(true);
             startJobPolling(persistedJob.jobId);
-            console.log(`🔄 Auto-recovery: Continuando polling ${persistedJob.jobId}`);
+            console.log(
+              `🔄 Auto-recovery: Continuando polling ${persistedJob.jobId}`
+            );
           }
           // Si falló, mostrar error
           else if (currentStatus.status === "failed") {
@@ -407,7 +434,9 @@ export const useEnhancedSustainabilityAnalysis = () => {
           }
         } else {
           // Job no encontrado en servidor, probablemente expiró
-          console.log(`❌ Auto-recovery: Job no encontrado ${persistedJob.jobId}`);
+          console.log(
+            `❌ Auto-recovery: Job no encontrado ${persistedJob.jobId}`
+          );
           removeJob(persistedJob.jobId);
         }
       }
@@ -416,7 +445,15 @@ export const useEnhancedSustainabilityAnalysis = () => {
     } finally {
       setIsRecoveringJob(false);
     }
-  }, [session?.accessToken, isLoadingPersisted, getActiveJobs, getJobStatus, updatePersistedJob, removeJob, startJobPolling]);
+  }, [
+    session?.accessToken,
+    isLoadingPersisted,
+    getActiveJobs,
+    getJobStatus,
+    updatePersistedJob,
+    removeJob,
+    startJobPolling,
+  ]);
 
   /**
    * Cancela el polling actual y remueve job de persistencia
@@ -451,15 +488,20 @@ export const useEnhancedSustainabilityAnalysis = () => {
 
     const stats = {
       total: userJobs.length,
-      completed: userJobs.filter(job => job.status === "completed").length,
-      failed: userJobs.filter(job => job.status === "failed").length,
-      processing: userJobs.filter(job => job.status === "processing").length,
-      autoSaved: userJobs.filter(job => job.autoSave && job.savedAnalysisId).length,
-      withEmailNotifications: userJobs.filter(job => job.emailNotifications).length,
+      completed: userJobs.filter((job) => job.status === "completed").length,
+      failed: userJobs.filter((job) => job.status === "failed").length,
+      processing: userJobs.filter((job) => job.status === "processing").length,
+      autoSaved: userJobs.filter((job) => job.autoSave && job.savedAnalysisId)
+        .length,
+      withEmailNotifications: userJobs.filter((job) => job.emailNotifications)
+        .length,
       totalExpenses: userJobs.reduce((sum, job) => sum + job.totalExpenses, 0),
       averageProcessingTime: userJobs
-        .filter(job => job.processingTime)
-        .reduce((sum, job, _, arr) => sum + (job.processingTime || 0) / arr.length, 0),
+        .filter((job) => job.processingTime)
+        .reduce(
+          (sum, job, _, arr) => sum + (job.processingTime || 0) / arr.length,
+          0
+        ),
     };
 
     return stats;

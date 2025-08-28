@@ -1216,6 +1216,7 @@
             "title": "Upload Expenses",
             "subtitle": "Upload your expense data to analyze sustainability",
             "csv_upload": "Upload CSV",
+            "upload_expenses_csv": "Upload Expenses CSV",
             "quickbooks_sync": "QuickBooks Sync",
             "drag_drop": "Drag and drop your file here, or click to select",
             "supported_formats": "Supported formats: CSV, Excel",

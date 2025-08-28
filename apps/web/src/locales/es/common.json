@@ -1160,6 +1160,7 @@
             "title": "Subir Gastos",
             "subtitle": "Sube tus datos de gastos para analizar sostenibilidad",
             "csv_upload": "Subir CSV",
+            "upload_expenses_csv": "Subir Gastos CSV",
             "quickbooks_sync": "Sincronización QuickBooks",
             "drag_drop": "Arrastra y suelta tu archivo aquí, o haz clic para seleccionar",
             "supported_formats": "Formatos soportados: CSV, Excel",

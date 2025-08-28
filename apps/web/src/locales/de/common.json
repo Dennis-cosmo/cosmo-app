@@ -2317,6 +2317,7 @@
             "title": "Ausgaben hochladen",
             "subtitle": "Laden Sie Ihre Ausgabendaten hoch, um Nachhaltigkeit zu analysieren",
             "csv_upload": "CSV hochladen",
+            "upload_expenses_csv": "Ausgaben CSV hochladen",
             "quickbooks_sync": "QuickBooks-Synchronisation",
             "drag_drop": "Ziehen Sie Ihre Datei hierher oder klicken Sie zur Auswahl",
             "supported_formats": "Unterstützte Formate: CSV, Excel",

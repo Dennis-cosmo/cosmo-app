@@ -36,14 +36,11 @@ export const useReports = () => {
       setLoading(true);
       setError(null);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/reports`,
-        {
-          headers: {
-            Authorization: `Bearer ${session.accessToken}`,
-          },
-        }
-      );
+      const response = await fetch(`/api/reports`, {
+        headers: {
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -71,7 +68,7 @@ export const useReports = () => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/reports/sustainability/generate-and-download`,
+        `/api/reports/sustainability/generate-and-download`,
         {
           method: "POST",
           headers: {
@@ -113,7 +110,7 @@ export const useReports = () => {
         // Intentar obtener URL firmada de S3 primero
         try {
           const urlResponse = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/reports/${reportId}/download-url`,
+            `/api/reports/${reportId}/download-url`,
             {
               headers: {
                 Authorization: `Bearer ${session.accessToken}`,
@@ -138,14 +135,11 @@ export const useReports = () => {
         }
 
         // Fallback: descarga directa
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/reports/${reportId}/download`,
-          {
-            headers: {
-              Authorization: `Bearer ${session.accessToken}`,
-            },
-          }
-        );
+        const response = await fetch(`/api/reports/${reportId}/download`, {
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+          },
+        });
 
         if (!response.ok) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -171,15 +165,12 @@ export const useReports = () => {
       }
 
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/reports/${reportId}`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${session.accessToken}`,
-            },
-          }
-        );
+        const response = await fetch(`/api/reports/${reportId}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${session.accessToken}`,
+          },
+        });
 
         if (!response.ok) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);

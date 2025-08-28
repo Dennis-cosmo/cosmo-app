@@ -89,29 +89,23 @@ export const GhgCalculator: React.FC = () => {
 
       // Inicializar factores de emisión automáticamente si es necesario
       try {
-        await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/ghg/initialize-emission-factors`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${session?.accessToken}`,
-            },
-          }
-        );
+        await fetch(`/api/ghg/initialize-emission-factors`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+        });
         // No mostrar error si falla, es silencioso para mejor UX
       } catch (e) {
         console.warn("Could not initialize emission factors:", e);
       }
 
       // Primero intentar cargar datos GHG existentes
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/activities`,
-        {
-          headers: {
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
-        }
-      );
+      const response = await fetch(`/api/ghg/activities`, {
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
 
       let existingData: ActivityData[] = [];
       if (response.ok) {
@@ -134,14 +128,11 @@ export const GhgCalculator: React.FC = () => {
           "No hay datos GHG existentes, sincronizando desde taxonomías..."
         );
 
-        const syncResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/ghg/activities/taxonomy-sync`,
-          {
-            headers: {
-              Authorization: `Bearer ${session?.accessToken}`,
-            },
-          }
-        );
+        const syncResponse = await fetch(`/api/ghg/activities/taxonomy-sync`, {
+          headers: {
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+        });
 
         if (syncResponse.ok) {
           const syncResult = await syncResponse.json();
@@ -158,14 +149,11 @@ export const GhgCalculator: React.FC = () => {
             );
 
             // Recargar datos después de la sincronización
-            const reloadResponse = await fetch(
-              `${process.env.NEXT_PUBLIC_API_URL}/ghg/activities`,
-              {
-                headers: {
-                  Authorization: `Bearer ${session?.accessToken}`,
-                },
-              }
-            );
+            const reloadResponse = await fetch(`/api/ghg/activities`, {
+              headers: {
+                Authorization: `Bearer ${session?.accessToken}`,
+              },
+            });
 
             if (reloadResponse.ok) {
               const reloadResult = await reloadResponse.json();
@@ -190,14 +178,11 @@ export const GhgCalculator: React.FC = () => {
       }
 
       // También cargar actividades de taxonomía para mostrar como referencia
-      const taxonomyResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/activities/taxonomy`,
-        {
-          headers: {
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
-        }
-      );
+      const taxonomyResponse = await fetch(`/api/ghg/activities/taxonomy`, {
+        headers: {
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+      });
 
       let taxonomyActivities: any[] = [];
       if (taxonomyResponse.ok) {
@@ -329,17 +314,14 @@ export const GhgCalculator: React.FC = () => {
 
       // Para actividades normales, actualizar en el backend
       const backendData = mapActivityDataToBackend(activityData);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/activities/${activityData.id}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
-          body: JSON.stringify(backendData),
-        }
-      );
+      const response = await fetch(`/api/ghg/activities/${activityData.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+        body: JSON.stringify(backendData),
+      });
 
       if (response.ok) {
         const result = await response.json();
@@ -392,17 +374,14 @@ export const GhgCalculator: React.FC = () => {
       // Mapear los datos al formato esperado por el backend
       const backendData = mapActivityDataToBackend(activityData);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/activities`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
-          body: JSON.stringify(backendData),
-        }
-      );
+      const response = await fetch(`/api/ghg/activities`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+        body: JSON.stringify(backendData),
+      });
 
       if (response.ok) {
         const result = await response.json();
@@ -467,15 +446,12 @@ export const GhgCalculator: React.FC = () => {
           /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
         )
       ) {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/ghg/activities/${id}`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${session?.accessToken}`,
-            },
-          }
-        );
+        const response = await fetch(`/api/ghg/activities/${id}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${session?.accessToken}`,
+          },
+        });
 
         if (response.ok) {
           setActivityDataList((prev) => prev.filter((item) => item.id !== id));
@@ -502,22 +478,19 @@ export const GhgCalculator: React.FC = () => {
       setError(null);
 
       // First, create a calculation
-      const calculationResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/calculations`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.accessToken}`,
-          },
-          body: JSON.stringify({
-            name: `Cálculo GHG ${new Date().getFullYear()}`,
-            description: `Cálculo de emisiones para el período ${reportingPeriod.start} - ${reportingPeriod.end}`,
-            reportingPeriodStart: reportingPeriod.start,
-            reportingPeriodEnd: reportingPeriod.end,
-          }),
-        }
-      );
+      const calculationResponse = await fetch(`/api/ghg/calculations`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.accessToken}`,
+        },
+        body: JSON.stringify({
+          name: `Cálculo GHG ${new Date().getFullYear()}`,
+          description: `Cálculo de emisiones para el período ${reportingPeriod.start} - ${reportingPeriod.end}`,
+          reportingPeriodStart: reportingPeriod.start,
+          reportingPeriodEnd: reportingPeriod.end,
+        }),
+      });
 
       if (!calculationResponse.ok) {
         throw new Error("Error al crear el cálculo");
@@ -531,7 +504,7 @@ export const GhgCalculator: React.FC = () => {
 
       // Then, perform the calculation
       const resultResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ghg/calculations/${calculationId}/calculate`,
+        `/api/ghg/calculations/${calculationId}/calculate`,
         {
           method: "POST",
           headers: {

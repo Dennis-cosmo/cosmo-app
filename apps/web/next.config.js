@@ -89,10 +89,10 @@ const nextConfig = {
         source: "/api/analysis-requests/:path*",
         destination: "/api/analysis-requests/:path*",
       },
-      // Excluimos las rutas de integrations de la redirección (manejadas por Next.js)
+      // Las rutas de integrations van directamente al backend
       {
         source: "/api/integrations/:path*",
-        destination: "/api/integrations/:path*",
+        destination: `${apiUrl}/integrations/:path*`,
       },
       // Excluimos las rutas de users de la redirección (manejadas por Next.js)
       {

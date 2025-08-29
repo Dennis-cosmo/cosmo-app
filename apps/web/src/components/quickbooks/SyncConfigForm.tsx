@@ -2,6 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { QuickBooksSyncPreferences } from "../../lib/quickbooks/types";
+import { useSession } from "next-auth/react";
 
 interface SyncConfigFormProps {
   companyId: string;
@@ -12,6 +13,7 @@ export default function SyncConfigForm({
   companyId,
   currentConfig,
 }: SyncConfigFormProps) {
+  const { data: session } = useSession();
   const [formState, setFormState] = useState<QuickBooksSyncPreferences>({
     dataTypes: currentConfig?.dataTypes || ["expenses"],
     syncFrequency: currentConfig?.syncFrequency || "daily",
@@ -39,6 +41,7 @@ export default function SyncConfigForm({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.accessToken}`,
         },
         body: JSON.stringify({
           companyId,

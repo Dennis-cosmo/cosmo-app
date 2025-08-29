@@ -31,6 +31,7 @@ import {
 } from "../../components/company-profile";
 import { TaxonomyTab } from "../../components/company-profile/TaxonomyTab";
 import { Tabs, TabPanel } from "../../components/ui/Tabs";
+import { OPERATING_COUNTRIES } from "../../components/auth/constants";
 
 // Opciones para los campos de selección
 const companySizeOptions = [
@@ -58,22 +59,13 @@ const industryOptions = [
   { value: "other", label: "other" },
 ];
 
-const countryOptions = [
-  { value: "", label: "select" },
-  { value: "spain", label: "spain" },
-  { value: "france", label: "france" },
-  { value: "germany", label: "germany" },
-  { value: "italy", label: "italy" },
-  { value: "portugal", label: "portugal" },
-  { value: "netherlands", label: "netherlands" },
-  { value: "belgium", label: "belgium" },
-  { value: "austria", label: "austria" },
-  { value: "poland", label: "poland" },
-  { value: "colombia", label: "colombia" },
-  { value: "costa_rica", label: "costa_rica" },
-  { value: "panama", label: "panama" },
-  { value: "mexico", label: "mexico" },
-  { value: "other", label: "other" },
+// Función para obtener opciones de países traducidas
+const getCountryOptions = (t: (key: string) => string) => [
+  { value: "", label: t("company_profile.options.select_country") },
+  ...OPERATING_COUNTRIES.map((country) => ({
+    value: country.value,
+    label: t(`countries.${country.key}`),
+  })),
 ];
 
 const sustainabilityMaturityOptions = [
@@ -831,7 +823,7 @@ export default function CompanyProfilePage() {
                           key={country}
                           className="inline-flex items-center gap-1 px-3 py-1 bg-primary-green/20 text-primary-green border border-primary-green/30 rounded-full text-sm"
                         >
-                          {t(`company_profile.options.countries.${country}`)}
+                          {t(`countries.${country}`)}
                           <button
                             type="button"
                             onClick={() => handleCountryChange(country)}
@@ -856,7 +848,7 @@ export default function CompanyProfilePage() {
                       <option value="">
                         {t("company_profile.options.select_country")}
                       </option>
-                      {countryOptions
+                      {getCountryOptions(t)
                         .filter(
                           (option) =>
                             option.value &&
@@ -864,9 +856,7 @@ export default function CompanyProfilePage() {
                         )
                         .map((option) => (
                           <option key={option.value} value={option.value}>
-                            {t(
-                              `company_profile.options.countries.${option.label}`
-                            )}
+                            {option.label}
                           </option>
                         ))}
                     </select>

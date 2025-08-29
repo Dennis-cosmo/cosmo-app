@@ -74,7 +74,7 @@ export default function Filters({
   const getCountryOptions = () =>
     OPERATING_COUNTRIES.map((country: { value: string; key: string }) => ({
       value: country.value,
-      label: t(`auth.register_form.options.countries.${country.key}`),
+      label: t(`countries.${country.key}`),
     }));
 
   // Sectores/industrias basados en actividades económicas reales

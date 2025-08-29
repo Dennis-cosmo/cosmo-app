@@ -5,7 +5,6 @@ import { useSession } from "next-auth/react";
 import {
   CheckCircle,
   Clock,
-  XCircle,
   Sparkles,
   Mail,
   Users,
@@ -56,7 +55,12 @@ export default function AnalysisAccessRequest({
     if (!session?.accessToken) return;
 
     try {
-      const response = await fetch("/api/analysis-requests/status");
+      const response = await fetch("/api/analysis-requests/status", {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+      });
 
       if (response.ok) {
         const status = await response.json();
@@ -77,6 +81,7 @@ export default function AnalysisAccessRequest({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${session.accessToken}`,
         },
         body: JSON.stringify({
           requestType: formData.requestType,

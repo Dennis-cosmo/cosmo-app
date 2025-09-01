@@ -10,6 +10,7 @@ import {
   Index,
 } from "typeorm";
 import { Organization } from "./organization.entity";
+import { CompanyType } from "@cosmo/shared";
 
 export enum ProfileVisibilityStatus {
   PRIVATE = "private",
@@ -55,6 +56,14 @@ export class CompanyProfile {
   // Información básica de la empresa
   @Column({ type: "varchar" })
   companyName!: string;
+
+  @Column({
+    type: "enum",
+    enum: CompanyType,
+    default: CompanyType.PRIVATE,
+  })
+  @Index()
+  companyType!: CompanyType;
 
   @Column({ type: "varchar", nullable: true })
   companyLegalName?: string;
@@ -484,6 +493,7 @@ export class CompanyProfile {
   static calculateProfileCompleteness(profileData: any): number {
     const requiredFields = [
       "companyName",
+      "companyType",
       "industry",
       "companySize",
       "country",

@@ -1,3 +1,5 @@
+import { CompanyProfile } from "./company-profile.types";
+
 export enum KPIType {
   // === KPIs EXISTENTES ===
   TAXONOMY_ALIGNMENT = "taxonomy_alignment",
@@ -191,72 +193,6 @@ export interface PortfolioKPI {
   updatedAt: Date;
 }
 
-export interface CompanyProfile {
-  id: string;
-  companyName: string;
-  industry?: string;
-  country?: string;
-  overallSustainabilityScore?: number;
-  taxonomyAlignmentPercentage?: number;
-  totalGreenInvestment?: number;
-  annualRevenue?: number;
-  carbonFootprint?: number;
-  energyConsumption?: number;
-  waterConsumption?: number;
-  euTaxonomySectorNames?: string[];
-  sustainabilityMaturityLevel?: string;
-  revenueRange?: string;
-  fundingStage?: string;
-  description?: string;
-  website?: string;
-  contactEmail?: string;
-  contactPerson?: string;
-
-  // === NUEVOS CAMPOS FINANCIEROS ===
-
-  // Información financiera detallada
-  totalAssets?: number;
-  totalLiabilities?: number;
-  equity?: number;
-  ebitda?: number;
-  operatingCashFlow?: number;
-  freeCashFlow?: number;
-
-  // Métricas de sostenibilidad financiera
-  sustainableRevenueRatio?: number;
-  sustainableTurnover?: number;
-  sustainableCapex?: number;
-  sustainableOpex?: number;
-
-  // Información de financiamiento verde
-  greenFinancingInstruments?: string[];
-  totalGreenFinancing?: number;
-  greenFinancingRatio?: number;
-
-  // Información de inversores y stakeholders
-  investorTypes?: string[];
-  totalFundingRaised?: number;
-  lastFundingRound?: string;
-  lastFundingAmount?: number;
-
-  // Métricas de riesgo ESG
-  esgRiskScore?: number;
-  esgRiskFactors?: string[];
-  climateRiskScore?: number;
-
-  // Información de reporting y compliance
-  reportingFrameworks?: string[];
-  hasEsgReport?: boolean;
-  hasCarbonDisclosure?: boolean;
-  hasSustainabilityAudit?: boolean;
-
-  // === NUEVOS CAMPOS ESG ===
-  esgProfile?: any; // Perfil ESG completo
-  esgKpis?: any[]; // KPIs ESG individuales
-  overallESGScore?: number; // Puntuación ESG general (0-100)
-  lastESGAssessment?: Date; // Fecha de la última evaluación ESG
-}
-
 // Estrategia de cálculo de pesos
 export enum WeightCalculationStrategy {
   FIXED = "fixed", // Pesos fijos (no se recalculan)
@@ -283,7 +219,7 @@ export interface CreatePortfolioDto {
   }[];
   weightMethod?: "all" | "equal" | "market_cap" | "risk_adjusted" | "esg_score";
   weightStrategy?: WeightCalculationStrategy;
-  
+
   // === NUEVOS CAMPOS DE NEGOCIO ===
   totalInvestment?: number;
   targetReturn?: number;

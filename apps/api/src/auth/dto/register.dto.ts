@@ -303,6 +303,11 @@ export class RegisterDto {
 
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
+  @IsString({ message: "El tipo de empresa debe ser texto" })
+  companyType?: string;
+
+  @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
+  @IsOptional()
   @IsUrl({}, { message: "El sitio web debe ser una URL válida" })
   website?: string;
 

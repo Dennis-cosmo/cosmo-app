@@ -138,6 +138,13 @@
         "profit": "Profit",
         "loss": "Loss"
     },
+    "company_types": {
+        "private": "Private",
+        "public": "Public",
+        "state_owned": "State-Owned",
+        "cooperative": "Cooperative",
+        "non_profit": "Non-Profit"
+    },
     "forms": {
         "required": "Required",
         "optional": "Optional",
@@ -282,6 +289,7 @@
                 "company_legal_name": "Legal company name",
                 "tax_id": "Tax ID",
                 "company_size": "Company size",
+                "company_type": "Company type",
                 "industry": "Industry",
                 "website": "Website",
                 "address": "Address",
@@ -312,7 +320,8 @@
                 "legal_registration": "Legal regulator registration number",
                 "beneficial_owner": "Full name of ultimate beneficiary",
                 "esg_certification": "Describe your ESG certification strategy and standards you follow",
-                "select_company_size": "Select company size"
+                "select_company_size": "Select company size",
+                "select_company_type": "Select company type"
             },
             "buttons": {
                 "previous": "Previous",

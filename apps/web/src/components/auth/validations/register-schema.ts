@@ -4,7 +4,7 @@ import { RegistrationType, InvestmentType } from "../enums/registration-types";
 // Función auxiliar para validar URLs
 export const urlValidator = (value: string) => {
   if (!value) return true;
-  
+
   // Si ya tiene protocolo, validar directamente
   if (value.match(/^https?:\/\//i)) {
     try {
@@ -14,7 +14,7 @@ export const urlValidator = (value: string) => {
       return false;
     }
   }
-  
+
   // Si empieza con www o es un dominio simple, agregar https://
   try {
     new URL(`https://${value}`);
@@ -113,6 +113,7 @@ export const createRegisterSchema = (
         companyLegalName: z.string().optional(),
         taxId: z.string().optional(),
         companySize: z.string().optional(),
+        companyType: z.string().min(1, "El tipo de empresa es requerido"),
         website: z
           .string()
           .refine(
@@ -124,28 +125,38 @@ export const createRegisterSchema = (
 
         // Taxonomía multi-país (opcional para empresas)
         selectedTaxonomyCountries: z.array(z.string()).optional(),
-        taxonomyDataByCountry: z.object({
-          EU: z.object({
-            sectorIds: z.array(z.number()),
-            sectorNames: z.array(z.string()),
-            activities: z.array(z.any()),
-          }).optional(),
-          CO: z.object({
-            sectorIds: z.array(z.number()),
-            sectorNames: z.array(z.string()),
-            activities: z.array(z.any()),
-          }).optional(),
-          CR: z.object({
-            sectorIds: z.array(z.number()),
-            sectorNames: z.array(z.string()),
-            activities: z.array(z.any()),
-          }).optional(),
-          PA: z.object({
-            sectorIds: z.array(z.number()),
-            sectorNames: z.array(z.string()),
-            activities: z.array(z.any()),
-          }).optional(),
-        }).optional(),
+        taxonomyDataByCountry: z
+          .object({
+            EU: z
+              .object({
+                sectorIds: z.array(z.number()),
+                sectorNames: z.array(z.string()),
+                activities: z.array(z.any()),
+              })
+              .optional(),
+            CO: z
+              .object({
+                sectorIds: z.array(z.number()),
+                sectorNames: z.array(z.string()),
+                activities: z.array(z.any()),
+              })
+              .optional(),
+            CR: z
+              .object({
+                sectorIds: z.array(z.number()),
+                sectorNames: z.array(z.string()),
+                activities: z.array(z.any()),
+              })
+              .optional(),
+            PA: z
+              .object({
+                sectorIds: z.array(z.number()),
+                sectorNames: z.array(z.string()),
+                activities: z.array(z.any()),
+              })
+              .optional(),
+          })
+          .optional(),
 
         // Información de sostenibilidad (opcional para empresas)
         sustainabilityLevel: z.string().optional(),

@@ -602,6 +602,7 @@ export class AuthService {
               companyLegalName: registerDto.companyLegalName,
               taxId: registerDto.taxId,
               companySize: registerDto.companySize,
+              companyType: registerDto.companyType,
               website: registerDto.website,
               address: registerDto.address,
               sustainabilityMaturityLevel:

@@ -22,6 +22,7 @@ import { CompanyProfileValidationService } from "./company-profile-validation.se
 export interface CompanyProfileFilters {
   industry?: string;
   companySize?: string;
+  companyType?: string;
   country?: string;
   sustainabilityMaturityLevel?: any;
   sustainabilityScoreMin?: number;
@@ -871,6 +872,12 @@ export class CompanyProfilesService {
     if (filters.companySize) {
       queryBuilder.andWhere("profile.companySize = :companySize", {
         companySize: filters.companySize,
+      });
+    }
+
+    if (filters.companyType) {
+      queryBuilder.andWhere("profile.companyType = :companyType", {
+        companyType: filters.companyType,
       });
     }
 

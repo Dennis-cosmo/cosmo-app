@@ -8,7 +8,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { Type } from "class-transformer";
-import { SustainabilityMaturityLevel } from "@cosmo/database";
+import { SustainabilityMaturityLevel, CompanyType } from "@cosmo/shared";
 
 export class EconomicActivityDto {
   @IsNumber({}, { message: "El ID de la actividad debe ser un número" })
@@ -36,6 +36,12 @@ export class CreateCompanyProfileDto {
   @IsString({ message: "El nombre de la empresa debe ser texto" })
   @IsOptional()
   companyName?: string;
+
+  @IsEnum(CompanyType, {
+    message: "El tipo de empresa debe ser válido",
+  })
+  @IsOptional()
+  companyType?: CompanyType;
 
   @IsString({ message: "El nombre legal debe ser texto" })
   @IsOptional()

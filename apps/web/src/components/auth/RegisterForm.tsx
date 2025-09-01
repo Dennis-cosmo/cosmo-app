@@ -22,6 +22,7 @@ import {
   BUDGET_RANGES,
   getRegistrationTypeInfo,
 } from "./constants";
+import { getCompanyTypeOptions } from "@cosmo/shared";
 import {
   createRegisterSchema,
   urlValidator,
@@ -33,7 +34,6 @@ export default function RegisterForm() {
   const { t } = useI18n();
   const [step, setStep] = useState(1);
 
-  // Functions to get translated options (moved inside component to access t hook)
   const getCompanySizeOptions = () =>
     COMPANY_SIZES.map((size) => ({
       value: size.value,
@@ -100,6 +100,7 @@ export default function RegisterForm() {
     authorizedRepresentative: "",
 
     // Campos específicos para Company (se usarán para CompanyProfile)
+    companyType: "private",
     companyLegalName: "",
     taxId: "",
     companySize: "",
@@ -461,6 +462,7 @@ export default function RegisterForm() {
             companyLegalName: formData.companyLegalName,
             taxId: formData.taxId,
             companySize: formData.companySize,
+            companyType: formData.companyType,
             website: formData.website,
             operatingCountries: formData.operatingCountries,
           };
@@ -1287,6 +1289,32 @@ export default function RegisterForm() {
             </option>
           ))}
         </select>
+      </div>
+
+      <div>
+        <label className="block text-white/80 text-sm font-medium mb-2">
+          {t("auth.register_form.form_labels.company_type")} *
+        </label>
+        <select
+          name="companyType"
+          value={formData.companyType}
+          onChange={handleChange}
+          className={`w-full bg-cosmo-800/30 border border-emerald-900/20 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500/50 transition-all duration-200 backdrop-blur-sm ${
+            errors.companyType ? "border-red-500/50" : ""
+          }`}
+        >
+          <option value="">
+            {t("auth.register_form.placeholders.select_company_type")}
+          </option>
+          {getCompanyTypeOptions(t).map((type) => (
+            <option key={type.value} value={type.value}>
+              {type.label}
+            </option>
+          ))}
+        </select>
+        {errors.companyType && (
+          <p className="text-red-400 text-sm mt-1">{errors.companyType}</p>
+        )}
       </div>
 
       <div>

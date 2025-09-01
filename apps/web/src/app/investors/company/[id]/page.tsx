@@ -19,6 +19,7 @@ import {
 interface CompanyProfile {
   id: string;
   companyName: string;
+  companyType?: string;
   industry?: string;
   country?: string;
   description?: string;
@@ -62,7 +63,7 @@ export default function CompanyDetailPage() {
   const [reportError, setReportError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (session?.accessToken && companyId && typeof window !== 'undefined') {
+    if (session?.accessToken && companyId && typeof window !== "undefined") {
       loadCompanyDetail();
       loadReportInfo();
     }
@@ -598,6 +599,24 @@ export default function CompanyDetailPage() {
                   <span>{countryInfo.name}</span>
                   <span className="text-sm">•</span>
                   <span className="text-sm">{countryInfo.market}</span>
+                  {profile.companyType && (
+                    <>
+                      <span className="text-sm">•</span>
+                      <span className="px-2 py-1 bg-blue-600/20 text-blue-400 rounded text-xs">
+                        {profile.companyType === "public"
+                          ? "Pública"
+                          : profile.companyType === "private"
+                            ? "Privada"
+                            : profile.companyType === "state_owned"
+                              ? "Estatal"
+                              : profile.companyType === "cooperative"
+                                ? "Cooperativa"
+                                : profile.companyType === "non_profit"
+                                  ? "Sin Fines de Lucro"
+                                  : profile.companyType}
+                      </span>
+                    </>
+                  )}
                 </div>
                 {profile.description && (
                   <p className="text-gray-300 max-w-2xl leading-relaxed">

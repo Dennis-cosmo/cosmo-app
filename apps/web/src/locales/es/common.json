@@ -95,6 +95,13 @@
         "type": "Tipo",
         "status": "Estado"
     },
+    "company_types": {
+        "private": "Privada",
+        "public": "Pública",
+        "state_owned": "Estatal",
+        "cooperative": "Cooperativa",
+        "non_profit": "Sin Fines de Lucro"
+    },
     "forms": {
         "required": "Este campo es obligatorio",
         "invalid_email": "Email inválido",
@@ -230,6 +237,7 @@
                 "company_legal_name": "Nombre legal de la empresa",
                 "tax_id": "NIF/CIF",
                 "company_size": "Tamaño de la empresa",
+                "company_type": "Tipo de empresa",
                 "industry": "Sector",
                 "website": "Sitio web",
                 "address": "Dirección",
@@ -260,7 +268,8 @@
                 "legal_registration": "Número de registro en el regulador correspondiente",
                 "beneficial_owner": "Nombre completo del beneficiario final",
                 "esg_certification": "Describe tu estrategia de certificación ESG y los estándares que sigues",
-                "select_company_size": "Seleccionar tamaño de empresa"
+                "select_company_size": "Seleccionar tamaño de empresa",
+                "select_company_type": "Seleccionar tipo de empresa"
             },
             "buttons": {
                 "previous": "Anterior",

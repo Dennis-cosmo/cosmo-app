@@ -144,6 +144,13 @@
         "profit": "Gewinn",
         "loss": "Verlust"
     },
+    "company_types": {
+        "private": "Privat",
+        "public": "Öffentlich",
+        "state_owned": "Staatseigentum",
+        "cooperative": "Genossenschaft",
+        "non_profit": "Gemeinnützig"
+    },
     "forms": {
         "required": "Erforderlich",
         "optional": "Optional",
@@ -288,6 +295,7 @@
                 "company_legal_name": "Rechtlicher Unternehmensname",
                 "tax_id": "Steuernummer",
                 "company_size": "Unternehmensgröße",
+                "company_type": "Unternehmenstyp",
                 "industry": "Branche",
                 "website": "Website",
                 "address": "Adresse",
@@ -318,7 +326,8 @@
                 "legal_registration": "Rechtliche Regulierungsregistrierungsnummer",
                 "beneficial_owner": "Vollständiger Name des letztbegünstigten Eigentümers",
                 "esg_certification": "Beschreiben Sie Ihre ESG-Zertifizierungsstrategie und die Standards, die Sie befolgen",
-                "select_company_size": "Unternehmensgröße auswählen"
+                "select_company_size": "Unternehmensgröße auswählen",
+                "select_company_type": "Unternehmenstyp auswählen"
             },
             "buttons": {
                 "previous": "Zurück",

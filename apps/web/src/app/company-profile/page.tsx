@@ -32,6 +32,7 @@ import {
 import { TaxonomyTab } from "../../components/company-profile/TaxonomyTab";
 import { Tabs, TabPanel } from "../../components/ui/Tabs";
 import { OPERATING_COUNTRIES } from "../../components/auth/constants";
+import { CompanyType, getCompanyTypeOptions } from "@cosmo/shared";
 
 // Opciones para los campos de selección
 const companySizeOptions = [
@@ -196,6 +197,7 @@ export default function CompanyProfilePage() {
 
   const [formData, setFormData] = useState<UpdateCompanyProfileData>({
     companyName: "",
+    companyType: "private" as CompanyType,
     companyLegalName: "",
     taxId: "",
     industry: "",
@@ -245,6 +247,7 @@ export default function CompanyProfilePage() {
   useEffect(() => {
     if (
       profile &&
+      profile.profileCompletionPercentage !== undefined &&
       profile.profileCompletionPercentage >= 70 &&
       profile.visibilityStatus === "private" &&
       !saving &&
@@ -268,6 +271,7 @@ export default function CompanyProfilePage() {
     if (profile) {
       setFormData({
         companyName: profile.companyName || "",
+        companyType: profile.companyType || ("private" as const),
         companyLegalName: profile.companyLegalName || "",
         taxId: profile.taxId || "",
         industry: profile.industry || "",
@@ -716,6 +720,25 @@ export default function CompanyProfilePage() {
                       "company_profile.form.basic_info.company_name_placeholder"
                     )}
                   />
+                </div>
+
+                <div>
+                  <label className="block text-gray-300 text-sm font-medium mb-2">
+                    Tipo de Empresa *
+                  </label>
+                  <select
+                    name="companyType"
+                    value={formData.companyType}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
+                  >
+                    {getCompanyTypeOptions(t).map((option: any) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -1248,30 +1271,6 @@ export default function CompanyProfilePage() {
                   ? t("company_profile.actions.update")
                   : t("company_profile.actions.create")}
             </button>
-          </div>
-
-          {/* Zona de Peligro - Eliminar Cuenta */}
-          <div className="mt-12 pt-8 border-t border-red-500/30">
-            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-6">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-red-400 mb-2 flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5" />
-                    {t("profile.danger_zone.title")}
-                  </h3>
-                  <p className="text-gray-300 text-sm">
-                    {t("profile.danger_zone.delete_account.description")}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => router.push("/profile")}
-                  className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors ml-4 whitespace-nowrap"
-                >
-                  {t("profile.danger_zone.delete_account.button")}
-                </button>
-              </div>
-            </div>
           </div>
         </form>
       </main>

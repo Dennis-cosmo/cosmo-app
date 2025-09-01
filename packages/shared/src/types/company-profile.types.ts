@@ -4,6 +4,14 @@ export enum ProfileVisibilityStatus {
   PENDING_APPROVAL = "pending_approval",
 }
 
+export enum CompanyType {
+  PRIVATE = "private",
+  PUBLIC = "public",
+  STATE_OWNED = "state_owned",
+  COOPERATIVE = "cooperative",
+  NON_PROFIT = "non_profit",
+}
+
 export enum SustainabilityMaturityLevel {
   BEGINNER = "beginner",
   DEVELOPING = "developing",
@@ -103,6 +111,7 @@ export interface CompanyProfile {
 
   // Información básica de la empresa
   companyName: string;
+  companyType: CompanyType;
   companyLegalName?: string;
   taxId?: string;
   industry?: string;

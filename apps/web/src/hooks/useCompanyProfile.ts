@@ -3,145 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { get, post, put } from "../lib/api";
-
-export interface CompanyProfile {
-  id: string;
-  userId: string;
-  visibilityStatus: "private" | "visible" | "pending_approval";
-
-  // Información básica de la empresa
-  companyName: string;
-  companyLegalName?: string;
-  taxId?: string;
-  industry?: string;
-  companySize?: string;
-  website?: string;
-  country?: string;
-  address?: string;
-  description?: string;
-
-  // Información de contacto
-  contactEmail?: string;
-  contactPhone?: string;
-  contactPerson?: string;
-  contactPosition?: string;
-
-  // Métricas de sostenibilidad
-  sustainabilityMaturityLevel:
-    | "beginner"
-    | "developing"
-    | "intermediate"
-    | "advanced"
-    | "leader";
-  overallSustainabilityScore?: number;
-  totalGreenInvestment?: number;
-  annualRevenue?: number;
-  carbonFootprint?: number;
-  energyConsumption?: number;
-  waterConsumption?: number;
-  wasteReductionPercentage?: number;
-  renewableEnergyPercentage?: number;
-
-  // Certificaciones y metas
-  certifications?: string[];
-  sustainabilityGoals?: string[];
-  sustainabilityBudgetRange?: string;
-  sustainabilityNotes?: string;
-
-  // Alineación con taxonomía EU
-  euTaxonomySectorIds?: number[];
-  euTaxonomySectorNames?: string[];
-  euTaxonomyActivities?: any[];
-  taxonomyAlignmentPercentage?: number;
-
-  // Información financiera (rangos)
-  revenueRange?: string;
-  fundingStage?: string;
-  investmentNeed?: string;
-  investmentPurpose?: string[];
-
-  // === NUEVOS CAMPOS FINANCIEROS ===
-
-  // Información financiera detallada
-  totalAssets?: number;
-  totalLiabilities?: number;
-  equity?: number;
-  ebitda?: number;
-  operatingCashFlow?: number;
-  freeCashFlow?: number;
-
-  // Métricas de sostenibilidad financiera
-  sustainableRevenueRatio?: number;
-  sustainableTurnover?: number;
-  sustainableCapex?: number;
-  sustainableOpex?: number;
-
-  // Información de financiamiento verde
-  greenFinancingInstruments?: string[];
-  totalGreenFinancing?: number;
-  greenFinancingRatio?: number;
-
-  // Información de inversores y stakeholders
-  investorTypes?: string[];
-  totalFundingRaised?: number;
-  lastFundingRound?: string;
-  lastFundingAmount?: number;
-
-  // Métricas de riesgo ESG
-  esgRiskScore?: number;
-  esgRiskFactors?: string[];
-  climateRiskScore?: number;
-
-  // Información de reporting y compliance
-  reportingFrameworks?: string[];
-  hasEsgReport?: boolean;
-  hasCarbonDisclosure?: boolean;
-  hasSustainabilityAudit?: boolean;
-
-  // === CAMPOS ESG INDIVIDUALES ===
-
-  // === CAMPOS AMBIENTALES (ENVIRONMENTAL) ===
-  biodiversitySensitiveAreas?: number; // km²
-  emissionsToWater?: number; // tons
-  hazardousWasteRatio?: number; // %
-  emissionsOfAirPollutants?: number; // tons
-  proportionRecycledMaterials?: number; // %
-
-  // === CAMPOS SOCIALES (SOCIAL) ===
-  workRelatedAccidents?: number; // count
-  daysLostToInjuries?: number; // days
-  diverseSupplierSpending?: number; // currency
-  incidentsOfDiscrimination?: number; // count
-  genderPayGap?: number; // %
-  womenInExecutiveLevel?: number; // %
-  employeesInReskilling?: number; // %
-  investmentsInRepurposing?: number; // currency
-
-  // === CAMPOS DE GOBIERNO CORPORATIVO (GOVERNANCE) ===
-  earningsInNonCooperativeTaxJurisdictions?: number; // %
-  collectiveBargainingAgreements?: boolean;
-  grievanceHandlingMechanism?: boolean;
-  whistleblowerProtection?: boolean;
-  supplierCodeOfConduct?: boolean;
-  investmentsViolatingOecdGuidelines?: number; // %
-  investmentsWithoutAccidentPrevention?: number; // %
-
-  // === CAMPOS ESG GENERALES ===
-  overallESGScore?: number; // 0-100
-  lastESGAssessment?: string;
-
-  // Metadatos del perfil
-  profileCompletionPercentage?: number;
-  lastUpdatedByUser?: Date;
-  viewsCount: number;
-  inquiriesCount: number;
-
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { CompanyType, CompanyProfile } from "@cosmo/shared";
 
 export interface UpdateCompanyProfileData {
   companyName?: string;
+  companyType?: CompanyType;
   companyLegalName?: string;
   taxId?: string;
   industry?: string;
@@ -154,12 +20,7 @@ export interface UpdateCompanyProfileData {
   contactPhone?: string;
   contactPerson?: string;
   contactPosition?: string;
-  sustainabilityMaturityLevel?:
-    | "beginner"
-    | "developing"
-    | "intermediate"
-    | "advanced"
-    | "leader";
+  sustainabilityMaturityLevel?: string;
   sustainabilityBudgetRange?: string;
   sustainabilityNotes?: string;
   revenueRange?: string;

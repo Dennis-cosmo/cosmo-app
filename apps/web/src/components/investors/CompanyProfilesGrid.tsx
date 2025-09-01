@@ -15,6 +15,7 @@ import {
 interface CompanyProfile {
   id: string;
   companyName: string;
+  companyType?: string;
   industry?: string;
   country?: string;
   description?: string;
@@ -48,11 +49,11 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
 
   useEffect(() => {
     // Skip during build time
-    if (typeof window === 'undefined') {
+    if (typeof window === "undefined") {
       setLoading(false);
       return;
     }
-    
+
     if (session?.accessToken) {
       loadProfiles();
     } else {
@@ -318,7 +319,7 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
   };
 
   // Return placeholder during build time or when not on client
-  if (typeof window === 'undefined' || !session?.accessToken) {
+  if (typeof window === "undefined" || !session?.accessToken) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2, 3, 4, 5, 6].map((i) => (

@@ -34,3 +34,5 @@ export const API_ROUTES = {
 export * from "./ai-prompts.constants";
 export * from "./erp.constants";
 export * from "./sustainable.constants";
+
+export * from "./company-types";

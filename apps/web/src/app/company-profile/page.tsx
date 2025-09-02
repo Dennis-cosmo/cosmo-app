@@ -32,7 +32,11 @@ import {
 import { TaxonomyTab } from "../../components/company-profile/TaxonomyTab";
 import { Tabs, TabPanel } from "../../components/ui/Tabs";
 import { OPERATING_COUNTRIES } from "../../components/auth/constants";
-import { CompanyType, getCompanyTypeOptions } from "@cosmo/shared";
+import {
+  CompanyType,
+  getCompanyTypeOptions,
+  getFundingStageOptions,
+} from "@cosmo/shared";
 
 // Opciones para los campos de selección
 const companySizeOptions = [
@@ -86,17 +90,6 @@ const revenueRangeOptions = [
   { value: "5m_10m", label: "5m_10m" },
   { value: "10m_50m", label: "10m_50m" },
   { value: "over_50m", label: "over_50m" },
-];
-
-const fundingStageOptions = [
-  { value: "", label: "select" },
-  { value: "bootstrap", label: "bootstrap" },
-  { value: "seed", label: "seed" },
-  { value: "series-a", label: "series-a" },
-  { value: "series-b", label: "series-b" },
-  { value: "series-c", label: "series-c" },
-  { value: "ipo", label: "ipo" },
-  { value: "acquired", label: "acquired" },
 ];
 
 const investmentNeedOptions = [
@@ -1108,13 +1101,12 @@ export default function CompanyProfilePage() {
                     required
                     className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-green focus:border-transparent"
                   >
-                    {fundingStageOptions.map((option) => (
+                    <option value="">
+                      {t("company_profile.options.select")}
+                    </option>
+                    {getFundingStageOptions(t).map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.value === ""
-                          ? t("company_profile.options.select")
-                          : t(
-                              `company_profile.options.funding_stage.${option.label}`
-                            )}
+                        {option.label}
                       </option>
                     ))}
                   </select>

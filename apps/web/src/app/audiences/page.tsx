@@ -70,6 +70,9 @@ export default function AudiencesPage() {
 
   // Handle scroll and mobile detection
   useEffect(() => {
+    // Only run on client side
+    if (typeof window === "undefined") return;
+
     const handleScroll = () => setScrollY(window.scrollY);
     const handleResize = () => setIsMobile(window.innerWidth < 768);
 
@@ -85,6 +88,9 @@ export default function AudiencesPage() {
 
   // Handle hash navigation on page load
   useEffect(() => {
+    // Only run on client side
+    if (typeof window === "undefined") return;
+
     const handleHashNavigation = () => {
       const hash = window.location.hash;
       if (hash) {

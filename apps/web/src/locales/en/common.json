@@ -22,6 +22,7 @@
         "green_financing": "Green Financing",
         "risk": "Risk",
         "portfolio_builder": "Portfolio Builder",
+        "audiences": "Audiences",
         "for_companies": "For Companies",
         "for_investors": "For Investors",
         "for_financial_institutions": "For Financial Institutions",
@@ -2984,6 +2985,126 @@
         "cta": {
             "title": "Ready to Transform Your Sustainability?",
             "subtitle": "Discover how our solutions can accelerate your transition to a more sustainable future",
+            "primary_button": "Get Started",
+            "secondary_button": "View Demo"
+        }
+    },
+    "audiences": {
+        "hero": {
+            "title": "For Every Audience",
+            "subtitle": "Tailored solutions for every actor in the sustainable finance ecosystem",
+            "description": "Discover how Cosmo adapts to the specific needs of companies, investors, and financial institutions"
+        },
+        "overview": {
+            "title": "Our Audiences",
+            "subtitle": "Three key segments transforming the future of sustainable finance"
+        },
+        "stats": {
+            "greenLoans": "Green Loans",
+            "investors": "Investors",
+            "success": "Success",
+            "portfolios": "Portfolios",
+            "assets": "Assets",
+            "performance": "Performance",
+            "clients": "Clients",
+            "automation": "Automation"
+        },
+        "benefits": {
+            "title": "Key Benefits"
+        },
+        "key_features": "Key Features:",
+        "learn_more": "Learn More",
+        "companies": {
+            "title": "For Companies",
+            "subtitle": "Unlock Green Financing Opportunities with Cosmo",
+            "description": "Helping companies connect with green capital — from banks, investors, and sustainable finance instruments. Accessing green finance can be complex — but with Cosmo, companies gain the tools, data, and network to attract preferential financing for sustainable projects.",
+            "features": [
+                {
+                    "title": "Connect with Green Lenders",
+                    "description": "Cosmo partners with local and international banks offering green loans, sustainability-linked credit lines, and preferential financing for taxonomy-aligned projects. We help you structure your project in a way that meets eligibility criteria — increasing your chances of approval and securing better rates."
+                },
+                {
+                    "title": "Match with Impact Investors",
+                    "description": "Through our network of green funds, climate-focused investors, and blended finance facilities, Cosmo can connect your company with capital providers actively looking for investable, high-impact projects. Get discovered by the right partners who understand your sustainability goals."
+                },
+                {
+                    "title": "Showcase Data that Builds Trust",
+                    "description": "Green finance starts with credibility. Cosmo helps you track, organize, and present your project's sustainability data — from taxonomy alignment to emissions avoided — making it easier for financiers to understand and trust your impact."
+                },
+                {
+                    "title": "Position Your Project for Green Bonds or Instruments",
+                    "description": "Planning to issue a green bond or sustainability-linked note? Cosmo helps you map out eligible assets, estimate impact, and package the data needed for pre-issuance and post-issuance reporting. We support you through every step — from structuring to verification."
+                }
+            ],
+            "benefits": [
+                "Increase access to lower-cost capital through green loans and preferential credit",
+                "Gain visibility among climate-focused investors and financial institutions",
+                "Boost credibility with transparent ESG and impact reporting",
+                "Accelerate project execution with access to aligned financial tools",
+                "Strengthen your sustainability positioning in the financial ecosystem"
+            ]
+        },
+        "investors": {
+            "title": "For Investors",
+            "subtitle": "Turn Sustainability Data Into Smarter Investments",
+            "description": "Build resilient, climate-aligned portfolios with Cosmo's investor-grade insights. The capital markets are moving toward sustainable value creation. Investors face growing pressure from clients, regulators, and markets to demonstrate climate alignment and resilience.",
+            "features": [
+                {
+                    "title": "Portfolio Builder",
+                    "description": "Select and combine green projects, companies, or assets that meet environmental, social, and governance (ESG) criteria. Cosmo helps you filter potential investments in line with your sustainability goals, making it easy to structure sustainable investment portfolios or green funds."
+                },
+                {
+                    "title": "Climate Risk & Opportunity Screening",
+                    "description": "Monitor the sustainability performance of your portfolio in real-time. Access climate risk scores, emissions avoided, SDG alignment, and other key indicators. Cosmo transforms raw ESG data into decision-grade insights."
+                },
+                {
+                    "title": "Green Revenue Classifier",
+                    "description": "Map revenues to \"green\" or \"brown\" streams in line with EU Taxonomy, SEC, and California disclosure rules. Cosmo offers detailed sustainability data, regulatory alignment, and estimated impact indicators."
+                },
+                {
+                    "title": "Investor Transparency Hub",
+                    "description": "Drill into individual projects—such as renewable energy, clean infrastructure, or sustainable agriculture—for due diligence and assess their eligibility for green financing. Create ready-to-share sustainability tear sheets and benchmarking reports to boost confidence with LPs, clients, and regulators."
+                }
+            ],
+            "benefits": [
+                "Build climate-aligned, resilient portfolios",
+                "Access consistent, comparable ESG-financial data",
+                "Satisfy global disclosure rules (EU CSRD, SFDR, SEC, SB 253/261)",
+                "Strengthen trust with stakeholders through transparent reporting"
+            ]
+        },
+        "banks": {
+            "title": "For Banks",
+            "subtitle": "Empowering Banks with AI-Driven Sustainability & Financial Intelligence",
+            "description": "Cosmo transforms your bank's data into actionable insights, automates sustainability reporting, and unlocks ESG-ready opportunities for your clients. The capital markets are moving toward sustainable value creation. The financial sector faces growing pressure from clients, regulators, and markets to demonstrate climate alignment and resilience.",
+            "features": [
+                {
+                    "title": "Portfolio Origination and Tracking",
+                    "description": "Design and manage portfolios of sustainable loans or credits. Cosmo's portfolio builder allows you to group and assess corporate or project-level exposure to ESG risks and opportunities, improving pipeline management and product development."
+                },
+                {
+                    "title": "Taxonomy & Regulatory Compliance",
+                    "description": "Stay ahead of evolving environmental and financial regulations with AI-powered insights. Easily assess how your green loan book or financed portfolio aligns with regional and international sustainable finance frameworks (EU Taxonomy and ICMA)."
+                },
+                {
+                    "title": "Client Portfolio Proposals",
+                    "description": "Help your clients identify ESG-compliant projects and investment opportunities. Use the platform to create client-facing proposals for sustainable finance products. Whether advising a corporate client or structuring a blended finance instrument, Cosmo provides transparency, clarity, and credibility in every report."
+                },
+                {
+                    "title": "Green bond structuring and reporting",
+                    "description": "Associate sustainable projects and companies with suitable financing instruments. Simulate how to structure a portfolio as a green bond aligned with your green bond framework, evaluate its compliance with international standards (ICMA, EU GBS), and track the use of proceeds for annual reports."
+                }
+            ],
+            "benefits": [
+                "Increase Client Retention: Offer innovative services that go beyond traditional banking",
+                "Reduce Operational Costs: Automate complex reporting and data extraction processes",
+                "Strengthen ESG Leadership: Position your bank as a sustainability-focused financial institution",
+                "Enable Data-Driven Decisions: Leverage AI to uncover trends, risks, and opportunities in client portfolios"
+            ]
+        },
+        "cta": {
+            "title": "Ready to Transform Your Financial Approach?",
+            "subtitle": "Discover how Cosmo can adapt to the specific needs of your organization",
             "primary_button": "Get Started",
             "secondary_button": "View Demo"
         }

@@ -180,42 +180,48 @@ export default function Header() {
                       },
                     ]}
                     onItemClick={(href) => {
-                      if (href.includes("#")) {
-                        const [path, hash] = href.split("#");
-                        if (window.location.pathname === path) {
-                          const element = document.getElementById(hash);
-                          if (element) {
-                            element.scrollIntoView({ behavior: "smooth" });
-                          }
-                        } else {
-                          window.location.href = href;
+                      window.location.href = href;
+                    }}
+                  />
+
+                  <DropdownMenu
+                    label={t("navigation.audiences")}
+                    isActive={isActive("/audiences")}
+                    items={[
+                      {
+                        label: t("navigation.for_companies"),
+                        href: "/audiences#companies",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#companies",
+                      },
+                      {
+                        label: t("navigation.for_investors"),
+                        href: "/audiences#investors",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#investors",
+                      },
+                      {
+                        label: t("navigation.for_financial_institutions"),
+                        href: "/audiences#banks",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#banks",
+                      },
+                    ]}
+                    onItemClick={(href) => {
+                      if (window.location.pathname === "/audiences") {
+                        const targetId = href.split("#")[1];
+                        const element = document.getElementById(targetId);
+                        if (element) {
+                          element.scrollIntoView({ behavior: "smooth" });
                         }
                       } else {
                         window.location.href = href;
                       }
                     }}
                   />
-
-                  <NavigationLink
-                    href="#for-companies"
-                    isActive={isActive("#for-companies")}
-                  >
-                    {t("navigation.for_companies")}
-                  </NavigationLink>
-
-                  <NavigationLink
-                    href="#for-investors"
-                    isActive={isActive("#for-investors")}
-                  >
-                    {t("navigation.for_investors")}
-                  </NavigationLink>
-
-                  <NavigationLink
-                    href="#for-financial-institutions"
-                    isActive={isActive("#for-financial-institutions")}
-                  >
-                    {t("navigation.for_financial_institutions")}
-                  </NavigationLink>
 
                   <NavigationLink
                     href="/contact"
@@ -530,6 +536,37 @@ export default function Header() {
                       },
                     ]}
                     onItemClick={(href) => {
+                      window.location.href = href;
+                    }}
+                  />
+
+                  <MobileDropdownMenu
+                    label={t("navigation.audiences")}
+                    isActive={isActive("/audiences")}
+                    items={[
+                      {
+                        label: t("navigation.for_companies"),
+                        href: "/audiences#companies",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#companies",
+                      },
+                      {
+                        label: t("navigation.for_investors"),
+                        href: "/audiences#investors",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#investors",
+                      },
+                      {
+                        label: t("navigation.for_financial_institutions"),
+                        href: "/audiences#banks",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#banks",
+                      },
+                    ]}
+                    onItemClick={(href) => {
                       if (href.includes("#")) {
                         const [path, hash] = href.split("#");
                         if (window.location.pathname === path) {
@@ -545,27 +582,6 @@ export default function Header() {
                       }
                     }}
                   />
-
-                  <MobileNavigationLink
-                    href="#for-companies"
-                    isActive={isActive("#for-companies")}
-                  >
-                    {t("navigation.for_companies")}
-                  </MobileNavigationLink>
-
-                  <MobileNavigationLink
-                    href="#for-investors"
-                    isActive={isActive("#for-investors")}
-                  >
-                    {t("navigation.for_investors")}
-                  </MobileNavigationLink>
-
-                  <MobileNavigationLink
-                    href="#for-financial-institutions"
-                    isActive={isActive("#for-financial-institutions")}
-                  >
-                    {t("navigation.for_financial_institutions")}
-                  </MobileNavigationLink>
 
                   <MobileNavigationLink
                     href="/contact"

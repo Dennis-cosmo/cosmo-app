@@ -143,6 +143,29 @@ export default function SolutionsPage() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
+  // Handle hash navigation on page load
+  useEffect(() => {
+    const handleHashNavigation = () => {
+      const hash = window.location.hash;
+      if (hash) {
+        // Wait for the page to be fully loaded
+        setTimeout(() => {
+          const element = document.getElementById(hash.substring(1));
+          if (element) {
+            element.scrollIntoView({ behavior: "smooth" });
+          }
+        }, 100);
+      }
+    };
+
+    // Handle initial load
+    handleHashNavigation();
+
+    // Handle hash changes
+    window.addEventListener("hashchange", handleHashNavigation);
+    return () => window.removeEventListener("hashchange", handleHashNavigation);
+  }, []);
+
   // Intersection Observer for section detection
   useEffect(() => {
     const sections = document.querySelectorAll("[data-section]");
@@ -465,7 +488,6 @@ export default function SolutionsPage() {
             {solutions.map((solution, index) => (
               <motion.div
                 key={solution.id}
-                id={solution.id}
                 data-section={index}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -569,7 +591,7 @@ export default function SolutionsPage() {
       {solutions.map((solution, index) => (
         <section
           key={solution.id}
-          id={`${solution.id}-details`}
+          id={solution.id}
           data-section={index + 4}
           className={`py-24 px-4 ${index % 2 === 0 ? "bg-gradient-to-b from-gray-900/30 to-transparent" : ""}`}
         >

@@ -22,6 +22,7 @@
         "green_financing": "Financiación Verde",
         "risk": "Riesgo",
         "portfolio_builder": "Constructor de Portfolio",
+        "audiences": "Audiencias",
         "for_companies": "Para Empresas",
         "for_investors": "Para Inversores",
         "for_financial_institutions": "Para Instituciones Financieras",
@@ -2928,6 +2929,126 @@
         "cta": {
             "title": "¿Listo para Transformar tu Sostenibilidad?",
             "subtitle": "Descubre cómo nuestras soluciones pueden acelerar tu transición hacia un futuro más sostenible",
+            "primary_button": "Comenzar Ahora",
+            "secondary_button": "Ver Demo"
+        }
+    },
+    "audiences": {
+        "hero": {
+            "title": "Para Cada Audiencia",
+            "subtitle": "Soluciones personalizadas para cada actor del ecosistema financiero sostenible",
+            "description": "Descubre cómo Cosmo se adapta a las necesidades específicas de empresas, inversionistas e instituciones financieras"
+        },
+        "overview": {
+            "title": "Nuestras Audiencias",
+            "subtitle": "Tres segmentos clave que transforman el futuro de las finanzas sostenibles"
+        },
+        "stats": {
+            "greenLoans": "Créditos Verdes",
+            "investors": "Inversionistas",
+            "success": "Éxito",
+            "portfolios": "Portafolios",
+            "assets": "Activos",
+            "performance": "Rendimiento",
+            "clients": "Clientes",
+            "automation": "Automatización"
+        },
+        "benefits": {
+            "title": "Beneficios Clave"
+        },
+        "key_features": "Características Clave:",
+        "learn_more": "Saber Más",
+        "companies": {
+            "title": "Para Empresas",
+            "subtitle": "Accede a oportunidades de financiamiento verde con Cosmo",
+            "description": "Ayudamos a empresas a conectar con capital verde — desde bancos e inversionistas, hasta instrumentos financieros sostenibles. Acceder a financiamiento sostenible puede ser complejo, pero con Cosmo, las empresas cuentan con las herramientas, los datos y la red necesaria para atraer financiamiento preferencial para proyectos sostenibles.",
+            "features": [
+                {
+                    "title": "Conexión con Bancos que Ofrecen Créditos Verdes",
+                    "description": "Cosmo trabaja con bancos locales e internacionales que ofrecen créditos verdes, líneas de financiamiento sostenibles y condiciones preferenciales para proyectos alineados con taxonomías verdes. Te ayudamos a estructurar tu proyecto para cumplir con los criterios necesarios y aumentar tus probabilidades de aprobación."
+                },
+                {
+                    "title": "Vinculación con Inversionistas de Impacto",
+                    "description": "Accede a una red de fondos verdes, inversionistas climáticos y mecanismos de financiamiento mixto (blended finance). Cosmo te conecta con aliados estratégicos que buscan proyectos como el tuyo, con impacto ambiental y social positivo."
+                },
+                {
+                    "title": "Presentación de Datos que Generan Confianza",
+                    "description": "El financiamiento verde exige credibilidad. Cosmo te permite organizar, rastrear y presentar los datos de sostenibilidad de tu proyecto — desde alineación con taxonomías hasta emisiones evitadas — para facilitar la evaluación por parte de financiadores e inversionistas."
+                },
+                {
+                    "title": "Estructuración de Proyectos para Bonos Verdes",
+                    "description": "¿Planeas emitir un bono verde o un instrumento vinculado a sostenibilidad? Cosmo te ayuda a identificar activos elegibles, estimar impactos, estructurar el portafolio y preparar reportes de pre-emisión y post-emisión. Te acompañamos durante todo el proceso, desde la planificación hasta la verificación."
+                }
+            ],
+            "benefits": [
+                "Accede a capital con condiciones preferenciales a través de créditos verdes o sostenibles",
+                "Aumenta tu visibilidad ante inversionistas que priorizan el impacto",
+                "Fortalece tu credibilidad mediante reportes de sostenibilidad claros y trazables",
+                "Agiliza la ejecución de proyectos con acceso a instrumentos financieros alineados",
+                "Posiciona tu empresa como un actor comprometido con la transición sostenible"
+            ]
+        },
+        "investors": {
+            "title": "Para Inversionistas",
+            "subtitle": "Convierte los datos de sostenibilidad en inversiones más inteligentes",
+            "description": "Construye portafolios resilientes y alineados con el clima con los análisis de Cosmo. Los mercados de capital se están moviendo hacia la creación de valor sostenible. Los inversionistas enfrentan una creciente presión de clientes, reguladores y mercados para demostrar alineación climática y resiliencia.",
+            "features": [
+                {
+                    "title": "Portfolio Builder",
+                    "description": "Selecciona y combina proyectos verdes, empresas o activos que cumplan con criterios ambientales, sociales y de gobernanza (ASG). Cosmo te ayuda a filtrar inversiones potenciales alineadas con tus objetivos de sostenibilidad, facilitando la estructuración de portafolios o fondos verdes."
+                },
+                {
+                    "title": "Evaluación de Riesgos y Oportunidades Climáticas",
+                    "description": "Monitorea en tiempo real el desempeño en sostenibilidad de tu cartera. Accede a puntajes de riesgo climático, emisiones evitadas, alineación con ODS y otros indicadores clave. Cosmo transforma datos ASG en información de calidad para la toma de decisiones."
+                },
+                {
+                    "title": "Clasificador de Ingresos Verdes",
+                    "description": "Asocia los ingresos a flujos \"verdes\" o \"marrones\" en línea con la Taxonomía de la UE, la SEC y las normas de divulgación de California. Cosmo ofrece datos de sostenibilidad detallados, alineación regulatoria e indicadores de impacto estimado."
+                },
+                {
+                    "title": "Centro de Transparencia para Inversores",
+                    "description": "Analiza proyectos individuales —como energía renovable, infraestructura limpia o agricultura sostenible— para procesos de due diligence y evalúa su elegibilidad para financiamiento verde. Genera hojas de sostenibilidad listas para compartir e informes de referencia para aumentar la confianza de LPs, clientes y reguladores."
+                }
+            ],
+            "benefits": [
+                "Construir carteras resilientes y alineadas con el clima",
+                "Acceder a datos ASG-financieros consistentes y comparables",
+                "Cumplir con normas globales de divulgación (UE CSRD, SFDR, SEC, SB 253/261)",
+                "Fortalecer la confianza con stakeholders mediante reportes transparentes"
+            ]
+        },
+        "banks": {
+            "title": "Para Bancos",
+            "subtitle": "Potenciando a los bancos con inteligencia financiera y de sostenibilidad impulsada por IA",
+            "description": "Cosmo transforma los datos de tu banco en información accionable, automatiza la elaboración de reportes de sostenibilidad y desbloquea oportunidades ESG listas para tus clientes. Los mercados de capital se están moviendo hacia la creación de valor sostenible. El sector financiero enfrenta una creciente presión de clientes, reguladores y mercados para demostrar alineación climática y resiliencia.",
+            "features": [
+                {
+                    "title": "Originación y seguimiento de portafolios",
+                    "description": "Diseña y gestiona carteras de préstamos o créditos sostenibles. El portfolio builder de Cosmo te permite agrupar y evaluar la exposición corporativa o a nivel de proyecto frente a riesgos y oportunidades ESG, mejorando la gestión de pipeline y el desarrollo de productos."
+                },
+                {
+                    "title": "Taxonomía y Cumplimiento Regulatorio",
+                    "description": "Anticípate a la evolución de las regulaciones ambientales y financieras con información impulsada por IA. Evalúa fácilmente cómo tu cartera de préstamos verdes o tu portafolio financiado se alinea con marcos regulatorios de finanzas sostenibles regionales e internacionales."
+                },
+                {
+                    "title": "Propuestas de Carteras para Clientes",
+                    "description": "Ayuda a tus clientes a identificar proyectos e inversiones alineados con ESG. Utiliza la plataforma para crear propuestas orientadas al cliente para productos de financiamiento sostenible. Ya sea asesorando a un cliente corporativo o estructurando un instrumento de financiamiento combinado, Cosmo aporta transparencia, claridad y credibilidad en cada reporte."
+                },
+                {
+                    "title": "Estructuración y Reporte de Bonos Verdes",
+                    "description": "Asocia proyectos y compañías sostenibles con instrumentos de financiamiento adecuados. Simula cómo estructurar un portafolio como un bono verde alineado con tu marco de bonos verdes, evalúa su cumplimiento con estándares internacionales (ICMA, EU GBS) y realiza seguimiento del uso de los fondos para los reportes anuales."
+                }
+            ],
+            "benefits": [
+                "Aumentar la retención de clientes: Ofrece servicios innovadores que van más allá de la banca tradicional",
+                "Reducir costos operativos: Automatiza procesos complejos de reporte y extracción de datos",
+                "Fortalecer el liderazgo ESG: Posiciona a tu banco como una institución financiera enfocada en la sostenibilidad",
+                "Habilitar decisiones basadas en datos: Aprovecha la IA para descubrir tendencias, riesgos y oportunidades en las carteras de tus clientes"
+            ]
+        },
+        "cta": {
+            "title": "¿Listo para Transformar tu Enfoque Financiero?",
+            "subtitle": "Descubre cómo Cosmo puede adaptarse a las necesidades específicas de tu organización",
             "primary_button": "Comenzar Ahora",
             "secondary_button": "Ver Demo"
         }

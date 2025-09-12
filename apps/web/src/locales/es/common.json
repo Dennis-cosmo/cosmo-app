@@ -1658,7 +1658,9 @@
             "title": "Portfolio de Inversión",
             "subtitle": "Dashboard de Sostenibilidad",
             "description": "Explora oportunidades de inversión sostenible",
-            "loading": "Cargando oportunidades de inversión..."
+            "loading": "Cargando oportunidades de inversión...",
+            "no_available_companies": "No hay empresas disponibles",
+            "no_companies_found": "No se encontraron empresas que coincidan con los filtros seleccionados"
         },
         "welcome": {
             "bank": {
@@ -1715,13 +1717,87 @@
             }
         },
         "filters": {
+            "search_placeholder": "Buscar por nombre de compañía, ISIN o actividad sostenible...",
             "search": "Buscar empresas...",
             "country": "País",
             "sector": "Sector",
             "min_score": "Puntuación Mínima",
             "funding_stage": "Etapa de Financiación",
             "revenue_range": "Rango de Ingresos",
-            "all": "Todos"
+            "all": "Todos",
+            "tabs": {
+                "basic": "Básicos",
+                "financial": "Financieros",
+                "esg": "ESG"
+            },
+            "labels": {
+                "countries": "Países",
+                "sectors": "Sectores",
+                "min_esg_score": "Puntuación ESG Mínima",
+                "funding_stages": "Etapas de Financiación",
+                "revenue_ranges": "Rangos de Ingresos",
+                "sustainable_turnover": "Facturación Sostenible",
+                "sustainable_capex": "CapEx Sostenible",
+                "sustainable_opex": "OpEx Sostenible",
+                "ebitda": "EBITDA",
+                "esg_score": "Puntuación ESG General",
+                "taxonomy_alignment": "Alineación con Taxonomía"
+            },
+            "dropdowns": {
+                "selected_count": "{count} seleccionados",
+                "select_countries": "Seleccionar países",
+                "select_sectors": "Seleccionar sectores",
+                "select_min_score": "Seleccionar puntuación mínima",
+                "select_stages": "Seleccionar etapas",
+                "select_ranges": "Seleccionar rangos"
+            },
+            "min_scores": {
+                "any": "Cualquier puntuación",
+                "leader": "85% o más (Líder ESG)",
+                "excellent": "70% o más (Excelente)",
+                "good": "55% o más (Bueno)",
+                "developing": "40% o más (En desarrollo)"
+            },
+            "sectors_list": {
+                "clean_energy": "Energía Limpia",
+                "biotechnology": "Biotecnología",
+                "transportation": "Transporte",
+                "construction": "Construcción",
+                "recycling": "Reciclaje",
+                "water_management": "Gestión del Agua",
+                "tourism": "Turismo",
+                "agriculture": "Agricultura",
+                "financial_services": "Servicios Financieros"
+            },
+            "funding_stages_list": {
+                "seed": "Seed",
+                "series_a": "Serie A",
+                "series_b": "Serie B",
+                "series_c": "Serie C+"
+            },
+            "basic": "Básicos",
+            "financial": "Financieros",
+            "esg": "ESG",
+            "countries": "Países",
+            "sectors": "Sectores",
+            "min_esg_score": "Puntuación ESG Mínima",
+            "funding_stages": "Etapas de Financiación",
+            "revenue_ranges": "Rangos de Ingresos",
+            "sustainable_turnover": "Facturación Sostenible",
+            "sustainable_capex": "CapEx Sostenible",
+            "sustainable_opex": "OpEx Sostenible",
+            "ebitda": "EBITDA",
+            "overall_esg_score": "Puntuación ESG General",
+            "taxonomy_alignment": "Alineación con Taxonomía",
+            "active_filters": "Filtros activos",
+            "clear_all": "Limpiar todos",
+            "placeholders": {
+                "select_countries": "Seleccionar países",
+                "select_sectors": "Seleccionar sectores",
+                "select_min_score": "Seleccionar puntuación mínima",
+                "select_stages": "Seleccionar etapas",
+                "select_ranges": "Seleccionar rangos"
+            }
         },
         "company_card": {
             "risk_level": "Nivel de Riesgo",

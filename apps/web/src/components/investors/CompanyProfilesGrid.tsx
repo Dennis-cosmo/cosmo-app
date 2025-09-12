@@ -11,6 +11,7 @@ import {
   Rocket,
   Globe,
 } from "lucide-react";
+import { useTranslation } from "@cosmo/web/hooks/useTranslation";
 
 interface CompanyProfile {
   id: string;
@@ -46,6 +47,8 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
   const router = useRouter();
   const [profiles, setProfiles] = useState<CompanyProfile[]>([]);
   const [loading, setLoading] = useState(false); // Changed to false to avoid initial loading state during build
+
+  const { t } = useTranslation();
 
   useEffect(() => {
     // Skip during build time
@@ -370,10 +373,10 @@ export const CompanyProfilesGrid: React.FC<CompanyProfilesGridProps> = ({
           <Building2 className="w-16 h-16 text-gray-500" />
         </div>
         <h3 className="text-xl font-semibold text-white mb-2">
-          No hay empresas disponibles
+          {t("investors.page.no_available_companies")}
         </h3>
         <p className="text-gray-400">
-          No se encontraron empresas que coincidan con los filtros seleccionados
+          {t("investors.page.no_companies_found")}
         </p>
       </div>
     );

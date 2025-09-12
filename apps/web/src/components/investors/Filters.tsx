@@ -2,7 +2,6 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ChevronDown,
   DollarSign,
   Leaf,
   Target,
@@ -10,6 +9,7 @@ import {
   Globe,
   Users,
   BarChart3,
+  ChevronDown,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "../../hooks/useTranslation";
@@ -77,37 +77,67 @@ export default function Filters({
       label: t(`countries.${country.key}`),
     }));
 
-  // Sectores/industrias basados en actividades económicas reales
-  const sectors = [
-    { value: "Clean Energy", label: "Energía Limpia" },
-    { value: "Biotechnology", label: "Biotecnología" },
-    { value: "Transportation", label: "Transporte" },
-    { value: "Construction", label: "Construcción" },
-    { value: "Recycling", label: "Reciclaje" },
-    { value: "Water Management", label: "Gestión del Agua" },
-    { value: "Tourism", label: "Turismo" },
-    { value: "Agriculture", label: "Agricultura" },
-    { value: "Financial Services", label: "Servicios Financieros" },
+  const minScores = [
+    { value: "all", label: t("investors.filters.min_scores.any") },
+    { value: "85", label: t("investors.filters.min_scores.leader") },
+    { value: "70", label: t("investors.filters.min_scores.excellent") },
+    { value: "55", label: t("investors.filters.min_scores.good") },
+    { value: "40", label: t("investors.filters.min_scores.developing") },
   ];
 
-  // Puntuaciones ESG mínimas
-  const minScores = [
-    { value: "all", label: "Cualquier puntuación" },
-    { value: "85", label: "85% o más (Líder ESG)" },
-    { value: "70", label: "70% o más (Excelente)" },
-    { value: "55", label: "55% o más (Bueno)" },
-    { value: "40", label: "40% o más (En desarrollo)" },
+  // Sectores/industrias basados en actividades económicas reales
+  const sectors = [
+    {
+      value: "clean_energy",
+      label: t("investors.filters.sectors_list.clean_energy"),
+    },
+    {
+      value: "biotechnology",
+      label: t("investors.filters.sectors_list.biotechnology"),
+    },
+    {
+      value: "transportation",
+      label: t("investors.filters.sectors_list.transportation"),
+    },
+    {
+      value: "construction",
+      label: t("investors.filters.sectors_list.construction"),
+    },
+    {
+      value: "recycling",
+      label: t("investors.filters.sectors_list.recycling"),
+    },
+    {
+      value: "water_management",
+      label: t("investors.filters.sectors_list.water_management"),
+    },
+    { value: "tourism", label: t("investors.filters.sectors_list.tourism") },
+    {
+      value: "agriculture",
+      label: t("investors.filters.sectors_list.agriculture"),
+    },
+    {
+      value: "financial_services",
+      label: t("investors.filters.sectors_list.financial_services"),
+    },
   ];
 
   // Etapas de financiación
   const fundingStages = [
-    { value: "Seed", label: "Seed" },
-    { value: "Series A", label: "Serie A" },
-    { value: "Series B", label: "Serie B" },
-    { value: "Series C", label: "Serie C+" },
-  ];
-
-  // Rangos de facturación
+    { value: "seed", label: t("investors.filters.funding_stages_list.seed") },
+    {
+      value: "series_a",
+      label: t("investors.filters.funding_stages_list.series_a"),
+    },
+    {
+      value: "series_b",
+      label: t("investors.filters.funding_stages_list.series_b"),
+    },
+    {
+      value: "series_c",
+      label: t("investors.filters.funding_stages_list.series_c"),
+    },
+  ]; // Rangos de facturación
   const revenueRanges = [
     { value: "under_100k", label: "< €100K" },
     { value: "100k_500k", label: "€100K - €500K" },
@@ -239,7 +269,9 @@ export default function Filters({
         const option = options.find((opt) => opt.value === safeValues[0]);
         return option?.label || safeValues[0];
       }
-      return `${safeValues.length} seleccionados`;
+      return t("investors.filters.dropdowns.selected_count", {
+        count: safeValues.length,
+      });
     };
 
     return (
@@ -387,13 +419,13 @@ export default function Filters({
           className="flex items-center space-x-2"
         >
           <span className="text-sm text-gray-400">
-            Filtros activos: {getActiveFiltersCount()}
+            {t("investors.filters.active_filters")}: {getActiveFiltersCount()}
           </span>
           <button
             onClick={clearAllFilters}
             className="text-xs text-primary-green hover:text-primary-green-light transition-colors"
           >
-            Limpiar todos
+            {t("investors.filters.clear_all")}
           </button>
         </motion.div>
       )}
@@ -409,7 +441,7 @@ export default function Filters({
           }`}
         >
           <Building2 className="h-4 w-4" />
-          <span>Básicos</span>
+          <span>{t("investors.filters.tabs.basic")}</span>
         </button>
         <button
           onClick={() => setActiveTab("financial")}
@@ -420,7 +452,7 @@ export default function Filters({
           }`}
         >
           <DollarSign className="h-4 w-4" />
-          <span>Financieros</span>
+          <span>{t("investors.filters.tabs.financial")}</span>
         </button>
         <button
           onClick={() => setActiveTab("esg")}
@@ -431,7 +463,7 @@ export default function Filters({
           }`}
         >
           <Leaf className="h-4 w-4" />
-          <span>ESG</span>
+          <span>{t("investors.filters.tabs.esg")}</span>
         </button>
       </div>
 
@@ -448,10 +480,10 @@ export default function Filters({
             {/* Países */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Países
+                {t("investors.filters.labels.countries")}
               </label>
               <MultiSelectDropdown
-                label="Seleccionar países"
+                label={t("investors.filters.placeholders.select_countries")}
                 values={selectedCountries}
                 options={getCountryOptions()}
                 onChange={onCountriesChange}
@@ -468,10 +500,10 @@ export default function Filters({
             {/* Sectores */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Sectores
+                {t("investors.filters.sectors")}
               </label>
               <MultiSelectDropdown
-                label="Seleccionar sectores"
+                label={t("investors.filters.placeholders.select_sectors")}
                 values={selectedSectors}
                 options={sectors}
                 onChange={onSectorsChange}
@@ -486,10 +518,10 @@ export default function Filters({
             {/* Score mínimo */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Score ESG mínimo
+                {t("investors.filters.min_esg_score")}
               </label>
               <SingleSelectDropdown
-                label="Seleccionar score mínimo"
+                label={t("investors.filters.placeholders.select_min_score")}
                 value={selectedMinScore}
                 options={minScores}
                 onChange={onMinScoreChange}
@@ -506,10 +538,10 @@ export default function Filters({
             {/* Etapas de financiación */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Etapas de financiación
+                {t("investors.filters.funding_stages")}
               </label>
               <MultiSelectDropdown
-                label="Seleccionar etapas"
+                label={t("investors.filters.placeholders.select_stages")}
                 values={selectedFundingStages}
                 options={fundingStages}
                 onChange={onFundingStagesChange}
@@ -529,7 +561,7 @@ export default function Filters({
                 Rangos de facturación
               </label>
               <MultiSelectDropdown
-                label="Seleccionar rangos"
+                label={t("investors.filters.placeholders.select_ranges")}
                 values={selectedRevenueRanges}
                 options={revenueRanges}
                 onChange={onRevenueRangesChange}
@@ -556,10 +588,10 @@ export default function Filters({
             {/* Sustainable Turnover */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Sustainable Turnover
+                {t("investors.filters.sustainable_turnover")}
               </label>
               <MultiSelectDropdown
-                label="Seleccionar rangos"
+                label={t("investors.filters.placeholders.select_ranges")}
                 values={selectedSustainableTurnoverRanges}
                 options={sustainableTurnoverRanges}
                 onChange={onSustainableTurnoverRangesChange}
@@ -581,7 +613,7 @@ export default function Filters({
                 Sustainable CapEx
               </label>
               <MultiSelectDropdown
-                label="Seleccionar rangos"
+                label={t("investors.filters.placeholders.select_ranges")}
                 values={selectedSustainableCapexRanges}
                 options={sustainableCapexRanges}
                 onChange={onSustainableCapexRangesChange}
@@ -603,7 +635,7 @@ export default function Filters({
                 Sustainable OpEx
               </label>
               <MultiSelectDropdown
-                label="Seleccionar rangos"
+                label={t("investors.filters.placeholders.select_ranges")}
                 values={selectedSustainableOpexRanges}
                 options={sustainableOpexRanges}
                 onChange={onSustainableOpexRangesChange}
@@ -625,7 +657,7 @@ export default function Filters({
                 EBITDA
               </label>
               <MultiSelectDropdown
-                label="Seleccionar rangos"
+                label={t("investors.filters.placeholders.select_ranges")}
                 values={selectedEbitdaRanges}
                 options={ebitdaRanges}
                 onChange={onEbitdaRangesChange}
@@ -653,7 +685,7 @@ export default function Filters({
                 Score ESG General
               </label>
               <MultiSelectDropdown
-                label="Seleccionar rangos"
+                label={t("investors.filters.placeholders.select_ranges")}
                 values={selectedESGScoreRanges}
                 options={esgScoreRanges}
                 onChange={onESGScoreRangesChange}
@@ -673,7 +705,7 @@ export default function Filters({
                 Alineación con Taxonomía
               </label>
               <MultiSelectDropdown
-                label="Seleccionar rangos"
+                label={t("investors.filters.placeholders.select_ranges")}
                 values={selectedTaxonomyAlignmentRanges}
                 options={taxonomyAlignmentRanges}
                 onChange={onTaxonomyAlignmentRangesChange}

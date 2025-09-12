@@ -145,6 +145,15 @@
         "cooperative": "Cooperative",
         "non_profit": "Non-Profit"
     },
+    "funding_stages": {
+        "bootstrap": "Bootstrap",
+        "seed": "Seed",
+        "series-a": "Series A",
+        "series-b": "Series B",
+        "series-c": "Series C",
+        "ipo": "IPO",
+        "acquired": "Acquired"
+    },
     "forms": {
         "required": "Required",
         "optional": "Optional",
@@ -1477,16 +1486,6 @@
                 "10m_50m": "€10,000,000 - €50,000,000",
                 "over_50m": "More than €50,000,000"
             },
-            "funding_stage": {
-                "pre_seed": "Pre-seed",
-                "seed": "Seed",
-                "series_a": "Series A",
-                "series_b": "Series B",
-                "series_c": "Series C",
-                "series_d": "Series D",
-                "ipo": "IPO",
-                "acquired": "Acquired"
-            },
             "investment_amount": {
                 "under_100k": "Less than €100,000",
                 "100k_500k": "€100,000 - €500,000",
@@ -2198,7 +2197,9 @@
             "title": "Investment Portfolio",
             "subtitle": "Sustainability Dashboard",
             "description": "Explore sustainable investment opportunities",
-            "loading": "Loading investment opportunities..."
+            "loading": "Loading investment opportunities...",
+            "no_available_companies": "No available companies",
+            "no_companies_found": "No companies found matching the selected filters"
         },
         "welcome": {
             "bank": {
@@ -2255,13 +2256,87 @@
             }
         },
         "filters": {
+            "search_placeholder": "Search by company name, ISIN or sustainable activity...",
             "search": "Search companies...",
             "country": "Country",
             "sector": "Sector",
             "min_score": "Minimum Score",
             "funding_stage": "Funding Stage",
             "revenue_range": "Revenue Range",
-            "all": "All"
+            "all": "All",
+            "tabs": {
+                "basic": "Basic",
+                "financial": "Financial",
+                "esg": "ESG"
+            },
+            "labels": {
+                "countries": "Countries",
+                "sectors": "Sectors",
+                "min_esg_score": "Minimum ESG Score",
+                "funding_stages": "Funding Stages",
+                "revenue_ranges": "Revenue Ranges",
+                "sustainable_turnover": "Sustainable Turnover",
+                "sustainable_capex": "Sustainable CapEx",
+                "sustainable_opex": "Sustainable OpEx",
+                "ebitda": "EBITDA",
+                "esg_score": "Overall ESG Score",
+                "taxonomy_alignment": "Taxonomy Alignment"
+            },
+            "dropdowns": {
+                "selected_count": "{count} selected",
+                "select_countries": "Select countries",
+                "select_sectors": "Select sectors",
+                "select_min_score": "Select minimum score",
+                "select_stages": "Select stages",
+                "select_ranges": "Select ranges"
+            },
+            "min_scores": {
+                "any": "Any score",
+                "leader": "85% or more (ESG Leader)",
+                "excellent": "70% or more (Excellent)",
+                "good": "55% or more (Good)",
+                "developing": "40% or more (Developing)"
+            },
+            "sectors_list": {
+                "clean_energy": "Clean Energy",
+                "biotechnology": "Biotechnology",
+                "transportation": "Transportation",
+                "construction": "Construction",
+                "recycling": "Recycling",
+                "water_management": "Water Management",
+                "tourism": "Tourism",
+                "agriculture": "Agriculture",
+                "financial_services": "Financial Services"
+            },
+            "funding_stages_list": {
+                "seed": "Seed",
+                "series_a": "Series A",
+                "series_b": "Series B",
+                "series_c": "Series C+"
+            },
+            "basic": "Basic",
+            "financial": "Financial",
+            "esg": "ESG",
+            "countries": "Countries",
+            "sectors": "Sectors",
+            "min_esg_score": "Minimum ESG Score",
+            "funding_stages": "Funding Stages",
+            "revenue_ranges": "Revenue Ranges",
+            "sustainable_turnover": "Sustainable Turnover",
+            "sustainable_capex": "Sustainable CapEx",
+            "sustainable_opex": "Sustainable OpEx",
+            "ebitda": "EBITDA",
+            "overall_esg_score": "Overall ESG Score",
+            "taxonomy_alignment": "Taxonomy Alignment",
+            "active_filters": "Active filters",
+            "clear_all": "Clear all",
+            "placeholders": {
+                "select_countries": "Select countries",
+                "select_sectors": "Select sectors",
+                "select_min_score": "Select minimum score",
+                "select_stages": "Select stages",
+                "select_ranges": "Select ranges"
+            }
         },
         "company_card": {
             "risk_level": "Risk Level",
@@ -2285,6 +2360,7 @@
                 "environmental_impact": "Environmental Impact Analysis",
                 "sustainability_metrics": "Real-time Sustainability Metrics",
                 "energy_transition": "Energy Transition Portfolio",
+                "portfolio_transition": "Energy transition portfolio",
                 "impact_reports": "Impact Reports for Investors"
             }
         },

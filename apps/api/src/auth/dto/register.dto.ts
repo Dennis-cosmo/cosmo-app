@@ -23,6 +23,7 @@ import {
   SustainabilityLevel,
   InvestmentType,
 } from "@cosmo/api/common/enums";
+import { CompanyType } from "@cosmo/shared";
 
 // Decorador personalizado para validar el tipo de registro
 export function ValidateRegistrationType(
@@ -303,8 +304,8 @@ export class RegisterDto {
 
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()
-  @IsString({ message: "El tipo de empresa debe ser texto" })
-  companyType?: string;
+  @IsEnum(CompanyType, { message: "El tipo de empresa debe ser válido" })
+  companyType?: CompanyType;
 
   @ValidateIf((o) => o.registrationType === RegistrationType.COMPANY)
   @IsOptional()

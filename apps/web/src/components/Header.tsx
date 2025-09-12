@@ -100,37 +100,40 @@ export default function Header() {
   };
 
   return (
-    <header
-      className={`bg-gradient-to-r from-cosmo-900 via-cosmo-800 to-cosmo-900 text-pure-white border-b border-eco-green/20 sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "shadow-lg shadow-eco-green/15 border-eco-green/25 after:opacity-100"
-          : "after:opacity-0"
-      } after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-eco-green/40 after:to-transparent after:transition-opacity after:duration-500`}
-    >
-      <div
-        className="absolute inset-0 opacity-50 overflow-hidden"
-        style={{
-          background: `radial-gradient(circle at ${50 + Math.sin(gradientPosition * 0.05) * 30}% ${50 + Math.cos(gradientPosition * 0.05) * 20}%, rgba(87, 217, 163, 0.12) 0%, rgba(54, 179, 126, 0.07) 25%, transparent 50%)`,
-        }}
-      ></div>
-      <div className="absolute inset-0 bg-gradient-to-b from-eco-green/5 to-transparent"></div>
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className="flex items-center">
-              <LogoPrincipal
-                className="h-8 w-auto transform transition-transform duration-300 hover:scale-110"
-                height={32}
-              />
-            </Link>
-          </div>
+    <>
+      {/* Espaciador para compensar el header fijo */}
+      <div className="h-16"></div>
+      <header
+        className={`bg-gradient-to-r from-cosmo-900 via-cosmo-800 to-cosmo-900 text-pure-white border-b border-eco-green/20 fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "shadow-lg shadow-eco-green/15 border-eco-green/25 after:opacity-100"
+            : "after:opacity-0"
+        } after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-eco-green/40 after:to-transparent after:transition-opacity after:duration-500`}
+      >
+        <div
+          className="absolute inset-0 opacity-50 overflow-hidden"
+          style={{
+            background: `radial-gradient(circle at ${50 + Math.sin(gradientPosition * 0.05) * 30}% ${50 + Math.cos(gradientPosition * 0.05) * 20}%, rgba(87, 217, 163, 0.12) 0%, rgba(54, 179, 126, 0.07) 25%, transparent 50%)`,
+          }}
+        ></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-eco-green/5 to-transparent"></div>
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <div className="flex-shrink-0 flex items-center">
+              <Link href="/" className="flex items-center">
+                <LogoPrincipal
+                  className="h-8 w-auto transform transition-transform duration-300 hover:scale-110"
+                  height={32}
+                />
+              </Link>
+            </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-4">
-            <Link
-              href="/"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex space-x-4">
+              <Link
+                href="/"
+                className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
                 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
                 after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
                 after:transition-transform after:duration-300 hover:after:scale-x-100
@@ -139,18 +142,18 @@ export default function Header() {
                     ? "text-eco-green after:scale-x-100 bg-eco-green/5"
                     : "text-white/90 hover:text-eco-green"
                 }`}
-            >
-              {t("navigation.home")}
-            </Link>
+              >
+                {t("navigation.home")}
+              </Link>
 
-            {isAuthenticated && (
-              <>
-                {/* Navegación específica para empresas */}
-                {isCompany && (
-                  <>
-                    <Link
-                      href="/dashboard"
-                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+              {isAuthenticated && (
+                <>
+                  {/* Navegación específica para empresas */}
+                  {isCompany && (
+                    <>
+                      <Link
+                        href="/dashboard"
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
                         relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
                         after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
                         after:transition-transform after:duration-300 hover:after:scale-x-100
@@ -159,12 +162,12 @@ export default function Header() {
                             ? "text-eco-green after:scale-x-100 bg-eco-green/5"
                             : "text-white/90 hover:text-eco-green"
                         }`}
-                    >
-                      {t("navigation.dashboard")}
-                    </Link>
-                    <Link
-                      href="/expenses"
-                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                      >
+                        {t("navigation.dashboard")}
+                      </Link>
+                      <Link
+                        href="/expenses"
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
                         relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
                         after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
                         after:transition-transform after:duration-300 hover:after:scale-x-100
@@ -173,12 +176,12 @@ export default function Header() {
                             ? "text-eco-green after:scale-x-100 bg-eco-green/5"
                             : "text-white/90 hover:text-eco-green"
                         }`}
-                    >
-                      {t("navigation.expenses")}
-                    </Link>
-                    <Link
-                      href="/reports"
-                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                      >
+                        {t("navigation.expenses")}
+                      </Link>
+                      <Link
+                        href="/reports"
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
                         relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
                         after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
                         after:transition-transform after:duration-300 hover:after:scale-x-100
@@ -187,12 +190,12 @@ export default function Header() {
                             ? "text-eco-green after:scale-x-100 bg-eco-green/5"
                             : "text-white/90 hover:text-eco-green"
                         }`}
-                    >
-                      {t("navigation.reports")}
-                    </Link>
-                    <Link
-                      href="/integrations"
-                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                      >
+                        {t("navigation.reports")}
+                      </Link>
+                      <Link
+                        href="/integrations"
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
                         relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
                         after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
                         after:transition-transform after:duration-300 hover:after:scale-x-100
@@ -201,12 +204,12 @@ export default function Header() {
                             ? "text-eco-green after:scale-x-100 bg-eco-green/5"
                             : "text-white/90 hover:text-eco-green"
                         }`}
-                    >
-                      {t("navigation.integrations")}
-                    </Link>
-                    <Link
-                      href="/company-profile"
-                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                      >
+                        {t("navigation.integrations")}
+                      </Link>
+                      <Link
+                        href="/company-profile"
+                        className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
                         relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
                         after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
                         after:transition-transform after:duration-300 hover:after:scale-x-100
@@ -215,17 +218,17 @@ export default function Header() {
                             ? "text-eco-green after:scale-x-100 bg-eco-green/5"
                             : "text-white/90 hover:text-eco-green"
                         }`}
-                    >
-                      {t("navigation.company_profile")}
-                    </Link>
-                  </>
-                )}
+                      >
+                        {t("navigation.company_profile")}
+                      </Link>
+                    </>
+                  )}
 
-                {/* Navegación específica para bancos e inversores */}
-                {isBankOrInvestment && (
-                  <Link
-                    href="/investors"
-                    className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
+                  {/* Navegación específica para bancos e inversores */}
+                  {isBankOrInvestment && (
+                    <Link
+                      href="/investors"
+                      className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
                       relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
                       after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
                       after:transition-transform after:duration-300 hover:after:scale-x-100
@@ -234,73 +237,75 @@ export default function Header() {
                           ? "text-eco-green after:scale-x-100 bg-eco-green/5"
                           : "text-white/90 hover:text-eco-green"
                       }`}
-                  >
-                    {session?.user?.registrationType === "bank"
-                      ? t("navigation.bank_portfolio")
-                      : t("navigation.investment_portfolio")}
-                  </Link>
-                )}
-              </>
-            )}
-          </nav>
+                    >
+                      {session?.user?.registrationType === "bank"
+                        ? t("navigation.bank_portfolio")
+                        : t("navigation.investment_portfolio")}
+                    </Link>
+                  )}
+                </>
+              )}
+            </nav>
 
-          {/* Progress Indicator & CTA Buttons */}
-          <div className="hidden md:flex items-center space-x-3">
-            {/* Global Progress Indicator */}
-            {isAuthenticated && <GlobalProgressIndicator />}
+            {/* Progress Indicator & CTA Buttons */}
+            <div className="hidden md:flex items-center space-x-3">
+              {/* Global Progress Indicator */}
+              {isAuthenticated && <GlobalProgressIndicator />}
 
-            {/* Language Selector */}
-            <LanguageSelector compact className="mr-2" />
+              {/* Language Selector */}
+              <LanguageSelector compact className="mr-2" />
 
-            {!mounted || isLoading ? (
-              // Mostrar placeholder durante loading/hydration
-              <div className="flex items-center space-x-3">
-                <div className="bg-white/10 animate-pulse rounded-md px-4 py-2 w-16 h-9"></div>
-                <div className="bg-eco-green/20 animate-pulse rounded-md px-4 py-2 w-20 h-9"></div>
-              </div>
-            ) : isAuthenticated ? (
-              <div className="flex items-center space-x-3">
-                <span className="text-sm text-white/90">
-                  {t("header.hello")}, {getWelcomeText()}
-                </span>
-                <div className="relative profile-menu-container">
-                  <button
-                    onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                    className="flex items-center space-x-1 text-white/90 hover:text-eco-green transition-colors"
-                  >
-                    <div
-                      className="w-8 h-8 rounded-full bg-cosmo-400 flex items-center justify-center overflow-hidden
+              {!mounted || isLoading ? (
+                // Mostrar placeholder durante loading/hydration
+                <div className="flex items-center space-x-3">
+                  <div className="bg-white/10 animate-pulse rounded-md px-4 py-2 w-16 h-9"></div>
+                  <div className="bg-eco-green/20 animate-pulse rounded-md px-4 py-2 w-20 h-9"></div>
+                </div>
+              ) : isAuthenticated ? (
+                <div className="flex items-center space-x-3">
+                  <span className="text-sm text-white/90">
+                    {t("header.hello")}, {getWelcomeText()}
+                  </span>
+                  <div className="relative profile-menu-container">
+                    <button
+                      onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                      className="flex items-center space-x-1 text-white/90 hover:text-eco-green transition-colors"
+                    >
+                      <div
+                        className="w-8 h-8 rounded-full bg-cosmo-400 flex items-center justify-center overflow-hidden
                         transform transition-all duration-300 hover:scale-110 hover:bg-eco-green"
-                    >
-                      <span className="text-xs font-medium">
-                        {session?.user?.firstName?.charAt(0) || "U"}
-                      </span>
-                    </div>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className={`h-4 w-4 transition-transform duration-300 ${
-                        isProfileMenuOpen ? "rotate-180" : ""
-                      }`}
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </button>
-                  {isProfileMenuOpen && (
+                      >
+                        <span className="text-xs font-medium">
+                          {session?.user?.firstName?.charAt(0) || "U"}
+                        </span>
+                      </div>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className={`h-4 w-4 transition-transform duration-300 ${
+                          isProfileMenuOpen ? "rotate-180" : ""
+                        }`}
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </button>
                     <div
-                      className="absolute right-0 mt-2 w-48 bg-cosmo-400 rounded-md shadow-lg py-1 z-10 border border-white/10
-                        animate-fadeIn"
+                      className={`absolute right-0 mt-2 w-48 bg-black/95 backdrop-blur-sm rounded-md shadow-lg py-1 z-10 border border-white/20 transition-all duration-200 transform origin-top-right ${
+                        isProfileMenuOpen
+                          ? "opacity-100 scale-100 translate-y-0"
+                          : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
+                      }`}
                     >
                       <Link
                         href={isCompany ? "/dashboard" : "/investors"}
-                        className={`block px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 ${
+                        className={`block px-4 py-2 text-sm text-white/90 hover:bg-white/10 transition-all duration-200 hover:pl-6 ${
                           isActive(isCompany ? "/dashboard" : "/investors")
-                            ? "bg-cosmo-300"
+                            ? "bg-white/10"
                             : ""
                         }`}
                       >
@@ -310,8 +315,8 @@ export default function Header() {
                       </Link>
                       <Link
                         href="/profile"
-                        className={`block px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 ${
-                          isActive("/profile") ? "bg-cosmo-300" : ""
+                        className={`block px-4 py-2 text-sm text-white/90 hover:bg-white/10 transition-all duration-200 hover:pl-6 ${
+                          isActive("/profile") ? "bg-white/10" : ""
                         }`}
                       >
                         {t("navigation.profile")}
@@ -321,8 +326,8 @@ export default function Header() {
                       {isAdmin && (
                         <Link
                           href="/admin"
-                          className={`block px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 border-t border-white/10 ${
-                            isActive("/admin") ? "bg-cosmo-300" : ""
+                          className={`block px-4 py-2 text-sm text-white/90 hover:bg-white/10 transition-all duration-200 hover:pl-6 border-t border-white/10 ${
+                            isActive("/admin") ? "bg-white/10" : ""
                           }`}
                         >
                           🔧 Administración
@@ -331,219 +336,219 @@ export default function Header() {
 
                       <button
                         onClick={() => signOut({ callbackUrl: "/" })}
-                        className="block w-full text-left px-4 py-2 text-sm text-white/90 hover:bg-cosmo-300 transition-all duration-200 hover:pl-6 border-t border-white/10"
+                        className="block w-full text-left px-4 py-2 text-sm text-white/90 hover:bg-white/10 transition-all duration-200 hover:pl-6 border-t border-white/10"
                       >
                         {t("auth.logout")}
                       </button>
                     </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <>
-                <Button
-                  asChild
-                  href="/auth/login"
-                  variant="secondary"
-                  size="sm"
-                >
-                  {t("auth.login")}
-                </Button>
-                <Button
-                  asChild
-                  href="/auth/register"
-                  variant="primary"
-                  size="sm"
-                >
-                  {t("auth.register")}
-                </Button>
-              </>
-            )}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-white/90 hover:text-eco-green transition-colors"
-            >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                {isMobileMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-cosmo-400 border-t border-white/10 animate-fadeIn">
-          <div className="px-2 py-3 space-y-1">
-            <Link
-              href="/"
-              className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                isActive("/")
-                  ? "text-eco-green"
-                  : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-              }`}
-            >
-              {t("navigation.home")}
-            </Link>
-
-            {isAuthenticated ? (
-              <>
-                {/* Navegación móvil para empresas */}
-                {isCompany && (
-                  <>
-                    <Link
-                      href="/dashboard"
-                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                        isActive("/dashboard")
-                          ? "text-eco-green"
-                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                      }`}
-                    >
-                      {t("navigation.dashboard")}
-                    </Link>
-                    <Link
-                      href="/expenses"
-                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                        isActive("/expenses")
-                          ? "text-eco-green"
-                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                      }`}
-                    >
-                      {t("navigation.expenses")}
-                    </Link>
-                    <Link
-                      href="/reports"
-                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                        isActive("/reports")
-                          ? "text-eco-green"
-                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                      }`}
-                    >
-                      {t("navigation.reports")}
-                    </Link>
-                    <Link
-                      href="/integrations"
-                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                        isActive("/integrations")
-                          ? "text-eco-green"
-                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                      }`}
-                    >
-                      {t("navigation.integrations")}
-                    </Link>
-                    <Link
-                      href="/company-profile"
-                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                        isActive("/company-profile")
-                          ? "text-eco-green"
-                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                      }`}
-                    >
-                      {t("navigation.company_profile")}
-                    </Link>
-                  </>
-                )}
-
-                {/* Navegación móvil para bancos e inversores */}
-                {isBankOrInvestment && (
-                  <Link
-                    href="/investors"
-                    className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                      isActive("/investors")
-                        ? "text-eco-green"
-                        : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                    }`}
-                  >
-                    {session?.user?.registrationType === "bank"
-                      ? t("navigation.bank_portfolio")
-                      : t("navigation.investment_portfolio")}
-                  </Link>
-                )}
-
-                <div className="pt-4 border-t border-white/10 mt-2">
-                  <div className="block px-3 py-2 text-white/90">
-                    <span>
-                      {t("header.hello")}, {getWelcomeText()}
-                    </span>
                   </div>
-                  <Link
-                    href={isCompany ? "/dashboard" : "/investors"}
-                    className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                      isActive(isCompany ? "/dashboard" : "/investors")
-                        ? "text-eco-green"
-                        : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                    }`}
-                  >
-                    {isCompany
-                      ? t("navigation.dashboard")
-                      : t("navigation.portfolio")}
-                  </Link>
-                  <Link
-                    href="/profile"
-                    className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                      isActive("/profile")
-                        ? "text-eco-green"
-                        : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                    }`}
-                  >
-                    {t("navigation.profile")}
-                  </Link>
-                  <button
-                    onClick={() => signOut({ callbackUrl: "/" })}
-                    className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-eco-green hover:bg-cosmo-300 transition-all duration-200"
-                  >
-                    {t("auth.logout")}
-                  </button>
                 </div>
-              </>
-            ) : (
-              <div className="pt-4 flex flex-col space-y-2">
-                <Button
-                  asChild
-                  href="/auth/login"
-                  variant="secondary"
-                  size="sm"
-                  className="w-full"
+              ) : (
+                <>
+                  <Button
+                    asChild
+                    href="/auth/login"
+                    variant="secondary"
+                    size="sm"
+                  >
+                    {t("auth.login")}
+                  </Button>
+                  <Button
+                    asChild
+                    href="/auth/register"
+                    variant="primary"
+                    size="sm"
+                  >
+                    {t("auth.register")}
+                  </Button>
+                </>
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <div className="md:hidden">
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="text-white/90 hover:text-eco-green transition-colors"
+              >
+                <svg
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
                 >
-                  {t("auth.login")}
-                </Button>
-                <Button
-                  asChild
-                  href="/auth/register"
-                  variant="primary"
-                  size="sm"
-                  className="w-full"
-                >
-                  {t("auth.register")}
-                </Button>
-              </div>
-            )}
+                  {isMobileMenuOpen ? (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  ) : (
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  )}
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
-      )}
-    </header>
+
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden bg-cosmo-400 border-t border-white/10 animate-fadeIn">
+            <div className="px-2 py-3 space-y-1">
+              <Link
+                href="/"
+                className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                  isActive("/")
+                    ? "text-eco-green"
+                    : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                }`}
+              >
+                {t("navigation.home")}
+              </Link>
+
+              {isAuthenticated ? (
+                <>
+                  {/* Navegación móvil para empresas */}
+                  {isCompany && (
+                    <>
+                      <Link
+                        href="/dashboard"
+                        className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                          isActive("/dashboard")
+                            ? "text-eco-green"
+                            : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                        }`}
+                      >
+                        {t("navigation.dashboard")}
+                      </Link>
+                      <Link
+                        href="/expenses"
+                        className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                          isActive("/expenses")
+                            ? "text-eco-green"
+                            : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                        }`}
+                      >
+                        {t("navigation.expenses")}
+                      </Link>
+                      <Link
+                        href="/reports"
+                        className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                          isActive("/reports")
+                            ? "text-eco-green"
+                            : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                        }`}
+                      >
+                        {t("navigation.reports")}
+                      </Link>
+                      <Link
+                        href="/integrations"
+                        className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                          isActive("/integrations")
+                            ? "text-eco-green"
+                            : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                        }`}
+                      >
+                        {t("navigation.integrations")}
+                      </Link>
+                      <Link
+                        href="/company-profile"
+                        className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                          isActive("/company-profile")
+                            ? "text-eco-green"
+                            : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                        }`}
+                      >
+                        {t("navigation.company_profile")}
+                      </Link>
+                    </>
+                  )}
+
+                  {/* Navegación móvil para bancos e inversores */}
+                  {isBankOrInvestment && (
+                    <Link
+                      href="/investors"
+                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                        isActive("/investors")
+                          ? "text-eco-green"
+                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                      }`}
+                    >
+                      {session?.user?.registrationType === "bank"
+                        ? t("navigation.bank_portfolio")
+                        : t("navigation.investment_portfolio")}
+                    </Link>
+                  )}
+
+                  <div className="pt-4 border-t border-white/10 mt-2">
+                    <div className="block px-3 py-2 text-white/90">
+                      <span>
+                        {t("header.hello")}, {getWelcomeText()}
+                      </span>
+                    </div>
+                    <Link
+                      href={isCompany ? "/dashboard" : "/investors"}
+                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                        isActive(isCompany ? "/dashboard" : "/investors")
+                          ? "text-eco-green"
+                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                      }`}
+                    >
+                      {isCompany
+                        ? t("navigation.dashboard")
+                        : t("navigation.portfolio")}
+                    </Link>
+                    <Link
+                      href="/profile"
+                      className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                        isActive("/profile")
+                          ? "text-eco-green"
+                          : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
+                      }`}
+                    >
+                      {t("navigation.profile")}
+                    </Link>
+                    <button
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-white/90 hover:text-eco-green hover:bg-cosmo-300 transition-all duration-200"
+                    >
+                      {t("auth.logout")}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="pt-4 flex flex-col space-y-2">
+                  <Button
+                    asChild
+                    href="/auth/login"
+                    variant="secondary"
+                    size="sm"
+                    className="w-full"
+                  >
+                    {t("auth.login")}
+                  </Button>
+                  <Button
+                    asChild
+                    href="/auth/register"
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                  >
+                    {t("auth.register")}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

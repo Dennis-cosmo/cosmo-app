@@ -109,11 +109,17 @@ export default function InvestorsPage() {
   const { data: session } = useSession();
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCountry, setSelectedCountry] = useState("all");
-  const [selectedSector, setSelectedSector] = useState("all");
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
+  const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
   const [selectedMinScore, setSelectedMinScore] = useState("all");
-  const [selectedFundingStage, setSelectedFundingStage] = useState("all");
-  const [selectedRevenueRange, setSelectedRevenueRange] = useState("all");
+  const [selectedFundingStages, setSelectedFundingStages] = useState<string[]>([]);
+  const [selectedRevenueRanges, setSelectedRevenueRanges] = useState<string[]>([]);
+  const [selectedSustainableTurnoverRanges, setSelectedSustainableTurnoverRanges] = useState<string[]>([]);
+  const [selectedSustainableCapexRanges, setSelectedSustainableCapexRanges] = useState<string[]>([]);
+  const [selectedSustainableOpexRanges, setSelectedSustainableOpexRanges] = useState<string[]>([]);
+  const [selectedEbitdaRanges, setSelectedEbitdaRanges] = useState<string[]>([]);
+  const [selectedESGScoreRanges, setSelectedESGScoreRanges] = useState<string[]>([]);
+  const [selectedTaxonomyAlignmentRanges, setSelectedTaxonomyAlignmentRanges] = useState<string[]>([]);
   const [isClient, setIsClient] = useState(false);
 
   // Check if we're on the client side
@@ -132,12 +138,12 @@ export default function InvestorsPage() {
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
       const matchesCountry =
-        selectedCountry === "all" || company.country === selectedCountry;
+        selectedCountries.length === 0 || selectedCountries.includes(company.country);
       const matchesSector =
-        selectedSector === "all" || company.sector === selectedSector;
+        selectedSectors.length === 0 || selectedSectors.includes(company.sector);
       return matchesSearch && matchesCountry && matchesSector;
     });
-  }, [searchTerm, selectedCountry, selectedSector]);
+  }, [searchTerm, selectedCountries, selectedSectors]);
 
   // Función para obtener el mensaje de bienvenida según el tipo de usuario
   const getWelcomeMessage = () => {
@@ -278,19 +284,31 @@ export default function InvestorsPage() {
       </motion.div>
 
       {/* Sección de búsqueda y filtros */}
-      <div className="space-y-4 bg-gray-950 p-6 rounded-2xl border border-border-subtle backdrop-blur-sm">
+      <div className="space-y-4 bg-gray-950 p-6 rounded-2xl border border-border-subtle z-30">
         <SearchBar value={searchTerm} onChange={setSearchTerm} />
         <Filters
-          selectedCountry={selectedCountry}
-          selectedSector={selectedSector}
+          selectedCountries={selectedCountries}
+          selectedSectors={selectedSectors}
           selectedMinScore={selectedMinScore}
-          selectedFundingStage={selectedFundingStage}
-          selectedRevenueRange={selectedRevenueRange}
-          onCountryChange={setSelectedCountry}
-          onSectorChange={setSelectedSector}
+          selectedFundingStages={selectedFundingStages}
+          selectedRevenueRanges={selectedRevenueRanges}
+          selectedSustainableTurnoverRanges={selectedSustainableTurnoverRanges}
+          selectedSustainableCapexRanges={selectedSustainableCapexRanges}
+          selectedSustainableOpexRanges={selectedSustainableOpexRanges}
+          selectedEbitdaRanges={selectedEbitdaRanges}
+          selectedESGScoreRanges={selectedESGScoreRanges}
+          selectedTaxonomyAlignmentRanges={selectedTaxonomyAlignmentRanges}
+          onCountriesChange={setSelectedCountries}
+          onSectorsChange={setSelectedSectors}
           onMinScoreChange={setSelectedMinScore}
-          onFundingStageChange={setSelectedFundingStage}
-          onRevenueRangeChange={setSelectedRevenueRange}
+          onFundingStagesChange={setSelectedFundingStages}
+          onRevenueRangesChange={setSelectedRevenueRanges}
+          onSustainableTurnoverRangesChange={setSelectedSustainableTurnoverRanges}
+          onSustainableCapexRangesChange={setSelectedSustainableCapexRanges}
+          onSustainableOpexRangesChange={setSelectedSustainableOpexRanges}
+          onEbitdaRangesChange={setSelectedEbitdaRanges}
+          onESGScoreRangesChange={setSelectedESGScoreRanges}
+          onTaxonomyAlignmentRangesChange={setSelectedTaxonomyAlignmentRanges}
         />
       </div>
 
@@ -315,16 +333,16 @@ export default function InvestorsPage() {
           <CompanyProfilesGrid
             filters={{
               search: searchTerm,
-              country: selectedCountry !== "all" ? selectedCountry : undefined,
-              industry: selectedSector !== "all" ? selectedSector : undefined,
+              country: selectedCountries.length > 0 ? selectedCountries : undefined,
+              industry: selectedSectors.length > 0 ? selectedSectors : undefined,
               sustainabilityScoreMin:
                 selectedMinScore !== "all"
                   ? parseInt(selectedMinScore)
                   : undefined,
               fundingStage:
-                selectedFundingStage !== "all" ? selectedFundingStage : undefined,
+                selectedFundingStages.length > 0 ? selectedFundingStages : undefined,
               revenueRange:
-                selectedRevenueRange !== "all" ? selectedRevenueRange : undefined,
+                selectedRevenueRanges.length > 0 ? selectedRevenueRanges : undefined,
               limit: 20,
               sortBy: "sustainability_score",
               sortOrder: "DESC",

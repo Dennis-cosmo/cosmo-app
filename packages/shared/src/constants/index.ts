@@ -36,3 +36,4 @@ export * from "./erp.constants";
 export * from "./sustainable.constants";
 
 export * from "./company-types";
+export * from "./funding-stages";

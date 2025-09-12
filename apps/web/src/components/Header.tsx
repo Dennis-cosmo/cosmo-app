@@ -10,6 +10,9 @@ import { Button } from "./ui/Button";
 import { LanguageSelector } from "./ui/LanguageSelector";
 import { useTranslation } from "../hooks/useTranslation";
 import { GlobalProgressIndicator } from "./global/GlobalProgressIndicator";
+import { NavigationLink, MobileNavigationLink } from "./ui/NavigationLink";
+import { SectionLink } from "./ui/SectionLink";
+import { DropdownMenu, MobileDropdownMenu } from "./ui/DropdownMenu";
 
 export default function Header() {
   const { t } = useTranslation();
@@ -34,6 +37,7 @@ export default function Header() {
   }, []);
 
   const isActive = (path: string) => {
+    if (!pathname) return false;
     if (path === "/") {
       return pathname === path;
     }
@@ -131,20 +135,102 @@ export default function Header() {
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex space-x-4">
-              <Link
-                href="/"
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
-                relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
-                after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
-                after:transition-transform after:duration-300 hover:after:scale-x-100
-                hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
-                  isActive("/")
-                    ? "text-eco-green after:scale-x-100 bg-eco-green/5"
-                    : "text-white/90 hover:text-eco-green"
-                }`}
-              >
+              <NavigationLink href="/" isActive={isActive("/")}>
                 {t("navigation.home")}
-              </Link>
+              </NavigationLink>
+
+              {/* Navigation for non-authenticated users */}
+              {!isAuthenticated && (
+                <>
+                  <NavigationLink href="/about" isActive={isActive("/about")}>
+                    {t("navigation.about")}
+                  </NavigationLink>
+
+                  <DropdownMenu
+                    label={t("navigation.solutions")}
+                    isActive={isActive("/solutions")}
+                    items={[
+                      {
+                        href: "/solutions#reporting",
+                        label: t("navigation.reporting"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#reporting",
+                      },
+                      {
+                        href: "/solutions#green-financing",
+                        label: t("navigation.green_financing"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#green-financing",
+                      },
+                      {
+                        href: "/solutions#risk-analysis",
+                        label: t("navigation.risk"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#risk-analysis",
+                      },
+                      {
+                        href: "/solutions#portfolio-builder",
+                        label: t("navigation.portfolio_builder"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#portfolio-builder",
+                      },
+                    ]}
+                    onItemClick={(href) => {
+                      window.location.href = href;
+                    }}
+                  />
+
+                  <DropdownMenu
+                    label={t("navigation.audiences")}
+                    isActive={isActive("/audiences")}
+                    items={[
+                      {
+                        label: t("navigation.for_companies"),
+                        href: "/audiences#companies",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#companies",
+                      },
+                      {
+                        label: t("navigation.for_investors"),
+                        href: "/audiences#investors",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#investors",
+                      },
+                      {
+                        label: t("navigation.for_financial_institutions"),
+                        href: "/audiences#banks",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#banks",
+                      },
+                    ]}
+                    onItemClick={(href) => {
+                      if (window.location.pathname === "/audiences") {
+                        const targetId = href.split("#")[1];
+                        const element = document.getElementById(targetId);
+                        if (element) {
+                          element.scrollIntoView({ behavior: "smooth" });
+                        }
+                      } else {
+                        window.location.href = href;
+                      }
+                    }}
+                  />
+
+                  <NavigationLink
+                    href="/contact"
+                    isActive={isActive("/contact")}
+                  >
+                    {t("navigation.contact")}
+                  </NavigationLink>
+                </>
+              )}
 
               {isAuthenticated && (
                 <>
@@ -402,16 +488,109 @@ export default function Header() {
         {isMobileMenuOpen && (
           <div className="md:hidden bg-cosmo-400 border-t border-white/10 animate-fadeIn">
             <div className="px-2 py-3 space-y-1">
-              <Link
-                href="/"
-                className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                  isActive("/")
-                    ? "text-eco-green"
-                    : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                }`}
-              >
+              <MobileNavigationLink href="/" isActive={isActive("/")}>
                 {t("navigation.home")}
-              </Link>
+              </MobileNavigationLink>
+
+              {/* Mobile navigation for non-authenticated users */}
+              {!isAuthenticated && (
+                <>
+                  <MobileNavigationLink
+                    href="/about"
+                    isActive={isActive("/about")}
+                  >
+                    {t("navigation.about")}
+                  </MobileNavigationLink>
+
+                  <MobileDropdownMenu
+                    label={t("navigation.solutions")}
+                    isActive={isActive("/solutions")}
+                    items={[
+                      {
+                        href: "/solutions#reporting",
+                        label: t("navigation.reporting"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#reporting",
+                      },
+                      {
+                        href: "/solutions#green-financing",
+                        label: t("navigation.green_financing"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#green-financing",
+                      },
+                      {
+                        href: "/solutions#risk-analysis",
+                        label: t("navigation.risk"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#risk-analysis",
+                      },
+                      {
+                        href: "/solutions#portfolio-builder",
+                        label: t("navigation.portfolio_builder"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#portfolio-builder",
+                      },
+                    ]}
+                    onItemClick={(href) => {
+                      window.location.href = href;
+                    }}
+                  />
+
+                  <MobileDropdownMenu
+                    label={t("navigation.audiences")}
+                    isActive={isActive("/audiences")}
+                    items={[
+                      {
+                        label: t("navigation.for_companies"),
+                        href: "/audiences#companies",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#companies",
+                      },
+                      {
+                        label: t("navigation.for_investors"),
+                        href: "/audiences#investors",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#investors",
+                      },
+                      {
+                        label: t("navigation.for_financial_institutions"),
+                        href: "/audiences#banks",
+                        isActive:
+                          isActive("/audiences") &&
+                          window.location.hash === "#banks",
+                      },
+                    ]}
+                    onItemClick={(href) => {
+                      if (href.includes("#")) {
+                        const [path, hash] = href.split("#");
+                        if (window.location.pathname === path) {
+                          const element = document.getElementById(hash);
+                          if (element) {
+                            element.scrollIntoView({ behavior: "smooth" });
+                          }
+                        } else {
+                          window.location.href = href;
+                        }
+                      } else {
+                        window.location.href = href;
+                      }
+                    }}
+                  />
+
+                  <MobileNavigationLink
+                    href="/contact"
+                    isActive={isActive("/contact")}
+                  >
+                    {t("navigation.contact")}
+                  </MobileNavigationLink>
+                </>
+              )}
 
               {isAuthenticated ? (
                 <>

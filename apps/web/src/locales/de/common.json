@@ -16,6 +16,21 @@
     },
     "navigation": {
         "home": "Startseite",
+        "about": "Über uns",
+        "solutions": "Lösungen",
+        "reporting": "Berichterstattung",
+        "green_financing": "Grüne Finanzierung",
+        "risk": "Risiko",
+        "portfolio_builder": "Portfolio-Builder",
+        "audiences": "Zielgruppen",
+        "for_companies": "Für Unternehmen",
+        "for_investors": "Für Investoren",
+        "for_financial_institutions": "Für Finanzinstitute",
+        "contact": "Kontakt",
+        "contact_page": "Kontaktseite",
+        "form_of_contact": "Kontaktformular",
+        "solutions_overview": "Lösungsübersicht",
+        "reporting_overview": "Berichterstattungsübersicht",
         "dashboard": "Dashboard",
         "expenses": "Ausgaben",
         "reports": "Berichte",
@@ -28,8 +43,6 @@
         "support": "Support",
         "help": "Hilfe",
         "documentation": "Dokumentation",
-        "contact": "Kontakt",
-        "about": "Über uns",
         "portfolio": "Portfolio",
         "bank_portfolio": "Bank-Portfolio",
         "investment_portfolio": "Anlageportfolio",
@@ -2542,5 +2555,397 @@
         "mexico": "Mexiko",
         "panama": "Panama",
         "other": "Andere"
+    },
+    "about": {
+        "hero": {
+            "title": "Über uns",
+            "subtitle": "Wir befähigen die Zukunft nachhaltiger Finanzen",
+            "description": "Bei Cosmo glauben wir, dass Finanzen die Kraft haben, die Welt zu transformieren. Deshalb schaffen wir eine Plattform, die es Unternehmen, Investoren und Finanzinstituten ermöglicht, Kapital mit Klimaschutz und sozialer Wirkung in Einklang zu bringen.",
+            "bridge_text": "Wir sind mehr als ein digitales Tool: Wir sind eine Brücke zwischen Nachhaltigkeit und Finanzen, entwickelt, um grüne Investitionen zugänglich, umsetzbar und transparent zu machen.",
+            "cta_primary": "Unser Team kennenlernen",
+            "cta_secondary": "Unsere Geschichte sehen"
+        },
+        "mission": {
+            "title": "Unsere Mission",
+            "description": "Den Übergang zu einer nachhaltigen Wirtschaft beschleunigen, indem wir Marktakteuren die digitale Infrastruktur, Daten und Tools zur Verfügung stellen, die sie benötigen, um Veränderungen zu finanzieren.",
+            "detailed_description": "Wir wollen die nachhaltige Transformation des Finanzsystems beschleunigen, indem wir allen Marktakteuren Zugang zu digitaler Infrastruktur, zuverlässigen Daten und strategischen Verbindungen bieten, um Kapitalströme in wirkungsvolle Projekte zu lenken."
+        },
+        "what_we_do": {
+            "title": "Was wir tun",
+            "subtitle": "Cosmo ist eine integrierte Plattform für nachhaltige Finanzen, die es ermöglicht:",
+            "features": [
+                {
+                    "title": "Messung und Berichterstattung",
+                    "description": "Unternehmen dabei zu helfen, ihre Nachhaltigkeitsleistung zu messen, zu verwalten und zu berichten"
+                },
+                {
+                    "title": "Kapitalverbindung",
+                    "description": "Projekte mit grünem Kapital zu verbinden, sei es durch Investoren oder Vorzugsdarlehen"
+                },
+                {
+                    "title": "Portfolio-Management",
+                    "description": "Banken und Investoren dabei zu helfen, nachhaltige Portfolios zu strukturieren, zu analysieren und zu verwalten"
+                },
+                {
+                    "title": "Globale Standards",
+                    "description": "Die Ausrichtung an globalen Taxonomien und Standards zu erleichtern (wie EU-Taxonomie, Kolumbianische Grüne Taxonomie, GHG-Protokoll, ISSB, CSRD und mehr)"
+                }
+            ],
+            "conclusion": "Ob Sie eine grüne Anleihe strukturieren, ein klimagerechtes Portfolio entwerfen oder Finanzierung für ein wirkungsvolles Projekt suchen — Cosmo bietet die Infrastruktur und Intelligenz, um von der Absicht zur Tat zu gelangen."
+        },
+        "who_we_work_with": {
+            "title": "Mit wem wir arbeiten",
+            "subtitle": "Wir arbeiten zusammen mit:",
+            "partners": [
+                {
+                    "title": "Unternehmen",
+                    "description": "Unternehmen aller Größen, die sich für Nachhaltigkeit engagieren"
+                },
+                {
+                    "title": "Finanzinstitute",
+                    "description": "Banken und Finanzinstitute, die grüne Produkte und Strategien entwickeln"
+                },
+                {
+                    "title": "Impact-Investoren",
+                    "description": "Fonds und Impact-Investoren, die glaubwürdige und transparente Projekte suchen"
+                },
+                {
+                    "title": "Regulierungsbehörden",
+                    "description": "Regulierungsbehörden und Verifizierer, die bessere Standards in nachhaltigen Finanzen fördern"
+                }
+            ]
+        },
+        "why_cosmo": {
+            "title": "Warum Cosmo?",
+            "description": "Weil der nachhaltige Wandel mehr als nur Ambition erfordert — er erfordert Klarheit, Daten und Verbindung.",
+            "conclusion": "Cosmo bringt die Akteure, Standards und Technologien zusammen, die benötigt werden, um grüne Finanzen mit Vertrauen zu skalieren."
+        },
+        "vision": {
+            "title": "Unsere Vision",
+            "description": "Eine Welt, in der Kapital natürlich in Richtung Nachhaltigkeit fließt — weil es messbar, vertrauenswürdig und strategisch ausgerichtet ist.",
+            "conclusion": "Cosmo existiert, um diese Welt möglich zu machen."
+        },
+        "values": {
+            "title": "Unsere Werte",
+            "subtitle": "Die Prinzipien, die alles leiten, was wir tun",
+            "items": [
+                {
+                    "title": "Zweckgetriebene Wirkung",
+                    "description": "Alles, was wir tun, ist darauf ausgerichtet, ökologischen, sozialen und wirtschaftlichen Wert zu schaffen. Wir sehen Nachhaltigkeit nicht als Trend, sondern als echte Transformation."
+                },
+                {
+                    "title": "Transparenz",
+                    "description": "Wir fördern Rückverfolgbarkeit und Klarheit in jedem Datum, jeder Verbindung und jeder Finanzentscheidung. Vertrauen wird mit Beweisen aufgebaut."
+                },
+                {
+                    "title": "Innovation mit Sinn",
+                    "description": "Wir nutzen Technologie, um echte Nachhaltigkeitsherausforderungen zu lösen, ohne den menschlichen, ökologischen und territorialen Kontext aus den Augen zu verlieren."
+                },
+                {
+                    "title": "Zusammenarbeit aus Überzeugung",
+                    "description": "Wir glauben an die Kraft des vernetzten Aufbaus: zwischen Sektoren, Industrien, Ländern und Menschen. Nur so kann Wandel skalieren."
+                },
+                {
+                    "title": "Datengetriebenes Handeln",
+                    "description": "Wir verwandeln komplexe Informationen in nützliche Intelligenz, damit jede Entscheidung zählt und zum Wandel beiträgt."
+                }
+            ]
+        },
+        "cta": {
+            "title": "Schließen Sie sich der nachhaltigen Revolution an",
+            "subtitle": "Werden Sie Teil des Wandels hin zu einer grüneren und wohlhabenderen Zukunft.",
+            "primary_button": "Jetzt beginnen",
+            "secondary_button": "Team kontaktieren"
+        }
+    },
+    "solutions": {
+        "hero": {
+            "title": "Lösungen",
+            "subtitle": "Verwandeln Sie Nachhaltigkeit in Wettbewerbsvorteile",
+            "description": "Entdecken Sie, wie unsere umfassenden Lösungen Ihren Übergang zu einer nachhaltigeren und profitableren Zukunft beschleunigen können"
+        },
+        "overview": {
+            "title": "Unsere Lösungen",
+            "subtitle": "Vier umfassende Lösungen, die darauf ausgelegt sind, Ihren Ansatz zur Nachhaltigkeit zu transformieren"
+        },
+        "stats": {
+            "timeReduction": "Zeit-Reduzierung",
+            "frameworks": "Rahmenwerke",
+            "companies": "Unternehmen",
+            "riskFactors": "Risikofaktoren",
+            "accuracy": "Genauigkeit",
+            "coverage": "Abdeckung",
+            "investors": "Investoren",
+            "capital": "Kapital",
+            "success": "Erfolg",
+            "portfolios": "Portfolios",
+            "assets": "Vermögenswerte",
+            "performance": "Leistung"
+        },
+        "benefits": {
+            "title": "Hauptvorteile"
+        },
+        "reporting": {
+            "title": "Intelligente ESG-Berichterstattung",
+            "subtitle": "Automatisieren Sie Ihre Nachhaltigkeitsberichterstattung",
+            "description": "Reduzieren Sie die Berichtszeit um bis zu 75% mit fortschrittlicher KI, die Finanz- und Nachhaltigkeitsdaten integriert.",
+            "stats": {
+                "timeReduction": "75%",
+                "frameworks": "15+",
+                "companies": "500+"
+            },
+            "features": [
+                {
+                    "title": "Fortschrittliche KI",
+                    "description": "Automatische Ausgabenklassifizierung nach internationalen Taxonomien"
+                },
+                {
+                    "title": "Vollständige Integration",
+                    "description": "Verbinden Sie sich mit bestehenden ERP-, CRM- und Bankensystemen"
+                },
+                {
+                    "title": "Garantierte Compliance",
+                    "description": "EU-Taxonomie, SFDR, IFRS S1/S2, GHG-Protokoll, ICMA"
+                },
+                {
+                    "title": "Automatisierte Berichte",
+                    "description": "Automatische Generierung von Standard- und benutzerdefinierten Berichten"
+                }
+            ],
+            "benefits": [
+                "Vollständige finanzielle Transparenz in Nachhaltigkeitsstrategien",
+                "Vereinfachte Verifizierung der Mittelverwendung für grüne Instrumente",
+                "Automatische Einhaltung von Taxonomien und internationalen Standards",
+                "Entscheidungen basierend auf echten und aktuellen Daten"
+            ]
+        },
+        "risk_analysis": {
+            "title": "ESG-Risikoanalyse",
+            "subtitle": "Verwandeln Sie Risiken in strategische Vorteile",
+            "description": "Identifizieren, überwachen und mindern Sie ESG-Risiken mit datengestützten Bewertungen und personalisierten Empfehlungen.",
+            "stats": {
+                "riskFactors": "50+",
+                "accuracy": "95%",
+                "coverage": "100%"
+            },
+            "features": [
+                {
+                    "title": "GHG-Emissionen",
+                    "description": "Vollständige Quantifizierung von Scope 1, 2 und 3"
+                },
+                {
+                    "title": "Soziale Auswirkungen",
+                    "description": "Kartierung von Arbeitspraktiken, Vielfalt und Gemeinschaftsengagement"
+                },
+                {
+                    "title": "Governance",
+                    "description": "Analyse der Vorstandsunabhängigkeit und Compliance"
+                },
+                {
+                    "title": "Wertschöpfungskette",
+                    "description": "Bewertung von Upstream- und Downstream-Risiken"
+                }
+            ],
+            "benefits": [
+                "Proaktives ESG-Risikomanagement",
+                "Verbesserte operative Widerstandsfähigkeit",
+                "Ausrichtung auf Investorenerwartungen",
+                "Einhaltung sich entwickelnder regulatorischer Anforderungen"
+            ]
+        },
+        "green_financing": {
+            "title": "Grüne Finanzierung",
+            "subtitle": "Verbinden Sie sich mit nachhaltigem Kapital",
+            "description": "Erhalten Sie bevorzugte Finanzierung durch direkte Verbindung mit verifizierten grünen Investoren und spezialisierten Banken.",
+            "stats": {
+                "investors": "200+",
+                "capital": "$2B+",
+                "success": "85%"
+            },
+            "features": [
+                {
+                    "title": "Premium-Sichtbarkeit",
+                    "description": "Exposition gegenüber institutionellen grünen Investoren"
+                },
+                {
+                    "title": "Glaubwürdigkeitsverifizierung",
+                    "description": "Verifizierte Liste von Unternehmen mit solidem ESG-Profil"
+                },
+                {
+                    "title": "Bevorzugte Bedingungen",
+                    "description": "Zugang zu Kreditbedingungen und ESG-Anreizen"
+                },
+                {
+                    "title": "Grüne Instrumente",
+                    "description": "Grüne Anleihen, nachhaltigkeitsgebundene Kredite"
+                }
+            ],
+            "benefits": [
+                "Direkter Zugang zu spezialisiertem grünem Kapital",
+                "Bevorzugte Finanzierungsbedingungen",
+                "Glaubwürdigkeit und Transparenz mit Investoren",
+                "Teilnahme an nachhaltigen Finanzinstrumenten"
+            ]
+        },
+        "portfolio_builder": {
+            "title": "Portfolio Builder",
+            "subtitle": "Bauen Sie nachhaltige Portfolios",
+            "description": "Entwerfen, überwachen und optimieren Sie nachhaltige Investitionen mit fortschrittlichen Tools zur Strukturierung grüner Finanzprodukte.",
+            "stats": {
+                "portfolios": "1000+",
+                "assets": "$5B+",
+                "performance": "12%"
+            },
+            "features": [
+                {
+                    "title": "Fortschrittliche Strukturierung",
+                    "description": "Tools zur Gestaltung grüner Anleihenstrategien"
+                },
+                {
+                    "title": "Taxonomie-Ausrichtung",
+                    "description": "Identifizierung taxonomie-ausgerichteter Unternehmen"
+                },
+                {
+                    "title": "Klimarisiko",
+                    "description": "Bewertung von Klimarisiken in Portfolios"
+                },
+                {
+                    "title": "Optimierung",
+                    "description": "Maximierung der Umwelt- und sozialen Auswirkungen"
+                }
+            ],
+            "benefits": [
+                "Umsetzbare und messbare Nachhaltigkeit",
+                "Verbindung zwischen grünen Strategien und Finanzstrukturierung",
+                "Ausrichtung auf sich entwickelnde regulatorische Standards",
+                "Vertrauen zur Schaffung neuer grüner Finanzprodukte"
+            ]
+        },
+        "cta": {
+            "title": "Bereit, Ihre Nachhaltigkeit zu transformieren?",
+            "subtitle": "Entdecken Sie, wie unsere Lösungen Ihren Übergang zu einer nachhaltigeren Zukunft beschleunigen können",
+            "primary_button": "Jetzt beginnen",
+            "secondary_button": "Demo ansehen"
+        }
+    },
+    "audiences": {
+        "hero": {
+            "title": "Für Jede Zielgruppe",
+            "subtitle": "Maßgeschneiderte Lösungen für jeden Akteur im nachhaltigen Finanzökosystem",
+            "description": "Entdecken Sie, wie sich Cosmo an die spezifischen Bedürfnisse von Unternehmen, Investoren und Finanzinstituten anpasst"
+        },
+        "overview": {
+            "title": "Unsere Zielgruppen",
+            "subtitle": "Drei Schlüsselsegmente, die die Zukunft der nachhaltigen Finanzen transformieren"
+        },
+        "stats": {
+            "greenLoans": "Grüne Kredite",
+            "investors": "Investoren",
+            "success": "Erfolg",
+            "portfolios": "Portfolios",
+            "assets": "Vermögenswerte",
+            "performance": "Leistung",
+            "clients": "Kunden",
+            "automation": "Automatisierung"
+        },
+        "benefits": {
+            "title": "Hauptvorteile"
+        },
+        "key_features": "Hauptfunktionen:",
+        "learn_more": "Mehr erfahren",
+        "companies": {
+            "title": "Für Unternehmen",
+            "subtitle": "Erschließen Sie grüne Finanzierungsmöglichkeiten mit Cosmo",
+            "description": "Wir helfen Unternehmen dabei, sich mit grünem Kapital zu verbinden — von Banken, Investoren und nachhaltigen Finanzinstrumenten. Der Zugang zu nachhaltiger Finanzierung kann komplex sein, aber mit Cosmo haben Unternehmen die Tools, Daten und das Netzwerk, um bevorzugte Finanzierung für nachhaltige Projekte zu gewinnen.",
+            "features": [
+                {
+                    "title": "Verbindung mit Banken, die grüne Kredite anbieten",
+                    "description": "Cosmo arbeitet mit lokalen und internationalen Banken zusammen, die grüne Kredite, nachhaltige Finanzierungslinien und bevorzugte Bedingungen für taxonomie-konforme Projekte anbieten. Wir helfen Ihnen, Ihr Projekt so zu strukturieren, dass es die erforderlichen Kriterien erfüllt und Ihre Chancen auf Genehmigung erhöht."
+                },
+                {
+                    "title": "Verknüpfung mit Impact-Investoren",
+                    "description": "Zugang zu einem Netzwerk von grünen Fonds, klimafokussierten Investoren und Blended-Finance-Mechanismen. Cosmo verbindet Sie mit strategischen Partnern, die nach Projekten wie Ihrem suchen, mit positiver Umwelt- und Sozialwirkung."
+                },
+                {
+                    "title": "Präsentation vertrauensbildender Daten",
+                    "description": "Grüne Finanzierung erfordert Glaubwürdigkeit. Cosmo ermöglicht es Ihnen, die Nachhaltigkeitsdaten Ihres Projekts zu organisieren, zu verfolgen und zu präsentieren — von der Taxonomie-Ausrichtung bis zu vermiedenen Emissionen — um die Bewertung durch Finanzierer und Investoren zu erleichtern."
+                },
+                {
+                    "title": "Strukturierung von Projekten für grüne Anleihen",
+                    "description": "Planen Sie die Emission einer grünen Anleihe oder eines nachhaltigkeitsgebundenen Instruments? Cosmo hilft Ihnen, berechtigte Vermögenswerte zu identifizieren, Auswirkungen zu schätzen, das Portfolio zu strukturieren und Berichte für Pre- und Post-Emission vorzubereiten. Wir begleiten Sie durch den gesamten Prozess, von der Planung bis zur Verifizierung."
+                }
+            ],
+            "benefits": [
+                "Zugang zu Kapital mit bevorzugten Bedingungen durch grüne oder nachhaltige Kredite",
+                "Erhöhte Sichtbarkeit bei Investoren, die den Impact priorisieren",
+                "Stärkung Ihrer Glaubwürdigkeit durch klare und nachvollziehbare Nachhaltigkeitsberichte",
+                "Beschleunigung der Projektdurchführung mit Zugang zu ausgerichteten Finanzinstrumenten",
+                "Positionierung Ihres Unternehmens als Akteur, der sich für den nachhaltigen Wandel engagiert"
+            ]
+        },
+        "investors": {
+            "title": "Für Investoren",
+            "subtitle": "Verwandeln Sie Nachhaltigkeitsdaten in intelligentere Investitionen",
+            "description": "Bauen Sie widerstandsfähige, klimagerechte Portfolios mit Cosmos investorengraden Erkenntnissen auf. Die Kapitalmärkte bewegen sich hin zu nachhaltiger Wertschöpfung. Investoren stehen unter wachsendem Druck von Kunden, Regulierungsbehörden und Märkten, Klimaausrichtung und Widerstandsfähigkeit zu demonstrieren.",
+            "features": [
+                {
+                    "title": "Portfolio Builder",
+                    "description": "Wählen und kombinieren Sie grüne Projekte, Unternehmen oder Vermögenswerte, die Umwelt-, Sozial- und Governance-Kriterien (ESG) erfüllen. Cosmo hilft Ihnen, potenzielle Investitionen zu filtern, die mit Ihren Nachhaltigkeitszielen übereinstimmen, und erleichtert die Strukturierung nachhaltiger Investmentportfolios oder grüner Fonds."
+                },
+                {
+                    "title": "Klimarisiko- und Chancen-Screening",
+                    "description": "Überwachen Sie die Nachhaltigkeitsleistung Ihres Portfolios in Echtzeit. Greifen Sie auf Klimarisiko-Scores, vermiedene Emissionen, SDG-Ausrichtung und andere Schlüsselindikatoren zu. Cosmo verwandelt rohe ESG-Daten in entscheidungsreife Erkenntnisse."
+                },
+                {
+                    "title": "Grüner Umsatz-Klassifizierer",
+                    "description": "Ordnen Sie Umsätze \"grünen\" oder \"braunen\" Strömen gemäß EU-Taxonomie, SEC und kalifornischen Offenlegungsregeln zu. Cosmo bietet detaillierte Nachhaltigkeitsdaten, regulatorische Ausrichtung und geschätzte Impact-Indikatoren."
+                },
+                {
+                    "title": "Investor-Transparenz-Hub",
+                    "description": "Tauchen Sie in einzelne Projekte ein — wie erneuerbare Energien, saubere Infrastruktur oder nachhaltige Landwirtschaft — für Due-Diligence-Prozesse und bewerten Sie deren Eignung für grüne Finanzierung. Erstellen Sie sofort teilbare Nachhaltigkeits-Factsheets und Benchmarking-Berichte, um das Vertrauen von LPs, Kunden und Regulierungsbehörden zu stärken."
+                }
+            ],
+            "benefits": [
+                "Bauen Sie klimagerechte, widerstandsfähige Portfolios auf",
+                "Greifen Sie auf konsistente, vergleichbare ESG-Finanzdaten zu",
+                "Erfüllen Sie globale Offenlegungsregeln (EU CSRD, SFDR, SEC, SB 253/261)",
+                "Stärken Sie das Vertrauen mit Stakeholdern durch transparente Berichterstattung"
+            ]
+        },
+        "banks": {
+            "title": "Für Banken",
+            "subtitle": "Stärkung von Banken mit KI-gestützter Nachhaltigkeits- und Finanzintelligenz",
+            "description": "Cosmo verwandelt die Daten Ihrer Bank in umsetzbare Erkenntnisse, automatisiert die Nachhaltigkeitsberichterstattung und erschließt ESG-bereite Möglichkeiten für Ihre Kunden. Die Kapitalmärkte bewegen sich hin zu nachhaltiger Wertschöpfung. Der Finanzsektor steht unter wachsendem Druck von Kunden, Regulierungsbehörden und Märkten, Klimaausrichtung und Widerstandsfähigkeit zu demonstrieren.",
+            "features": [
+                {
+                    "title": "Portfolio-Originierung und -verfolgung",
+                    "description": "Entwerfen und verwalten Sie Portfolios nachhaltiger Kredite oder Darlehen. Cosmos Portfolio Builder ermöglicht es Ihnen, die Unternehmens- oder Projektebene-Exposition gegenüber ESG-Risiken und -Chancen zu gruppieren und zu bewerten, was das Pipeline-Management und die Produktentwicklung verbessert."
+                },
+                {
+                    "title": "Taxonomie und regulatorische Compliance",
+                    "description": "Bleiben Sie mit KI-gestützten Erkenntnissen und automatisierten Ausrichtungsberichten vor sich entwickelnden Umwelt- und Finanzvorschriften. Bewerten Sie einfach, wie sich Ihr grünes Kreditbuch oder Ihr finanziertes Portfolio mit regionalen und internationalen nachhaltigen Finanzrahmen (EU-Taxonomie und ICMA) ausrichtet."
+                },
+                {
+                    "title": "Kunden-Portfolio-Vorschläge",
+                    "description": "Helfen Sie Ihren Kunden, ESG-konforme Projekte und Investitionsmöglichkeiten zu identifizieren. Nutzen Sie die Plattform, um kundenorientierte Vorschläge für nachhaltige Finanzprodukte zu erstellen. Ob Sie einen Unternehmenskunden beraten oder ein Blended-Finance-Instrument strukturieren, Cosmo bietet Transparenz, Klarheit und Glaubwürdigkeit in jedem Bericht."
+                },
+                {
+                    "title": "Grüne Anleihen-Strukturierung und -berichterstattung",
+                    "description": "Verknüpfen Sie nachhaltige Projekte und Unternehmen mit geeigneten Finanzierungsinstrumenten. Simulieren Sie, wie Sie ein Portfolio als grüne Anleihe strukturieren, die mit Ihrem grünen Anleihen-Rahmen übereinstimmt, bewerten Sie deren Compliance mit internationalen Standards (ICMA, EU GBS) und verfolgen Sie die Mittelverwendung für Jahresberichte."
+                }
+            ],
+            "benefits": [
+                "Erhöhen Sie die Kundenbindung: Bieten Sie innovative Dienstleistungen, die über traditionelles Banking hinausgehen",
+                "Reduzieren Sie Betriebskosten: Automatisieren Sie komplexe Berichterstattungs- und Datenextraktionsprozesse",
+                "Stärken Sie die ESG-Führung: Positionieren Sie Ihre Bank als nachhaltigkeitsorientierte Finanzinstitution",
+                "Ermöglichen Sie datengestützte Entscheidungen: Nutzen Sie KI zur Entdeckung von Trends, Risiken und Chancen in Kundenportfolios"
+            ]
+        },
+        "cta": {
+            "title": "Bereit, Ihren Finanzansatz zu transformieren?",
+            "subtitle": "Entdecken Sie, wie sich Cosmo an die spezifischen Bedürfnisse Ihrer Organisation anpassen kann",
+            "primary_button": "Jetzt beginnen",
+            "secondary_button": "Demo ansehen"
+        }
     }
 }

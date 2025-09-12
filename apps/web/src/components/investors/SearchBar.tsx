@@ -1,7 +1,10 @@
 "use client";
 
+import { useAvailableCompanies } from "@cosmo/web/hooks/useAvailableCompanies";
+import { useTranslation } from "@cosmo/web/hooks/useTranslation";
 import { motion } from "framer-motion";
-import { Search, Command } from "lucide-react";
+import { Search } from "lucide-react";
+import { useState, useRef } from "react";
 
 interface SearchBarProps {
   value: string;
@@ -9,6 +12,20 @@ interface SearchBarProps {
 }
 
 export default function SearchBar({ value, onChange }: SearchBarProps) {
+  const [isFocused, setIsFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const { t } = useTranslation();
+
+  const { companies } = useAvailableCompanies();
+
+  // Filtrar empresas por el texto
+  const filteredCompanies = value
+    ? companies.filter((c) =>
+        c.name.toLowerCase().includes(value.toLowerCase())
+      )
+    : companies;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -20 }}
@@ -22,12 +39,14 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
         </div>
 
         <input
+          ref={inputRef}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Buscar por nombre de compañía, ISIN o actividad sostenible..."
-          className="flex-1 ml-4 bg-transparent text-white placeholder-gray-400 focus:placeholder-gray-300 
-                   focus:outline-none transition-all text-base"
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setTimeout(() => setIsFocused(false), 150)}
+          placeholder={t("investors.filters.search_placeholder")}
+          className="flex-1 ml-4 bg-transparent text-white placeholder-gray-400 focus:placeholder-gray-300 focus:outline-none transition-all text-base"
         />
 
         {/* Tecla de acceso rápido mejorada */}
@@ -55,6 +74,35 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
         {/* Efecto de brillo en hover */}
         <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-primary-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
       </div>
+
+      {/* Dropdown de empresas */}
+      {isFocused && filteredCompanies.length > 0 && (
+        <div className="absolute left-0 right-0 mt-2 bg-gray-900/95 border border-border-subtle rounded-xl shadow-xl z-50 max-h-64 overflow-y-auto">
+          {filteredCompanies.map((company) => (
+            <div
+              key={company.id}
+              className="px-6 py-3 cursor-pointer hover:bg-primary-green/10 transition-colors"
+              onMouseDown={() => {
+                onChange(company.name);
+                setIsFocused(false);
+                inputRef.current?.blur();
+              }}
+            >
+              <span className="font-medium text-white">{company.name}</span>
+              {company.sector && (
+                <span className="ml-2 text-xs text-primary-green">
+                  {company.sector}
+                </span>
+              )}
+              {company.country && (
+                <span className="ml-2 text-xs text-gray-400">
+                  {company.country}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </motion.div>
   );
 }

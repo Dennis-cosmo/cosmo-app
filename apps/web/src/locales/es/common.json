@@ -2761,5 +2761,175 @@
             "primary_button": "Solicitar Demo",
             "secondary_button": "Ver Casos de Uso"
         }
+    },
+    "solutions": {
+        "hero": {
+            "title": "Soluciones",
+            "subtitle": "Transformamos la sostenibilidad en ventaja competitiva",
+            "description": "Descubre cómo nuestras soluciones integrales pueden acelerar tu transición hacia un futuro más sostenible y rentable"
+        },
+        "overview": {
+            "title": "Nuestras Soluciones",
+            "subtitle": "Cuatro soluciones integrales diseñadas para transformar tu enfoque hacia la sostenibilidad"
+        },
+        "stats": {
+            "timeReduction": "Reducción de Tiempo",
+            "frameworks": "Marcos",
+            "companies": "Empresas",
+            "riskFactors": "Factores de Riesgo",
+            "accuracy": "Precisión",
+            "coverage": "Cobertura",
+            "investors": "Inversionistas",
+            "capital": "Capital",
+            "success": "Éxito",
+            "portfolios": "Portafolios",
+            "assets": "Activos",
+            "performance": "Rendimiento"
+        },
+        "benefits": {
+            "title": "Beneficios Clave"
+        },
+        "reporting": {
+            "title": "Reportes ESG Inteligentes",
+            "subtitle": "Automatiza tus reportes de sostenibilidad",
+            "description": "Reduce el tiempo de elaboración de reportes hasta un 75% con IA avanzada que integra datos financieros y de sostenibilidad.",
+            "stats": {
+                "timeReduction": "75%",
+                "frameworks": "15+",
+                "companies": "500+"
+            },
+            "features": [
+                {
+                    "title": "IA Avanzada",
+                    "description": "Clasificación automática de gastos según taxonomías internacionales"
+                },
+                {
+                    "title": "Integración Total",
+                    "description": "Conecta con ERP, CRM y sistemas bancarios existentes"
+                },
+                {
+                    "title": "Cumplimiento Garantizado",
+                    "description": "EU Taxonomy, SFDR, IFRS S1/S2, GHG Protocol, ICMA"
+                },
+                {
+                    "title": "Reportes Automatizados",
+                    "description": "Generación automática de reportes estándar y personalizados"
+                }
+            ],
+            "benefits": [
+                "Transparencia financiera completa en estrategias de sostenibilidad",
+                "Verificación simplificada del uso de fondos para instrumentos verdes",
+                "Cumplimiento automático con taxonomías y estándares internacionales",
+                "Decisiones basadas en datos reales y actualizados"
+            ]
+        },
+        "risk_analysis": {
+            "title": "Análisis de Riesgo ESG",
+            "subtitle": "Convierte riesgos en ventajas estratégicas",
+            "description": "Identifica, monitorea y mitiga riesgos ESG con evaluaciones basadas en datos y recomendaciones personalizadas.",
+            "stats": {
+                "riskFactors": "50+",
+                "accuracy": "95%",
+                "coverage": "100%"
+            },
+            "features": [
+                {
+                    "title": "Emisiones GHG",
+                    "description": "Cuantificación completa de Scope 1, 2 y 3"
+                },
+                {
+                    "title": "Impacto Social",
+                    "description": "Mapeo de prácticas laborales, diversidad y compromiso comunitario"
+                },
+                {
+                    "title": "Gobernanza",
+                    "description": "Análisis de independencia del consejo y cumplimiento"
+                },
+                {
+                    "title": "Cadena de Valor",
+                    "description": "Evaluación de riesgos upstream y downstream"
+                }
+            ],
+            "benefits": [
+                "Gestión proactiva de riesgos ESG",
+                "Mejora de la resiliencia operativa",
+                "Alineación con expectativas de inversionistas",
+                "Cumplimiento con requisitos regulatorios en evolución"
+            ]
+        },
+        "green_financing": {
+            "title": "Financiamiento Verde",
+            "subtitle": "Conecta con capital sostenible",
+            "description": "Accede a financiamiento preferencial conectándote directamente con inversionistas verdes verificados y bancos especializados.",
+            "stats": {
+                "investors": "200+",
+                "capital": "$2B+",
+                "success": "85%"
+            },
+            "features": [
+                {
+                    "title": "Visibilidad Premium",
+                    "description": "Exposición a inversionistas institucionales verdes"
+                },
+                {
+                    "title": "Verificación de Credibilidad",
+                    "description": "Lista verificada de empresas con perfil ESG sólido"
+                },
+                {
+                    "title": "Términos Preferenciales",
+                    "description": "Acceso a condiciones de crédito y incentivos ESG"
+                },
+                {
+                    "title": "Instrumentos Verdes",
+                    "description": "Bonos verdes, préstamos vinculados a sostenibilidad"
+                }
+            ],
+            "benefits": [
+                "Acceso directo a capital verde especializado",
+                "Condiciones de financiamiento preferenciales",
+                "Credibilidad y transparencia con inversionistas",
+                "Participación en instrumentos de finanzas sostenibles"
+            ]
+        },
+        "portfolio_builder": {
+            "title": "Portfolio Builder",
+            "subtitle": "Construye portafolios sostenibles",
+            "description": "Diseña, monitorea y optimiza inversiones sostenibles con herramientas avanzadas para estructurar productos financieros verdes.",
+            "stats": {
+                "portfolios": "1000+",
+                "assets": "$5B+",
+                "performance": "12%"
+            },
+            "features": [
+                {
+                    "title": "Estructuración Avanzada",
+                    "description": "Herramientas para diseñar estrategias de bonos verdes"
+                },
+                {
+                    "title": "Alineación Taxonomía",
+                    "description": "Identificación de empresas alineadas con taxonomías"
+                },
+                {
+                    "title": "Riesgo Climático",
+                    "description": "Evaluación de riesgos climáticos en portafolios"
+                },
+                {
+                    "title": "Optimización",
+                    "description": "Maximización de impacto ambiental y social"
+                }
+            ],
+            "benefits": [
+                "Sostenibilidad accionable y medible",
+                "Conexión entre estrategias verdes y estructuración financiera",
+                "Alineación con estándares regulatorios en evolución",
+                "Confianza para crear nuevos productos financieros verdes"
+            ]
+        },
+        "cta": {
+            "title": "¿Listo para Transformar tu Sostenibilidad?",
+            "subtitle": "Descubre cómo nuestras soluciones pueden acelerar tu transición hacia un futuro más sostenible",
+            "primary_button": "Comenzar Ahora",
+            "secondary_button": "Ver Demo"
+        }
     }
 }

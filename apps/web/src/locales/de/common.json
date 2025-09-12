@@ -2656,5 +2656,175 @@
             "primary_button": "Jetzt beginnen",
             "secondary_button": "Team kontaktieren"
         }
+    },
+    "solutions": {
+        "hero": {
+            "title": "Lösungen",
+            "subtitle": "Verwandeln Sie Nachhaltigkeit in Wettbewerbsvorteile",
+            "description": "Entdecken Sie, wie unsere umfassenden Lösungen Ihren Übergang zu einer nachhaltigeren und profitableren Zukunft beschleunigen können"
+        },
+        "overview": {
+            "title": "Unsere Lösungen",
+            "subtitle": "Vier umfassende Lösungen, die darauf ausgelegt sind, Ihren Ansatz zur Nachhaltigkeit zu transformieren"
+        },
+        "stats": {
+            "timeReduction": "Zeit-Reduzierung",
+            "frameworks": "Rahmenwerke",
+            "companies": "Unternehmen",
+            "riskFactors": "Risikofaktoren",
+            "accuracy": "Genauigkeit",
+            "coverage": "Abdeckung",
+            "investors": "Investoren",
+            "capital": "Kapital",
+            "success": "Erfolg",
+            "portfolios": "Portfolios",
+            "assets": "Vermögenswerte",
+            "performance": "Leistung"
+        },
+        "benefits": {
+            "title": "Hauptvorteile"
+        },
+        "reporting": {
+            "title": "Intelligente ESG-Berichterstattung",
+            "subtitle": "Automatisieren Sie Ihre Nachhaltigkeitsberichterstattung",
+            "description": "Reduzieren Sie die Berichtszeit um bis zu 75% mit fortschrittlicher KI, die Finanz- und Nachhaltigkeitsdaten integriert.",
+            "stats": {
+                "timeReduction": "75%",
+                "frameworks": "15+",
+                "companies": "500+"
+            },
+            "features": [
+                {
+                    "title": "Fortschrittliche KI",
+                    "description": "Automatische Ausgabenklassifizierung nach internationalen Taxonomien"
+                },
+                {
+                    "title": "Vollständige Integration",
+                    "description": "Verbinden Sie sich mit bestehenden ERP-, CRM- und Bankensystemen"
+                },
+                {
+                    "title": "Garantierte Compliance",
+                    "description": "EU-Taxonomie, SFDR, IFRS S1/S2, GHG-Protokoll, ICMA"
+                },
+                {
+                    "title": "Automatisierte Berichte",
+                    "description": "Automatische Generierung von Standard- und benutzerdefinierten Berichten"
+                }
+            ],
+            "benefits": [
+                "Vollständige finanzielle Transparenz in Nachhaltigkeitsstrategien",
+                "Vereinfachte Verifizierung der Mittelverwendung für grüne Instrumente",
+                "Automatische Einhaltung von Taxonomien und internationalen Standards",
+                "Entscheidungen basierend auf echten und aktuellen Daten"
+            ]
+        },
+        "risk_analysis": {
+            "title": "ESG-Risikoanalyse",
+            "subtitle": "Verwandeln Sie Risiken in strategische Vorteile",
+            "description": "Identifizieren, überwachen und mindern Sie ESG-Risiken mit datengestützten Bewertungen und personalisierten Empfehlungen.",
+            "stats": {
+                "riskFactors": "50+",
+                "accuracy": "95%",
+                "coverage": "100%"
+            },
+            "features": [
+                {
+                    "title": "GHG-Emissionen",
+                    "description": "Vollständige Quantifizierung von Scope 1, 2 und 3"
+                },
+                {
+                    "title": "Soziale Auswirkungen",
+                    "description": "Kartierung von Arbeitspraktiken, Vielfalt und Gemeinschaftsengagement"
+                },
+                {
+                    "title": "Governance",
+                    "description": "Analyse der Vorstandsunabhängigkeit und Compliance"
+                },
+                {
+                    "title": "Wertschöpfungskette",
+                    "description": "Bewertung von Upstream- und Downstream-Risiken"
+                }
+            ],
+            "benefits": [
+                "Proaktives ESG-Risikomanagement",
+                "Verbesserte operative Widerstandsfähigkeit",
+                "Ausrichtung auf Investorenerwartungen",
+                "Einhaltung sich entwickelnder regulatorischer Anforderungen"
+            ]
+        },
+        "green_financing": {
+            "title": "Grüne Finanzierung",
+            "subtitle": "Verbinden Sie sich mit nachhaltigem Kapital",
+            "description": "Erhalten Sie bevorzugte Finanzierung durch direkte Verbindung mit verifizierten grünen Investoren und spezialisierten Banken.",
+            "stats": {
+                "investors": "200+",
+                "capital": "$2B+",
+                "success": "85%"
+            },
+            "features": [
+                {
+                    "title": "Premium-Sichtbarkeit",
+                    "description": "Exposition gegenüber institutionellen grünen Investoren"
+                },
+                {
+                    "title": "Glaubwürdigkeitsverifizierung",
+                    "description": "Verifizierte Liste von Unternehmen mit solidem ESG-Profil"
+                },
+                {
+                    "title": "Bevorzugte Bedingungen",
+                    "description": "Zugang zu Kreditbedingungen und ESG-Anreizen"
+                },
+                {
+                    "title": "Grüne Instrumente",
+                    "description": "Grüne Anleihen, nachhaltigkeitsgebundene Kredite"
+                }
+            ],
+            "benefits": [
+                "Direkter Zugang zu spezialisiertem grünem Kapital",
+                "Bevorzugte Finanzierungsbedingungen",
+                "Glaubwürdigkeit und Transparenz mit Investoren",
+                "Teilnahme an nachhaltigen Finanzinstrumenten"
+            ]
+        },
+        "portfolio_builder": {
+            "title": "Portfolio Builder",
+            "subtitle": "Bauen Sie nachhaltige Portfolios",
+            "description": "Entwerfen, überwachen und optimieren Sie nachhaltige Investitionen mit fortschrittlichen Tools zur Strukturierung grüner Finanzprodukte.",
+            "stats": {
+                "portfolios": "1000+",
+                "assets": "$5B+",
+                "performance": "12%"
+            },
+            "features": [
+                {
+                    "title": "Fortschrittliche Strukturierung",
+                    "description": "Tools zur Gestaltung grüner Anleihenstrategien"
+                },
+                {
+                    "title": "Taxonomie-Ausrichtung",
+                    "description": "Identifizierung taxonomie-ausgerichteter Unternehmen"
+                },
+                {
+                    "title": "Klimarisiko",
+                    "description": "Bewertung von Klimarisiken in Portfolios"
+                },
+                {
+                    "title": "Optimierung",
+                    "description": "Maximierung der Umwelt- und sozialen Auswirkungen"
+                }
+            ],
+            "benefits": [
+                "Umsetzbare und messbare Nachhaltigkeit",
+                "Verbindung zwischen grünen Strategien und Finanzstrukturierung",
+                "Ausrichtung auf sich entwickelnde regulatorische Standards",
+                "Vertrauen zur Schaffung neuer grüner Finanzprodukte"
+            ]
+        },
+        "cta": {
+            "title": "Bereit, Ihre Nachhaltigkeit zu transformieren?",
+            "subtitle": "Entdecken Sie, wie unsere Lösungen Ihren Übergang zu einer nachhaltigeren Zukunft beschleunigen können",
+            "primary_button": "Jetzt beginnen",
+            "secondary_button": "Demo ansehen"
+        }
     }
 }

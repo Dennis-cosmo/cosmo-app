@@ -2817,5 +2817,175 @@
             "primary_button": "Request Demo",
             "secondary_button": "View Case Studies"
         }
+    },
+    "solutions": {
+        "hero": {
+            "title": "Solutions",
+            "subtitle": "Transform sustainability into competitive advantage",
+            "description": "Discover how our comprehensive solutions can accelerate your transition to a more sustainable and profitable future"
+        },
+        "overview": {
+            "title": "Our Solutions",
+            "subtitle": "Four comprehensive solutions designed to transform your approach to sustainability"
+        },
+        "stats": {
+            "timeReduction": "Time Reduction",
+            "frameworks": "Frameworks",
+            "companies": "Companies",
+            "riskFactors": "Risk Factors",
+            "accuracy": "Accuracy",
+            "coverage": "Coverage",
+            "investors": "Investors",
+            "capital": "Capital",
+            "success": "Success",
+            "portfolios": "Portfolios",
+            "assets": "Assets",
+            "performance": "Performance"
+        },
+        "benefits": {
+            "title": "Key Benefits"
+        },
+        "reporting": {
+            "title": "Intelligent ESG Reporting",
+            "subtitle": "Automate your sustainability reporting",
+            "description": "Reduce reporting time by up to 75% with advanced AI that integrates financial and sustainability data.",
+            "stats": {
+                "timeReduction": "75%",
+                "frameworks": "15+",
+                "companies": "500+"
+            },
+            "features": [
+                {
+                    "title": "Advanced AI",
+                    "description": "Automatic expense classification according to international taxonomies"
+                },
+                {
+                    "title": "Total Integration",
+                    "description": "Connect with existing ERP, CRM and banking systems"
+                },
+                {
+                    "title": "Guaranteed Compliance",
+                    "description": "EU Taxonomy, SFDR, IFRS S1/S2, GHG Protocol, ICMA"
+                },
+                {
+                    "title": "Automated Reports",
+                    "description": "Automatic generation of standard and customized reports"
+                }
+            ],
+            "benefits": [
+                "Complete financial transparency in sustainability strategies",
+                "Simplified verification of fund use for green instruments",
+                "Automatic compliance with taxonomies and international standards",
+                "Decisions based on real and up-to-date data"
+            ]
+        },
+        "risk_analysis": {
+            "title": "ESG Risk Analysis",
+            "subtitle": "Turn risks into strategic advantages",
+            "description": "Identify, monitor and mitigate ESG risks with data-driven assessments and personalized recommendations.",
+            "stats": {
+                "riskFactors": "50+",
+                "accuracy": "95%",
+                "coverage": "100%"
+            },
+            "features": [
+                {
+                    "title": "GHG Emissions",
+                    "description": "Complete quantification of Scope 1, 2 and 3"
+                },
+                {
+                    "title": "Social Impact",
+                    "description": "Mapping of labor practices, diversity and community engagement"
+                },
+                {
+                    "title": "Governance",
+                    "description": "Analysis of board independence and compliance"
+                },
+                {
+                    "title": "Value Chain",
+                    "description": "Assessment of upstream and downstream risks"
+                }
+            ],
+            "benefits": [
+                "Proactive ESG risk management",
+                "Improved operational resilience",
+                "Alignment with investor expectations",
+                "Compliance with evolving regulatory requirements"
+            ]
+        },
+        "green_financing": {
+            "title": "Green Financing",
+            "subtitle": "Connect with sustainable capital",
+            "description": "Access preferential financing by connecting directly with verified green investors and specialized banks.",
+            "stats": {
+                "investors": "200+",
+                "capital": "$2B+",
+                "success": "85%"
+            },
+            "features": [
+                {
+                    "title": "Premium Visibility",
+                    "description": "Exposure to institutional green investors"
+                },
+                {
+                    "title": "Credibility Verification",
+                    "description": "Verified list of companies with solid ESG profile"
+                },
+                {
+                    "title": "Preferential Terms",
+                    "description": "Access to credit conditions and ESG incentives"
+                },
+                {
+                    "title": "Green Instruments",
+                    "description": "Green bonds, sustainability-linked loans"
+                }
+            ],
+            "benefits": [
+                "Direct access to specialized green capital",
+                "Preferential financing conditions",
+                "Credibility and transparency with investors",
+                "Participation in sustainable finance instruments"
+            ]
+        },
+        "portfolio_builder": {
+            "title": "Portfolio Builder",
+            "subtitle": "Build sustainable portfolios",
+            "description": "Design, monitor and optimize sustainable investments with advanced tools to structure green financial products.",
+            "stats": {
+                "portfolios": "1000+",
+                "assets": "$5B+",
+                "performance": "12%"
+            },
+            "features": [
+                {
+                    "title": "Advanced Structuring",
+                    "description": "Tools to design green bond strategies"
+                },
+                {
+                    "title": "Taxonomy Alignment",
+                    "description": "Identification of taxonomy-aligned companies"
+                },
+                {
+                    "title": "Climate Risk",
+                    "description": "Assessment of climate risks in portfolios"
+                },
+                {
+                    "title": "Optimization",
+                    "description": "Maximization of environmental and social impact"
+                }
+            ],
+            "benefits": [
+                "Actionable and measurable sustainability",
+                "Connection between green strategies and financial structuring",
+                "Alignment with evolving regulatory standards",
+                "Confidence to create new green financial products"
+            ]
+        },
+        "cta": {
+            "title": "Ready to Transform Your Sustainability?",
+            "subtitle": "Discover how our solutions can accelerate your transition to a more sustainable future",
+            "primary_button": "Get Started",
+            "secondary_button": "View Demo"
+        }
     }
 }

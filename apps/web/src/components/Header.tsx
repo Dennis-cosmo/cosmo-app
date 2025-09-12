@@ -148,39 +148,47 @@ export default function Header() {
 
                   <DropdownMenu
                     label={t("navigation.solutions")}
-                    isActive={isActive("#solutions")}
+                    isActive={isActive("/solutions")}
                     items={[
                       {
-                        href: "#reporting",
+                        href: "/solutions#reporting",
                         label: t("navigation.reporting"),
-                        isActive: isActive("#reporting"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#reporting",
                       },
                       {
-                        href: "#green-financing",
+                        href: "/solutions#green-financing",
                         label: t("navigation.green_financing"),
-                        isActive: isActive("#green-financing"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#green-financing",
                       },
                       {
-                        href: "#risk",
+                        href: "/solutions#risk-analysis",
                         label: t("navigation.risk"),
-                        isActive: isActive("#risk"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#risk-analysis",
                       },
                       {
-                        href: "/portfolio-builder",
+                        href: "/solutions#portfolio-builder",
                         label: t("navigation.portfolio_builder"),
-                        isActive: isActive("/portfolio-builder"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#portfolio-builder",
                       },
                     ]}
                     onItemClick={(href) => {
-                      if (href.startsWith("#")) {
-                        const sectionId = href.substring(1);
-                        if (window.location.pathname === "/") {
-                          const element = document.getElementById(sectionId);
+                      if (href.includes("#")) {
+                        const [path, hash] = href.split("#");
+                        if (window.location.pathname === path) {
+                          const element = document.getElementById(hash);
                           if (element) {
                             element.scrollIntoView({ behavior: "smooth" });
                           }
                         } else {
-                          window.location.href = `/#${sectionId}`;
+                          window.location.href = href;
                         }
                       } else {
                         window.location.href = href;
@@ -490,39 +498,47 @@ export default function Header() {
 
                   <MobileDropdownMenu
                     label={t("navigation.solutions")}
-                    isActive={isActive("#solutions")}
+                    isActive={isActive("/solutions")}
                     items={[
                       {
-                        href: "#reporting",
+                        href: "/solutions#reporting",
                         label: t("navigation.reporting"),
-                        isActive: isActive("#reporting"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#reporting",
                       },
                       {
-                        href: "#green-financing",
+                        href: "/solutions#green-financing",
                         label: t("navigation.green_financing"),
-                        isActive: isActive("#green-financing"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#green-financing",
                       },
                       {
-                        href: "#risk",
+                        href: "/solutions#risk-analysis",
                         label: t("navigation.risk"),
-                        isActive: isActive("#risk"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#risk-analysis",
                       },
                       {
-                        href: "/portfolio-builder",
+                        href: "/solutions#portfolio-builder",
                         label: t("navigation.portfolio_builder"),
-                        isActive: isActive("/portfolio-builder"),
+                        isActive:
+                          isActive("/solutions") &&
+                          window.location.hash === "#portfolio-builder",
                       },
                     ]}
                     onItemClick={(href) => {
-                      if (href.startsWith("#")) {
-                        const sectionId = href.substring(1);
-                        if (window.location.pathname === "/") {
-                          const element = document.getElementById(sectionId);
+                      if (href.includes("#")) {
+                        const [path, hash] = href.split("#");
+                        if (window.location.pathname === path) {
+                          const element = document.getElementById(hash);
                           if (element) {
                             element.scrollIntoView({ behavior: "smooth" });
                           }
                         } else {
-                          window.location.href = `/#${sectionId}`;
+                          window.location.href = href;
                         }
                       } else {
                         window.location.href = href;

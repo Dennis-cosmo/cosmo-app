@@ -10,6 +10,9 @@ import { Button } from "./ui/Button";
 import { LanguageSelector } from "./ui/LanguageSelector";
 import { useTranslation } from "../hooks/useTranslation";
 import { GlobalProgressIndicator } from "./global/GlobalProgressIndicator";
+import { NavigationLink, MobileNavigationLink } from "./ui/NavigationLink";
+import { SectionLink } from "./ui/SectionLink";
+import { DropdownMenu, MobileDropdownMenu } from "./ui/DropdownMenu";
 
 export default function Header() {
   const { t } = useTranslation();
@@ -34,6 +37,7 @@ export default function Header() {
   }, []);
 
   const isActive = (path: string) => {
+    if (!pathname) return false;
     if (path === "/") {
       return pathname === path;
     }
@@ -131,20 +135,88 @@ export default function Header() {
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex space-x-4">
-              <Link
-                href="/"
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 
-                relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 
-                after:bg-eco-green after:transform after:scale-x-0 after:origin-left 
-                after:transition-transform after:duration-300 hover:after:scale-x-100
-                hover:bg-eco-green/10 hover:drop-shadow-[0_0_8px_rgba(163,230,53,0.3)] ${
-                  isActive("/")
-                    ? "text-eco-green after:scale-x-100 bg-eco-green/5"
-                    : "text-white/90 hover:text-eco-green"
-                }`}
-              >
+              <NavigationLink href="/" isActive={isActive("/")}>
                 {t("navigation.home")}
-              </Link>
+              </NavigationLink>
+
+              {/* Navigation for non-authenticated users */}
+              {!isAuthenticated && (
+                <>
+                  <NavigationLink href="/about" isActive={isActive("/about")}>
+                    {t("navigation.about")}
+                  </NavigationLink>
+
+                  <DropdownMenu
+                    label={t("navigation.solutions")}
+                    isActive={isActive("#solutions")}
+                    items={[
+                      {
+                        href: "#reporting",
+                        label: t("navigation.reporting"),
+                        isActive: isActive("#reporting"),
+                      },
+                      {
+                        href: "#green-financing",
+                        label: t("navigation.green_financing"),
+                        isActive: isActive("#green-financing"),
+                      },
+                      {
+                        href: "#risk",
+                        label: t("navigation.risk"),
+                        isActive: isActive("#risk"),
+                      },
+                      {
+                        href: "/portfolio-builder",
+                        label: t("navigation.portfolio_builder"),
+                        isActive: isActive("/portfolio-builder"),
+                      },
+                    ]}
+                    onItemClick={(href) => {
+                      if (href.startsWith("#")) {
+                        const sectionId = href.substring(1);
+                        if (window.location.pathname === "/") {
+                          const element = document.getElementById(sectionId);
+                          if (element) {
+                            element.scrollIntoView({ behavior: "smooth" });
+                          }
+                        } else {
+                          window.location.href = `/#${sectionId}`;
+                        }
+                      } else {
+                        window.location.href = href;
+                      }
+                    }}
+                  />
+
+                  <NavigationLink
+                    href="#for-companies"
+                    isActive={isActive("#for-companies")}
+                  >
+                    {t("navigation.for_companies")}
+                  </NavigationLink>
+
+                  <NavigationLink
+                    href="#for-investors"
+                    isActive={isActive("#for-investors")}
+                  >
+                    {t("navigation.for_investors")}
+                  </NavigationLink>
+
+                  <NavigationLink
+                    href="#for-financial-institutions"
+                    isActive={isActive("#for-financial-institutions")}
+                  >
+                    {t("navigation.for_financial_institutions")}
+                  </NavigationLink>
+
+                  <NavigationLink
+                    href="/contact"
+                    isActive={isActive("/contact")}
+                  >
+                    {t("navigation.contact")}
+                  </NavigationLink>
+                </>
+              )}
 
               {isAuthenticated && (
                 <>
@@ -402,16 +474,91 @@ export default function Header() {
         {isMobileMenuOpen && (
           <div className="md:hidden bg-cosmo-400 border-t border-white/10 animate-fadeIn">
             <div className="px-2 py-3 space-y-1">
-              <Link
-                href="/"
-                className={`block px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                  isActive("/")
-                    ? "text-eco-green"
-                    : "text-white/90 hover:text-eco-green hover:bg-cosmo-300"
-                }`}
-              >
+              <MobileNavigationLink href="/" isActive={isActive("/")}>
                 {t("navigation.home")}
-              </Link>
+              </MobileNavigationLink>
+
+              {/* Mobile navigation for non-authenticated users */}
+              {!isAuthenticated && (
+                <>
+                  <MobileNavigationLink
+                    href="/about"
+                    isActive={isActive("/about")}
+                  >
+                    {t("navigation.about")}
+                  </MobileNavigationLink>
+
+                  <MobileDropdownMenu
+                    label={t("navigation.solutions")}
+                    isActive={isActive("#solutions")}
+                    items={[
+                      {
+                        href: "#reporting",
+                        label: t("navigation.reporting"),
+                        isActive: isActive("#reporting"),
+                      },
+                      {
+                        href: "#green-financing",
+                        label: t("navigation.green_financing"),
+                        isActive: isActive("#green-financing"),
+                      },
+                      {
+                        href: "#risk",
+                        label: t("navigation.risk"),
+                        isActive: isActive("#risk"),
+                      },
+                      {
+                        href: "/portfolio-builder",
+                        label: t("navigation.portfolio_builder"),
+                        isActive: isActive("/portfolio-builder"),
+                      },
+                    ]}
+                    onItemClick={(href) => {
+                      if (href.startsWith("#")) {
+                        const sectionId = href.substring(1);
+                        if (window.location.pathname === "/") {
+                          const element = document.getElementById(sectionId);
+                          if (element) {
+                            element.scrollIntoView({ behavior: "smooth" });
+                          }
+                        } else {
+                          window.location.href = `/#${sectionId}`;
+                        }
+                      } else {
+                        window.location.href = href;
+                      }
+                    }}
+                  />
+
+                  <MobileNavigationLink
+                    href="#for-companies"
+                    isActive={isActive("#for-companies")}
+                  >
+                    {t("navigation.for_companies")}
+                  </MobileNavigationLink>
+
+                  <MobileNavigationLink
+                    href="#for-investors"
+                    isActive={isActive("#for-investors")}
+                  >
+                    {t("navigation.for_investors")}
+                  </MobileNavigationLink>
+
+                  <MobileNavigationLink
+                    href="#for-financial-institutions"
+                    isActive={isActive("#for-financial-institutions")}
+                  >
+                    {t("navigation.for_financial_institutions")}
+                  </MobileNavigationLink>
+
+                  <MobileNavigationLink
+                    href="/contact"
+                    isActive={isActive("/contact")}
+                  >
+                    {t("navigation.contact")}
+                  </MobileNavigationLink>
+                </>
+              )}
 
               {isAuthenticated ? (
                 <>

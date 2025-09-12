@@ -16,6 +16,20 @@
     },
     "navigation": {
         "home": "Startseite",
+        "about": "Über uns",
+        "solutions": "Lösungen",
+        "reporting": "Berichterstattung",
+        "green_financing": "Grüne Finanzierung",
+        "risk": "Risiko",
+        "portfolio_builder": "Portfolio-Builder",
+        "for_companies": "Für Unternehmen",
+        "for_investors": "Für Investoren",
+        "for_financial_institutions": "Für Finanzinstitute",
+        "contact": "Kontakt",
+        "contact_page": "Kontaktseite",
+        "form_of_contact": "Kontaktformular",
+        "solutions_overview": "Lösungsübersicht",
+        "reporting_overview": "Berichterstattungsübersicht",
         "dashboard": "Dashboard",
         "expenses": "Ausgaben",
         "reports": "Berichte",
@@ -28,8 +42,6 @@
         "support": "Support",
         "help": "Hilfe",
         "documentation": "Dokumentation",
-        "contact": "Kontakt",
-        "about": "Über uns",
         "portfolio": "Portfolio",
         "bank_portfolio": "Bank-Portfolio",
         "investment_portfolio": "Anlageportfolio",
@@ -2542,5 +2554,107 @@
         "mexico": "Mexiko",
         "panama": "Panama",
         "other": "Andere"
+    },
+    "about": {
+        "hero": {
+            "title": "Über uns",
+            "subtitle": "Wir befähigen die Zukunft nachhaltiger Finanzen",
+            "description": "Bei Cosmo glauben wir, dass Finanzen die Kraft haben, die Welt zu transformieren. Deshalb schaffen wir eine Plattform, die es Unternehmen, Investoren und Finanzinstituten ermöglicht, Kapital mit Klimaschutz und sozialer Wirkung in Einklang zu bringen.",
+            "bridge_text": "Wir sind mehr als ein digitales Tool: Wir sind eine Brücke zwischen Nachhaltigkeit und Finanzen, entwickelt, um grüne Investitionen zugänglich, umsetzbar und transparent zu machen.",
+            "cta_primary": "Unser Team kennenlernen",
+            "cta_secondary": "Unsere Geschichte sehen"
+        },
+        "mission": {
+            "title": "Unsere Mission",
+            "description": "Den Übergang zu einer nachhaltigen Wirtschaft beschleunigen, indem wir Marktakteuren die digitale Infrastruktur, Daten und Tools zur Verfügung stellen, die sie benötigen, um Veränderungen zu finanzieren.",
+            "detailed_description": "Wir wollen die nachhaltige Transformation des Finanzsystems beschleunigen, indem wir allen Marktakteuren Zugang zu digitaler Infrastruktur, zuverlässigen Daten und strategischen Verbindungen bieten, um Kapitalströme in wirkungsvolle Projekte zu lenken."
+        },
+        "what_we_do": {
+            "title": "Was wir tun",
+            "subtitle": "Cosmo ist eine integrierte Plattform für nachhaltige Finanzen, die es ermöglicht:",
+            "features": [
+                {
+                    "title": "Messung und Berichterstattung",
+                    "description": "Unternehmen dabei zu helfen, ihre Nachhaltigkeitsleistung zu messen, zu verwalten und zu berichten"
+                },
+                {
+                    "title": "Kapitalverbindung",
+                    "description": "Projekte mit grünem Kapital zu verbinden, sei es durch Investoren oder Vorzugsdarlehen"
+                },
+                {
+                    "title": "Portfolio-Management",
+                    "description": "Banken und Investoren dabei zu helfen, nachhaltige Portfolios zu strukturieren, zu analysieren und zu verwalten"
+                },
+                {
+                    "title": "Globale Standards",
+                    "description": "Die Ausrichtung an globalen Taxonomien und Standards zu erleichtern (wie EU-Taxonomie, Kolumbianische Grüne Taxonomie, GHG-Protokoll, ISSB, CSRD und mehr)"
+                }
+            ],
+            "conclusion": "Ob Sie eine grüne Anleihe strukturieren, ein klimagerechtes Portfolio entwerfen oder Finanzierung für ein wirkungsvolles Projekt suchen — Cosmo bietet die Infrastruktur und Intelligenz, um von der Absicht zur Tat zu gelangen."
+        },
+        "who_we_work_with": {
+            "title": "Mit wem wir arbeiten",
+            "subtitle": "Wir arbeiten zusammen mit:",
+            "partners": [
+                {
+                    "title": "Unternehmen",
+                    "description": "Unternehmen aller Größen, die sich für Nachhaltigkeit engagieren"
+                },
+                {
+                    "title": "Finanzinstitute",
+                    "description": "Banken und Finanzinstitute, die grüne Produkte und Strategien entwickeln"
+                },
+                {
+                    "title": "Impact-Investoren",
+                    "description": "Fonds und Impact-Investoren, die glaubwürdige und transparente Projekte suchen"
+                },
+                {
+                    "title": "Regulierungsbehörden",
+                    "description": "Regulierungsbehörden und Verifizierer, die bessere Standards in nachhaltigen Finanzen fördern"
+                }
+            ]
+        },
+        "why_cosmo": {
+            "title": "Warum Cosmo?",
+            "description": "Weil der nachhaltige Wandel mehr als nur Ambition erfordert — er erfordert Klarheit, Daten und Verbindung.",
+            "conclusion": "Cosmo bringt die Akteure, Standards und Technologien zusammen, die benötigt werden, um grüne Finanzen mit Vertrauen zu skalieren."
+        },
+        "vision": {
+            "title": "Unsere Vision",
+            "description": "Eine Welt, in der Kapital natürlich in Richtung Nachhaltigkeit fließt — weil es messbar, vertrauenswürdig und strategisch ausgerichtet ist.",
+            "conclusion": "Cosmo existiert, um diese Welt möglich zu machen."
+        },
+        "values": {
+            "title": "Unsere Werte",
+            "subtitle": "Die Prinzipien, die alles leiten, was wir tun",
+            "items": [
+                {
+                    "title": "Zweckgetriebene Wirkung",
+                    "description": "Alles, was wir tun, ist darauf ausgerichtet, ökologischen, sozialen und wirtschaftlichen Wert zu schaffen. Wir sehen Nachhaltigkeit nicht als Trend, sondern als echte Transformation."
+                },
+                {
+                    "title": "Transparenz",
+                    "description": "Wir fördern Rückverfolgbarkeit und Klarheit in jedem Datum, jeder Verbindung und jeder Finanzentscheidung. Vertrauen wird mit Beweisen aufgebaut."
+                },
+                {
+                    "title": "Innovation mit Sinn",
+                    "description": "Wir nutzen Technologie, um echte Nachhaltigkeitsherausforderungen zu lösen, ohne den menschlichen, ökologischen und territorialen Kontext aus den Augen zu verlieren."
+                },
+                {
+                    "title": "Zusammenarbeit aus Überzeugung",
+                    "description": "Wir glauben an die Kraft des vernetzten Aufbaus: zwischen Sektoren, Industrien, Ländern und Menschen. Nur so kann Wandel skalieren."
+                },
+                {
+                    "title": "Datengetriebenes Handeln",
+                    "description": "Wir verwandeln komplexe Informationen in nützliche Intelligenz, damit jede Entscheidung zählt und zum Wandel beiträgt."
+                }
+            ]
+        },
+        "cta": {
+            "title": "Schließen Sie sich der nachhaltigen Revolution an",
+            "subtitle": "Werden Sie Teil des Wandels hin zu einer grüneren und wohlhabenderen Zukunft.",
+            "primary_button": "Jetzt beginnen",
+            "secondary_button": "Team kontaktieren"
+        }
     }
 }

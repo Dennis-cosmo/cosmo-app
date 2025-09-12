@@ -16,6 +16,18 @@
     },
     "navigation": {
         "home": "Home",
+        "about": "About",
+        "solutions": "Solutions",
+        "reporting": "Reporting",
+        "green_financing": "Green Financing",
+        "risk": "Risk",
+        "portfolio_builder": "Portfolio Builder",
+        "for_companies": "For Companies",
+        "for_investors": "For Investors",
+        "for_financial_institutions": "For Financial Institutions",
+        "contact": "Contact",
+        "contact_page": "Contact Page",
+        "form_of_contact": "Form of Contact",
         "dashboard": "Dashboard",
         "expenses": "Expenses",
         "reports": "Reports",
@@ -28,8 +40,6 @@
         "support": "Support",
         "help": "Help",
         "documentation": "Documentation",
-        "contact": "Contact",
-        "about": "About",
         "portfolio": "Portfolio",
         "bank_portfolio": "Bank Portfolio",
         "investment_portfolio": "Investment Portfolio",
@@ -2633,5 +2643,179 @@
         "turnover": "Annual revenue or sales",
         "dnsh": "Do No Significant Harm - EU taxonomy criteria",
         "taxonomy": "EU Taxonomy for Sustainable Activities"
+    },
+    "about": {
+        "hero": {
+            "title": "About Us",
+            "subtitle": "Empowering the Future of Sustainable Finance",
+            "description": "At Cosmo, we believe finance has the power to shape a better, more sustainable world. That's why we're building the tools and connections that enable investors, companies, and financial institutions to align capital with climate action and social impact.",
+            "bridge_text": "We are more than a platform — we are a bridge between sustainability and finance, designed to make green investment accessible, actionable, and transparent.",
+            "cta_primary": "Meet Our Team",
+            "cta_secondary": "View Our Story"
+        },
+        "mission": {
+            "title": "Our Mission",
+            "description": "To accelerate the global transition to a sustainable economy by equipping market actors with the digital infrastructure, data, and insights they need to finance change.",
+            "detailed_description": "We aim at accelerating the sustainable transformation of the financial system, by giving all market actors access to digital infrastructure, reliable data, and strategic connections that enable the flow of capital into impactful projects."
+        },
+        "what_we_do": {
+            "title": "What We Do",
+            "subtitle": "Cosmo is an integrated platform for sustainable finance, designed to:",
+            "features": [
+                {
+                    "title": "Track and Report",
+                    "description": "Help companies track and report sustainability performance"
+                },
+                {
+                    "title": "Connect Capital",
+                    "description": "Connect projects with green capital — from investors to preferential loans"
+                },
+                {
+                    "title": "Portfolio Management",
+                    "description": "Enable banks and investors to structure, analyze, and manage sustainable portfolios"
+                },
+                {
+                    "title": "Global Standards",
+                    "description": "Support alignment with global standards and taxonomies (EU Taxonomy, Colombia Green Taxonomy, GHG Protocol, ISSB, CSRD, and more)"
+                }
+            ],
+            "conclusion": "Whether you're building a green bond, designing a climate-aligned portfolio, or seeking financing for an impact project — Cosmo provides the infrastructure and intelligence to move from intention to action."
+        },
+        "who_we_work_with": {
+            "title": "Who We Work With",
+            "subtitle": "We collaborate with:",
+            "partners": [
+                {
+                    "title": "Companies",
+                    "description": "Companies of all sizes advancing sustainability goals"
+                },
+                {
+                    "title": "Financial Institutions",
+                    "description": "Banks and financial institutions developing green products and credit strategies"
+                },
+                {
+                    "title": "Impact Investors",
+                    "description": "Impact investors and funds seeking credible, transparent projects"
+                },
+                {
+                    "title": "Regulators",
+                    "description": "Regulators and verifiers working to improve standards in sustainable finance"
+                }
+            ]
+        },
+        "why_cosmo": {
+            "title": "Why Cosmo?",
+            "description": "Because the sustainability transition requires more than ambition — it requires clarity, data, and connection.",
+            "conclusion": "Cosmo brings together the stakeholders, standards, and technology needed to scale green finance with confidence."
+        },
+        "vision": {
+            "title": "Our Vision",
+            "description": "A world where capital flows naturally toward sustainability — because it's measurable, trustworthy, and strategically aligned.",
+            "conclusion": "Cosmo exists to help make that world possible."
+        },
+        "values": {
+            "title": "Our Core Values",
+            "subtitle": "The principles that guide everything we do",
+            "items": [
+                {
+                    "title": "Purpose-driven impact",
+                    "description": "Everything we do is designed to generate meaningful environmental, social, and economic value. Sustainability isn't a trend — it's our mission."
+                },
+                {
+                    "title": "Transparency",
+                    "description": "We foster clarity and traceability in every data point, connection, and financial decision. Trust is built with evidence."
+                },
+                {
+                    "title": "Innovation with purpose",
+                    "description": "We leverage technology to solve real-world sustainability challenges — always grounded in human, environmental, and local realities."
+                },
+                {
+                    "title": "Collaboration by conviction",
+                    "description": "We believe in building networks across sectors, industries, geographies, and communities. That's how meaningful change scales."
+                },
+                {
+                    "title": "Data-driven action",
+                    "description": "We turn complex information into actionable intelligence — so every decision counts and contributes to systemic change."
+                }
+            ]
+        },
+        "cta": {
+            "title": "Join the Sustainable Revolution",
+            "subtitle": "Be part of the change towards a greener and more prosperous future.",
+            "primary_button": "Get Started",
+            "secondary_button": "Contact Team"
+        }
+    },
+    "contact": {
+        "hero": {
+            "title": "Contact Us",
+            "subtitle": "We're here to help you transform your company towards a more sustainable future. Connect with our team of experts."
+        },
+        "methods": {
+            "title": "Contact Methods",
+            "subtitle": "Choose your preferred way to get in touch with us",
+            "email": {
+                "title": "Email",
+                "description": "Send us a message and we'll respond within 24 hours"
+            },
+            "phone": {
+                "title": "Phone",
+                "description": "Call us for immediate assistance"
+            },
+            "address": {
+                "title": "Office",
+                "description": "Visit us at our main offices"
+            }
+        },
+        "hours": {
+            "title": "Business Hours",
+            "subtitle": "Our team is available to help you during these hours",
+            "monday": "Monday",
+            "tuesday": "Tuesday",
+            "wednesday": "Wednesday",
+            "thursday": "Thursday",
+            "friday": "Friday",
+            "saturday": "Saturday",
+            "sunday": "Sunday",
+            "closed": "Closed"
+        },
+        "schedule": {
+            "title": "Schedule a Meeting",
+            "subtitle": "Book time with our team for a personalized consultation",
+            "placeholder": {
+                "title": "Calendly Integration Coming Soon",
+                "description": "We're working on integrating our booking system with Calendly to provide you with a smoother scheduling experience.",
+                "email_cta": "Send Email",
+                "chat_cta": "Live Chat"
+            }
+        },
+        "form": {
+            "title": "Contact Form",
+            "subtitle": "Fill out the form and we'll get back to you soon",
+            "first_name": "First Name",
+            "first_name_placeholder": "Your first name",
+            "last_name": "Last Name",
+            "last_name_placeholder": "Your last name",
+            "email": "Email",
+            "email_placeholder": "your@company.com",
+            "company": "Company",
+            "company_placeholder": "Your company name",
+            "subject": "Subject",
+            "subject_placeholder": "Select a subject",
+            "subject_demo": "Request Demo",
+            "subject_sales": "Sales Information",
+            "subject_support": "Technical Support",
+            "subject_partnership": "Partnership",
+            "subject_other": "Other",
+            "message": "Message",
+            "message_placeholder": "Tell us how we can help you...",
+            "submit": "Send Message"
+        },
+        "cta": {
+            "title": "Ready to Get Started?",
+            "subtitle": "Join the leading companies that are already transforming their finances with Cosmo.",
+            "primary_button": "Request Demo",
+            "secondary_button": "View Case Studies"
+        }
     }
 }

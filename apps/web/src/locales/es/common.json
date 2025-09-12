@@ -16,6 +16,18 @@
     },
     "navigation": {
         "home": "Inicio",
+        "about": "Acerca de",
+        "solutions": "Soluciones",
+        "reporting": "Reportes",
+        "green_financing": "Financiación Verde",
+        "risk": "Riesgo",
+        "portfolio_builder": "Constructor de Portfolio",
+        "for_companies": "Para Empresas",
+        "for_investors": "Para Inversores",
+        "for_financial_institutions": "Para Instituciones Financieras",
+        "contact": "Contacto",
+        "contact_page": "Página de Contacto",
+        "form_of_contact": "Formulario de Contacto",
         "dashboard": "Panel",
         "expenses": "Gastos",
         "reports": "Reportes",
@@ -2575,5 +2587,179 @@
         "turnover": "Ingresos o ventas anuales",
         "dnsh": "No Causar Daño Significativo - criterios de taxonomía UE",
         "taxonomy": "Taxonomía UE para Actividades Sostenibles"
+    },
+    "about": {
+        "hero": {
+            "title": "Acerca de Cosmo",
+            "subtitle": "Impulsamos el Futuro de las Finanzas Sostenibles",
+            "description": "En Cosmo, creemos que las finanzas tienen el poder de transformar el mundo. Por eso creamos una plataforma que permite a empresas, inversionistas e instituciones financieras alinear el capital con la acción climática y el impacto social.",
+            "bridge_text": "Somos más que una herramienta digital: somos un puente entre la sostenibilidad y las finanzas, diseñado para hacer que la inversión verde sea accesible, accionable y transparente.",
+            "cta_primary": "Conoce Nuestro Equipo",
+            "cta_secondary": "Ver Nuestra Historia"
+        },
+        "mission": {
+            "title": "Nuestra Misión",
+            "description": "Acelerar la transición hacia una economía sostenible, brindando a los actores del mercado la infraestructura digital, los datos y las herramientas que necesitan para financiar el cambio.",
+            "detailed_description": "Queremos acelerar la transformación sostenible del sistema financiero, brindándole a todos los actores del mercado acceso a infraestructura digital, datos confiables y conexiones estratégicas para movilizar los flujos de capital hacia proyectos impactantes."
+        },
+        "what_we_do": {
+            "title": "Qué Hacemos",
+            "subtitle": "Cosmo es una plataforma integral para las finanzas sostenibles que permite:",
+            "features": [
+                {
+                    "title": "Medición y Reporte",
+                    "description": "A empresas, medir, gestionar y reportar su desempeño en sostenibilidad"
+                },
+                {
+                    "title": "Conexión de Capital",
+                    "description": "Conectar proyectos con capital verde, ya sea a través de inversionistas o préstamos preferenciales"
+                },
+                {
+                    "title": "Gestión de Portafolios",
+                    "description": "Ayudar a bancos e inversionistas a estructurar, analizar y gestionar portafolios sostenibles"
+                },
+                {
+                    "title": "Estándares Globales",
+                    "description": "Facilitar la alineación con taxonomías y estándares globales (como la Taxonomía Verde de la UE, la Taxonomía Verde de Colombia, GHG Protocol, ISSB, CSRD, entre otros)"
+                }
+            ],
+            "conclusion": "Ya sea que estés estructurando un bono verde, diseñando un portafolio alineado al clima o buscando financiamiento para un proyecto con impacto, Cosmo te ofrece la infraestructura y la inteligencia para pasar de la intención a la acción."
+        },
+        "who_we_work_with": {
+            "title": "Con Quiénes Trabajamos",
+            "subtitle": "Colaboramos con:",
+            "partners": [
+                {
+                    "title": "Empresas",
+                    "description": "Empresas de todos los tamaños comprometidas con la sostenibilidad"
+                },
+                {
+                    "title": "Instituciones Financieras",
+                    "description": "Bancos e instituciones financieras que desarrollan productos y estrategias verdes"
+                },
+                {
+                    "title": "Inversionistas de Impacto",
+                    "description": "Fondos e inversionistas de impacto que buscan proyectos creíbles y transparentes"
+                },
+                {
+                    "title": "Reguladores",
+                    "description": "Reguladores y verificadores que promueven mejores estándares en finanzas sostenibles"
+                }
+            ]
+        },
+        "why_cosmo": {
+            "title": "¿Por Qué Cosmo?",
+            "description": "Porque la transición sostenible no solo requiere ambición — también exige claridad, datos y conexión.",
+            "conclusion": "Cosmo reúne a los actores, las normas y la tecnología necesarios para escalar las finanzas verdes con confianza."
+        },
+        "vision": {
+            "title": "Nuestra Visión",
+            "description": "Un mundo donde el capital fluya naturalmente hacia la sostenibilidad — porque es medible, confiable y estratégicamente alineado.",
+            "conclusion": "Cosmo existe para ayudar a construir ese mundo."
+        },
+        "values": {
+            "title": "Nuestros Valores",
+            "subtitle": "Los principios que guían todo lo que hacemos",
+            "items": [
+                {
+                    "title": "Impacto con propósito",
+                    "description": "Todo lo que hacemos está orientado a generar valor ambiental, social y económico. No creemos en la sostenibilidad como tendencia, sino como transformación real."
+                },
+                {
+                    "title": "Transparencia",
+                    "description": "Fomentamos la trazabilidad y la claridad en cada dato, conexión y decisión financiera. La confianza se construye con evidencia."
+                },
+                {
+                    "title": "Innovación con sentido",
+                    "description": "Aprovechamos la tecnología para resolver desafíos reales en sostenibilidad, sin perder de vista el contexto humano, ambiental y territorial."
+                },
+                {
+                    "title": "Colaboración por convicción",
+                    "description": "Creemos en el poder de construir en red: entre sectores, industrias, países y personas. Solo así el cambio puede escalar."
+                },
+                {
+                    "title": "Acción basada en datos",
+                    "description": "Convertimos la información compleja en inteligencia útil para que cada decisión cuente y sume al cambio."
+                }
+            ]
+        },
+        "cta": {
+            "title": "Únete a la Revolución Sostenible",
+            "subtitle": "Forma parte del cambio hacia un futuro más verde y próspero.",
+            "primary_button": "Comenzar Ahora",
+            "secondary_button": "Contactar Equipo"
+        }
+    },
+    "contact": {
+        "hero": {
+            "title": "Contáctanos",
+            "subtitle": "Estamos aquí para ayudarte a transformar tu empresa hacia un futuro más sostenible. Conecta con nuestro equipo de expertos."
+        },
+        "methods": {
+            "title": "Formas de Contacto",
+            "subtitle": "Elige la forma que prefieras para ponerte en contacto con nosotros",
+            "email": {
+                "title": "Correo Electrónico",
+                "description": "Envíanos un mensaje y te responderemos en menos de 24 horas"
+            },
+            "phone": {
+                "title": "Teléfono",
+                "description": "Llámanos para una consulta inmediata"
+            },
+            "address": {
+                "title": "Oficina",
+                "description": "Visítanos en nuestras oficinas principales"
+            }
+        },
+        "hours": {
+            "title": "Horarios de Atención",
+            "subtitle": "Nuestro equipo está disponible para ayudarte en estos horarios",
+            "monday": "Lunes",
+            "tuesday": "Martes",
+            "wednesday": "Miércoles",
+            "thursday": "Jueves",
+            "friday": "Viernes",
+            "saturday": "Sábado",
+            "sunday": "Domingo",
+            "closed": "Cerrado"
+        },
+        "schedule": {
+            "title": "Programa una Reunión",
+            "subtitle": "Reserva un tiempo con nuestro equipo para una consulta personalizada",
+            "placeholder": {
+                "title": "Integración con Calendly Próximamente",
+                "description": "Estamos trabajando en integrar nuestro sistema de reservas con Calendly para ofrecerte una experiencia de programación más fluida.",
+                "email_cta": "Enviar Email",
+                "chat_cta": "Chat en Vivo"
+            }
+        },
+        "form": {
+            "title": "Formulario de Contacto",
+            "subtitle": "Completa el formulario y nos pondremos en contacto contigo pronto",
+            "first_name": "Nombre",
+            "first_name_placeholder": "Tu nombre",
+            "last_name": "Apellido",
+            "last_name_placeholder": "Tu apellido",
+            "email": "Correo Electrónico",
+            "email_placeholder": "tu@empresa.com",
+            "company": "Empresa",
+            "company_placeholder": "Nombre de tu empresa",
+            "subject": "Asunto",
+            "subject_placeholder": "Selecciona un asunto",
+            "subject_demo": "Solicitar Demo",
+            "subject_sales": "Información de Ventas",
+            "subject_support": "Soporte Técnico",
+            "subject_partnership": "Partnership",
+            "subject_other": "Otro",
+            "message": "Mensaje",
+            "message_placeholder": "Cuéntanos cómo podemos ayudarte...",
+            "submit": "Enviar Mensaje"
+        },
+        "cta": {
+            "title": "¿Listo para Comenzar?",
+            "subtitle": "Únete a las empresas líderes que ya están transformando sus finanzas con Cosmo.",
+            "primary_button": "Solicitar Demo",
+            "secondary_button": "Ver Casos de Uso"
+        }
     }
 }

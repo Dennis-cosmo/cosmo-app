@@ -115,6 +115,9 @@ export default function SolutionsPage() {
 
   // Scroll event handler with throttling
   useEffect(() => {
+    // Only run on client side
+    if (typeof window === "undefined") return;
+
     let ticking = false;
 
     const updateScrollY = () => {
@@ -135,6 +138,9 @@ export default function SolutionsPage() {
 
   // Check if mobile
   useEffect(() => {
+    // Only run on client side
+    if (typeof window === "undefined") return;
+
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
@@ -145,6 +151,9 @@ export default function SolutionsPage() {
 
   // Handle hash navigation on page load
   useEffect(() => {
+    // Only run on client side
+    if (typeof window === "undefined") return;
+
     const handleHashNavigation = () => {
       const hash = window.location.hash;
       if (hash) {

@@ -9,6 +9,8 @@ import LogoPrincipal from "./logos/LogoPrincipal";
 import { Button } from "./ui/Button";
 import { LanguageSelector } from "./ui/LanguageSelector";
 import { useTranslation } from "../hooks/useTranslation";
+import { useHash } from "../hooks/useHash";
+import { useLocation } from "../hooks/useLocation";
 import { GlobalProgressIndicator } from "./global/GlobalProgressIndicator";
 import { NavigationLink, MobileNavigationLink } from "./ui/NavigationLink";
 import { SectionLink } from "./ui/SectionLink";
@@ -21,6 +23,8 @@ export default function Header() {
   const [mounted, setMounted] = useState(false);
   const { data: session, status } = useSession();
   const pathname = usePathname();
+  const hash = useHash();
+  const { navigate } = useLocation();
   const isAuthenticated = status === "authenticated";
   const isLoading = status === "loading";
   const [scrolled, setScrolled] = useState(false);
@@ -154,33 +158,30 @@ export default function Header() {
                         href: "/solutions#reporting",
                         label: t("navigation.reporting"),
                         isActive:
-                          isActive("/solutions") &&
-                          window.location.hash === "#reporting",
+                          isActive("/solutions") && hash === "#reporting",
                       },
                       {
                         href: "/solutions#green-financing",
                         label: t("navigation.green_financing"),
                         isActive:
-                          isActive("/solutions") &&
-                          window.location.hash === "#green-financing",
+                          isActive("/solutions") && hash === "#green-financing",
                       },
                       {
                         href: "/solutions#risk-analysis",
                         label: t("navigation.risk"),
                         isActive:
-                          isActive("/solutions") &&
-                          window.location.hash === "#risk-analysis",
+                          isActive("/solutions") && hash === "#risk-analysis",
                       },
                       {
                         href: "/solutions#portfolio-builder",
                         label: t("navigation.portfolio_builder"),
                         isActive:
                           isActive("/solutions") &&
-                          window.location.hash === "#portfolio-builder",
+                          hash === "#portfolio-builder",
                       },
                     ]}
                     onItemClick={(href) => {
-                      window.location.href = href;
+                      navigate(href);
                     }}
                   />
 
@@ -192,33 +193,29 @@ export default function Header() {
                         label: t("navigation.for_companies"),
                         href: "/audiences#companies",
                         isActive:
-                          isActive("/audiences") &&
-                          window.location.hash === "#companies",
+                          isActive("/audiences") && hash === "#companies",
                       },
                       {
                         label: t("navigation.for_investors"),
                         href: "/audiences#investors",
                         isActive:
-                          isActive("/audiences") &&
-                          window.location.hash === "#investors",
+                          isActive("/audiences") && hash === "#investors",
                       },
                       {
                         label: t("navigation.for_financial_institutions"),
                         href: "/audiences#banks",
-                        isActive:
-                          isActive("/audiences") &&
-                          window.location.hash === "#banks",
+                        isActive: isActive("/audiences") && hash === "#banks",
                       },
                     ]}
                     onItemClick={(href) => {
-                      if (window.location.pathname === "/audiences") {
+                      if (pathname === "/audiences") {
                         const targetId = href.split("#")[1];
                         const element = document.getElementById(targetId);
                         if (element) {
                           element.scrollIntoView({ behavior: "smooth" });
                         }
                       } else {
-                        window.location.href = href;
+                        navigate(href);
                       }
                     }}
                   />
@@ -510,33 +507,30 @@ export default function Header() {
                         href: "/solutions#reporting",
                         label: t("navigation.reporting"),
                         isActive:
-                          isActive("/solutions") &&
-                          window.location.hash === "#reporting",
+                          isActive("/solutions") && hash === "#reporting",
                       },
                       {
                         href: "/solutions#green-financing",
                         label: t("navigation.green_financing"),
                         isActive:
-                          isActive("/solutions") &&
-                          window.location.hash === "#green-financing",
+                          isActive("/solutions") && hash === "#green-financing",
                       },
                       {
                         href: "/solutions#risk-analysis",
                         label: t("navigation.risk"),
                         isActive:
-                          isActive("/solutions") &&
-                          window.location.hash === "#risk-analysis",
+                          isActive("/solutions") && hash === "#risk-analysis",
                       },
                       {
                         href: "/solutions#portfolio-builder",
                         label: t("navigation.portfolio_builder"),
                         isActive:
                           isActive("/solutions") &&
-                          window.location.hash === "#portfolio-builder",
+                          hash === "#portfolio-builder",
                       },
                     ]}
                     onItemClick={(href) => {
-                      window.location.href = href;
+                      navigate(href);
                     }}
                   />
 
@@ -548,37 +542,33 @@ export default function Header() {
                         label: t("navigation.for_companies"),
                         href: "/audiences#companies",
                         isActive:
-                          isActive("/audiences") &&
-                          window.location.hash === "#companies",
+                          isActive("/audiences") && hash === "#companies",
                       },
                       {
                         label: t("navigation.for_investors"),
                         href: "/audiences#investors",
                         isActive:
-                          isActive("/audiences") &&
-                          window.location.hash === "#investors",
+                          isActive("/audiences") && hash === "#investors",
                       },
                       {
                         label: t("navigation.for_financial_institutions"),
                         href: "/audiences#banks",
-                        isActive:
-                          isActive("/audiences") &&
-                          window.location.hash === "#banks",
+                        isActive: isActive("/audiences") && hash === "#banks",
                       },
                     ]}
                     onItemClick={(href) => {
                       if (href.includes("#")) {
                         const [path, hash] = href.split("#");
-                        if (window.location.pathname === path) {
+                        if (pathname === path) {
                           const element = document.getElementById(hash);
                           if (element) {
                             element.scrollIntoView({ behavior: "smooth" });
                           }
                         } else {
-                          window.location.href = href;
+                          navigate(href);
                         }
                       } else {
-                        window.location.href = href;
+                        navigate(href);
                       }
                     }}
                   />

@@ -248,6 +248,8 @@ export default function Home() {
                 {t("landing.hero.cta_primary")}
               </Button>
               <Button
+                asChild
+                href="/contact"
                 variant="secondary"
                 size="lg"
                 className="transform hover:scale-105 hover:bg-glass-effect hover:backdrop-blur-md transition-all duration-500 w-full sm:w-auto"
@@ -1402,6 +1404,8 @@ export default function Home() {
                 {t("landing.cta_section.cta_primary")}
               </Button>
               <Button
+                asChild
+                href="/contact"
                 variant="secondary"
                 size="xl"
                 className="transform hover:scale-105 hover:bg-glass-effect hover:backdrop-blur-md transition-all duration-500 w-full sm:w-auto"

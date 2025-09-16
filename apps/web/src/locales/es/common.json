@@ -2728,10 +2728,10 @@
             "title": "Programa una Reunión",
             "subtitle": "Reserva un tiempo con nuestro equipo para una consulta personalizada",
             "placeholder": {
-                "title": "Integración con Calendly Próximamente",
-                "description": "Estamos trabajando en integrar nuestro sistema de reservas con Calendly para ofrecerte una experiencia de programación más fluida.",
+                "title": "Reserva tu Cita",
+                "description": "Programa una consulta directamente con nuestro equipo de expertos en sostenibilidad.",
                 "email_cta": "Enviar Email",
-                "chat_cta": "Chat en Vivo"
+                "chat_cta": "Llamar"
             }
         },
         "form": {

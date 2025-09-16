@@ -2784,10 +2784,10 @@
             "title": "Schedule a Meeting",
             "subtitle": "Book time with our team for a personalized consultation",
             "placeholder": {
-                "title": "Calendly Integration Coming Soon",
-                "description": "We're working on integrating our booking system with Calendly to provide you with a smoother scheduling experience.",
+                "title": "Book Your Appointment",
+                "description": "Schedule a consultation directly with our sustainability experts team.",
                 "email_cta": "Send Email",
-                "chat_cta": "Live Chat"
+                "chat_cta": "Call"
             }
         },
         "form": {

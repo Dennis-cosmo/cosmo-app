@@ -2947,5 +2947,46 @@
             "primary_button": "Jetzt beginnen",
             "secondary_button": "Demo ansehen"
         }
+    },
+    "contact": {
+        "hero": {
+            "title": "Kontakt aufnehmen",
+            "subtitle": "Wir sind hier, um Ihnen zu helfen, Ihr Unternehmen in eine nachhaltigere Zukunft zu transformieren. Verbinden Sie sich mit unserem Expertenteam."
+        },
+        "methods": {
+            "title": "Kontaktmöglichkeiten",
+            "subtitle": "Wählen Sie Ihre bevorzugte Art, mit uns in Kontakt zu treten",
+            "email": {
+                "title": "E-Mail",
+                "description": "Senden Sie uns eine Nachricht und wir antworten innerhalb von 24 Stunden"
+            },
+            "phone": {
+                "title": "Telefon",
+                "description": "Rufen Sie uns für sofortige Unterstützung an"
+            },
+            "address": {
+                "title": "Büro",
+                "description": "Besuchen Sie uns in unseren Hauptbüros"
+            }
+        },
+        "schedule": {
+            "title": "Termin vereinbaren",
+            "subtitle": "Buchen Sie Zeit mit unserem Team für eine persönliche Beratung",
+            "placeholder": {
+                "title": "Buchen Sie Ihren Termin",
+                "description": "Vereinbaren Sie direkt eine Beratung mit unserem Nachhaltigkeits-Expertenteam.",
+                "email_cta": "E-Mail senden",
+                "chat_cta": "Anrufen"
+            }
+        },
+        "form": {
+            "title": "Kontaktformular",
+            "subtitle": "Füllen Sie das Formular aus und wir melden uns bald bei Ihnen",
+            "email": "E-Mail",
+            "email_placeholder": "ihre@firma.de",
+            "message": "Nachricht",
+            "message_placeholder": "Erzählen Sie uns, wie wir Ihnen helfen können...",
+            "submit": "Nachricht senden"
+        }
     }
 }

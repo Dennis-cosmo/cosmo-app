@@ -856,7 +856,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Continue with remaining sections... */}
       {/* Section Separator */}
       <div className="h-16 sm:h-24 lg:h-32 bg-gradient-to-b from-black via-gray-950 to-gray-900 relative overflow-hidden">
         <div
@@ -983,7 +982,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Sections continúan... mantendré las secciones restantes con las mismas mejoras */}
       {/* Who We Serve Section */}
       <section
         ref={segmentsRef}

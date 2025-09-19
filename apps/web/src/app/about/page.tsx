@@ -539,6 +539,7 @@ export default function AboutPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 variant="primary"
+                href="/auth/register"
                 size="lg"
                 className="transform hover:scale-110 hover:shadow-[0_0_20px_rgba(163,230,53,0.6)] transition-all duration-500"
               >
@@ -547,6 +548,7 @@ export default function AboutPage() {
               </Button>
               <Button
                 variant="secondary"
+                href="/contact"
                 size="lg"
                 className="transform hover:scale-105 transition-all duration-500"
               >

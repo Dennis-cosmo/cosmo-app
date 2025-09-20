@@ -26,3 +26,4 @@ export * from "./ghg-emission-factor.entity";
 export * from "./ghg-activity-data.entity";
 export * from "./ghg-calculation.entity";
 export * from "./ghg-report.entity";
+export * from "./ifrs-report.entity";

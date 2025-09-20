@@ -78,6 +78,46 @@ export class S3Service {
   }
 
   /**
+   * Sube un archivo Excel a S3
+   */
+  async uploadExcel(
+    buffer: Buffer,
+    fileName: string,
+    userId: string,
+    reportId: string
+  ): Promise<string> {
+    try {
+      if (!this.bucketName) {
+        throw new Error("AWS S3 Bucket no configurado");
+      }
+
+      const key = `reports/${userId}/${reportId}/${fileName}`;
+
+      const uploadParams: any = {
+        Bucket: this.bucketName,
+        Key: key,
+        Body: buffer,
+        ContentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ContentDisposition: `attachment; filename="${fileName}"`,
+        Metadata: {
+          userId,
+          reportId,
+          uploadDate: new Date().toISOString(),
+          fileType: "excel",
+        },
+      };
+
+      const result = await this.s3.upload(uploadParams).promise();
+
+      this.logger.log(`Excel subido exitosamente a S3: ${result.Location}`);
+      return result.Location;
+    } catch (error: any) {
+      this.logger.error(`Error subiendo Excel a S3: ${error.message}`);
+      throw new Error(`No se pudo subir el archivo Excel a S3: ${error.message}`);
+    }
+  }
+
+  /**
    * Obtiene un PDF de S3
    */
   async downloadPdf(

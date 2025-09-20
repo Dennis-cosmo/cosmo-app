@@ -256,6 +256,12 @@ export default function DashboardUpdated() {
       icon: TrendingUp,
       idStep: "analytics-step",
     },
+    {
+      id: "ifrs",
+      label: "IFRS Reports",
+      icon: FileText,
+      onPress: () => router.push("/ifrs"),
+    },
   ];
 
   // Tab Content Components
@@ -865,7 +871,7 @@ export default function DashboardUpdated() {
               <button
                 key={item.id}
                 id={item.idStep}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => item.onPress ? item.onPress?.() : setActiveTab(item.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 ${
                   activeTab === item.id
                     ? "bg-primary-green/20 text-primary-green border border-primary-green/30"

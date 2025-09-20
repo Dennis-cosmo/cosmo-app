@@ -12,7 +12,8 @@ export const PROTECTED_ROUTES = {
     '/expenses', 
     '/reports',
     '/integrations',
-    '/company-profile'
+    '/company-profile',
+    '/ifrs',
   ],
   bank: [
     '/investors'

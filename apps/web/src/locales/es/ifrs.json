@@ -1,0 +1,26 @@
+{
+  "ifrs": {
+    "title": "Informe de Sostenibilidad IFRS",
+    "sector": "Sector",
+    "sector_description": "Seleccione su código de sector NACE/CIIU",
+    "activity": "Actividad",
+    "generate_report": "Generar Informe",
+    "tabs": {
+      "sustainability": "Sostenibilidad",
+      "climate": "Clima"
+    },
+    "sustainability": {
+      "title": "IFRS S1 - Riesgos y Oportunidades de Sostenibilidad",
+      "governance": "Gobernanza SRRO",
+      "strategy": "Estrategia SRRO",
+      "risk_management": "Gestión de Riesgos SRRO",
+      "metrics": "Métricas y Objetivos",
+      "other_metrics": "Otras Métricas y Objetivos"
+    },
+    "climate": {
+      "title": "IFRS S2 - Riesgos y Oportunidades Climáticas",
+      "strategy": "Estrategia CRRO",
+      "risk_management": "Gestión de Riesgos CRRO"
+    }
+  }
+}

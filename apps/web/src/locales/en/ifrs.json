@@ -1,0 +1,92 @@
+{
+  "ifrs": {
+    "title": "IFRS Sustainability Report",
+    "sector": "Sector",
+    "sector_description": "Select your NACE/CIIU sector code",
+    "activity": "Activity",
+    "reporting_period": {
+      "start": "Reporting Period Start",
+      "end": "Reporting Period End"
+    },
+    "generate_report": "Generate Report",
+    "tabs": {
+      "sustainability": "Sustainability",
+      "climate": "Climate"
+    },
+    "sustainability": {
+      "title": "IFRS S1 - Sustainability-related Risks and Opportunities",
+      "governance": {
+        "title": "SRRO Governance",
+        "description": "Governance Description",
+        "processes": "Governance Processes",
+        "responsibilities": "Responsibilities and Roles",
+        "oversight": "Board Oversight"
+      },
+      "strategy": {
+        "title": "SRRO Strategy",
+        "description": "Strategy Description",
+        "time_horizons": "Time Horizons",
+        "risks": "Identified Risks",
+        "opportunities": "Identified Opportunities",
+        "impact": "Business Impact"
+      },
+      "risk_management": {
+        "title": "Risk Management",
+        "processes": "Risk Management Processes",
+        "integration": "Integration with Overall Risk Management",
+        "identification": "Risk Identification Process",
+        "prioritization": "Risk Prioritization"
+      },
+      "metrics": {
+        "title": "Metrics and Targets",
+        "targets": "Sustainability Targets",
+        "performance": "Performance Indicators",
+        "methodologies": "Measurement Methodologies"
+      }
+    },
+    "climate": {
+      "title": "IFRS S2 - Climate-related Risks and Opportunities",
+      "strategy": {
+        "title": "Climate Strategy",
+        "transition": "Transition Plan",
+        "physical_risks": "Physical Climate Risks",
+        "opportunities": "Climate Opportunities",
+        "resilience": "Business Resilience"
+      },
+      "risk_management": {
+        "title": "Climate Risk Management",
+        "processes": "Climate Risk Processes",
+        "integration": "Integration with Risk Management",
+        "mitigation": "Risk Mitigation Strategies"
+      },
+      "metrics": {
+        "title": "Climate Metrics",
+        "emissions": {
+          "title": "GHG Emissions",
+          "scope1": "Scope 1 Emissions",
+          "scope2": "Scope 2 Emissions",
+          "scope3": "Scope 3 Emissions"
+        },
+        "targets": {
+          "title": "Climate Targets",
+          "short_term": "Short-term Targets",
+          "medium_term": "Medium-term Targets",
+          "long_term": "Long-term Targets"
+        }
+      }
+    },
+    "success": {
+      "title": "Report Generated Successfully",
+      "description": "Your IFRS sustainability report has been generated and is ready for download"
+    },
+    "error": {
+      "title": "Error Generating Report",
+      "description": "There was an error generating your report. Please try again"
+    },
+    "validation": {
+      "required": "This field is required",
+      "invalid_date": "Please enter a valid date",
+      "invalid_number": "Please enter a valid number"
+    }
+  }
+}

@@ -1,23 +1,23 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '../../auth/[...nextauth]/route';
-import { getServerApiUrl } from '../../../../lib/api-urls';
-import jwt from 'jsonwebtoken';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "../../auth/[...nextauth]/route";
+import { getServerApiUrl } from "../../../../lib/api-urls";
+import jwt from "jsonwebtoken";
+
+// Force dynamic rendering
+export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
     // Verificar autenticación
     const session = await getServerSession(authOptions);
-    
+
     if (!session) {
-      console.log('❌ No session found for dashboard profile request');
-      return NextResponse.json(
-        { error: 'No autorizado' },
-        { status: 401 }
-      );
+      console.log("❌ No session found for dashboard profile request");
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
-    console.log('🔄 Dashboard profile request');
+    console.log("🔄 Dashboard profile request");
 
     // Si no hay accessToken, generar token temporal usando JWT_SECRET
     let authorizationHeader;
@@ -26,12 +26,12 @@ export async function GET(request: NextRequest) {
     } else {
       // Generar token temporal con los datos de sesión disponibles
       const tempToken = jwt.sign(
-        { 
-          id: session.user?.id, 
-          email: session.user?.email 
-        }, 
-        process.env.JWT_SECRET || 'fallback_secret',
-        { expiresIn: '1h' }
+        {
+          id: session.user?.id,
+          email: session.user?.email,
+        },
+        process.env.JWT_SECRET || "fallback_secret",
+        { expiresIn: "1h" }
       );
       authorizationHeader = `Bearer ${tempToken}`;
     }
@@ -39,40 +39,47 @@ export async function GET(request: NextRequest) {
     // Construir URL del backend
     const backendUrl = getServerApiUrl();
     const apiUrl = `${backendUrl}/users/dashboard-profile`;
-    
-    console.log('🔄 Proxying dashboard profile request to:', apiUrl);
+
+    console.log("🔄 Proxying dashboard profile request to:", apiUrl);
 
     // Hacer petición al backend
     const backendResponse = await fetch(apiUrl, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Authorization': authorizationHeader,
-        'Content-Type': 'application/json',
+        Authorization: authorizationHeader,
+        "Content-Type": "application/json",
       },
     });
 
-    console.log('📡 Backend dashboard profile response status:', backendResponse.status);
+    console.log(
+      "📡 Backend dashboard profile response status:",
+      backendResponse.status
+    );
 
     // Si hay error, devolver error
     if (!backendResponse.ok) {
-      console.error('❌ Backend dashboard profile error:', backendResponse.status, backendResponse.statusText);
-      
+      console.error(
+        "❌ Backend dashboard profile error:",
+        backendResponse.status,
+        backendResponse.statusText
+      );
+
       try {
         const errorData = await backendResponse.json();
         return NextResponse.json(
-          { 
-            error: errorData.message || 'Error en el backend',
+          {
+            error: errorData.message || "Error en el backend",
             status: backendResponse.status,
-            statusText: backendResponse.statusText
+            statusText: backendResponse.statusText,
           },
           { status: backendResponse.status }
         );
       } catch (parseError) {
         return NextResponse.json(
-          { 
-            error: 'Error en el backend',
+          {
+            error: "Error en el backend",
             status: backendResponse.status,
-            statusText: backendResponse.statusText
+            statusText: backendResponse.statusText,
           },
           { status: backendResponse.status }
         );
@@ -80,36 +87,41 @@ export async function GET(request: NextRequest) {
     }
 
     // Verificar content-type
-    const contentType = backendResponse.headers.get('content-type');
-    if (!contentType || !contentType.includes('application/json')) {
-      console.error('❌ Backend returned non-JSON response. Content-Type:', contentType);
+    const contentType = backendResponse.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      console.error(
+        "❌ Backend returned non-JSON response. Content-Type:",
+        contentType
+      );
       const responseText = await backendResponse.text();
-      console.error('❌ Response text:', responseText.substring(0, 500));
-      
+      console.error("❌ Response text:", responseText.substring(0, 500));
+
       return NextResponse.json(
-        { error: 'Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API.' },
+        {
+          error:
+            "Error del servidor: Respuesta HTML inesperada. Verifica la configuración del API.",
+        },
         { status: 502 }
       );
     }
 
     // Parsear y devolver respuesta
     const data = await backendResponse.json();
-    console.log('✅ Dashboard profile data received from backend');
-    
+    console.log("✅ Dashboard profile data received from backend");
+
     return NextResponse.json(data, {
       status: backendResponse.status,
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
-
   } catch (error: any) {
-    console.error('❌ Error in dashboard profile API route:', error);
-    
+    console.error("❌ Error in dashboard profile API route:", error);
+
     return NextResponse.json(
-      { 
-        error: 'Error interno del servidor',
-        message: error.message || 'Error desconocido'
+      {
+        error: "Error interno del servidor",
+        message: error.message || "Error desconocido",
       },
       { status: 500 }
     );

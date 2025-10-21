@@ -85,15 +85,15 @@ export class IfrsExcelGeneratorService {
     targetWorkbook: ExcelJS.Workbook,
     newSheetName: string
   ): Promise<void> {
-    sourceWorkbook.eachSheet((sourceWorksheet, sheetId) => {
+    sourceWorkbook.eachSheet((sourceWorksheet: ExcelJS.Worksheet, sheetId: number) => {
       // Create new worksheet in target workbook
       const targetWorksheet = targetWorkbook.addWorksheet(newSheetName);
 
       // Copy all rows and cells
-      sourceWorksheet.eachRow((sourceRow, rowNumber) => {
+      sourceWorksheet.eachRow((sourceRow: ExcelJS.Row, rowNumber: number) => {
         const targetRow = targetWorksheet.getRow(rowNumber);
 
-        sourceRow.eachCell((sourceCell, colNumber) => {
+        sourceRow.eachCell((sourceCell: ExcelJS.Cell, colNumber: number) => {
           const targetCell = targetRow.getCell(colNumber);
 
           // Copy cell value
@@ -116,14 +116,14 @@ export class IfrsExcelGeneratorService {
       });
 
       // Copy column widths
-      sourceWorksheet.columns.forEach((sourceColumn, index) => {
+      sourceWorksheet.columns.forEach((sourceColumn: Partial<ExcelJS.Column>, index: number) => {
         if (sourceColumn.width) {
           targetWorksheet.getColumn(index + 1).width = sourceColumn.width;
         }
       });
 
       // Copy row heights
-      sourceWorksheet.eachRow((sourceRow, rowNumber) => {
+      sourceWorksheet.eachRow((sourceRow: ExcelJS.Row, rowNumber: number) => {
         if (sourceRow.height) {
           targetWorksheet.getRow(rowNumber).height = sourceRow.height;
         }
@@ -208,7 +208,7 @@ export class IfrsExcelGeneratorService {
     await this.populateIFRSS2Data(workbook, reportData);
 
     // Auto-fit columns for summary sheet
-    summarySheet.columns.forEach((column) => {
+    summarySheet.columns.forEach((column: Partial<ExcelJS.Column>) => {
       if (!column.width) {
         column.width = 20;
       }

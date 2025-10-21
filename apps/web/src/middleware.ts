@@ -37,13 +37,14 @@ export default withAuth(
     }
 
     // Verificar si el usuario tiene acceso a la ruta
-    const hasAccess = hasRouteAccess(userType, pathname, searchParams);
+    const isAdmin = token.isAdmin as boolean;
+    const hasAccess = hasRouteAccess(userType, pathname, searchParams, isAdmin);
     const referer = req.headers.get("referer");
 
     if (!hasAccess) {
       // Obtener ruta de redirección apropiada
       const redirectRoute = getRedirectRoute(userType);
-      
+
       // Evitar loops de redirección
       if (!shouldAvoidRedirectLoop(referer, redirectRoute)) {
         console.log(`🔀 Redirecting ${userType} from ${pathname} to ${redirectRoute}`);

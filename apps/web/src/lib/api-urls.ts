@@ -18,18 +18,23 @@ export const getApiBaseUrl = (forceServerSide: boolean = false): string => {
   const useServerSide = isServerSide || forceServerSide;
   
   if (useServerSide) {
-    // Servidor: usar SERVER_API_URL primero, luego NEXT_PUBLIC_API_URL como fallback
+    // Servidor: usar API_INTERNAL_URL primero (Docker), luego SERVER_API_URL, luego NEXT_PUBLIC_API_URL como fallback
+    const internalUrl = process.env.API_INTERNAL_URL;
     const serverUrl = process.env.SERVER_API_URL;
     const publicUrl = process.env.NEXT_PUBLIC_API_URL;
-    
+
+    if (internalUrl) {
+      return internalUrl;
+    }
+
     if (serverUrl) {
       return serverUrl;
     }
-    
+
     if (publicUrl) {
       return publicUrl;
     }
-    
+
     return 'http://localhost:4000';
   } else {
     // Cliente: usar NEXT_PUBLIC_API_URL o ruta relativa en producción
@@ -98,6 +103,7 @@ export const getApiConfig = () => ({
     isServerSide,
   },
   urls: {
+    API_INTERNAL_URL: process.env.API_INTERNAL_URL,
     SERVER_API_URL: process.env.SERVER_API_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     computed: {

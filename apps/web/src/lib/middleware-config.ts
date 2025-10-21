@@ -80,13 +80,19 @@ export const isIntegrationCallback = (pathname: string, searchParams: URLSearchP
  * Verificar si el usuario tiene acceso a una ruta
  */
 export const hasRouteAccess = (
-  userType: string, 
+  userType: string,
   pathname: string,
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
+  isAdmin?: boolean
 ): boolean => {
   // Siempre permitir callbacks OAuth
   if (isIntegrationCallback(pathname, searchParams)) {
     return true;
+  }
+
+  // Permitir acceso a /admin solo para usuarios administradores
+  if (pathname.startsWith('/admin')) {
+    return isAdmin === true;
   }
 
   // Verificar acceso según tipo de usuario

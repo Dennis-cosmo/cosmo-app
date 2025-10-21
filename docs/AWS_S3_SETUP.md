@@ -59,7 +59,7 @@
 
 ```bash
 # Access Key ID: YOUR_AWS_ACCESS_KEY_ID
-# Estado: ✅ ACTIVO Y FUNCIONANDO
+# Estado: Configure with your actual AWS credentials
 ```
 
 ### 2. Política IAM Personalizada
@@ -92,7 +92,7 @@
 Configuración actual en el archivo `.env`:
 
 ```bash
-# AWS S3 Configuration - ✅ VERIFICADO Y FUNCIONANDO
+# AWS S3 Configuration
 AWS_ACCESS_KEY_ID="YOUR_AWS_ACCESS_KEY_ID"
 AWS_SECRET_ACCESS_KEY="YOUR_AWS_SECRET_ACCESS_KEY"
 AWS_REGION="us-east-1"
